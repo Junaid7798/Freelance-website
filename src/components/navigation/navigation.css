@@ -6,6 +6,7 @@
 .flought-nav-desktop a { color: var(--text-secondary); padding-block: .75rem; transition: color 180ms ease; }
 .flought-nav-desktop a:hover { color: var(--text-primary); }
 .flought-nav-actions { display: flex; align-items: center; gap: .5rem; }
+.flought-nav-signin { display: none; align-items: center; min-height: 44px; padding-inline: .75rem; color: var(--text-secondary); font-size: .875rem; font-weight: 550; }
 .flought-nav-cta { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .65rem .9rem; border-radius: .5rem; color: var(--brand-ink); background: var(--brand-gold); font-size: .8rem; font-weight: 600; transition: background-color 180ms ease; }
 .flought-nav-cta:hover { background: var(--accent-amber-hover); }
 .flought-nav-toggle { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--text-primary); background: transparent; border-radius: .5rem; cursor: pointer; }
@@ -34,6 +35,7 @@
 }
 @media (min-width: 900px) {
   .flought-nav-desktop { display: flex; }
+  .flought-nav-signin { display: inline-flex; }
   .flought-nav-toggle, .flought-nav-mobile { display: none; }
   .flought-footer-inner { flex-direction: row; align-items: center; justify-content: space-between; }
   .flought-footer-copyright { white-space: nowrap; }

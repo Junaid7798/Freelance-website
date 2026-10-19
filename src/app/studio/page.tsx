@@ -9,6 +9,7 @@ import { PhoneFrame } from '@/components/PhoneFrame';
 import { AppearancePanel } from '@/components/studio/AppearancePanel';
 import { ContentPanel } from '@/components/studio/ContentPanel';
 import { SettingsPanel } from '@/components/studio/SettingsPanel';
+import { StudioStart } from '@/components/studio/StudioStart';
 import { useStudioProfile } from '@/components/studio/useStudioProfile';
 import { getStoredProfiles } from '@/lib/storage';
 import { normalizeHandle } from '@/lib/handles';
@@ -60,6 +61,11 @@ function StudioContent(): ReactElement {
   };
 
   if (!profile) return <div className="studio-loading" role="status">Opening your studio…</div>;
+  const needsAccount = !state.canEdit && (state.error === 'Sign in to open your account drafts.' || state.error === 'Confirm your email to open your account drafts.');
+  if (needsAccount) return <main className="studio-shell studio-start-shell">
+    <header className="studio-toolbar"><div className="studio-toolbar-brand"><Link href="/" aria-label="Flought home">flought<span>.</span></Link><span>Studio</span></div></header>
+    <StudioStart confirming={state.error.startsWith('Confirm')} />
+  </main>;
   const handle = normalizeHandle(profile.username);
   const profiles = Object.values(getStoredProfiles(state.recoveryScope)).filter((item, index, all) => all.findIndex(other => other.username === item.username) === index);
   const currentKnown = profiles.some(item => item.username === profile.username);

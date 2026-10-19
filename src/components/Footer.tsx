@@ -12,6 +12,7 @@ export function Footer(): ReactElement {
         </div>
         <nav aria-label="Footer navigation" className="flought-footer-links">
           <Link href="/#examples">Examples</Link>
+          <Link href="/account">Sign in</Link>
           <Link href="/studio">Studio</Link>
           <Link href="/pricing">Plans</Link>
           <Link href="/audit">Link audit</Link>

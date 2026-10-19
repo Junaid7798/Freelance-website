@@ -5,6 +5,7 @@ const { loadTs } = require('./helpers.cjs');
 test('auth return paths only retain approved internal surfaces and valid handles', () => {
   const { safeAuthReturn } = loadTs('src/lib/auth/redirects.ts');
   assert.equal(safeAuthReturn('/studio?handle=my-page&token=private#fragment'), '/studio?handle=my-page');
+  assert.equal(safeAuthReturn('/studio?new=1&token=private'), '/studio?new=1');
   assert.equal(safeAuthReturn('/analytics?handle=alexrivera'), '/analytics?handle=alexrivera');
   for (const value of ['//evil.example', 'https://evil.example', '/\\evil.example', '/api/leads', '/account\n', '/studio/../api', null]) assert.equal(safeAuthReturn(value), '/account');
 });

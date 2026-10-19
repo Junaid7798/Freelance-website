@@ -1,7 +1,7 @@
 import type { CreatorProfile } from '../types';
 import type { RecoveryScope } from '../browserRecoveryScope';
 
-export type SaveStatus = 'Unsaved changes' | 'Saving draft…' | 'Draft saved' | 'Publishing…' | 'Published' | 'Could not save';
+export type SaveStatus = 'Unsaved changes' | 'Saving draft…' | 'Draft saved' | 'Publishing…' | 'Published' | 'Could not save' | 'Sign in to begin';
 
 export interface EditorState {
   profile: CreatorProfile | null;

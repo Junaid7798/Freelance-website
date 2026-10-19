@@ -25,6 +25,7 @@ export function Navbar(): ReactElement {
           {primaryLinks.map((link) => <Link href={link.href} key={link.href}>{link.label}</Link>)}
         </nav>
         <div className="flought-nav-actions">
+          <Link href="/account" className="flought-nav-signin" onClick={close}>Sign in</Link>
           <Link href="/studio" className="flought-nav-cta" onClick={close}>
             Open Studio<ArrowUpRight size={15} aria-hidden="true" />
           </Link>
@@ -48,6 +49,7 @@ export function Navbar(): ReactElement {
         ref={menuRef}
         hidden={!open}
       >
+        <Link href="/account" onClick={close}>Sign in</Link>
         {primaryLinks.map((link) => <Link href={link.href} key={link.href} onClick={close}>{link.label}</Link>)}
         <div className="flought-nav-tools">
           <Link href="/pricing" onClick={close}>Plans</Link>

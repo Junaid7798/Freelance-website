@@ -50,8 +50,10 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
       } catch (error) {
         if (cancelled || currentGeneration !== generation.current) return;
         scopeRef.current = null;
-        setState({ ...INITIAL, profile: createBlankProfile(), canEdit: false, status: 'Could not save',
-          error: errorText(error), notice: 'Your previous draft is kept. Verify your account and reopen Studio to continue.' });
+        const message = errorText(error);
+        const needsAccount = message === 'Sign in to open your account drafts.' || message === 'Confirm your email to open your account drafts.';
+        setState({ ...INITIAL, profile: createBlankProfile(), canEdit: false, status: needsAccount ? 'Sign in to begin' : 'Could not save',
+          error: message, notice: needsAccount ? '' : 'Your previous draft is kept. Verify your account and reopen Studio to continue.' });
       }
     };
     void load();
