@@ -165,6 +165,9 @@
 .studio-start ol{display:grid;gap:14px;margin:0 0 32px;padding:0;list-style:none;counter-reset:studio-step}
 .studio-start li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;line-height:1.5}
 .studio-start li::before{counter-increment:studio-step;content:counter(studio-step);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--studio-overlay);font-size:13px;font-weight:650}
+.studio-start-modes{display:flex;gap:8px;margin:0 0 18px}
+.studio-start-modes button{flex:1}
+.studio-start-modes button[aria-pressed=true]{background:var(--studio-overlay);border-color:var(--studio-text)}
 .studio-start form{display:grid;gap:12px}
 .studio-start label{font-size:13px;font-weight:600}
 .studio-start input{width:100%;min-height:48px;padding:12px;border:1px solid var(--studio-line);border-radius:10px;background:var(--studio-surface);color:var(--studio-text)}

@@ -64,7 +64,7 @@ function StudioContent(): ReactElement {
   const needsAccount = !state.canEdit && (state.error === 'Sign in to open your account drafts.' || state.error === 'Confirm your email to open your account drafts.');
   if (needsAccount) return <main className="studio-shell studio-start-shell">
     <header className="studio-toolbar"><div className="studio-toolbar-brand"><Link href="/" aria-label="Flought home">flought<span>.</span></Link><span>Studio</span></div></header>
-    <StudioStart confirming={state.error.startsWith('Confirm')} />
+    <StudioStart />
   </main>;
   const handle = normalizeHandle(profile.username);
   const profiles = Object.values(getStoredProfiles(state.recoveryScope)).filter((item, index, all) => all.findIndex(other => other.username === item.username) === index);

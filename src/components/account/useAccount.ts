@@ -22,7 +22,7 @@ function readUser(value: unknown): AccountUser | null {
 
 export function useAccount(): {
   state: AccountState; busy: boolean; notice: string; preview: ClaimPreview | null;
-  signIn: (email: string) => Promise<void>; signOut: () => Promise<void>; claim: () => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>; signOut: () => Promise<void>; claim: () => Promise<void>;
 } {
   const [state, setState] = useState<AccountState>({ loading: true, enabled: false, user: null, error: '' });
   const [busy, setBusy] = useState(false);
@@ -33,7 +33,7 @@ export function useAccount(): {
       const data = await accountRequest('/api/account');
       const user = readUser(data.user);
       const callbackFailed = !user && new URL(window.location.href).searchParams.has('authError');
-      setState({ loading: false, enabled: data.enabled === true, user, error: callbackFailed ? 'That sign-in link could not be used. Request a fresh link below.' : '' });
+      setState({ loading: false, enabled: data.enabled === true, user, error: callbackFailed ? 'That sign-in link expired. Sign in with your email and password.' : '' });
       if (!user?.confirmed) { setPreview(null); return; }
       const result = await accountRequest('/api/account/claim');
       if (!Array.isArray(result.profiles) || !result.profiles.every(item => isRecord(item) && typeof item.handle === 'string' && typeof item.displayName === 'string')) throw new Error('Could not load the browser transfer summary.');
@@ -49,7 +49,7 @@ export function useAccount(): {
     finally { setBusy(false); }
   }
   return { state, busy, notice, preview,
-    signIn: email => perform(async () => { await accountRequest('/api/auth/sign-in', 'POST', { email, next: '/account' }); setNotice('Check your email for a sign-in link.'); }),
+    signIn: (email, password) => perform(async () => { await accountRequest('/api/auth/sign-in', 'POST', { email, password }); await load(); setNotice('You are signed in. Your pages stay with this email.'); }),
     signOut: () => perform(async () => { await accountRequest('/api/auth/sign-out', 'POST'); setPreview(null); await load(); setNotice('You are signed out. Your saved work remains in your account.'); }),
     claim: () => perform(async () => { await accountRequest('/api/account/claim', 'POST'); await load(); setNotice('Your browser pages are now connected to this account.'); }),
   };

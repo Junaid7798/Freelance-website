@@ -10,6 +10,24 @@ test('auth return paths only retain approved internal surfaces and valid handles
   for (const value of ['//evil.example', 'https://evil.example', '/\\evil.example', '/api/leads', '/account\n', '/studio/../api', null]) assert.equal(safeAuthReturn(value), '/account');
 });
 
+test('password sign-in accepts a normal email and password and hides whether an account exists', () => {
+  const { readPasswordCredentials, passwordAuthFailure } = loadTs('src/lib/auth/password.ts');
+  const credentials = readPasswordCredentials({ email: ' Creator@Example.com ', password: 'page-pass' });
+  assert.equal(credentials.email, 'creator@example.com');
+  assert.equal(credentials.password, 'page-pass');
+  assert.throws(() => readPasswordCredentials({ email: 'creator@example.com', password: 'short' }), /8 and 72/);
+  assert.throws(() => readPasswordCredentials({ email: 'not-an-email', password: 'page-pass' }), /valid email/);
+  const existing = passwordAuthFailure('email_exists', 'already been registered', 'fallback');
+  assert.equal(existing.status, 409);
+  assert.equal(existing.message, 'That email already has a page. Sign in instead.');
+  const mismatch = passwordAuthFailure('invalid_credentials', 'Invalid login credentials', 'fallback');
+  assert.equal(mismatch.status, 401);
+  assert.equal(mismatch.message, 'That email or password does not match.');
+  const unexpected = passwordAuthFailure('unexpected', 'upstream', 'Please try again.');
+  assert.equal(unexpected.status, 503);
+  assert.equal(unexpected.message, 'Please try again.');
+});
+
 test('public auth configuration is optional, requires a pair, and refuses unsafe origins', () => {
   const previous = [process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY];
   const { getPublicAuthConfig } = loadTs('src/lib/auth/config.ts');
