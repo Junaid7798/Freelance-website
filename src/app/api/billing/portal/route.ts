@@ -6,7 +6,6 @@ import { DodoProvider } from '@/lib/server/billing/provider';
 import { BillingStore } from '@/lib/server/billing/store';
 import { object, string } from '@/lib/server/billing/values';
 
-export const runtime = 'nodejs';
 export async function POST(request: Request): Promise<Response> {
   try {
     assertSameOrigin(request);

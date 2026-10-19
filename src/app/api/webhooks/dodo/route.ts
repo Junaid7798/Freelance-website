@@ -4,7 +4,6 @@ import { providerConfig } from '@/lib/server/billing/catalog';
 import { receiveWebhook } from '@/lib/server/billing/inbox';
 import { BillingStore } from '@/lib/server/billing/store';
 
-export const runtime = 'nodejs';
 export async function POST(request: Request): Promise<Response> {
   try {
     const config = providerConfig();

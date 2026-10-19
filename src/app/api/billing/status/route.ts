@@ -4,7 +4,6 @@ import { apiError, HttpError, privateJson } from '@/lib/server/http';
 import { checkoutConfig, uuid } from '@/lib/server/billing/catalog';
 import { BillingStore } from '@/lib/server/billing/store';
 
-export const runtime = 'nodejs';
 export async function GET(request: Request): Promise<Response> {
   try {
     if (dataBackend() !== 'supabase') throw new HttpError(503, 'Account billing is unavailable.');

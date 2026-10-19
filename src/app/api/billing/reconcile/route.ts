@@ -7,7 +7,6 @@ import { processInboxEvent, reconcileCheckout } from '@/lib/server/billing/recon
 import { BillingStore } from '@/lib/server/billing/store';
 import { object, string } from '@/lib/server/billing/values';
 
-export const runtime = 'nodejs';
 export const maxDuration = 120;
 
 function authorizeWorker(request: Request): void {

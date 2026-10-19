@@ -6,7 +6,6 @@ import { createOwnedCheckout } from '@/lib/server/billing/checkout';
 import { DodoProvider } from '@/lib/server/billing/provider';
 import { BillingStore } from '@/lib/server/billing/store';
 
-export const runtime = 'nodejs';
 export async function POST(request: Request): Promise<Response> {
   try {
     assertSameOrigin(request);

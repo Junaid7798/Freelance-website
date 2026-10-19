@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { ReactElement } from 'react';
+import { Suspense, type ReactElement } from 'react';
 import { headers } from 'next/headers';
 import { ProfileClientView } from './[username]/ProfileClientView';
 import { getPublishedProfile } from '@/lib/server/profiles';
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: { title: 'Flought — Your world, well linked.', description: 'Your links, your work, your little corner of the internet.', type: 'website' },
 };
 
-export default async function HomePage(): Promise<ReactElement> {
+async function HomeContent(): Promise<ReactElement> {
   const headerStore = await headers();
   const resolved = await resolvePublicHost(headerStore.get('host') || '', headerStore.get('x-forwarded-host'), Boolean(headerStore.get('cf-ray') || headerStore.get('cf-connecting-ip')));
   if (resolved.kind === 'unavailable') return <main className="p-8 text-center">This address is not connected to a Flought page.</main>;
@@ -41,4 +41,8 @@ export default async function HomePage(): Promise<ReactElement> {
     <Footer />
     <LandingMotion />
   </div>;
+}
+
+export default function HomePage(): ReactElement {
+  return <Suspense fallback={<main className="p-8 text-center">Loading…</main>}><HomeContent /></Suspense>;
 }
