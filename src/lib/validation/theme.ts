@@ -1,0 +1,48 @@
+import type { ThemeConfig } from '../types';
+import { choice, imageUrl, optionalRecord, text } from './values';
+
+export function validateTheme(value: unknown): ThemeConfig {
+  const record = optionalRecord(value);
+  const result: ThemeConfig = {};
+  const colors = ['accentColor', 'bgColor', 'buttonColor', 'buttonTextColor', 'buttonBorderColor', 'titleColor', 'bioColor', 'avatarBorderColor', 'socialIconColor'] as const;
+  for (const key of colors) {
+    if (record[key] == null || record[key] === '') continue;
+    const color = text(record[key], 100);
+    if (!/^(#[a-f0-9]{3,8}|rgba?\([\d\s.,%]+\)|transparent)$/i.test(color)) throw new Error('Use a valid hex or RGB color.');
+    result[key] = color;
+  }
+  const flags = ['glassmorphism', 'badgeEnabled', 'showVerifiedBadge', 'animateEntrance', 'showTitle', 'showBio'] as const;
+  for (const key of flags) if (typeof record[key] === 'boolean') result[key] = record[key];
+  for (const key of ['bgImageUrl', 'logoUrl'] as const) if (record[key]) result[key] = imageUrl(record[key]);
+  if (record.bgGradient) {
+    const gradient = text(record.bgGradient, 500);
+    if (!/^(linear|radial)-gradient\([#\w\s.,%()-]+\)$/.test(gradient)) throw new Error('Choose a valid gradient.');
+    result.bgGradient = gradient;
+  }
+  const fonts = ['geist', 'inter', 'playfair', 'space-grotesk', 'dm-serif', 'jetbrains', 'outfit', 'crimson'] as const;
+  result.fontFamily = choice(record.fontFamily, fonts, 'geist');
+  result.titleFontFamily = choice(record.titleFontFamily, fonts, result.fontFamily);
+  result.bgStyle = choice(record.bgStyle, ['solid', 'gradient', 'image', 'blur'], 'solid');
+  result.buttonStyle = choice(record.buttonStyle, ['fill', 'outline', 'glass', 'hard-shadow', 'soft-shadow'], 'fill');
+  result.buttonShape = choice(record.buttonShape, ['pill', 'rounded', 'square', 'rounded-lg'], 'rounded');
+  result.profileLayout = choice(record.profileLayout, ['centered', 'left-aligned', 'card'], 'centered');
+  result.avatarShape = choice(record.avatarShape, ['circle', 'rounded', 'square'], 'circle');
+  result.socialIconStyle = choice(record.socialIconStyle, ['circle', 'pill', 'minimal', 'colored'], 'circle');
+  result.visualEffect = choice(record.visualEffect, ['none', 'sparkle', 'gradient-shift', 'glow'], 'none');
+  result.headerLayout = choice(record.headerLayout, ['classic', 'hero', 'banner'], 'classic');
+  result.avatarSize = choice(record.avatarSize, ['small', 'medium', 'large'], 'medium');
+  result.density = choice(record.density, ['compact', 'comfortable'], 'comfortable');
+  result.contentWidth = choice(record.contentWidth, ['compact', 'comfortable', 'wide'], 'comfortable');
+  result.socialPosition = choice(record.socialPosition, ['above', 'below'], 'above');
+  result.textSize = choice(record.textSize, ['small', 'medium', 'large'], 'medium');
+  if (record.bgFromBrand) result.bgFromBrand = choice(record.bgFromBrand, ['fill', 'wash', 'photo', 'logo'], 'fill');
+  if (record.bgPosition) {
+    const position = text(record.bgPosition, 40);
+    if (!/^(center|top|bottom|left|right|[\d.]+%)(\s+(center|top|bottom|left|right|[\d.]+%))?$/.test(position)) throw new Error('Choose a valid image position.');
+    result.bgPosition = position;
+  }
+  if (typeof record.bgBlur === 'number') result.bgBlur = Math.max(0, Math.min(30, record.bgBlur));
+  if (typeof record.bgOverlayOpacity === 'number') result.bgOverlayOpacity = Math.max(0, Math.min(0.9, record.bgOverlayOpacity));
+  if (record.themePresetId) result.themePresetId = text(record.themePresetId, 80);
+  return result;
+}

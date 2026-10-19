@@ -1,0 +1,50 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const base = 'supabase/migrations/20261019';
+const read = (name) => fs.readFileSync(base + name, 'utf8');
+
+test('billing tables are service-only, durable, bounded and unique', () => {
+  const sql = read('000800_billing.sql');
+  for (const table of ['billing_checkouts', 'billing_events', 'billing_payments']) {
+    assert.match(sql, new RegExp(`alter table public.${table} enable row level security`));
+    assert.match(sql, new RegExp(`revoke all on public.${table} from public, anon, authenticated`));
+  }
+  assert.match(sql, /unique\s*\(user_id, request_key\)/i);
+  assert.match(sql, /provider_session_id text unique/i);
+  assert.match(sql, /event_id text primary key/i);
+  assert.match(sql, /billing_environment text/);
+});
+
+test('founder allocation serializes globally and never releases from a local timer', () => {
+  const sql = read('000900_founder.sql');
+  assert.match(sql, /generate_series\(1, 100\)/);
+  assert.match(sql, /user_id uuid unique/i);
+  assert.match(sql, /pg_advisory_xact_lock/);
+  assert.match(sql, /email_confirmed_at is not null/);
+  assert.match(sql, /owner_user_id = p_account_id/);
+  assert.match(sql, /status in \('creating','ready','paid'\)/);
+  assert.doesNotMatch(sql, /delete from public.founder_slots|set user_id = null/i);
+  assert.match(sql, /grant execute .* to service_role/);
+  assert.doesNotMatch(sql, /grant execute .* to authenticated/);
+});
+
+test('inbox has durable leases, bounded retry/dead-letter state, and payload conflict detection', () => {
+  const sql = read('000810_billing_inbox.sql');
+  assert.match(sql, /for update skip locked/i);
+  assert.match(sql, /attempts < 8/);
+  assert.match(sql, /lease_token = p_token/);
+  assert.match(sql, /body_hash <> p_hash/);
+  assert.match(sql, /'dead'/);
+});
+
+test('snapshot application fences late workers and updates payment, entitlement and event in one transaction', () => {
+  const sql = read('000910_billing_projection.sql');
+  assert.match(sql, /reconcile_token = p_token/);
+  assert.match(sql, /reconcile_until > now\(\)/);
+  assert.match(sql, /insert into public.billing_payments/);
+  assert.match(sql, /insert into public.profile_entitlements/);
+  assert.match(sql, /starts_at <= now\(\)/);
+  assert.match(sql, /update public.billing_events set status = 'processed'/);
+  assert.match(sql, /claimed_at = coalesce\(claimed_at, now\(\)\)/);
+});

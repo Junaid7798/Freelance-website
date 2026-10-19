@@ -1,0 +1,83 @@
+import type { CreatorProfile } from '../../types';
+import { FLAGSHIP_PROFILES } from '../../mockData';
+import { normalizeHandle } from '../../handles';
+import { validateProfile } from '../../validation/profile';
+import { getDatabase } from '../database';
+import { assertFreeProfileChange, assertSingleFreePublication, presentPlan, sqliteProfileIsPro } from '../entitlements';
+import { HttpError } from '../http';
+import type { EditorProfile, ProfileRepository } from './types';
+
+function storedProfile(value: unknown): CreatorProfile | null {
+  if (typeof value !== 'string') return null;
+  try { return validateProfile(JSON.parse(value) as unknown); }
+  catch { return null; }
+}
+
+async function getPublishedProfile(handle: string): Promise<CreatorProfile | null> {
+  const username = normalizeHandle(handle);
+  if (!username) return null;
+  const row = getDatabase().prepare('SELECT published FROM profiles WHERE username = ?').get(username);
+  if (row) {
+    const published = storedProfile(row.published);
+    return published ? presentPlan(published) : null;
+  }
+  return Object.values(FLAGSHIP_PROFILES).find((profile) => profile.username.toLowerCase() === username) ?? null;
+}
+
+async function getEditorProfile(handle: string | undefined, owner: string): Promise<EditorProfile> {
+  const db = getDatabase();
+  const username = handle ? normalizeHandle(handle) : null;
+  if (handle && !username) throw new HttpError(400, 'Choose a valid profile handle.');
+  const row = username
+    ? db.prepare('SELECT * FROM profiles WHERE username = ?').get(username)
+    : db.prepare('SELECT * FROM profiles WHERE owner = ? ORDER BY updated_at DESC LIMIT 1').get(owner);
+  if (!row) return { profile: null, revision: 0, published: false, isPublishedVersion: false, canEdit: true };
+  const owns = row.owner === owner;
+  const raw = owns ? row.draft : row.published;
+  const profile = storedProfile(raw);
+  return { profile: profile ? presentPlan(profile) : null,
+    revision: owns ? Number(row.revision) : 0, published: Boolean(row.published),
+    isPublishedVersion: typeof row.published === 'string' && raw === row.published, canEdit: owns };
+}
+
+async function saveEditorProfile(profile: CreatorProfile, owner: string, publish: boolean, revision: number): Promise<EditorProfile> {
+  const clean = { ...validateProfile(profile), planStatus: 'free' as const, isVerified: false };
+  const db = getDatabase();
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const target = db.prepare('SELECT * FROM profiles WHERE username = ?').get(clean.username);
+    if (target && target.owner !== owner) throw new HttpError(403, 'This handle belongs to another creator. Choose a different handle.');
+    const targetDraft = target ? storedProfile(target.draft) : null;
+    if (target && !targetDraft) throw new HttpError(409, 'This profile could not be read. Reload before saving again.');
+    if (targetDraft && targetDraft.id !== clean.id) throw new HttpError(409, 'This handle already has a page. Open that profile or choose another handle.');
+    const previous = target || db.prepare("SELECT * FROM profiles WHERE owner = ? AND json_extract(draft, '$.id') = ? ORDER BY updated_at DESC LIMIT 1").get(owner, clean.id);
+    const previousDraft = previous ? storedProfile(previous.draft) : null;
+    if (previous && !previousDraft) throw new HttpError(409, 'This profile could not be read. Reload before saving again.');
+    if (previous && Number(previous.revision) !== revision) throw new HttpError(409, 'This profile changed in another tab. Reload before saving again.');
+    const pro = sqliteProfileIsPro(clean.username) || Boolean(previous && sqliteProfileIsPro(String(previous.username)));
+    assertFreeProfileChange(previousDraft, clean, pro);
+    assertSingleFreePublication(owner, clean.username, previous ? String(previous.username) : null, publish && !previous?.published, pro);
+    const nextRevision = previous ? Number(previous.revision) + 1 : 1;
+    const serialized = JSON.stringify(clean);
+    const publishedDocument = typeof previous?.published === 'string' ? storedProfile(previous.published) : null;
+    if (typeof previous?.published === 'string' && !publishedDocument) throw new HttpError(409, 'The published page could not be read. Reload before saving again.');
+    const existingPublication = publishedDocument ? { ...publishedDocument, username: clean.username } : null;
+    const published = publish ? serialized : existingPublication ? JSON.stringify(existingPublication) : null;
+    db.prepare(`INSERT INTO profiles (username, owner, draft, published, revision, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(username) DO UPDATE SET
+      draft = excluded.draft, published = excluded.published, revision = excluded.revision, updated_at = excluded.updated_at`)
+      .run(clean.username, owner, serialized, published, nextRevision, new Date().toISOString());
+    if (previous && previous.username !== clean.username) {
+      db.prepare('UPDATE leads SET username = ? WHERE username = ?').run(clean.username, String(previous.username));
+      db.prepare('DELETE FROM profiles WHERE username = ? AND owner = ?').run(String(previous.username), owner);
+    }
+    db.exec('COMMIT');
+    return { profile: presentPlan(clean), revision: nextRevision, published: Boolean(published),
+      isPublishedVersion: serialized === published, canEdit: true };
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+export const sqliteProfiles: ProfileRepository = { getPublishedProfile, getEditorProfile, saveEditorProfile };

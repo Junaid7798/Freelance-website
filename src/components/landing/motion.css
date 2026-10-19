@@ -1,0 +1,15 @@
+@keyframes collect-profile{from{transform:translateY(calc(var(--poster-offset) + 38px)) rotate(calc(var(--poster-rotation) * 1.6))}to{transform:translateY(0) rotate(0)}}
+@keyframes arrange-settings{from{transform:translate(-30px,20px) rotate(-12deg)}to{transform:translate(0,0) rotate(-3deg)}}
+@keyframes arrange-profile{from{transform:translate(20px,48px) rotate(10deg)}to{transform:translate(0,-15px) rotate(0)}}
+@keyframes arrange-address{from{transform:translate(-25px,38px) rotate(-6deg);opacity:.35}to{transform:translate(0,-8px) rotate(0);opacity:1}}
+@media(min-width:1024px) and (prefers-reduced-motion:no-preference){
+  @supports(animation-timeline:view()){
+    .hero-collection{view-timeline-name:--collection;view-timeline-axis:block}
+    .hero-poster{animation:collect-profile linear both;animation-timeline:--collection;animation-range:entry 15% contain 65%}
+    .publishing-story{view-timeline-name:--publishing;view-timeline-axis:block}
+    .publish-settings{animation:arrange-settings linear both;animation-timeline:--publishing;animation-range:entry 10% contain 60%}
+    .publish-profile{animation:arrange-profile linear both;animation-timeline:--publishing;animation-range:entry 10% contain 60%}
+    .publish-address{animation:arrange-address linear both;animation-timeline:--publishing;animation-range:entry 30% contain 75%}
+  }
+}
+@media(prefers-reduced-motion:reduce){.landing-page *{scroll-behavior:auto!important}.landing-button:hover{transform:none}}

@@ -1,0 +1,49 @@
+'use client';
+
+import type { CreatorProfile } from './types';
+import { isRecord } from './handles';
+import { validateProfile } from './validation/profile';
+import { parseRecoveryScope, type RecoveryScope } from './browserRecoveryScope';
+
+export interface EditorProfileResult {
+  profile: CreatorProfile | null;
+  revision: number;
+  published: boolean;
+  isPublishedVersion: boolean;
+  canEdit: boolean;
+  recoveryScope?: RecoveryScope;
+}
+
+export class ProfileApiError extends Error {
+  constructor(message: string, public readonly status: number) { super(message); }
+}
+
+async function result(response: Response): Promise<EditorProfileResult> {
+  const data: unknown = await response.json();
+  if (!isRecord(data)) throw new Error('The server returned an invalid response.');
+  if (!response.ok) throw new ProfileApiError(typeof data.error === 'string' ? data.error : 'Could not save your profile.', response.status);
+  const recoveryScope = parseRecoveryScope(data.recoveryScope) ?? undefined;
+  if (data.recoveryScope !== undefined && !recoveryScope) throw new Error('The server returned an invalid recovery scope.');
+  return { profile: data.profile ? validateProfile(data.profile) : null, revision: Number(data.revision) || 0,
+    published: data.published === true, isPublishedVersion: data.isPublishedVersion === true, canEdit: data.canEdit === true, recoveryScope };
+}
+
+export async function loadEditorProfile(username?: string): Promise<EditorProfileResult> {
+  const query = username ? `?handle=${encodeURIComponent(username)}` : '';
+  return result(await fetch(`/api/profiles${query}`, { cache: 'no-store' }));
+}
+
+export async function saveRemoteProfile(profile: CreatorProfile, options: { publish: boolean; revision: number; expectedRecoveryScope?: RecoveryScope }): Promise<EditorProfileResult & { profile: CreatorProfile }> {
+  const saved = await result(await fetch('/api/profiles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ profile, ...options }) }));
+  if (!saved.profile) throw new Error('The server did not return your saved profile.');
+  return { ...saved, profile: saved.profile };
+}
+
+export async function uploadImage(file: File): Promise<string> {
+  const form = new FormData();
+  form.set('image', file);
+  const response = await fetch('/api/assets', { method: 'POST', body: form });
+  const data: unknown = await response.json();
+  if (!isRecord(data) || !response.ok || typeof data.url !== 'string') throw new Error(isRecord(data) && typeof data.error === 'string' ? data.error : 'Could not upload your image.');
+  return data.url;
+}

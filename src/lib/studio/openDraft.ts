@@ -1,0 +1,52 @@
+import type { ArchetypeId, CreatorProfile } from '../types';
+import type { RecoveryScope } from '../browserRecoveryScope';
+import { getActiveUsername } from '../profileDraftStorage';
+import { getLocalProfile } from '../localProfile';
+import { normalizeHandle } from '../handles';
+import { loadEditorProfile, ProfileApiError } from '../profileApi';
+import { FLAGSHIP_PROFILES } from '../mockData';
+import { createBlankProfile } from './model';
+import { readRecovery } from './recovery';
+import { takeStarterDraft } from './starterHandoff';
+import { assertRecoveryScope, RecoveryIdentityError } from './accountScope';
+import { errorText, INITIAL_EDITOR, type EditorState } from './editorState';
+
+interface OpenDraftOptions {
+  requestedHandle: string | null;
+  layout?: ArchetypeId;
+  fresh: boolean;
+  scope: RecoveryScope;
+  retained?: EditorState;
+}
+
+export async function openStudioDraft({ requestedHandle, layout, fresh, scope, retained }: OpenDraftOptions): Promise<{ state: EditorState; key: string }> {
+  const handle = fresh ? '' : normalizeHandle(requestedHandle || getActiveUsername(scope)) || '';
+  const key = handle || 'new';
+  let remote;
+  try {
+    const loaded = await loadEditorProfile(handle || undefined);
+    assertRecoveryScope(scope, loaded.recoveryScope);
+    remote = fresh ? { profile: null, revision: 0, published: false, isPublishedVersion: false, canEdit: true } : loaded;
+  } catch (error) {
+    if (error instanceof RecoveryIdentityError) throw error;
+    if (error instanceof ProfileApiError && [401, 403].includes(error.status)) throw error;
+    if (scope !== 'legacy') throw error;
+    const recovery = readRecovery(key, scope);
+    const profile = structuredClone(retained?.profile || recovery?.profile || getLocalProfile(handle, scope) || createBlankProfile(handle));
+    return { key, state: { ...INITIAL_EDITOR, profile, revision: retained?.revision ?? recovery?.revision ?? 0, recoveryScope: scope,
+      error: `Could not load your saved profile. ${errorText(error)}`, notice: 'Showing your browser draft. Save when the connection returns.' } };
+  }
+  const recovery = readRecovery(key, scope);
+  const memory = retained?.recoveryScope === scope && ['Unsaved changes', 'Could not save'].includes(retained.status) ? retained : undefined;
+  const shouldRecover = recovery?.revision === remote.revision && remote.canEdit;
+  const starter = handle && !remote.profile ? takeStarterDraft(handle) : null;
+  const demo = requestedHandle ? Object.values(FLAGSHIP_PROFILES).find(item => item.username === handle) : null;
+  const local = handle ? getLocalProfile(handle, scope) : null;
+  const base: CreatorProfile = memory?.profile || (shouldRecover ? recovery.profile : null) || remote.profile || starter || local || demo || createBlankProfile(handle);
+  const profile = structuredClone(layout ? { ...base, archetypeId: layout } : base);
+  return { key, state: { ...INITIAL_EDITOR, profile, revision: remote.revision, published: remote.published, recoveryScope: scope,
+    liveHandle: remote.published ? remote.profile?.username || '' : '', canEdit: remote.canEdit,
+    status: memory || shouldRecover || !remote.profile || layout && layout !== base.archetypeId ? 'Unsaved changes' : remote.isPublishedVersion ? 'Published' : 'Draft saved',
+    notice: memory ? 'Your unsaved changes are still here.' : shouldRecover ? 'Recovered your unsaved draft from this browser.' : starter ? 'Your selected starter is ready. Save it to add it to your account.' : '',
+    recovery: recovery && !shouldRecover ? recovery.profile : null } };
+}

@@ -1,0 +1,118 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { loadTs } = require('./helpers.cjs');
+const { asFreeProfile } = require('./freeProfile.cjs');
+
+function isolated(prefix) {
+  const previous = process.env.FLOUGHT_DATA_DIR;
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  process.env.FLOUGHT_DATA_DIR = directory;
+  const cache = new Map();
+  return {
+    cache,
+    restore() {
+      if (previous == null) delete process.env.FLOUGHT_DATA_DIR;
+      else process.env.FLOUGHT_DATA_DIR = previous;
+    },
+  };
+}
+
+test('the editor cookie is secure only on HTTPS, including Cloudflare', () => {
+  const previous = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
+  const { privateJson } = loadTs('src/lib/server/http.ts');
+  const token = 'a'.repeat(64);
+  const local = privateJson({ ok: true }, new Request('http://192.168.1.4/api/profiles'), token);
+  assert.doesNotMatch(local.headers.get('set-cookie'), /Secure/);
+  const https = privateJson({ ok: true }, new Request('https://flought.com/api/profiles'), token);
+  assert.match(https.headers.get('set-cookie'), /Secure/);
+  const forwarded = privateJson({ ok: true }, new Request('http://origin.internal/api/profiles', { headers: { 'x-forwarded-proto': 'https' } }), token);
+  assert.match(forwarded.headers.get('set-cookie'), /Secure/);
+  if (previous == null) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = previous;
+});
+
+test('a stored row owns the handle, and corrupt JSON is not found', async () => {
+  const { cache, restore } = isolated('flought-published-');
+  try {
+    const profiles = loadTs('src/lib/server/profiles.ts', {}, cache);
+    const database = loadTs('src/lib/server/database.ts', {}, cache);
+    const fixture = loadTs('src/lib/mockData.ts', {}, cache).FLAGSHIP_PROFILES.alex;
+    assert.equal((await profiles.getPublishedProfile('alexrivera')).id, fixture.id);
+    const draft = asFreeProfile({ ...fixture, displayName: 'Draft only' });
+    await profiles.saveEditorProfile(draft, 'owner-a', false, 0);
+    assert.equal(await profiles.getPublishedProfile('alexrivera'), null);
+    database.getDatabase().prepare('UPDATE profiles SET published = ? WHERE username = ?').run('{', 'alexrivera');
+    assert.equal(await profiles.getPublishedProfile('alexrivera'), null);
+  } finally { restore(); }
+});
+
+test('free limits keep existing pages and stop new additions', async () => {
+  const { cache, restore } = isolated('flought-free-');
+  try {
+    const profiles = loadTs('src/lib/server/profiles.ts', {}, cache);
+    const subscribers = loadTs('src/lib/server/subscribers.ts', {}, cache);
+    const entitlements = loadTs('src/lib/server/entitlements.ts', {}, cache);
+    const fixture = asFreeProfile({ ...loadTs('src/lib/mockData.ts', {}, cache).FLAGSHIP_PROFILES.alex, username: 'free-creator' });
+    const saved = await profiles.saveEditorProfile(fixture, 'owner-a', true, 0);
+    const extraLinks = fixture.blocks.concat(Array.from({ length: 16 }, (_, index) => ({
+      id: 'extra-' + index, type: 'link', title: 'Extra ' + index, destinationUrl: 'https://example.com/' + index, isActive: true, sortOrder: 20 + index,
+    })));
+    await assert.rejects(profiles.saveEditorProfile({ ...saved.profile, blocks: extraLinks }, 'owner-a', true, saved.revision), /15 destination links/);
+    await assert.rejects(profiles.saveEditorProfile({ ...saved.profile, importedFrom: 'https://linktr.ee/free-creator' }, 'owner-a', false, saved.revision), /import/i);
+    const second = asFreeProfile({ ...fixture, id: 'second-page', username: 'second-page' });
+    await assert.rejects(profiles.saveEditorProfile(second, 'owner-a', true, 0), /already has a published/);
+    for (let index = 0; index < 25; index += 1) await subscribers.captureSubscriber('free-creator', 'person' + index + '@example.com');
+    await assert.rejects(subscribers.captureSubscriber('free-creator', 'overflow@example.com'), /subscriber limit/);
+    assert.equal((await subscribers.readSubscribers('free-creator', 'owner-a')).length, 25);
+    await subscribers.captureSubscriber('free-creator', 'person0@example.com');
+    entitlements.grantProfilePro('free-creator', 'owner@example.com');
+    const mailed = await subscribers.captureSubscriber('free-creator', 'paid@example.com');
+    assert.equal(mailed, undefined);
+    const again = await subscribers.captureSubscriber('free-creator', 'paid@example.com');
+    assert.equal(again, undefined);
+    const rows = loadTs('src/lib/server/database.ts', {}, cache).getDatabase().prepare('SELECT COUNT(*) AS total FROM mail_outbox WHERE username = ?').get('free-creator');
+    assert.equal(Number(rows.total), 1);
+    const mail = loadTs('src/lib/server/mail/outbox.ts', {}, cache);
+    let sends = 0;
+    const first = await mail.deliverPendingMail(async () => { sends += 1; return 'provider-1'; });
+    const secondSend = await mail.deliverPendingMail(async () => { sends += 1; return 'provider-2'; });
+    assert.equal(first.sent, 1);
+    assert.equal(secondSend.sent, 0);
+    assert.equal(sends, 1);
+  } finally { restore(); }
+});
+
+test('a custom hostname routes only after it is active for that page', async () => {
+  const { cache, restore } = isolated('flought-host-');
+  try {
+    const profiles = loadTs('src/lib/server/profiles.ts', {}, cache);
+    const entitlements = loadTs('src/lib/server/entitlements.ts', {}, cache);
+    const domains = loadTs('src/lib/server/domains.ts', {}, cache);
+    const fixture = asFreeProfile({ ...loadTs('src/lib/mockData.ts', {}, cache).FLAGSHIP_PROFILES.alex, username: 'hosted-creator' });
+    await profiles.saveEditorProfile(fixture, 'owner-a', true, 0);
+    entitlements.grantProfilePro('hosted-creator');
+    const pending = domains.rememberHostname('hosted-creator', 'links.example.com', 'owner-a');
+    assert.equal(pending.status, 'pending');
+    assert.equal(domains.resolveActiveHostname('links.example.com'), null);
+    assert.equal(domains.resolveActiveHostname('other.example.com'), null);
+    domains.applyHostnameStatus('links.example.com', 'active', 'active');
+    assert.equal(domains.resolveActiveHostname('links.example.com'), 'hosted-creator');
+    entitlements.grantProfilePro('hosted-creator');
+    loadTs('src/lib/server/database.ts', {}, cache).getDatabase().prepare(`UPDATE entitlements SET status = 'inactive' WHERE username = ?`).run('hosted-creator');
+    assert.equal(domains.resolveActiveHostname('links.example.com'), null);
+    assert.equal(domains.normalizeHostname('example.com'), null);
+  } finally { restore(); }
+});
+
+test('checkout stays unavailable until Pro is ready and the founder cap is 100', () => {
+  const { checkoutConfig } = loadTs('src/lib/server/billing/catalog.ts');
+  const { FOUNDER_CAP, PRICE_CENTS } = loadTs('src/lib/pricing/catalog.ts');
+  assert.equal(FOUNDER_CAP, 100);
+  assert.equal(PRICE_CENTS.founderLifetime, 9900);
+  assert.equal(PRICE_CENTS.lifetime, 19900);
+  assert.throws(() => checkoutConfig({ DODO_ENVIRONMENT: 'test_mode', DODO_API_KEY: 'test', DODO_WEBHOOK_SECRET: 'secret', DODO_CHECKOUT_ENABLED: 'true', BILLING_RECONCILE_SECRET: 'a'.repeat(40) }), /unavailable/i);
+});

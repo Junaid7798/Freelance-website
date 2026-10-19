@@ -1,0 +1,39 @@
+'use client';
+
+import { useEffect, useState, type ReactElement } from 'react';
+import { Clock } from '@phosphor-icons/react';
+import { businessTime, isOpenDuring, validTimeZone } from '@/lib/hours';
+import { getButtonInlineStyle } from '@/lib/themePresets';
+import { ProfileBlock } from '@/lib/types';
+import { ProfileProps } from './types';
+
+const MINUTE_MS = 60_000;
+
+export function BusinessHours({ profile, block }: ProfileProps & { block: ProfileBlock }): ReactElement {
+  const [now, setNow] = useState<Date>();
+  const zone = validTimeZone(profile.timezone);
+  const rows = block.metadata?.operatingHours;
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const update = (): void => {
+      const instant = Date.now();
+      setNow(new Date(instant));
+      timer = setTimeout(update, MINUTE_MS - instant % MINUTE_MS);
+    };
+    timer = setTimeout(update, 0);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <section className="profile-card" style={getButtonInlineStyle(profile.themeConfig)}>
+      <h2 className="profile-card-title"><Clock size={20} /> {block.title}</h2>
+      {block.subtitle && <p className="profile-card-subtitle">{block.subtitle}</p>}
+      {rows?.length ? <>
+        <p className="profile-business-status" aria-live="polite">{now ? (isOpenDuring(rows, now, zone) ? 'Open now' : 'Closed now') : 'Business hours'}
+          {' · '}{now ? businessTime(now, zone).label : '--:--'} {zone}</p>
+        <dl className="profile-hours">{rows.map((row, index) => <div key={`${row.days}-${index}`}>
+          <dt>{row.days}</dt><dd>{row.open}–{row.close}</dd>
+        </div>)}</dl>
+      </> : <p className="profile-form-note">Hours have not been provided.</p>}
+    </section>
+  );
+}

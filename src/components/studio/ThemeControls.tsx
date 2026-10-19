@@ -1,0 +1,68 @@
+import { ReactElement } from 'react';
+import { ThemeConfig } from '@/lib/types';
+import { BUTTON_SHAPES, BUTTON_STYLES, FONT_OPTIONS } from '@/lib/themePresets';
+import { Select, Toggle } from './Fields';
+import { ImageUpload } from './ImageUpload';
+
+interface Props { theme: ThemeConfig; onChange: (patch: Partial<ThemeConfig>) => void; }
+
+export function ColorField({ label, value, fallback, onChange }: { label: string; value?: string; fallback: string; onChange: (color: string) => void }): ReactElement {
+  const color = value || fallback;
+  return <label className="studio-field"><span>{label}</span><span className="studio-color-field"><input aria-label={`${label} color picker`} type="color" value={/^#[a-f\d]{6}$/i.test(color) ? color : fallback} onChange={event => onChange(event.target.value)} /><input aria-label={`${label} CSS color`} value={color} onChange={event => onChange(event.target.value)} placeholder="#ffffff" /></span></label>;
+}
+
+export function HeaderControls({ theme, onChange }: Props): ReactElement {
+  return <>
+    <Select label="Header composition" value={theme.headerLayout || 'classic'} options={[{ value: 'classic', label: 'Classic avatar' }, { value: 'hero', label: 'Cover / hero' }, { value: 'banner', label: 'Banner' }]} onChange={headerLayout => onChange({ headerLayout })} />
+    <Select label="Alignment" value={theme.profileLayout || 'centered'} options={[{ value: 'centered', label: 'Centered' }, { value: 'left-aligned', label: 'Left aligned' }, { value: 'card', label: 'Profile card' }]} onChange={profileLayout => onChange({ profileLayout })} />
+    <div className="studio-field-grid"><Select label="Avatar shape" value={theme.avatarShape || 'circle'} options={[{ value: 'circle', label: 'Circle' }, { value: 'rounded', label: 'Rounded' }, { value: 'square', label: 'Square' }]} onChange={avatarShape => onChange({ avatarShape })} />
+      <Select label="Avatar size" value={theme.avatarSize || 'medium'} options={[{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }]} onChange={avatarSize => onChange({ avatarSize })} /></div>
+    <ColorField label="Avatar border" value={theme.avatarBorderColor} fallback="#41454e" onChange={avatarBorderColor => onChange({ avatarBorderColor })} />
+    <ImageUpload label="Logo" value={theme.logoUrl || ''} onChange={logoUrl => onChange({ logoUrl })} />
+    <Toggle label="Show display name" checked={theme.showTitle !== false} onChange={showTitle => onChange({ showTitle })} />
+    <Toggle label="Show bio" checked={theme.showBio !== false} onChange={showBio => onChange({ showBio })} />
+    <Toggle label="Show verified badge when eligible" checked={theme.showVerifiedBadge !== false} onChange={showVerifiedBadge => onChange({ showVerifiedBadge })} />
+  </>;
+}
+
+export function TypographyControls({ theme, onChange }: Props): ReactElement {
+  const options = FONT_OPTIONS.map(font => ({ value: font.id, label: `${font.name} · ${font.category}` }));
+  return <>
+    <Select label="Heading font" value={theme.titleFontFamily || theme.fontFamily || 'geist'} options={options} onChange={titleFontFamily => onChange({ titleFontFamily })} />
+    <p className="studio-font-preview" style={{ fontFamily: FONT_OPTIONS.find(item => item.id === (theme.titleFontFamily || theme.fontFamily || 'geist'))?.cssFamily }}>Your name, your way.</p>
+    <Select label="Body font" value={theme.fontFamily || 'geist'} options={options} onChange={fontFamily => onChange({ fontFamily })} />
+    <p style={{ fontFamily: FONT_OPTIONS.find(item => item.id === (theme.fontFamily || 'geist'))?.cssFamily }}>A little about you. A place for everything you make.</p>
+    <Select label="Text size" value={theme.textSize || 'medium'} options={[{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }]} onChange={textSize => onChange({ textSize })} />
+    <div className="studio-field-grid"><ColorField label="Title color" value={theme.titleColor} fallback="#f7f5f0" onChange={titleColor => onChange({ titleColor })} />
+      <ColorField label="Bio color" value={theme.bioColor} fallback="#bdc0c7" onChange={bioColor => onChange({ bioColor })} /></div>
+  </>;
+}
+
+export function LinkControls({ theme, onChange }: Props): ReactElement {
+  return <>
+    <Select label="Link style" value={theme.buttonStyle || 'fill'} options={BUTTON_STYLES.map(item => ({ value: item.id, label: item.name }))} onChange={buttonStyle => onChange({ buttonStyle })} />
+    <Select label="Corners" value={theme.buttonShape || 'rounded'} options={BUTTON_SHAPES.map(item => ({ value: item.id, label: item.name }))} onChange={buttonShape => onChange({ buttonShape })} />
+    <div className="studio-field-grid"><ColorField label="Link background" value={theme.buttonColor} fallback="#22252b" onChange={buttonColor => onChange({ buttonColor })} />
+      <ColorField label="Link text" value={theme.buttonTextColor} fallback="#f7f5f0" onChange={buttonTextColor => onChange({ buttonTextColor })} />
+      <ColorField label="Link border" value={theme.buttonBorderColor} fallback="#41454e" onChange={buttonBorderColor => onChange({ buttonBorderColor })} />
+      <ColorField label="Accent" value={theme.accentColor} fallback="#e9b86b" onChange={accentColor => onChange({ accentColor })} /></div>
+  </>;
+}
+
+export function SocialControls({ theme, onChange }: Props): ReactElement {
+  return <>
+    <Select label="Icon style" value={theme.socialIconStyle || 'minimal'} options={[{ value: 'minimal', label: 'Minimal' }, { value: 'circle', label: 'Circle' }, { value: 'pill', label: 'Pill' }, { value: 'colored', label: 'Platform colors' }]} onChange={socialIconStyle => onChange({ socialIconStyle })} />
+    <ColorField label="Icon color" value={theme.socialIconColor} fallback="#f7f5f0" onChange={socialIconColor => onChange({ socialIconColor })} />
+    <Select label="Icon placement" value={theme.socialPosition || 'above'} options={[{ value: 'above', label: 'Above content' }, { value: 'below', label: 'Below content' }]} onChange={socialPosition => onChange({ socialPosition })} />
+  </>;
+}
+
+export function SpacingControls({ theme, onChange }: Props): ReactElement {
+  return <>
+    <Select label="Content spacing" value={theme.density || 'comfortable'} options={[{ value: 'compact', label: 'Compact' }, { value: 'comfortable', label: 'Comfortable' }]} onChange={density => onChange({ density })} />
+    <Select label="Content width" value={theme.contentWidth || 'comfortable'} options={[{ value: 'compact', label: 'Narrow' }, { value: 'comfortable', label: 'Comfortable' }, { value: 'wide', label: 'Wide' }]} onChange={contentWidth => onChange({ contentWidth })} />
+    <Select label="Visual effect" value={theme.visualEffect || 'none'} options={[{ value: 'none', label: 'None' }, { value: 'sparkle', label: 'Sparkle' }, { value: 'gradient-shift', label: 'Gradient shift' }, { value: 'glow', label: 'Glow' }]} onChange={visualEffect => onChange({ visualEffect })} />
+    <Toggle label="Animate page entrance" checked={theme.animateEntrance !== false} onChange={animateEntrance => onChange({ animateEntrance })} />
+    <Toggle label="Show Flought badge" checked={theme.badgeEnabled !== false} onChange={badgeEnabled => onChange({ badgeEnabled })} />
+  </>;
+}

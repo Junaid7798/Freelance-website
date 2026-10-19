@@ -1,0 +1,45 @@
+export type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined };
+type Rpc<Args> = { Args: Args; Returns: Json };
+type SaveArgs = { p_profile: Json; p_publish: boolean; p_revision: number };
+type AssetArgs = { p_id: string; p_mime: string; p_byte_size: number };
+
+export interface Database {
+  public: {
+    Tables: Record<never, never>;
+    Views: Record<never, never>;
+    Functions: {
+      get_published_profile: Rpc<{ p_handle: string }>;
+      account_get_editor_profile: Rpc<{ p_handle?: string }>;
+      legacy_get_editor_profile: Rpc<{ p_owner_hash: string; p_handle?: string }>;
+      account_save_editor_profile: Rpc<SaveArgs & { p_user_id: string }>;
+      legacy_save_editor_profile: Rpc<SaveArgs & { p_owner_hash: string }>;
+      capture_profile_lead: Rpc<{ p_handle: string; p_email: string }>;
+      account_read_subscribers: Rpc<{ p_handle: string }>;
+      legacy_read_subscribers: Rpc<{ p_owner_hash: string; p_handle: string }>;
+      account_register_asset: Rpc<AssetArgs & { p_user_id: string }>;
+      legacy_register_asset: Rpc<AssetArgs & { p_owner_hash: string }>;
+      account_get_asset: Rpc<{ p_id: string }>;
+      legacy_get_asset: Rpc<{ p_owner_hash: string; p_id: string }>;
+      get_public_asset: Rpc<{ p_id: string }>;
+      claim_legacy_profiles: Rpc<{ p_user_id: string; p_legacy_hash: string }>;
+      preview_legacy_claim: Rpc<{ p_user_id: string; p_legacy_hash: string }>;
+      discard_failed_asset: Rpc<{ p_id: string; p_object_path: string }>;
+      resolve_public_hostname: Rpc<{ p_host: string }>;
+      account_connect_hostname: Rpc<{ p_handle: string; p_host: string }>;
+      claim_mail_notices: Rpc<Record<string, never>>;
+      complete_mail_notice: Rpc<{ p_id: string; p_provider_id: string | null; p_error: string | null }>;
+    };
+    Enums: Record<never, never>;
+    CompositeTypes: Record<never, never>;
+  };
+}
+
+export function toJson(value: unknown): Json {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (Array.isArray(value)) return value.map(toJson);
+  if (typeof value !== 'object' || value === null) throw new Error('This value cannot be stored as JSON.');
+  const result: { [key: string]: Json } = {};
+  for (const [key, item] of Object.entries(value)) if (item !== undefined) result[key] = toJson(item);
+  return result;
+}

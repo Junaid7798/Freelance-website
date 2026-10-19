@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fafaf6;
+  --foreground: #20251f;
+  
+  --surface-raised: #ffffff;
+  --surface-overlay: #f0f0e9;
+  --surface-border: #dcddd5;
+  --surface-border-strong: #a5aa9f;
+  
+  --accent-amber: #e6b64a;
+  --accent-amber-hover: #dba932;
+  --accent-amber-subtle: #f8edd0;
+  
+  --text-primary: #20251f;
+  --text-secondary: #62665e;
+  --text-tertiary: #6b7066;
+  --brand-ink: #20251f;
+  --brand-gold: #e6b64a;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  letter-spacing: -0.01em;
+}
+
+:where(#examples, #how-it-works, #import) { scroll-margin-top: 6rem; }
+
+/* Hide scrollbar for clean embedded canvases */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Precision Atelier Surface Utilities */
+.atelier-surface {
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-border);
+}
+
+.atelier-surface-hover:hover {
+  background: var(--surface-overlay);
+  border-color: var(--surface-border-strong);
+}
+
+.atelier-border {
+  border-color: var(--surface-border);
+}
+
+.atelier-border-strong {
+  border-color: var(--surface-border-strong);
+}
+
+.atelier-tag {
+  background: var(--surface-overlay);
+  border: 1px solid var(--surface-border);
+  color: var(--text-secondary);
+}
+
+/* Keyframe animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+:focus-visible { outline: 2px solid #71520b; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

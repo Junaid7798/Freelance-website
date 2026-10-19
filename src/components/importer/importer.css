@@ -1,0 +1,25 @@
+.linktree-importer{width:100%;max-width:38rem;margin-inline:auto;color:var(--foreground,#20251F);text-align:left}
+.importer-form-shell{padding:6px;border:1px solid var(--surface-border,#DCDDD5);border-radius:14px;background:var(--surface-raised,#FFFFFF);box-shadow:0 4px 16px #20251F06}
+.importer-form{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.importer-input{display:flex;align-items:center;gap:10px;min-width:0;padding-inline:12px;color:var(--text-secondary,#62665E)}
+.importer-input>svg{flex-shrink:0}
+.importer-url{width:100%;min-width:0;min-height:46px;border:0;border-radius:8px;background:transparent;color:var(--foreground,#20251F);font:inherit;font-size:14px}
+.importer-url::placeholder{color:var(--text-secondary,#62665E);opacity:1}
+.linktree-importer button{min-height:44px;font:inherit;cursor:pointer;transition:background .18s,border-color .18s}
+.linktree-importer button:disabled{opacity:.5;cursor:not-allowed}
+.linktree-importer .importer-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border:1px solid var(--accent-amber,#E6B64A);border-radius:9px;background:var(--accent-amber,#E6B64A);color:#20251F;font-size:13px;font-weight:650;white-space:nowrap}
+.importer-primary:hover{background:#D7A83C;border-color:#D7A83C}
+.importer-status,.importer-error{margin:12px 0;font-size:13px;line-height:1.6}
+.importer-status{color:var(--text-secondary,#62665E)}
+.importer-error{color:#A13228}
+.importer-samples{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;color:var(--text-secondary,#62665E);font-size:12px}
+.linktree-importer .importer-sample{padding:7px 12px;border:1px solid var(--surface-border,#DCDDD5);border-radius:8px;background:transparent;color:var(--foreground,#20251F);font-size:12px}
+.importer-sample:hover{background:var(--surface-overlay,#F0F0E9)}
+.importer-success{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:18px;border:1px solid #CCD9CC;border-radius:12px;background:#EDF4EB}
+.importer-success-copy{display:flex;align-items:center;gap:10px;min-width:0}
+.importer-success-copy>svg{flex-shrink:0;color:#35523A}
+.importer-success h4{margin:0 0 3px;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.importer-success p{margin:0;font-size:12px;color:var(--text-secondary,#62665E)}
+.linktree-importer :is(button,input):focus-visible{outline:3px solid var(--foreground,#20251F);outline-offset:3px}
+@media(min-width:640px){.importer-form{flex-direction:row;align-items:center}.importer-input{flex:1}}
+@media(prefers-reduced-motion:reduce){.linktree-importer button{transition:none}.linktree-importer .animate-spin{animation:none}}

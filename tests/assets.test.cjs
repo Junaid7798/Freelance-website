@@ -1,0 +1,31 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { loadTs } = require('./helpers.cjs');
+
+test('image uploads validate formats and serve immutable raster data', async () => {
+  const previous = process.env.FLOUGHT_DATA_DIR;
+  process.env.FLOUGHT_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'flought-assets-'));
+  const cache = new Map();
+  const upload = loadTs('src/app/api/assets/route.ts', {}, cache);
+  const download = loadTs('src/app/api/assets/[id]/route.ts', {}, cache);
+  const asset = loadTs('src/lib/server/assets.ts', {}, cache);
+  const bytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1cAAAAASUVORK5CYII=', 'base64');
+  const form = new FormData();
+  form.set('image', new File([bytes], 'avatar.png', { type: 'image/png' }));
+  const response = await upload.POST(new Request('http://localhost/api/assets', { method: 'POST', body: form, headers: { Origin: 'http://localhost' } }));
+  assert.equal(response.status, 201);
+  const { url } = await response.json();
+  const image = await download.GET(new Request('http://localhost' + url), { params: Promise.resolve({ id: url.split('/').pop() }) });
+  assert.equal(image.status, 200);
+  assert.equal(image.headers.get('content-type'), 'image/png');
+  assert.equal(image.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(Buffer.from(await image.arrayBuffer()).equals(bytes), true);
+  assert.equal(asset.imageMime(Buffer.from('<svg><script/></svg>')), null);
+  await assert.rejects(() => asset.storeImage(new Uint8Array(asset.MAX_IMAGE_BYTES + 1), 'owner'), /smaller than/);
+  await assert.rejects(() => asset.readImage('../secret'), /not found/);
+  if (previous == null) delete process.env.FLOUGHT_DATA_DIR;
+  else process.env.FLOUGHT_DATA_DIR = previous;
+});

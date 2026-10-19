@@ -1,0 +1,59 @@
+import { ReactElement, useState } from 'react';
+import { DownloadSimple } from '@phosphor-icons/react';
+import { CreatorProfile, PixelConfig, SeoConfig } from '@/lib/types';
+import { exportLeadsToCsv } from '@/lib/leads';
+import { normalizeHandle } from '@/lib/handles';
+import { isTimezone } from '@/lib/studio/scheduling';
+import { Field, Section, TextArea, Toggle } from './Fields';
+import { ImageUpload } from './ImageUpload';
+import Link from 'next/link';
+
+export function SettingsPanel({ profile, onChange }: { profile: CreatorProfile; onChange: (profile: CreatorProfile) => void }): ReactElement {
+  const [exportState, setExportState] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const timezone = profile.timezone ?? 'UTC';
+  const handle = normalizeHandle(profile.username);
+  const seo = profile.seoConfig || {};
+  const pixels = profile.pixelConfig || {};
+  const updateSeo = (patch: Partial<SeoConfig>): void => onChange({ ...profile, seoConfig: { ...seo, ...patch } });
+  const updatePixels = (patch: Partial<PixelConfig>): void => onChange({ ...profile, pixelConfig: { ...pixels, ...patch } });
+  const exportLeads = async (): Promise<void> => {
+    setExporting(true); setExportState('');
+    try { const count = await exportLeadsToCsv(profile.username); setExportState(count ? `Downloaded ${count} subscriber${count === 1 ? '' : 's'}.` : 'No subscribers yet. Add a newsletter signup to your page.'); }
+    catch (error) { setExportState(error instanceof Error ? error.message : 'Could not export subscribers. Try again.'); }
+    finally { setExporting(false); }
+  };
+  return <>
+    <Section title="Your account" description="Keep your saved pages with you across devices.">
+      <Link href="/account">Manage your account ↗</Link>
+      <p className="studio-hint">Connect pages from this browser before switching devices. Unsaved changes remain in this browser until you save.</p>
+    </Section>
+    <Section title="Profile address" description="Choose the link you will share everywhere.">
+      <Field label="Handle" value={profile.username} autoComplete="username" maxLength={60} placeholder="yourname" onChange={username => onChange({ ...profile, username })} hint={handle ? `Your address: /${handle}` : 'Use letters, numbers, dots, underscores or hyphens. Reserved names are unavailable.'} />
+      <p className="studio-hint">Saving a handle change moves your live address and subscribers immediately. Other draft edits remain unpublished until you select Publish. Update any links to your old address.</p>
+      <Field label="Timezone" value={timezone} maxLength={80} list="studio-timezones" onChange={value => onChange({ ...profile, timezone: value })} hint="Used for opening hours and scheduled content." />
+      <datalist id="studio-timezones">{['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney'].map(value => <option key={value} value={value} />)}</datalist>
+      {!isTimezone(timezone) && <p className="studio-error" role="alert">Enter an IANA timezone such as Asia/Kolkata or Europe/London.</p>}
+    </Section>
+    <Section title="Search & sharing" description="Control how your page appears in search and messages.">
+      <Field label="Search title" value={seo.metaTitle || ''} maxLength={60} placeholder={`${profile.displayName || 'Your name'} — Flought`} onChange={metaTitle => updateSeo({ metaTitle })} />
+      <TextArea label="Search description" value={seo.metaDescription || ''} maxLength={155} onChange={metaDescription => updateSeo({ metaDescription })} />
+      <ImageUpload label="Share image" value={seo.ogImageUrl || ''} onChange={ogImageUrl => updateSeo({ ogImageUrl })} />
+      <div className="studio-share-preview"><strong>{seo.metaTitle || profile.displayName || 'Your page title'}</strong><p>{seo.metaDescription || profile.bio || 'Your description will appear here.'}</p><small>/{handle || 'yourname'}</small></div>
+      <Toggle label="Add campaign tags to outbound links" checked={seo.appendUtmParams !== false} onChange={appendUtmParams => updateSeo({ appendUtmParams })} />
+      <p className="studio-hint">Adds utm_source=flought, utm_medium=bio and your handle as the campaign.</p>
+    </Section>
+    <Section title="Audience" description="Subscribers collected through your newsletter blocks.">
+      <button type="button" disabled={exporting || !handle} onClick={() => void exportLeads()}><DownloadSimple size={17} />{exporting ? 'Exporting…' : 'Export subscribers as CSV'}</button>
+      {exportState && <p role="status" className="studio-hint">{exportState}</p>}
+    </Section>
+    <Section title="Analytics connections" description="Optional measurement on your public page.">
+      <details className="studio-disclosure"><summary>Manage tracking IDs</summary>
+        <Field label="Meta Pixel ID" value={pixels.metaPixelId || ''} placeholder="1234567890" onChange={metaPixelId => updatePixels({ metaPixelId })} />
+        <Field label="TikTok Pixel ID" value={pixels.tiktokPixelId || ''} onChange={tiktokPixelId => updatePixels({ tiktokPixelId })} />
+        <Field label="Google Analytics 4 measurement ID" value={pixels.ga4MeasurementId || ''} placeholder="G-XXXXXXXXXX" onChange={ga4MeasurementId => updatePixels({ ga4MeasurementId })} />
+        <p className="studio-hint">Configured trackers load on your public page. Preview visits do not send audience events.</p>
+      </details>
+    </Section>
+  </>;
+}

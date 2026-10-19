@@ -1,0 +1,40 @@
+.flought-nav { position: sticky; top: 0; z-index: 50; color: var(--text-primary); background: var(--background); border-bottom: 1px solid var(--surface-border); }
+.flought-nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 72px; max-width: 1440px; margin-inline: auto; padding-inline: 1rem; }
+.flought-wordmark { display: inline-flex; align-items: baseline; flex-shrink: 0; color: var(--brand-ink); font-size: 1.55rem; font-weight: 650; letter-spacing: -.035em; line-height: 1; }
+.flought-wordmark span { color: var(--brand-gold); }
+.flought-nav-desktop { display: none; align-items: center; gap: 2.25rem; font-size: .875rem; font-weight: 500; }
+.flought-nav-desktop a { color: var(--text-secondary); padding-block: .75rem; transition: color 180ms ease; }
+.flought-nav-desktop a:hover { color: var(--text-primary); }
+.flought-nav-actions { display: flex; align-items: center; gap: .5rem; }
+.flought-nav-cta { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .65rem .9rem; border-radius: .5rem; color: var(--brand-ink); background: var(--brand-gold); font-size: .8rem; font-weight: 600; transition: background-color 180ms ease; }
+.flought-nav-cta:hover { background: var(--accent-amber-hover); }
+.flought-nav-toggle { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--text-primary); background: transparent; border-radius: .5rem; cursor: pointer; }
+.flought-nav-toggle:hover { background: var(--surface-overlay); }
+.flought-nav-mobile { max-height: calc(100svh - 72px); overflow-y: auto; padding: .5rem 1rem 1.25rem; border-top: 1px solid var(--surface-border); }
+.flought-nav-mobile > a { display: flex; align-items: center; min-height: 52px; padding: .5rem; font-size: 1.15rem; font-weight: 500; }
+.flought-nav-mobile a:hover { color: var(--text-secondary); }
+.flought-nav-tools { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: .75rem; padding: 1rem .5rem 0; border-top: 1px solid var(--surface-border); }
+.flought-nav-tools a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; color: var(--text-secondary); }
+.flought-footer { margin-top: auto; border-top: 1px solid var(--surface-border); background: var(--background); color: var(--text-secondary); }
+.flought-footer-inner { display: flex; flex-direction: column; align-items: flex-start; gap: 2rem; max-width: 1440px; margin-inline: auto; padding: 2.5rem 1.25rem; }
+.flought-footer-brand p { margin-top: .75rem; font-size: .875rem; }
+.flought-footer-links { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.flought-footer-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; transition: color 180ms ease; }
+.flought-footer-links a:hover { color: var(--text-primary); }
+.flought-footer-copyright { font-size: .75rem; }
+.flought-profile-back { position: fixed; top: .75rem; left: .75rem; z-index: 50; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--surface-border); background: var(--background); color: var(--brand-ink); }
+.flought-profile-missing { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; background: var(--background); color: var(--text-primary); text-align: center; }
+.flought-profile-missing h1 { font-size: clamp(1.5rem, 5vw, 2.5rem); font-weight: 600; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.flought-profile-missing p { color: var(--text-secondary); }
+.flought-profile-missing a { padding: .85rem 1.25rem; border-radius: .5rem; background: var(--brand-gold); color: var(--brand-ink); font-weight: 600; }
+@media (min-width: 600px) {
+  .flought-nav-bar { padding-inline: 2rem; }
+  .flought-nav-cta { padding-inline: 1.15rem; font-size: .875rem; }
+  .flought-footer-inner { padding: 3rem 2rem; }
+}
+@media (min-width: 900px) {
+  .flought-nav-desktop { display: flex; }
+  .flought-nav-toggle, .flought-nav-mobile { display: none; }
+  .flought-footer-inner { flex-direction: row; align-items: center; justify-content: space-between; }
+  .flought-footer-copyright { white-space: nowrap; }
+}

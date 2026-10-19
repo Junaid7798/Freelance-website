@@ -1,0 +1,21 @@
+.account-page { min-height: 100svh; background: var(--background); color: var(--foreground); }
+.account-main { max-width: 720px; margin: 0 auto; padding: 64px 24px 100px; }
+.account-main h1 { font-size: clamp(38px, 7vw, 64px); letter-spacing: -.04em; line-height: 1.04; font-weight: 550; max-width: 10ch; }
+.account-intro { margin: 24px 0 40px; max-width: 42ch; color: var(--text-secondary); line-height: 1.7; }
+.account-panel { background: var(--surface-raised); border: 1px solid var(--surface-border); border-radius: 12px; padding: 24px; margin-top: 20px; }
+.account-panel h2 { font-size: 24px; line-height: 1.25; letter-spacing: -.025em; margin-bottom: 16px; }
+.account-panel p { margin: 14px 0; line-height: 1.65; }
+.account-panel form { display: grid; gap: 12px; }
+.account-panel input { width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--surface-border); border-radius: 8px; background: var(--background); padding: 12px; }
+.account-panel button { min-height: 46px; border-radius: 8px; padding: 12px 16px; border: 1px solid var(--surface-border); text-align: left; font-weight: 550; }
+.account-panel .account-primary { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-ink); }
+.account-panel button:disabled { opacity: .65; cursor: wait; }
+.account-panel ul { display: grid; gap: 8px; padding: 0; list-style: none; }
+.account-panel li { overflow-wrap: anywhere; padding: 12px 0; border-bottom: 1px solid var(--surface-border); }
+.account-panel li span { display: block; color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+.account-hint { color: var(--text-secondary); font-size: 14px; }
+.account-error, .account-notice { padding: 16px; border-radius: 8px; margin-top: 20px; line-height: 1.6; }
+.account-error { background: #F9E9E5; color: #9B2F25; }
+.account-notice { background: #EAF2E8; color: #31543A; }
+.account-studio { display: inline-flex; padding: 16px 0; margin-top: 12px; font-weight: 550; }
+@media (max-width: 359px) { .account-main { padding-inline: 18px; } .account-panel { padding: 18px; } }

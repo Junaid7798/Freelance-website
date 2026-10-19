@@ -1,0 +1,17 @@
+const RESERVED = new Set([
+  'api', 'studio', 'analytics', 'audit', 'pricing', 'admin', 'auth', 'login',
+  'signup', 'settings', 'billing', 'help', 'terms', 'privacy', 'claim',
+  '__proto__', 'constructor', 'prototype', 'assets', 'favicon.ico',
+]);
+
+export function normalizeHandle(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const handle = value.trim().replace(/^@/, '').toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._-]{0,59}$/.test(handle)) return null;
+  if (RESERVED.has(handle) || handle.includes('..')) return null;
+  return handle;
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
