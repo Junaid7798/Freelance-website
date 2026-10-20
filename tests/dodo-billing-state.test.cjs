@@ -50,5 +50,6 @@ test('configured provider products must match advertised fixed USD pricing witho
   const item = { key: 'proMonthly', providerId: 'prod_month', amount: 599, recurring: true };
   const data = { product_id: 'prod_month', is_recurring: true, price: { type: 'recurring_price', price: 599, currency: 'USD', payment_frequency_count: 1, payment_frequency_interval: 'month' } };
   assert.doesNotThrow(() => verifyProduct(item, data));
+  assert.doesNotThrow(() => verifyProduct(item, { ...data, price: { ...data.price, payment_frequency_interval: 'Month', discount: 0, trial_period_days: 0 } }));
   for (const patch of [{ price: { ...data.price, price: 1 } }, { price: { ...data.price, trial_period_days: 7 } }, { price: { ...data.price, purchasing_power_parity: true } }, { pricing_mode: 'localized' }, { price: { ...data.price, payment_frequency_interval: 'year' } }]) assert.throws(() => verifyProduct(item, { ...data, ...patch }), /configuration/i);
 });
