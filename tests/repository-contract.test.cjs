@@ -91,7 +91,7 @@ test('async repository contract preserves SQLite profile, lead and image behavio
       await assert.rejects(subscribers.captureSubscriber('contract-renamed', 'bad email'), /valid email/);
       const bytes = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0]);
       const url = await assets.storeImage(bytes, 'owner-a');
-      const image = await assets.readImage(url.split('/').pop());
+      const image = await assets.readImage(url.split('/').pop(), 'owner-a');
       assert.equal(image.mime, 'image/png');
       assert.deepEqual(Buffer.from(image.bytes), Buffer.from(bytes));
       await assert.rejects(assets.storeImage(new Uint8Array(), 'owner-a'), /smaller than/);

@@ -1,5 +1,12 @@
 import type { Json } from '../supabase/databaseTypes';
 type Rpc<Args> = { Args: Args; Returns: Json };
+export type BillingQueueHealth = {
+  deadEvents: number;
+  overdueEvents: number;
+  uncertainCheckouts: number;
+  unresolvedEvents: number;
+  founderUnassigned: number;
+};
 export type BillingFunctions = {
   billing_prepare_checkout: Rpc<{ p_account_id: string; p_profile_id: string; p_product: string; p_request_key: string; p_provider_product: string; p_amount: number; p_environment: string }>;
   billing_attach_checkout: Rpc<{ p_id: string; p_session: string; p_url: string }>;
@@ -13,6 +20,8 @@ export type BillingFunctions = {
   billing_reconcile_candidates: Rpc<{ p_environment: string }>;
   billing_queue_health: Rpc<Record<string, never>>;
   billing_apply_snapshot: Rpc<{ p_id: string; p_token: string; p_snapshot: Json; p_event_id?: string }>;
+  billing_release_founder_reservations: Rpc<Record<string, never>>;
+  rate_limit_windows_cleanup: Rpc<Record<string, never>>;
 }
 export interface BillingDatabase { public: {
   Tables: Record<never, never>; Views: Record<never, never>; Functions: BillingFunctions;

@@ -108,6 +108,57 @@ test('a custom hostname routes only after it is active for that page', async () 
   } finally { restore(); }
 });
 
+test('sqlite public profiles strip free-tier pixels and custom SEO but keep schedules', async () => {
+  const { cache, restore } = isolated('flought-projection-');
+  try {
+    const profiles = loadTs('src/lib/server/profiles.ts', {}, cache);
+    const database = loadTs('src/lib/server/database.ts', {}, cache);
+    const fixture = asFreeProfile({ ...loadTs('src/lib/mockData.ts', {}, cache).FLAGSHIP_PROFILES.alex, username: 'public-strip' });
+    await profiles.saveEditorProfile(fixture, 'owner-a', true, 0);
+    const stored = {
+      ...fixture,
+      pixelConfig: { metaPixelId: '123456789012345' },
+      seoConfig: { metaTitle: 'Secret title', appendUtmParams: false },
+      blocks: fixture.blocks.map((block, index) => index === 0 ? { ...block, scheduleStart: '2099-01-01T00:00:00.000Z' } : block),
+    };
+    database.getDatabase().prepare('UPDATE profiles SET draft = ?, published = ? WHERE username = ?')
+      .run(JSON.stringify(stored), JSON.stringify(stored), 'public-strip');
+    const published = await profiles.getPublishedProfile('public-strip');
+    assert.equal(Object.keys(published.pixelConfig || {}).length, 0);
+    assert.equal(published.seoConfig.metaTitle, undefined);
+    assert.equal(published.seoConfig.appendUtmParams, false);
+    assert.equal(published.blocks[0].scheduleStart, '2099-01-01T00:00:00.000Z');
+    const editor = await profiles.getEditorProfile('public-strip', 'owner-a');
+    assert.equal(editor.profile.seoConfig.metaTitle, 'Secret title');
+    database.getDatabase().prepare(`INSERT INTO entitlements (username, tier, status, notify_email) VALUES (?, 'lifetime', 'active', null)`).run('public-strip');
+    const paid = await profiles.getPublishedProfile('public-strip');
+    assert.equal(paid.seoConfig.metaTitle, 'Secret title');
+  } finally { restore(); }
+});
+
+test('lifetime entitlements unlock subscriber export on sqlite', async () => {
+  const { cache, restore } = isolated('flought-lifetime-');
+  try {
+    const profiles = loadTs('src/app/api/profiles/route.ts', {}, cache);
+    const leads = loadTs('src/app/api/leads/route.ts', {}, cache);
+    const database = loadTs('src/lib/server/database.ts', {}, cache);
+    const fixture = asFreeProfile({ ...loadTs('src/lib/mockData.ts', {}, cache).FLAGSHIP_PROFILES.alex, username: 'lifetime-owner' });
+    const init = await profiles.GET(new Request('http://localhost/api/profiles'));
+    const cookie = init.headers.get('set-cookie').split(';')[0];
+    await profiles.POST(new Request('http://localhost/api/profiles', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://localhost', cookie },
+      body: JSON.stringify({ profile: fixture, publish: true, revision: 0 }),
+    }));
+    database.getDatabase().prepare(`INSERT INTO entitlements (username, tier, status, notify_email) VALUES (?, 'lifetime', 'active', null)`).run('lifetime-owner');
+    await leads.POST(new Request('http://localhost/api/leads', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' },
+      body: JSON.stringify({ username: 'lifetime-owner', email: 'fan@example.test' }),
+    }));
+    const exported = await leads.GET(new Request('http://localhost/api/leads?username=lifetime-owner&export=1', { headers: { cookie } }));
+    assert.equal(exported.status, 200);
+  } finally { restore(); }
+});
+
 test('checkout stays unavailable until Pro is ready and the founder cap is 100', () => {
   const { checkoutConfig } = loadTs('src/lib/server/billing/catalog.ts');
   const { FOUNDER_CAP, PRICE_CENTS } = loadTs('src/lib/pricing/catalog.ts');

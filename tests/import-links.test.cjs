@@ -5,7 +5,7 @@ const { loadTs } = require('./helpers.cjs');
 
 const next = { NextResponse: Response, NextRequest: Request };
 const jsonRequest = (url, body, headers = {}) => new Request(`https://flought.test${url}`, {
-  method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body),
+  method: 'POST', headers: { 'content-type': 'application/json', Origin: 'https://flought.test', ...headers }, body: JSON.stringify(body),
 });
 const profileHtml = (account, links) => `<script id="__NEXT_DATA__">${JSON.stringify({ props: { pageProps: { account, links } } })}</script>`;
 
@@ -162,7 +162,7 @@ test('sample telemetry uses inbound source, keeps page separate and logs no payl
   assert.equal(data.source, 'www.instagram.com');
   assert.equal(data.page, 'https://flought.test/alice');
   assert.equal(logs.length, 0);
-  const invalid = await POST(new Request('https://flought.test/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{' }));
+  const invalid = await POST(new Request('https://flought.test/api/track', { method: 'POST', headers: { 'content-type': 'application/json', Origin: 'https://flought.test' }, body: '{' }));
   assert.equal(invalid.status, 400);
 });
 
@@ -173,16 +173,64 @@ function hookRenderer(file, name, mocks = {}) {
   return () => { index = 0; return hook(); };
 }
 
+test('import saves drafts into the active recovery scope', async () => {
+  const profile = { ...loadTs('src/lib/mockData.ts').FLAGSHIP_PROFILES.alex, blocks: [] };
+  const ACCOUNT = 'account:33333333-3333-4333-8333-333333333333';
+  const scopes = [];
+  const render = hookRenderer('src/components/importer/useLinktreeImport.ts', 'useLinktreeImport', {
+    '@/lib/studio/accountScope': { resolveRecoveryScope: async () => ACCOUNT },
+    '@/lib/storage': { saveProfile: (draft, scope) => { scopes.push(scope); return { success: true }; } },
+    '@/lib/studio/starterHandoff': { markStarterDraft() {} },
+    __globals: { fetch: async () => Response.json({ success: true, profile }) },
+  });
+  await render().importProfile('alice');
+  assert.deepEqual(scopes, [ACCOUNT]);
+  assert.equal(render().claimedProfile?.username, profile.username);
+});
+
+test('import without an account keeps the legacy recovery scope', async () => {
+  const profile = { ...loadTs('src/lib/mockData.ts').FLAGSHIP_PROFILES.alex, blocks: [] };
+  const scopes = [];
+  const render = hookRenderer('src/components/importer/useLinktreeImport.ts', 'useLinktreeImport', {
+    '@/lib/studio/accountScope': { resolveRecoveryScope: async () => 'legacy' },
+    '@/lib/storage': { saveProfile: (draft, scope) => { scopes.push(scope); return { success: true }; } },
+    '@/lib/studio/starterHandoff': { markStarterDraft() {} },
+    __globals: { fetch: async () => Response.json({ success: true, profile }) },
+  });
+  await render().importProfile('alice');
+  assert.deepEqual(scopes, ['legacy']);
+});
+
 test('import storage failure stays retryable and never claims an imported profile', async () => {
   const profile = { ...loadTs('src/lib/mockData.ts').FLAGSHIP_PROFILES.alex, blocks: [] };
   const render = hookRenderer('src/components/importer/useLinktreeImport.ts', 'useLinktreeImport', {
+    '@/lib/studio/accountScope': { resolveRecoveryScope: async () => 'legacy' },
     '@/lib/storage': { saveProfile: () => ({ success: false, error: 'Draft storage is full.' }) },
+    '@/lib/studio/starterHandoff': { markStarterDraft() {} },
     __globals: { fetch: async () => Response.json({ success: true, profile }) },
   });
   await render().importProfile('alice');
   assert.equal(render().error, 'Draft storage is full.');
   assert.equal(render().claimedProfile, null);
   assert.equal(render().loading, false);
+});
+
+test('audit response parsing distinguishes sample scores from lab measurements', async () => {
+  const { parseAuditResponse } = loadTs('src/components/audit/auditResponse.ts');
+  const { POST } = loadTs('src/app/api/audit/route.ts', { 'next/server': next });
+  const samplePayload = await (await POST(jsonRequest('/api/audit', { url: 'linktr.ee/alice' }))).json();
+  const sample = parseAuditResponse(samplePayload);
+  assert.equal(sample?.sample, true);
+  assert.match(sample?.note || '', /Illustrative/i);
+  const lab = parseAuditResponse({ success: true, sample: false, note: 'PageSpeed lab measurement for mobile.', report: samplePayload.report });
+  assert.equal(lab?.sample, false);
+  assert.match(lab?.note || '', /PageSpeed lab/);
+  const React = require('react');
+  const { renderToStaticMarkup } = require('react-dom/server');
+  const { AuditResults } = loadTs('src/components/audit/AuditResults.tsx', { 'next/link': 'a', '@phosphor-icons/react/dist/csr/ArrowRight': { ArrowRight: () => null }, '@phosphor-icons/react/dist/csr/WarningCircle': { WarningCircle: () => null } });
+  assert.match(renderToStaticMarkup(React.createElement(AuditResults, { report: lab.report, sample: false, note: lab.note })), /Lab measurement from PageSpeed Insights/);
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(AuditResults, { report: sample.report, sample: true, note: sample.note })), /Lab measurement from PageSpeed Insights/);
+  assert.match(renderToStaticMarkup(React.createElement(AuditResults, { report: sample.report, sample: true, note: sample.note })), /Sample link breakdown/);
 });
 
 test('audit failure removes the previous report and shows the server error', async () => {

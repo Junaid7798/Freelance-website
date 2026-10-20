@@ -2,33 +2,50 @@
 
 import type { ReactElement } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, List, X } from '@phosphor-icons/react';
+import { usePathname } from 'next/navigation';
+import { ArrowUpRight } from '@phosphor-icons/react/dist/csr/ArrowUpRight';
+import { List } from '@phosphor-icons/react/dist/csr/List';
+import { X } from '@phosphor-icons/react/dist/csr/X';
+import { SkipToContentLink } from './navigation/SkipToContentLink';
 import { useMobileNavigation } from './navigation/useMobileNavigation';
+import { useNavSession } from './navigation/useNavSession';
 import './navigation/navigation.css';
 
 const primaryLinks = [
   { href: '/#examples', label: 'Examples' },
   { href: '/#how-it-works', label: 'How it works' },
   { href: '/#import', label: 'Import' },
+  { href: '/pricing', label: 'Plans', match: '/pricing' as const },
 ] as const;
 
 export function Navbar(): ReactElement {
+  const pathname = usePathname();
+  const signedIn = useNavSession();
   const { open, headerRef, menuRef, toggleRef, close, toggle } = useMobileNavigation();
+  const accountHref = '/account';
+  const accountLabel = signedIn ? 'Account' : 'Sign in';
 
   return (
-    <header className="flought-nav" ref={headerRef}>
-      <div className="flought-nav-bar">
-        <Link href="/" className="flought-wordmark" aria-label="Flought home" onClick={close}>
-          Flought<span aria-hidden="true">.</span>
-        </Link>
-        <nav className="flought-nav-desktop" aria-label="Main navigation">
-          {primaryLinks.map((link) => <Link href={link.href} key={link.href}>{link.label}</Link>)}
-        </nav>
-        <div className="flought-nav-actions">
-          <Link href="/account" className="flought-nav-signin" onClick={close}>Sign in</Link>
-          <Link href="/studio" className="flought-nav-cta" onClick={close}>
-            Open Studio<ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
+    <>
+      <SkipToContentLink />
+      <header className="flought-nav" ref={headerRef}>
+        <div className="flought-nav-bar">
+          <div className="flought-nav-bar-main" {...(open ? { inert: true } : {})}>
+            <Link href="/" className="flought-wordmark" aria-label="Flought home" onClick={close}>
+              Flought<span aria-hidden="true">.</span>
+            </Link>
+            <nav className="flought-nav-desktop" aria-label="Main navigation">
+              {primaryLinks.map((link) => (
+                <Link href={link.href} key={link.href} aria-current={'match' in link && pathname === link.match ? 'page' : undefined}>{link.label}</Link>
+              ))}
+            </nav>
+            <div className="flought-nav-actions">
+              <Link href={accountHref} className="flought-nav-signin" onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
+              <Link href="/studio" className="flought-nav-cta" onClick={close}>
+                Open Studio<ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
           <button
             ref={toggleRef}
             className="flought-nav-toggle"
@@ -41,22 +58,24 @@ export function Navbar(): ReactElement {
             {open ? <X size={22} aria-hidden="true" /> : <List size={22} aria-hidden="true" />}
           </button>
         </div>
-      </div>
-      <nav
-        id="flought-mobile-navigation"
-        className="flought-nav-mobile"
-        aria-label="Mobile navigation"
-        ref={menuRef}
-        hidden={!open}
-      >
-        <Link href="/account" onClick={close}>Sign in</Link>
-        {primaryLinks.map((link) => <Link href={link.href} key={link.href} onClick={close}>{link.label}</Link>)}
-        <div className="flought-nav-tools">
-          <Link href="/pricing" onClick={close}>Plans</Link>
-          <Link href="/audit" onClick={close}>Link audit</Link>
-          <Link href="/analytics" onClick={close}>Audience</Link>
-        </div>
-      </nav>
-    </header>
+        <nav
+          id="flought-mobile-navigation"
+          className="flought-nav-mobile"
+          aria-label="Mobile navigation"
+          ref={menuRef}
+          hidden={!open}
+        >
+          {primaryLinks.map((link) => (
+            <Link href={link.href} key={link.href} onClick={close} aria-current={'match' in link && pathname === link.match ? 'page' : undefined}>{link.label}</Link>
+          ))}
+          <Link href={accountHref} onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
+          <Link href="/studio" className="flought-nav-mobile-studio" onClick={close}>Open Studio</Link>
+          <div className="flought-nav-tools">
+            <Link href="/audit" onClick={close} aria-current={pathname === '/audit' ? 'page' : undefined}>Link audit</Link>
+            <Link href="/analytics" onClick={close} aria-current={pathname === '/analytics' ? 'page' : undefined}>Audience</Link>
+          </div>
+        </nav>
+      </header>
+    </>
   );
 }

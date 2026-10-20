@@ -14,7 +14,7 @@
 
 Saved 19 October 2026; **implementation authorized and Phase 0 started**. External-service decisions remain explicitly gated below. The earlier 30 findings and light-brand plan remain completed locally; do not repeat or replace them.
 
-The last recorded baseline is 67 passing tests, clean lint/typecheck/build and 15 generated static routes. Homepage declared JS is 197,233 locally computed gzip bytes and CSS is 13,795; no field Web Vitals have been measured. Retain `DESIGN.md` and existing creator themes.
+The last recorded baseline (20 October 2026, dev server stopped) is **308** passing tests, clean lint/typecheck/build. Homepage declared scripts: **12 files, 208,176 gzip bytes** (budget limit 209,647 = baseline 199,663 + 5%); styles **15,675 gzip**; fonts 0. Field Web Vitals POST to `/api/vitals` via `PerformanceObserver` in `src/components/metrics/fieldWebVitals.ts` (no `next/web-vitals` bundle). Retain `DESIGN.md` and existing creator themes.
 
 Only documentation changed while creating this plan. The user subsequently authorized implementation, approved both Supabase packages, chose Dodo Payments and accepted the proposed quota policy. No production deployment, DNS cutover, live payment or customer email send has been performed.
 
@@ -38,7 +38,7 @@ Work in small reviewed increments. Phase 0 can be implemented independently. Pha
 | --- | --- | --- |
 | Service stack | Follow `docs/PRICING.md`: Supabase + Cloudflare + Resend + one payment provider | Remote integration |
 | Application hosting | Keep Next.js on a Node 24 origin behind Cloudflare; confirm host, region and spend | Provisioning/deployment |
-| Account method | Confirmed-email, passwordless sign-in with server-verified sessions; no social providers initially | Auth integration |
+| Account method | Email+password sign-up with instant confirmation (`email_confirm: true`); password reset by emailed link (`flought_recovery_proof` cookie before confirm); server-verified sessions; no social providers initially | Auth integration (live SMTP + redirect URL still owner) |
 | Legacy claims | Explicitly claim all eligible pages/assets from this browser using both ownership cookie and verified account | Account rollout |
 | Existing excess data | Preserve existing publications and subscribers; gate new additions, no automatic deletion | Entitlement rollout |
 | Payment provider | Dodo Payments selected by user; business-country, payout, tax responsibility and product acceptance still need verification | Live provider setup |

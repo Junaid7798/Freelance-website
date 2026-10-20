@@ -1,14 +1,18 @@
 import { ReactElement, useState } from 'react';
-import { DownloadSimple } from '@phosphor-icons/react';
+import { DownloadSimple } from '@phosphor-icons/react/dist/csr/DownloadSimple';
 import { CreatorProfile, PixelConfig, SeoConfig } from '@/lib/types';
 import { exportLeadsToCsv } from '@/lib/leads';
 import { normalizeHandle } from '@/lib/handles';
 import { isTimezone } from '@/lib/studio/scheduling';
 import { Field, Section, TextArea, Toggle } from './Fields';
+import { HandleAvailability, HandleField } from './HandleField';
 import { ImageUpload } from './ImageUpload';
 import Link from 'next/link';
 
-export function SettingsPanel({ profile, onChange }: { profile: CreatorProfile; onChange: (profile: CreatorProfile) => void }): ReactElement {
+export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSaveHandle, onHandleAvailabilityChange }: {
+  profile: CreatorProfile; onChange: (profile: CreatorProfile) => void; savedUsername: string; disabled: boolean;
+  onSaveHandle: () => Promise<boolean>; onHandleAvailabilityChange?: (state: { availability: HandleAvailability; validationError: string | null }) => void;
+}): ReactElement {
   const [exportState, setExportState] = useState('');
   const [exporting, setExporting] = useState(false);
   const timezone = profile.timezone ?? 'UTC';
@@ -29,8 +33,9 @@ export function SettingsPanel({ profile, onChange }: { profile: CreatorProfile; 
       <p className="studio-hint">Connect pages from this browser before switching devices. Unsaved changes remain in this browser until you save.</p>
     </Section>
     <Section title="Profile address" description="Choose the link you will share everywhere.">
-      <Field label="Handle" value={profile.username} autoComplete="username" maxLength={60} placeholder="yourname" onChange={username => onChange({ ...profile, username })} hint={handle ? `Your address: /${handle}` : 'Use letters, numbers, dots, underscores or hyphens. Reserved names are unavailable.'} />
-      <p className="studio-hint">Saving a handle change moves your live address and subscribers immediately. Other draft edits remain unpublished until you select Publish. Update any links to your old address.</p>
+      <HandleField username={profile.username} profileId={profile.id} savedUsername={savedUsername} disabled={disabled}
+        onChange={username => onChange({ ...profile, username })} onBlurSave={onSaveHandle} onAvailabilityChange={onHandleAvailabilityChange} />
+      <p className="studio-hint">Saving your draft applies a handle change to your live /address immediately, including subscribers. Other draft edits stay private until you publish.</p>
       <Field label="Timezone" value={timezone} maxLength={80} list="studio-timezones" onChange={value => onChange({ ...profile, timezone: value })} hint="Used for opening hours and scheduled content." />
       <datalist id="studio-timezones">{['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney'].map(value => <option key={value} value={value} />)}</datalist>
       {!isTimezone(timezone) && <p className="studio-error" role="alert">Enter an IANA timezone such as Asia/Kolkata or Europe/London.</p>}

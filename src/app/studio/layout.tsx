@@ -1,0 +1,13 @@
+import type { ReactNode } from 'react';
+import { creatorFontVariables } from '@/lib/fonts';
+import { pageMetadata } from '@/lib/seo/metadata';
+
+export const metadata = pageMetadata({
+  title: 'Studio',
+  description: 'Edit layouts, themes, links, and media for your Flought profile before publishing.',
+  index: false,
+});
+
+export default function StudioLayout({ children }: { children: ReactNode }): ReactNode {
+  return <div className={`creator-font-scope ${creatorFontVariables}`}>{children}</div>;
+}

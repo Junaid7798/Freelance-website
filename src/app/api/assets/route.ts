@@ -9,7 +9,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     assertSameOrigin(request);
     assertWritesEnabled();
-    assertRateLimit('upload:' + clientAddress(request), 30, 10 * 60 * 1000);
+    await assertRateLimit('upload:' + clientAddress(request), 30, 10 * 60 * 1000);
     const type = request.headers.get('content-type') || '';
     if (!type.startsWith('multipart/form-data;')) throw new HttpError(415, 'Choose an image to upload.');
     const maximum = MAX_IMAGE_BYTES + 16_384;

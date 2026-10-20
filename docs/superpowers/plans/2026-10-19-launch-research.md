@@ -12,7 +12,7 @@ This note supports the [saved launch plan](2026-10-19-production-launch.md). Res
 | Media | `src/lib/server/assets.ts` stores metadata and `.data/assets/{id}` bytes; URLs are `/api/assets/{id}` | Migrate both data and files; retain stable URL mapping |
 | Browser recovery | `src/components/studio/useStudioProfile.ts` and `src/lib/studio/recovery.ts` use browser state/revisions | Unsaved drafts do not become cross-device automatically; scope recovery by account |
 | Plans | Save forces Free; import produces a client trial; no entitlement service exists | Derive paid status server-side and replace the trial claim |
-| Pricing | `src/app/pricing/page.tsx` still previews $6/$29/$39 | Align to `docs/PRICING.md` without enabling checkout |
+| Pricing | Page/catalog aligned to `docs/PRICING.md` ($5.99/$49/$99 founder/$199); checkout not live | Keep previews honest; no live purchases |
 | Traffic | `/api/track` acknowledges `persisted: false`; analytics uses labelled fixtures | Build ingestion/aggregation before marketing live metrics |
 | Audit | `/api/audit` returns fixed labelled examples | Replace real mode with actual nullable measured results |
 | Domains | No verified hostname resolver; `customDomain` is not persisted by profile validation | Keep authoritative host mappings outside client profile JSON |

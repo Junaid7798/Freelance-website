@@ -15,7 +15,7 @@ test('a first save without a prior GET retains the same browser owner in its coo
     const cache = new Map();
     const api = loadTs('src/app/api/profiles/route.ts', {}, cache);
     const profile = asFreeProfile({ ...loadTs('src/lib/mockData.ts').FLAGSHIP_PROFILES.alex, username: 'first-cookie-save' });
-    const saved = await api.POST(new Request('https://flought.test/api/profiles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ profile, publish: false, revision: 0 }) }));
+    const saved = await api.POST(new Request('https://flought.test/api/profiles', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://flought.test' }, body: JSON.stringify({ profile, publish: false, revision: 0 }) }));
     assert.equal(saved.status, 200);
     const cookie = saved.headers.get('set-cookie').split(';')[0];
     const reopened = await api.GET(new Request('https://flought.test/api/profiles?handle=first-cookie-save', { headers: { cookie } }));
@@ -37,7 +37,7 @@ test('account change between preflight and save is rejected before database muta
   });
   const profile = loadTs('src/lib/mockData.ts').FLAGSHIP_PROFILES.alex;
   for (const expectedRecoveryScope of [undefined, 'legacy', 'account:other-account']) {
-    const result = await api.POST(new Request('https://flought.test/api/profiles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ profile, revision: 0, expectedRecoveryScope }) }));
+    const result = await api.POST(new Request('https://flought.test/api/profiles', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://flought.test' }, body: JSON.stringify({ profile, revision: 0, expectedRecoveryScope }) }));
     assert.equal(result.status, 409);
   }
   assert.equal(writes, 0);
@@ -52,10 +52,10 @@ test('legacy claim binds both verified identity and the actual owner cookie, nev
     '@/lib/auth/server': { accountClient: async () => ({}), verifiedAccount: async () => ({ id: ACCOUNT, confirmed: true }), privilegedDataClient: () => ({ rpc: async (name, args) => { calls.push({ name, args }); return { data: { claimed: true }, error: null }; } }) },
     '@/lib/server/config': { dataBackend: () => 'supabase', assertWritesEnabled() {} },
   });
-  const absent = await api.POST(new Request('https://flought.test/api/account/claim', { method: 'POST' }));
+  const absent = await api.POST(new Request('https://flought.test/api/account/claim', { method: 'POST', headers: { Origin: 'https://flought.test' } }));
   assert.equal(absent.status, 403);
   assert.equal(calls.length, 0);
-  const result = await api.POST(new Request('https://flought.test/api/account/claim', { method: 'POST', headers: { cookie: 'flought_owner=' + cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_user_id: 'attacker', p_legacy_hash: 'forged' }) }));
+  const result = await api.POST(new Request('https://flought.test/api/account/claim', { method: 'POST', headers: { cookie: 'flought_owner=' + cookie, 'Content-Type': 'application/json', Origin: 'https://flought.test' }, body: JSON.stringify({ p_user_id: 'attacker', p_legacy_hash: 'forged' }) }));
   assert.equal(result.status, 200);
   assert.equal(calls[0].args.p_user_id, ACCOUNT);
   assert.equal(calls[0].args.p_legacy_hash, expected);

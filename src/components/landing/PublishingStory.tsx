@@ -1,6 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, Check, LinkSimple, EnvelopeSimple } from '@phosphor-icons/react/dist/ssr';
+import { ArrowUpRight } from '@phosphor-icons/react/dist/ssr/ArrowUpRight';
+import { Check } from '@phosphor-icons/react/dist/ssr/Check';
+import { EnvelopeSimple } from '@phosphor-icons/react/dist/ssr/EnvelopeSimple';
+import { LinkSimple } from '@phosphor-icons/react/dist/ssr/LinkSimple';
 import type { ReactElement } from 'react';
 
 export function PublishingStory(): ReactElement {
@@ -31,7 +34,7 @@ export function PublishingStory(): ReactElement {
     </div>
     <div className="publishing-details landing-container">
       <div><h3>More than a list of links.</h3><p>Your projects, music, videos, opening hours and next big thing. Give every part of your world a place.</p></div>
-      <div><h3>A connection worth keeping.</h3><p>Add a newsletter signup, collect subscribers through your published page, and export your audience when you need it.</p></div>
+      <div><h3>A connection worth keeping.</h3><p>Add a newsletter signup, collect subscribers through your published page, and export your audience with Pro when you need it.</p></div>
     </div>
   </section>;
 }

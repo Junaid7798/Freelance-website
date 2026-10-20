@@ -20,13 +20,13 @@ The first priority is reliable control behavior: every enabled appearance contro
 |---|---|---|
 | Main navigation | Page / Links / Brand split identity, content, and advanced settings awkwardly | Use Content / Appearance / Settings; start new creators in Content |
 | Content | Every block expands into a long form; no reordering actions | Compact rows showing thumbnail, title, type and visibility; expand the selected row; add Move up/down, duplicate, and delete with undo |
-| Appearance | BrandKit's simple controls and nested ThemeCustomizer duplicate settings | One panel with groups: Layout, Themes, Header, Background, Typography, Links, Social icons; advanced options stay inside their group |
+| Appearance | BrandKit's simple controls (BrandKit removed on 2026-10-20) and nested ThemeCustomizer duplicate settings | One panel with groups: Layout, Themes, Header, Background, Typography, Links, Social icons; advanced options stay inside their group |
 | Desktop | Existing sticky two-column structure is useful | Keep a readable editor column and a right preview; cap form width and fit preview to viewport height; make profile switcher, draft status and Publish persistently available |
 | Mobile | A fixed 720px phone appears before the editor | Start in Edit; provide an Edit / Preview switch; use a compact sticky action bar and safe-area spacing; show the actual profile canvas in Preview without oversized device decoration |
 | Save states | Published appears without verified persistence; preview/live actions are ambiguous | Distinguish Unsaved changes, Saving draft, Draft saved, Publishing, Published, and Could not save; call the public URL action View live |
 | Empty states | New work can inherit unrelated demo identity/content | Offer Start blank or Import; show useful Add your first link, Upload a photo, and Add social icons actions |
 
-Source anchors: [Studio navigation](<E:/17-10 something/src/app/studio/page.tsx:260>), [mobile preview ordering](<E:/17-10 something/src/app/studio/page.tsx:928>), [phone sizing](<E:/17-10 something/src/components/PhoneFrame.tsx:25>), [nested appearance controls](<E:/17-10 something/src/components/BrandKit.tsx:223>), [publish handler](<E:/17-10 something/src/app/studio/page.tsx:173>).
+Source anchors: [Studio navigation](<E:/17-10 something/src/app/studio/page.tsx:260>), [mobile preview ordering](<E:/17-10 something/src/app/studio/page.tsx:928>), [phone sizing](<E:/17-10 something/src/components/PhoneFrame.tsx:25>), nested appearance controls (formerly `src/components/BrandKit.tsx:223`, removed on 2026-10-20; appearance controls now live in [`AppearancePanel.tsx`](<E:/17-10 something/src/components/studio/AppearancePanel.tsx>)), [publish handler](<E:/17-10 something/src/app/studio/page.tsx:173>).
 
 Desktop composition: persistent profile/status/action toolbar across the top; compact section navigation beside focused controls; sticky preview on the right. Use the existing two-column shell first rather than adding another large sidebar to narrow screens.
 

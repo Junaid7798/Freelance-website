@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import type { ReactElement, ReactNode } from "react";
+import { Suspense, type ReactElement, type ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
-import { atelierFontVariables } from "@/lib/fonts";
+import { publicSiteOrigin } from "@/lib/urlSafety";
+import { WebVitalsReporter } from "@/components/metrics/WebVitalsReporter";
 import "./globals.css";
+
+const siteDescription = "Make a personal page that feels like you. Explore four layouts, customize every detail, and bring your links together.";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,15 +19,22 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(publicSiteOrigin()),
   icons: { icon: [{ url: '/flought-mark.svg', type: 'image/svg+xml' }] },
-  title: "Flought — Your world, well linked",
-  description: "Make a personal page that feels like you. Explore four layouts, customize every detail, and bring your links together.",
-  keywords: ["link in bio", "creator identity", "linktree alternative", "bento grid", "deep linking", "spotify deep link"],
+  title: { default: 'Your world, well linked', template: '%s · Flought' },
+  description: siteDescription,
+  keywords: ['link in bio', 'creator identity', 'linktree alternative', 'bento grid', 'deep linking', 'spotify deep link'],
   openGraph: {
-    title: "Flought — Your world, well linked",
-    description: "Make a personal page that feels like you. Explore four layouts, customize every detail, and bring your links together.",
-    type: "website",
-  }
+    title: 'Flought — Your world, well linked',
+    description: siteDescription,
+    type: 'website',
+    siteName: 'Flought',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Flought — Your world, well linked',
+    description: siteDescription,
+  },
 };
 
 export default function RootLayout({
@@ -35,9 +45,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${atelierFontVariables} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col font-sans">
+        <Suspense fallback={null}>
+          <WebVitalsReporter />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }

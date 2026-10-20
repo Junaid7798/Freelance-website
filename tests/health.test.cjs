@@ -9,18 +9,26 @@ test('public liveness returns no operational details', async () => {
   assert.equal(result.headers.get('cache-control'), 'no-store');
 });
 
-test('readiness checks the selected data backend only for an authorized monitor', async () => {
-  const previous = process.env.HEALTH_READINESS_SECRET;
-  let reads = 0;
-  const { GET } = loadTs('src/app/api/health/ready/route.ts', { '@/lib/server/profiles': { getPublishedProfile: async () => { reads++; return null; } } });
+test('readiness requires HEALTH_READINESS_SECRET and reports checks without secrets', async () => {
+  const previous = { secret: process.env.HEALTH_READINESS_SECRET, resend: process.env.RESEND_API_KEY, from: process.env.RESEND_FROM };
+  const { GET } = loadTs('src/app/api/health/ready/route.ts', {
+    '@/lib/server/health/readiness': { readinessChecks: async () => ({ database: true, billingConfig: true, mailConfig: true }) },
+  });
   try {
     delete process.env.HEALTH_READINESS_SECRET;
     assert.equal((await GET(new Request('https://flought.test/api/health/ready'))).status, 503);
     process.env.HEALTH_READINESS_SECRET = 'monitor-test-secret-'.repeat(3);
-    assert.equal((await GET(new Request('https://flought.test/api/health/ready'))).status, 403);
-    assert.equal(reads, 0);
+    assert.equal((await GET(new Request('https://flought.test/api/health/ready'))).status, 401);
     const request = new Request('https://flought.test/api/health/ready', { headers: { authorization: 'Bearer ' + process.env.HEALTH_READINESS_SECRET } });
-    assert.equal((await GET(request)).status, 200);
-    assert.equal(reads, 1);
-  } finally { if (previous === undefined) delete process.env.HEALTH_READINESS_SECRET; else process.env.HEALTH_READINESS_SECRET = previous; }
+    const response = await GET(request);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.status, 'ready');
+    assert.deepEqual(body.checks, { database: true, billingConfig: true, mailConfig: true });
+    assert.equal(body.DODO_API_KEY, undefined);
+  } finally {
+    if (previous.secret === undefined) delete process.env.HEALTH_READINESS_SECRET; else process.env.HEALTH_READINESS_SECRET = previous.secret;
+    if (previous.resend === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = previous.resend;
+    if (previous.from === undefined) delete process.env.RESEND_FROM; else process.env.RESEND_FROM = previous.from;
+  }
 });

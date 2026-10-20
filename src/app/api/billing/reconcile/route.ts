@@ -3,7 +3,7 @@ import { dataBackend } from '@/lib/server/config';
 import { apiError, HttpError } from '@/lib/server/http';
 import { providerConfig } from '@/lib/server/billing/catalog';
 import { DodoProvider } from '@/lib/server/billing/provider';
-import { processInboxEvent, reconcileCheckout } from '@/lib/server/billing/reconcile';
+import { billingAttentionRequired, parseBillingQueueHealth, processInboxEvent, reconcileCheckout } from '@/lib/server/billing/reconcile';
 import { BillingStore } from '@/lib/server/billing/store';
 import { object, string } from '@/lib/server/billing/values';
 
@@ -24,6 +24,8 @@ export async function POST(request: Request): Promise<Response> {
     const config = providerConfig();
     const store = new BillingStore();
     const provider = new DodoProvider(config);
+    await store.call('billing_release_founder_reservations', {});
+    await store.call('rate_limit_windows_cleanup', {});
     const result = await processInboxEvent(store, provider, config.environment);
     let repaired = 0;
     if (result === 'idle') {
@@ -33,8 +35,8 @@ export async function POST(request: Request): Promise<Response> {
         repaired = 1;
       }
     }
-    const health = object(await store.call('billing_queue_health', {}));
-    const attentionRequired = [health.deadEvents, health.overdueEvents, health.uncertainCheckouts].some((count) => typeof count === 'number' && count > 0);
+    const health = parseBillingQueueHealth(await store.call('billing_queue_health', {}));
+    const attentionRequired = billingAttentionRequired(health);
     return Response.json({ event: result, repaired, attentionRequired, health }, { status: attentionRequired ? 503 : 200, headers: { 'Cache-Control': 'no-store' } });
   } catch (error) { return apiError(error); }
 }

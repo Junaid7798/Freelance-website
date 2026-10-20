@@ -1,7 +1,6 @@
 'use client';
 
 import type { CreatorProfile } from './types';
-import { FLAGSHIP_PROFILES } from './mockData';
 import { isRecord, normalizeHandle } from './handles';
 import { validateProfile } from './validation/profile';
 import { scopedStorageKey, type RecoveryScope } from './browserRecoveryScope';
@@ -9,7 +8,7 @@ import { scopedStorageKey, type RecoveryScope } from './browserRecoveryScope';
 const STORAGE_KEY = 'flought_profiles';
 
 export function getStoredProfiles(scope: RecoveryScope | null = 'legacy'): Record<string, CreatorProfile> {
-  const profiles: Record<string, CreatorProfile> = { ...FLAGSHIP_PROFILES };
+  const profiles: Record<string, CreatorProfile> = {};
   if (typeof window === 'undefined' || scope === null) return profiles;
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(scopedStorageKey(STORAGE_KEY, scope)) || '{}');

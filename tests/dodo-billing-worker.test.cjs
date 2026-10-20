@@ -47,6 +47,21 @@ test('provider failure records retry and never commits an entitlement snapshot',
   assert.equal(finish.args.p_error, 'reconciliation_failed');
 });
 
+test('payment hint without checkout stays unresolved and schedules retry', async () => {
+  const { processInboxEvent } = loadTs('src/lib/server/billing/reconcile.ts');
+  const { calls, store } = fakeStore({ payment: 'pay_missing', checkout: null, subscription: null, session: null, type: 'payment.succeeded' });
+  store.call = async (name, args) => {
+    calls.push({ name, args });
+    if (name === 'billing_claim_event') return { event_id: 'evt_one', hint: { payment: 'pay_missing', checkout: null, subscription: null, session: null, type: 'payment.succeeded' } };
+    if (name === 'billing_find_checkout') return null;
+    if (name === 'billing_finish_event') return { recorded: true };
+    throw new Error('Unexpected RPC: ' + name);
+  };
+  assert.equal(await processInboxEvent(store, { retrieve: async () => ({ metadata: {}, checkout_session_id: null }) }, 'test_mode'), 'retry');
+  const finish = calls.find((call) => call.name === 'billing_finish_event');
+  assert.equal(finish.args.p_error, 'checkout_unresolved');
+});
+
 test('unrelated signed event is durably completed without billing changes', async () => {
   const { processInboxEvent } = loadTs('src/lib/server/billing/reconcile.ts');
   const { calls, store } = fakeStore({ type: 'license.created', payment: null, checkout: null, subscription: null, session: null });

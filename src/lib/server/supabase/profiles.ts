@@ -1,14 +1,33 @@
 import { publicDataClient, privilegedDataClient } from '@/lib/auth/server';
+import { FLAGSHIP_PROFILES } from '../../mockData';
 import { normalizeHandle } from '../../handles';
 import { validateProfile } from '../../validation/profile';
 import { HttpError } from '../http';
 import type { CreatorProfile } from '../../types';
-import type { EditorProfile, ProfileRepository } from '../repositories/types';
+import type { EditorProfile, ProfileRepository, PublishedHandle } from '../repositories/types';
 import { dataPrincipal } from './principal';
 import { databaseError, editorResult } from './results';
 import { toJson } from './databaseTypes';
 
+const FLAGSHIP_USERNAMES = new Set(Object.values(FLAGSHIP_PROFILES).map((profile) => profile.username.toLowerCase()));
+const MAX_PUBLISHED_HANDLES = 5000;
+
+type PublishedRow = { handle: string; published_at: string };
+
+async function listPublishedHandles(limit: number): Promise<PublishedHandle[]> {
+  const capped = Math.min(Math.max(1, limit), MAX_PUBLISHED_HANDLES);
+  const client = privilegedDataClient() as ReturnType<typeof privilegedDataClient> & {
+    from: (table: 'published_profiles') => { select: (columns: string) => { order: (column: string, options: { ascending: boolean }) => { limit: (count: number) => Promise<{ data: PublishedRow[] | null; error: unknown }> } } };
+  };
+  const { data, error } = await client.from('published_profiles').select('handle, published_at').order('published_at', { ascending: false }).limit(capped);
+  databaseError(error as { code?: string; message?: string } | null);
+  return (data || [])
+    .map((row) => ({ username: String(row.handle), updatedAt: String(row.published_at) }))
+    .filter((row) => !FLAGSHIP_USERNAMES.has(row.username.toLowerCase()));
+}
+
 export const supabaseProfiles: ProfileRepository = {
+  listPublishedHandles,
   async getPublishedProfile(handle: string): Promise<CreatorProfile | null> {
     const clean = normalizeHandle(handle);
     if (!clean) return null;
@@ -27,6 +46,19 @@ export const supabaseProfiles: ProfileRepository = {
       : await actor.client.rpc('legacy_get_editor_profile', { p_owner_hash: actor.legacyHash || '', p_handle: clean || undefined });
     databaseError(result.error);
     return editorResult(result.data);
+  },
+  async isUsernameAvailable(handle: string, owner: string, profileId: string): Promise<boolean> {
+    const clean = normalizeHandle(handle);
+    if (!clean) return false;
+    const editor = await this.getEditorProfile(clean, owner);
+    if (editor.profile) {
+      if (editor.canEdit && editor.profile.id === profileId) return true;
+      return false;
+    }
+    const published = await this.getPublishedProfile(clean);
+    if (published) return false;
+    if (FLAGSHIP_USERNAMES.has(clean.toLowerCase())) return false;
+    return true;
   },
   async saveEditorProfile(profile: CreatorProfile, owner: string, publish: boolean, revision: number): Promise<EditorProfile> {
     if (!Number.isSafeInteger(revision) || revision < 0) throw new HttpError(400, 'Invalid profile revision.');

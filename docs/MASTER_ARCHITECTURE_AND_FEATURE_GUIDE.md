@@ -333,12 +333,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
 | [`src/components/PixelTracker.tsx`](file:///e:/17-10%20something/src/components/PixelTracker.tsx) | Zero-bloat async ad pixel injector for Meta, TikTok, and GA4 |
 | [`src/components/ThemeCustomizer.tsx`](file:///e:/17-10%20something/src/components/ThemeCustomizer.tsx) | Comprehensive visual token customizer for typography, buttons, and backgrounds |
 | [`src/components/LinktreeImporter.tsx`](file:///e:/17-10%20something/src/components/LinktreeImporter.tsx) | Interactive hero import widget with instant visual feedback |
-| [`src/components/ViralFooterBadge.tsx`](file:///e:/17-10%20something/src/components/ViralFooterBadge.tsx) | Interactive, non-punitive referral pill badge |
+| `src/components/ViralFooterBadge.tsx` | Removed on 2026-10-20 (no importers). The "Made with Flought" referral link now renders in [`src/components/profile/ProfilePage.tsx`](file:///e:/17-10%20something/src/components/profile/ProfilePage.tsx) |
 | [`src/lib/types.ts`](file:///e:/17-10%20something/src/lib/types.ts) | TypeScript definitions, schedule status helpers, and block models |
 | [`src/lib/deepLinks.ts`](file:///e:/17-10%20something/src/lib/deepLinks.ts) | Protocol deep linking engine, UTM generator, and safe link handler |
 | [`src/lib/storage.ts`](file:///e:/17-10%20something/src/lib/storage.ts) | Local-first profile and lead capture storage with CSV export |
 | [`src/lib/mockData.ts`](file:///e:/17-10%20something/src/lib/mockData.ts) | Flagship profiles (Alex Rivera, Sarah Jenkins, Kavinsky, Bloom Botanicals) |
 | [`src/lib/themePresets.ts`](file:///e:/17-10%20something/src/lib/themePresets.ts) | Curated theme tokens and design pairing presets |
-| [`src/lib/utils.ts`](file:///e:/17-10%20something/src/lib/utils.ts) | Tailwind CSS class merging utilities (`cn`) |
+| `src/lib/utils.ts` | Removed on 2026-10-20 (`cn` and `formatNumber` had no importers). `clsx` and `tailwind-merge` remain installed pending an owner decision |
 | [`docs/LINK-IN-BIO-RESEARCH.md`](file:///e:/17-10%20something/docs/LINK-IN-BIO-RESEARCH.md) | Competitive analysis, market economics, and feature feasibility study |
 | [`docs/IMPLEMENTATION_LOG.md`](file:///e:/17-10%20something/docs/IMPLEMENTATION_LOG.md) | Step-by-step implementation log and changelog across all build phases |

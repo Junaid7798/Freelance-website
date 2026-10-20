@@ -18,6 +18,8 @@ $29 a year was about four months of a $5.99 plan, and $39 forever was cheaper th
 
 Show the founder cap on the pricing page. When 100 passes are claimed, the $99 price comes off the page and $199 is the lifetime price. A founder price that stays up becomes the real price.
 
+An unpaid founder checkout reservation releases after **60 minutes** so abandoned sessions do not hold one of the 100 slots indefinitely (decision D1, 20 October 2026).
+
 Sell the $99 pass only after Pro does what it charges for: real traffic, the subscriber email, CSV export, scheduled links, and one custom domain. The price will not hurt the brand. Charging for a forever plan before those exist will.
 
 ## Free

@@ -6,6 +6,8 @@ import { getDatabase } from '../database';
 import { sqliteProfileIsPro } from '../entitlements';
 import { HttpError, requestCountry } from '../http';
 import type { TrafficReceipt, TrafficStore } from './ingest';
+import { partitionTrafficBreakdown, SQLITE_TRAFFIC_BREAKDOWN_SQL } from './breakdown';
+import { assertSqliteIngestCapacity } from './ingestCaps';
 
 function audience(userAgent: string): { browser: string; device: string } {
   const browser = /instagram/i.test(userAgent) ? 'instagram'
@@ -32,6 +34,7 @@ export function localTrafficStore(request: Request): TrafficStore {
       const day = new Date().toISOString().slice(0, 10);
       db.prepare(`DELETE FROM traffic_events WHERE created_at < ?`).run(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
       db.prepare(`DELETE FROM traffic_daily WHERE day < ?`).run(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
+      assertSqliteIngestCapacity(db, input.handle, day);
       const inserted = db.prepare(`INSERT INTO traffic_events (id, username, kind, block_id, delivery_key, browser, device, country, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(username, delivery_key) DO NOTHING`)
         .run(randomUUID(), input.handle, input.kind, input.blockId || '', input.deliveryKey, browser, device, country, new Date().toISOString());
@@ -48,10 +51,6 @@ export function localTrafficStore(request: Request): TrafficStore {
   };
 }
 
-function grouped(rows: unknown[]): { label: string; count: number }[] {
-  return rows.map((row) => ({ label: String((row as { label: string }).label), count: Number((row as { count: number }).count) }));
-}
-
 export function readLocalTraffic(handle: string, days: number, owner: string): TrafficSummary {
   const username = normalizeHandle(handle);
   if (!username) throw new HttpError(400, 'Choose a profile and a 1, 7, or 30 day range.');
@@ -66,9 +65,12 @@ export function readLocalTraffic(handle: string, days: number, owner: string): T
     WHERE username = ? AND day >= ? AND block_id != '' GROUP BY block_id ORDER BY clicks DESC LIMIT 100`).all(username, start)
     .map((row) => ({ blockId: String(row.blockId), clicks: Number(row.clicks) }));
   const since = start + 'T00:00:00.000Z';
-  const browsers = grouped(db.prepare(`SELECT browser AS label, COUNT(*) AS count FROM traffic_events WHERE username = ? AND created_at >= ? GROUP BY browser ORDER BY count DESC`).all(username, since));
-  const devices = grouped(db.prepare(`SELECT device AS label, COUNT(*) AS count FROM traffic_events WHERE username = ? AND created_at >= ? GROUP BY device ORDER BY count DESC`).all(username, since));
-  const countries = grouped(db.prepare(`SELECT country AS label, COUNT(*) AS count FROM traffic_events WHERE username = ? AND created_at >= ? AND country IS NOT NULL GROUP BY country ORDER BY count DESC`).all(username, since));
+  const breakdownRows = db.prepare(SQLITE_TRAFFIC_BREAKDOWN_SQL).all(username, since).map((row) => ({
+    dimension: String(row.dimension),
+    label: String(row.label),
+    count: Number(row.count),
+  }));
+  const { browsers, devices, countries } = partitionTrafficBreakdown(breakdownRows);
   const views = daily.reduce((total, day) => total + day.views, 0);
   const clicks = daily.reduce((total, day) => total + day.clicks, 0);
   return { handle: username, days, asOf: new Date().toISOString(), daily, links, views, clicks,

@@ -1,6 +1,8 @@
 import { ReactElement } from 'react';
 import { ThemeConfig } from '@/lib/types';
-import { BUTTON_SHAPES, BUTTON_STYLES, FONT_OPTIONS } from '@/lib/themePresets';
+import { BUTTON_SHAPES, BUTTON_STYLES, FONT_OPTIONS, getButtonInlineStyle } from '@/lib/themePresets';
+import { pickerHex } from '@/lib/studio/colorInput';
+import type { PlanStatus } from '@/lib/types';
 import { Select, Toggle } from './Fields';
 import { ImageUpload } from './ImageUpload';
 
@@ -8,7 +10,8 @@ interface Props { theme: ThemeConfig; onChange: (patch: Partial<ThemeConfig>) =>
 
 export function ColorField({ label, value, fallback, onChange }: { label: string; value?: string; fallback: string; onChange: (color: string) => void }): ReactElement {
   const color = value || fallback;
-  return <label className="studio-field"><span>{label}</span><span className="studio-color-field"><input aria-label={`${label} color picker`} type="color" value={/^#[a-f\d]{6}$/i.test(color) ? color : fallback} onChange={event => onChange(event.target.value)} /><input aria-label={`${label} CSS color`} value={color} onChange={event => onChange(event.target.value)} placeholder="#ffffff" /></span></label>;
+  const swatch = pickerHex(color, fallback);
+  return <label className="studio-field"><span>{label}</span><span className="studio-color-field"><input aria-label={`${label} color picker`} type="color" value={swatch} onChange={event => onChange(event.target.value)} /><input aria-label={`${label} CSS color`} value={color} onChange={event => onChange(event.target.value)} placeholder="#ffffff" /></span></label>;
 }
 
 export function HeaderControls({ theme, onChange }: Props): ReactElement {
@@ -40,6 +43,7 @@ export function TypographyControls({ theme, onChange }: Props): ReactElement {
 
 export function LinkControls({ theme, onChange }: Props): ReactElement {
   return <>
+    <span className="studio-link-sample" style={getButtonInlineStyle(theme)} aria-hidden="true">Sample link</span>
     <Select label="Link style" value={theme.buttonStyle || 'fill'} options={BUTTON_STYLES.map(item => ({ value: item.id, label: item.name }))} onChange={buttonStyle => onChange({ buttonStyle })} />
     <Select label="Corners" value={theme.buttonShape || 'rounded'} options={BUTTON_SHAPES.map(item => ({ value: item.id, label: item.name }))} onChange={buttonShape => onChange({ buttonShape })} />
     <div className="studio-field-grid"><ColorField label="Link background" value={theme.buttonColor} fallback="#22252b" onChange={buttonColor => onChange({ buttonColor })} />
@@ -57,12 +61,14 @@ export function SocialControls({ theme, onChange }: Props): ReactElement {
   </>;
 }
 
-export function SpacingControls({ theme, onChange }: Props): ReactElement {
+export function SpacingControls({ theme, onChange, planStatus = 'free' }: Props & { planStatus?: PlanStatus }): ReactElement {
+  const canHideBadge = planStatus === 'pro' || planStatus === 'lifetime';
   return <>
     <Select label="Content spacing" value={theme.density || 'comfortable'} options={[{ value: 'compact', label: 'Compact' }, { value: 'comfortable', label: 'Comfortable' }]} onChange={density => onChange({ density })} />
     <Select label="Content width" value={theme.contentWidth || 'comfortable'} options={[{ value: 'compact', label: 'Narrow' }, { value: 'comfortable', label: 'Comfortable' }, { value: 'wide', label: 'Wide' }]} onChange={contentWidth => onChange({ contentWidth })} />
     <Select label="Visual effect" value={theme.visualEffect || 'none'} options={[{ value: 'none', label: 'None' }, { value: 'sparkle', label: 'Sparkle' }, { value: 'gradient-shift', label: 'Gradient shift' }, { value: 'glow', label: 'Glow' }]} onChange={visualEffect => onChange({ visualEffect })} />
     <Toggle label="Animate page entrance" checked={theme.animateEntrance !== false} onChange={animateEntrance => onChange({ animateEntrance })} />
-    <Toggle label="Show Flought badge" checked={theme.badgeEnabled !== false} onChange={badgeEnabled => onChange({ badgeEnabled })} />
+    <Toggle label="Show Flought badge" checked={theme.badgeEnabled !== false} disabled={!canHideBadge} onChange={badgeEnabled => onChange({ badgeEnabled })} />
+    {!canHideBadge && <p className="studio-hint">Available on Pro. Free pages always show the Flought badge.</p>}
   </>;
 }

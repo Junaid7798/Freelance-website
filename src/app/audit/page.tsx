@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import type { JSX } from 'react';
-import { ArrowRight, SpinnerGap } from '@phosphor-icons/react';
+import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
+import { SpinnerGap } from '@phosphor-icons/react/dist/csr/SpinnerGap';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { AuditResults } from '@/components/audit/AuditResults';
@@ -16,11 +17,11 @@ const SAMPLE_AUDITS = [
 
 export default function AuditPage(): JSX.Element {
   const [targetUrl, setTargetUrl] = useState<string>('linktr.ee/examplecreator');
-  const { loading, error, report, runAudit } = useAudit();
+  const { loading, error, report, sample, note, runAudit } = useAudit();
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] flex flex-col font-sans">
       <Navbar />
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16 space-y-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16 space-y-12">
         <div className="text-center max-w-xl mx-auto space-y-3">
           <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-.04em]">A closer look at your links.</h1>
           <p className="text-sm text-[var(--text-secondary)] leading-relaxed">Explore illustrative speed and app handoff scores for Linktree, Beacons, or Flought. This tool does not fetch or measure your URL.</p>
@@ -49,7 +50,7 @@ export default function AuditPage(): JSX.Element {
           </div>
         </div>
         {loading && <p role="status" className="text-center text-sm text-[var(--text-secondary)]">Preparing the sample report…</p>}
-        {report && <AuditResults report={report} />}
+        {report && <AuditResults report={report} sample={sample} note={note} />}
       </main>
       <Footer />
     </div>

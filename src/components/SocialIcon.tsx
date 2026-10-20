@@ -1,26 +1,24 @@
-import {
-  AmazonLogo,
-  DiscordLogo,
-  FacebookLogo,
-  GithubLogo,
-  InstagramLogo,
-  LinkedinLogo,
-  PaypalLogo,
-  PinterestLogo,
-  RedditLogo,
-  ShoppingBag,
-  SnapchatLogo,
-  SoundcloudLogo,
-  SpotifyLogo,
-  Storefront,
-  StripeLogo,
-  TelegramLogo,
-  ThreadsLogo,
-  TiktokLogo,
-  TwitchLogo,
-  WhatsappLogo,
-  YoutubeLogo,
-} from '@phosphor-icons/react';
+import { AmazonLogo } from '@phosphor-icons/react/dist/csr/AmazonLogo';
+import { DiscordLogo } from '@phosphor-icons/react/dist/csr/DiscordLogo';
+import { FacebookLogo } from '@phosphor-icons/react/dist/csr/FacebookLogo';
+import { GithubLogo } from '@phosphor-icons/react/dist/csr/GithubLogo';
+import { InstagramLogo } from '@phosphor-icons/react/dist/csr/InstagramLogo';
+import { LinkedinLogo } from '@phosphor-icons/react/dist/csr/LinkedinLogo';
+import { PaypalLogo } from '@phosphor-icons/react/dist/csr/PaypalLogo';
+import { PinterestLogo } from '@phosphor-icons/react/dist/csr/PinterestLogo';
+import { RedditLogo } from '@phosphor-icons/react/dist/csr/RedditLogo';
+import { ShoppingBag } from '@phosphor-icons/react/dist/csr/ShoppingBag';
+import { SnapchatLogo } from '@phosphor-icons/react/dist/csr/SnapchatLogo';
+import { SoundcloudLogo } from '@phosphor-icons/react/dist/csr/SoundcloudLogo';
+import { SpotifyLogo } from '@phosphor-icons/react/dist/csr/SpotifyLogo';
+import { Storefront } from '@phosphor-icons/react/dist/csr/Storefront';
+import { StripeLogo } from '@phosphor-icons/react/dist/csr/StripeLogo';
+import { TelegramLogo } from '@phosphor-icons/react/dist/csr/TelegramLogo';
+import { ThreadsLogo } from '@phosphor-icons/react/dist/csr/ThreadsLogo';
+import { TiktokLogo } from '@phosphor-icons/react/dist/csr/TiktokLogo';
+import { TwitchLogo } from '@phosphor-icons/react/dist/csr/TwitchLogo';
+import { WhatsappLogo } from '@phosphor-icons/react/dist/csr/WhatsappLogo';
+import { YoutubeLogo } from '@phosphor-icons/react/dist/csr/YoutubeLogo';
 import { SocialPlatform } from '@/lib/types';
 import type { ReactElement } from 'react';
 

@@ -103,7 +103,8 @@ function galleryHarness(save, navigationError) {
   const { StyleGallery } = loadTs('src/components/landing/StyleGallery.tsx', {
     react: hooks, './gallery.css': {}, './GalleryPreview': { GalleryPreview },
     'next/navigation': { useRouter: () => ({ push: (href) => { if (navigationError) throw navigationError; navigation.push(href); } }) },
-    '@phosphor-icons/react': { ArrowRight: (props) => React.createElement('svg', props), ArrowUpRight: (props) => React.createElement('svg', props) },
+    '@phosphor-icons/react/dist/csr/ArrowRight': { ArrowRight: (props) => React.createElement('svg', props) },
+    '@phosphor-icons/react/dist/csr/ArrowUpRight': { ArrowUpRight: (props) => React.createElement('svg', props) },
     'next/link': (props) => React.createElement('a', props), '@/lib/profileDraftStorage': { saveProfile: save }, __globals: globals,
   });
   return { navigation, GalleryPreview, render: () => { stateIndex = 0; refIndex = 0; return StyleGallery(); } };
@@ -141,7 +142,7 @@ test('gallery storage failure remains visible and does not navigate', () => {
   const html = renderToStaticMarkup(view.render());
   assert.match(html, /role="alert">Storage unavailable/);
   assert.equal(view.navigation.length, 0);
-  assert.match(html, /href="\/studio\?new=1"/);
+  assert.match(html, /href="\/studio\?new=1&amp;blank=1"/);
 });
 
 test('gallery renderer always protects examples and removes their actions from keyboard navigation', () => {

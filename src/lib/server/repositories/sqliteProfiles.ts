@@ -5,7 +5,12 @@ import { validateProfile } from '../../validation/profile';
 import { getDatabase } from '../database';
 import { assertFreeProfileChange, assertSingleFreePublication, presentPlan, sqliteProfileIsPro } from '../entitlements';
 import { HttpError } from '../http';
-import type { EditorProfile, ProfileRepository } from './types';
+import { publicProfileDocument } from '../publicProjection';
+import { syncPublishedAssets } from '../publishedAssets';
+import type { EditorProfile, ProfileRepository, PublishedHandle } from './types';
+
+const FLAGSHIP_USERNAMES = new Set(Object.values(FLAGSHIP_PROFILES).map((profile) => profile.username.toLowerCase()));
+const MAX_PUBLISHED_HANDLES = 5000;
 
 function storedProfile(value: unknown): CreatorProfile | null {
   if (typeof value !== 'string') return null;
@@ -19,9 +24,22 @@ async function getPublishedProfile(handle: string): Promise<CreatorProfile | nul
   const row = getDatabase().prepare('SELECT published FROM profiles WHERE username = ?').get(username);
   if (row) {
     const published = storedProfile(row.published);
-    return published ? presentPlan(published) : null;
+    return published ? publicProfileDocument(presentPlan(published)) : null;
   }
-  return Object.values(FLAGSHIP_PROFILES).find((profile) => profile.username.toLowerCase() === username) ?? null;
+  const flagship = Object.values(FLAGSHIP_PROFILES).find((profile) => profile.username.toLowerCase() === username);
+  return flagship ? publicProfileDocument(presentPlan(flagship)) : null;
+}
+
+async function listPublishedHandles(limit: number): Promise<PublishedHandle[]> {
+  const capped = Math.min(Math.max(1, limit), MAX_PUBLISHED_HANDLES);
+  const rows = getDatabase().prepare(`
+    SELECT username, updated_at FROM profiles
+    WHERE published IS NOT NULL AND trim(published) != ''
+    ORDER BY updated_at DESC LIMIT ?
+  `).all(capped) as { username: string; updated_at: string }[];
+  return rows
+    .map((row) => ({ username: String(row.username), updatedAt: String(row.updated_at) }))
+    .filter((row) => !FLAGSHIP_USERNAMES.has(row.username.toLowerCase()));
 }
 
 async function getEditorProfile(handle: string | undefined, owner: string): Promise<EditorProfile> {
@@ -71,6 +89,8 @@ async function saveEditorProfile(profile: CreatorProfile, owner: string, publish
       db.prepare('UPDATE leads SET username = ? WHERE username = ?').run(clean.username, String(previous.username));
       db.prepare('DELETE FROM profiles WHERE username = ? AND owner = ?').run(String(previous.username), owner);
     }
+    syncPublishedAssets(clean.username, published ? JSON.parse(published) : null);
+    if (previous && previous.username !== clean.username) syncPublishedAssets(String(previous.username), null);
     db.exec('COMMIT');
     return { profile: presentPlan(clean), revision: nextRevision, published: Boolean(published),
       isPublishedVersion: serialized === published, canEdit: true };
@@ -80,4 +100,21 @@ async function saveEditorProfile(profile: CreatorProfile, owner: string, publish
   }
 }
 
-export const sqliteProfiles: ProfileRepository = { getPublishedProfile, getEditorProfile, saveEditorProfile };
+async function isUsernameAvailable(handle: string, owner: string, profileId: string): Promise<boolean> {
+  const username = normalizeHandle(handle);
+  if (!username) return false;
+  const row = getDatabase().prepare('SELECT owner, draft FROM profiles WHERE username = ?').get(username) as { owner: string; draft: string } | undefined;
+  if (row) {
+    if (row.owner === owner) {
+      const draft = storedProfile(row.draft);
+      if (draft?.id === profileId) return true;
+    }
+    return false;
+  }
+  if (Object.values(FLAGSHIP_PROFILES).some((profile) => profile.username === username)) return false;
+  return true;
+}
+
+export const sqliteProfiles: ProfileRepository = {
+  getPublishedProfile, listPublishedHandles, getEditorProfile, saveEditorProfile, isUsernameAvailable,
+};

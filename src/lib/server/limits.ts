@@ -1,14 +1,57 @@
 import { HttpError } from './http';
+import { dataBackend } from './config';
+import { rateLimitStorageKey } from './rateLimitKey';
+import { SupabaseRateLimitStore } from './rateLimitSupabase';
 
-const buckets = new Map<string, { count: number; reset: number }>();
+export interface RateLimitStore {
+  consume(key: string, limit: number, windowMs: number): boolean;
+}
 
-export function assertRateLimit(key: string, limit: number, windowMs: number): void {
-  const now = Date.now();
-  const current = buckets.get(key);
-  if (!current || current.reset <= now) {
-    buckets.set(key, { count: 1, reset: now + windowMs });
+class MemoryRateLimitStore implements RateLimitStore {
+  private readonly buckets = new Map<string, { count: number; reset: number }>();
+
+  consume(key: string, limit: number, windowMs: number): boolean {
+    const now = Date.now();
+    const current = this.buckets.get(key);
+    if (!current || current.reset <= now) {
+      this.buckets.set(key, { count: 1, reset: now + windowMs });
+      return true;
+    }
+    if (current.count >= limit) return false;
+    current.count += 1;
+    return true;
+  }
+}
+
+const memoryStore = new MemoryRateLimitStore();
+let sharedStore: SupabaseRateLimitStore | undefined;
+let store: RateLimitStore = memoryStore;
+
+export function setRateLimitStore(next: RateLimitStore): void {
+  store = next;
+}
+
+export function useInMemoryRateLimitStore(): void {
+  sharedStore = undefined;
+  store = memoryStore;
+}
+
+function sharedRateLimitStore(): SupabaseRateLimitStore {
+  if (!sharedStore) sharedStore = new SupabaseRateLimitStore();
+  return sharedStore;
+}
+
+export async function assertRateLimit(key: string, limit: number, windowMs: number, message = 'Too many requests. Please wait and try again.'): Promise<void> {
+  const storageKey = rateLimitStorageKey(key);
+  const authKey = key.startsWith('auth-');
+  if (dataBackend() === 'supabase' && store === memoryStore) {
+    const outcome = await sharedRateLimitStore().consumeAsync(storageKey, limit, windowMs);
+    if (outcome.error) {
+      if (authKey) throw new HttpError(503, message);
+      return;
+    }
+    if (!outcome.allowed) throw new HttpError(429, message);
     return;
   }
-  if (current.count >= limit) throw new HttpError(429, 'Too many requests. Please wait and try again.');
-  current.count += 1;
+  if (!store.consume(storageKey, limit, windowMs)) throw new HttpError(429, message);
 }

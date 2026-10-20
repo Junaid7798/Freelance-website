@@ -1,0 +1,38 @@
+import type { SaveAttempt, SaveStatus } from './editorState';
+
+export type StudioStatusTone = 'neutral' | 'progress' | 'live' | 'error' | 'readonly';
+
+export interface StudioStatusChipModel {
+  label: string;
+  tone: StudioStatusTone;
+  live: boolean;
+}
+
+const SUCCESS_STATUSES: SaveStatus[] = ['Draft saved', 'Published'];
+
+export function studioStatusChip(state: {
+  status: SaveStatus;
+  canEdit: boolean;
+  published: boolean;
+  liveHandle: string;
+  dirty: boolean;
+  saveConflict: boolean;
+  lastSaveAttempt: SaveAttempt | null;
+}): StudioStatusChipModel {
+  if (!state.canEdit) return { label: 'Read-only', tone: 'readonly', live: false };
+  if (state.status === 'Saving draft…') return { label: 'Saving…', tone: 'progress', live: false };
+  if (state.status === 'Publishing…') return { label: 'Publishing…', tone: 'progress', live: false };
+  if (state.saveConflict && SUCCESS_STATUSES.includes(state.status)) {
+    if (state.status === 'Published') return { label: 'Published', tone: 'live', live: true };
+    return { label: 'Draft saved', tone: 'neutral', live: false };
+  }
+  if (state.saveConflict) return { label: 'Newer version on server', tone: 'error', live: true };
+  if (state.status === 'Could not save') {
+    const label = state.lastSaveAttempt === 'publish' ? 'Publish failed' : "Couldn't save draft";
+    return { label, tone: 'error', live: true };
+  }
+  if (state.published && state.liveHandle && !state.dirty) return { label: 'Published', tone: 'live', live: true };
+  if (state.dirty || state.status === 'Unsaved changes') return { label: 'Unsaved changes', tone: 'neutral', live: false };
+  if (state.status === 'Published') return { label: 'Published', tone: 'live', live: true };
+  return { label: 'Draft saved', tone: 'neutral', live: false };
+}

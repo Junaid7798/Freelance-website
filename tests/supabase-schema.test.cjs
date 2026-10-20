@@ -132,6 +132,20 @@ test('legacy claims transfer stable ownership once and deny later legacy access'
   assert.match(body('private.assert_legacy_owner'), /private\.legacy_claim_history/);
 });
 
+test('ingest traffic restores capacity checks, per-profile locks and scheduled retention only', () => {
+  const latest = fs.readFileSync(path.join(directory, '20261021000100_ingest_caps.sql'), 'utf8');
+  assert.match(latest, /drop function if exists public\.ingest_traffic_event\(text,text,text,text,text,text,text\)/);
+  assert.match(latest, /revoke all on function public\.ingest_traffic_event\(text,text,text,text,text,text,text\) from public, anon, authenticated;/);
+  assert.match(latest, /grant execute on function public\.ingest_traffic_event\(text,text,text,text,text,text,text\) to anon, authenticated, service_role;/);
+  assert.match(latest, /ingest_traffic_event\(p_handle text,p_kind text,p_block_id text,p_delivery_key text/);
+  assert.match(latest, /traffic-ingest-' \|\| profile::text/);
+  assert.match(latest, /interval '1 minute'\) >= 300/);
+  assert.match(latest, /PT429/);
+  assert.doesNotMatch(latest, /delete from private\.traffic_events where received_at/);
+  assert.doesNotMatch(latest, /delete from private\.traffic_daily where day/);
+  assert.match(fs.readFileSync(path.join(directory, '20261019000520_analytics_read.sql'), 'utf8'), /purge_traffic_retention/);
+});
+
 test('claim previews and failed-upload cleanup remain server-only and preserve referenced media', () => {
   for (const name of ['preview_legacy_claim', 'discard_failed_asset']) {
     assert.match(sql, new RegExp(`grant execute on function public\\.${name}\\([^;]*\\) to service_role;`));

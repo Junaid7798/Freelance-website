@@ -7,6 +7,6 @@ export async function storeImage(bytes: Uint8Array, owner: string): Promise<stri
   return selectRepositories().assets.storeImage(bytes, owner);
 }
 
-export async function readImage(id: string): Promise<StoredImage> {
-  return selectRepositories().assets.readImage(id);
+export async function readImage(id: string, requesterOwner?: string): Promise<StoredImage> {
+  return selectRepositories().assets.readImage(id, requesterOwner);
 }

@@ -45,3 +45,11 @@
 - Confirmed pending mismatch: pricing UI still previews $29/year, $6/month and $39 lifetime, while `docs/PRICING.md` specifies $49/year, $5.99/month and $99 founder lifetime (first 100), then $199. Updating those public preview numbers remains separate from connecting checkout.
 - Remaining: recoverable accounts/cross-device access, production hosting/HTTPS/persistent-data backups, real analytics and speed measurements, billing/entitlement limits, custom domains, creator notification emails and broader physical-device/accessibility/performance verification. The approved light-brand plan and original 30-finding implementation are recorded complete.
 - Decisions/limits: this was a read-only status review except for this required handoff entry. No features, dependencies, deployment or new application debt were introduced.
+
+## 2026-10-20 — Full review and closure/polish plan
+
+- Completed: five parallel Composer 2.5 reviews (server/security/billing, Studio/profiles, marketing/performance, live browser pass at 320/375/1366px, launch plans vs code). Findings saved in `docs/REVIEW_2026-10-20.md`; phased plan in `docs/superpowers/plans/2026-10-20-review-and-polish.md`.
+- Verification: 156/156 tests, typecheck and lint pass; build not re-run. Key claims re-checked in source: public caching of SQLite draft uploads, removed Supabase ingest caps, unreachable domain activation, lifetime-plan checks, import recovery scope, audit/pricing copy.
+- Not confirmed: hydration overlay and mobile-menu Escape reports appear tied to browser automation; Phase 0 re-checks them manually.
+- Remaining: no application code changed. Five owner decisions (D1–D5) gate founder slots, email confirmation, badge policy, legal text and dependency removal.
+- Local data: synthetic account `ui-review-20261020@example.test` and published page `/ui-review-20261020` exist in local SQLite only. `.data` preserved.

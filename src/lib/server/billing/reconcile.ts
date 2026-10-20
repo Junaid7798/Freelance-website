@@ -10,6 +10,9 @@ import { object, optionalString, string, type DataObject } from './values';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 type Result = 'idle' | 'processed' | 'retry';
 
+export { billingAttentionRequired, parseBillingQueueHealth } from './queueHealth';
+export type { BillingQueueHealth } from './databaseTypes';
+
 async function findCheckout(store: BillingStore, provider: DodoProvider, hint: DataObject): Promise<StoredCheckout | null> {
   let checkoutId = optionalString(hint.checkout);
   let session = optionalString(hint.session);
@@ -50,8 +53,8 @@ export async function processInboxEvent(store: BillingStore, provider: DodoProvi
     }
     const checkout = await findCheckout(store, provider, hint);
     if (!checkout) {
-      await store.call('billing_finish_event', { p_id: eventId, p_token: token });
-      return 'processed';
+      await store.call('billing_finish_event', { p_id: eventId, p_token: token, p_error: 'checkout_unresolved' });
+      return 'retry';
     }
     await reconcileCheckout(store, provider, environment, checkout.id, token, eventId, optionalString(hint.payment) || undefined);
     return 'processed';

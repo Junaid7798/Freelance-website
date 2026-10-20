@@ -12,6 +12,18 @@ export function normalizeHandle(value: unknown): string | null {
   return handle;
 }
 
+export function describeHandleInput(value: string): { handle: string | null; error: string | null } {
+  const raw = value.trim().replace(/^@/, '');
+  if (!raw) return { handle: null, error: 'Add a handle before publishing.' };
+  const handle = raw.toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._-]{0,59}$/.test(handle)) {
+    return { handle: null, error: 'Use letters, numbers, dots, underscores or hyphens.' };
+  }
+  if (handle.includes('..')) return { handle: null, error: 'Handles cannot contain consecutive dots.' };
+  if (RESERVED.has(handle)) return { handle: null, error: 'That handle is reserved. Choose another.' };
+  return { handle, error: null };
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }

@@ -18,6 +18,8 @@ export class ProfileApiError extends Error {
   constructor(message: string, public readonly status: number) { super(message); }
 }
 
+export type HandleCheckResult = 'available' | 'taken' | 'error';
+
 async function result(response: Response): Promise<EditorProfileResult> {
   const data: unknown = await response.json();
   if (!isRecord(data)) throw new Error('The server returned an invalid response.');
@@ -31,6 +33,20 @@ async function result(response: Response): Promise<EditorProfileResult> {
 export async function loadEditorProfile(username?: string): Promise<EditorProfileResult> {
   const query = username ? `?handle=${encodeURIComponent(username)}` : '';
   return result(await fetch(`/api/profiles${query}`, { cache: 'no-store' }));
+}
+
+export async function checkHandleAvailability(handle: string, profileId: string, signal?: AbortSignal): Promise<HandleCheckResult> {
+  const query = new URLSearchParams({ check: handle, profileId });
+  try {
+    const response = await fetch(`/api/profiles?${query.toString()}`, { cache: 'no-store', signal });
+    if (response.status === 429 || response.status >= 500) return 'error';
+    const data: unknown = await response.json();
+    if (!isRecord(data) || !response.ok) return 'error';
+    return data.available === true ? 'available' : 'taken';
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return 'error';
+    return 'error';
+  }
 }
 
 export async function saveRemoteProfile(profile: CreatorProfile, options: { publish: boolean; revision: number; expectedRecoveryScope?: RecoveryScope }): Promise<EditorProfileResult & { profile: CreatorProfile }> {

@@ -60,7 +60,7 @@ export const jetbrains = JetBrains_Mono({
   preload: false,
 });
 
-export const atelierFontVariables = [
+export const creatorFontVariables = [
   inter.variable,
   outfit.variable,
   spaceGrotesk.variable,
@@ -69,3 +69,6 @@ export const atelierFontVariables = [
   crimson.variable,
   jetbrains.variable,
 ].join(' ');
+
+/** @deprecated use creatorFontVariables */
+export const atelierFontVariables = creatorFontVariables;

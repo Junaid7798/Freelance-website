@@ -22,9 +22,10 @@ test('checkout fails closed unless explicit environment, readiness, and all prod
 test('catalog accepts only advertised products and never client prices or IDs', () => {
   const { parseCheckoutInput, productFor } = loadTs(billingPath + 'catalog.ts');
   const input = { profileId: '11111111-1111-4111-8111-111111111111', requestKey: '22222222-2222-4222-8222-222222222222', product: 'proMonthly', amount: 1, customerId: 'forged', returnUrl: 'https://evil.test' };
-  assert.equal(Object.keys(parseCheckoutInput(input)).length, 3);
+  assert.equal(Object.keys(parseCheckoutInput(input, { accountId: '33333333-3333-4333-8333-333333333333' })).length, 3);
   assert.equal(productFor('proMonthly', environment).amount, 599);
-  for (const product of ['__proto__', 'constructor', 'prod_attacker', '']) assert.throws(() => parseCheckoutInput({ ...input, product }), /product/i);
+  const accountId = '33333333-3333-4333-8333-333333333333';
+  for (const product of ['__proto__', 'constructor', 'prod_attacker', '']) assert.throws(() => parseCheckoutInput({ ...input, product }, { accountId }), /product/i);
 });
 
 test('Standard Webhooks verification binds exact raw bytes, event ID and five minute timestamp', () => {

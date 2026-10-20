@@ -26,6 +26,17 @@ export interface Database {
       discard_failed_asset: Rpc<{ p_id: string; p_object_path: string }>;
       resolve_public_hostname: Rpc<{ p_host: string }>;
       account_connect_hostname: Rpc<{ p_handle: string; p_host: string }>;
+      account_get_hostname: Rpc<{ p_handle: string }>;
+      service_upsert_custom_hostname: Rpc<{ p_row: Json }>;
+      service_count_custom_hostnames: Rpc<Record<string, never>>;
+      service_hostname_exists: Rpc<{ p_hostname: string }>;
+      service_sync_custom_hostname: Rpc<{
+        p_hostname: string;
+        p_provider_id: string | null;
+        p_hostname_status: string;
+        p_ssl_status: string;
+        p_verification: Json;
+      }>;
       claim_mail_notices: Rpc<Record<string, never>>;
       complete_mail_notice: Rpc<{ p_id: string; p_provider_id: string | null; p_error: string | null }>;
     };

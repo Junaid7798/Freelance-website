@@ -1,6 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- Sources include same-origin uploads and arbitrary creator hosts. */
-import { safeImageUrl } from '@/lib/urlSafety';
 import type { ReactElement } from 'react';
+import { preferHttpsForPublicImage, safeImageUrl } from '@/lib/urlSafety';
+
+function publicImageSrc(src?: string | null): string | null {
+  return preferHttpsForPublicImage(src) ?? safeImageUrl(src);
+}
 
 interface SafeImageProps {
   src?: string | null;
@@ -8,19 +12,20 @@ interface SafeImageProps {
   className?: string;
   width?: number;
   height?: number;
+  sizes?: string;
   priority?: boolean;
 }
 
-export function SafeImage({ src, alt, className, width = 128, height = 128, priority = false }: SafeImageProps): ReactElement {
-  const safe = safeImageUrl(src);
+export function SafeImage({ src, alt, className, width = 128, height = 128, sizes, priority = false }: SafeImageProps): ReactElement {
+  const safe = publicImageSrc(src);
   if (!safe) {
     return <div aria-hidden className={className} style={{ background: 'var(--brand, #c4a574)' }} />;
   }
-  return <img src={safe} alt={alt} className={className} width={width} height={height} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : 'auto'} />;
+  return <img src={safe} alt={alt} className={className} width={width} height={height} sizes={sizes} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : 'auto'} />;
 }
 
 export function BrandMark({ src, large }: { src?: string | null; large?: boolean }): ReactElement | null {
-  const safe = safeImageUrl(src);
+  const safe = publicImageSrc(src);
   if (!safe) return null;
   return (
     <img
@@ -35,7 +40,7 @@ export function BrandMark({ src, large }: { src?: string | null; large?: boolean
 }
 
 export function ProductThumb({ src }: { src?: string | null }): ReactElement | null {
-  const safe = safeImageUrl(src);
+  const safe = publicImageSrc(src);
   if (!safe) return null;
   return <img src={safe} alt="" width={56} height={56} loading="lazy" decoding="async" className="profile-thumb" />;
 }

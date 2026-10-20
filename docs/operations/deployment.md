@@ -1,6 +1,6 @@
 # Local implementation and production deployment
 
-The application still runs locally by default with Node 24+ and SQLite in `.data/`. This document does not record a deployment. The user confirmed no Supabase staging project is available yet; keep service integrations disabled until their isolated integration checks pass.
+The live site, account creation, password storage, and the reason there is no forgot-password email are recorded in `accounts-and-launch.md`. This file keeps the local checks and the release boundaries. There is still no separate Supabase staging project. Checkout, Flought mail, and `FLOUGHT_PRO_READY` stay off.
 
 ## Local verification
 
@@ -19,7 +19,7 @@ Use the npm entry points so the installed Tailwind compiler generates global CSS
 - Select the Node 24 compute host, region and spend before provisioning. Cloudflare supplies DNS/TLS/proxy behavior; Supabase is not the Next.js compute host.
 - Configure separate staging/production Supabase projects and scoped credentials using `.env.local` locally and the host's secret store remotely. `.env.example` records names only.
 - Apply the ordered SQL migrations to an isolated project and execute the ownership/RLS/storage/concurrency matrix in `supabase-schema.md`. Static source tests do not prove database behavior.
-- Configure custom Auth SMTP/verified sender and the canonical HTTPS `NEXT_PUBLIC_SITE_URL`. The server performs OTP/PKCE and session verification through private route handlers; no account session is cached in shared public rendering.
+- Production sign-in is an email and a password. The server creates the Supabase account with the email already confirmed, so no message is sent. A forgot-password email waits until `mail.flought.com` is a verified Resend sender and Supabase SMTP points at it. Do not send Flought mail from `shiprank.online`. Session checks stay on the server. See `accounts-and-launch.md`.
 - Set `FLOUGHT_DATA_BACKEND=supabase` only after migration/recovery tests pass. Missing/invalid configuration must fail explicitly; an outage must never select empty local storage.
 - Keep billing, live tracking and real audits disabled until their own service gates are ready. Choose Dodo test mode explicitly and use a separate staging database; never mix test receipts into production entitlements.
 

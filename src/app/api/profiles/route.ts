@@ -1,7 +1,9 @@
 import { isRecord } from '@/lib/handles';
 import { validateProfile } from '@/lib/validation/profile';
-import { apiError, assertSameOrigin, HttpError, ownerSession, privateJson, readJson } from '@/lib/server/http';
-import { getEditorProfile, saveEditorProfile } from '@/lib/server/profiles';
+import { normalizeHandle } from '@/lib/handles';
+import { apiError, assertSameOrigin, clientAddress, HttpError, ownerSession, privateJson, readJson } from '@/lib/server/http';
+import { assertRateLimit } from '@/lib/server/limits';
+import { getEditorProfile, isUsernameAvailable, saveEditorProfile } from '@/lib/server/profiles';
 import { requestOwner } from '@/lib/auth/identity';
 import { assertWritesEnabled, dataBackend } from '@/lib/server/config';
 
@@ -10,7 +12,16 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const session = ownerSession(request);
     const owner = await requestOwner(request, session.owner);
-    const handle = new URL(request.url).searchParams.get('handle') ?? undefined;
+    const url = new URL(request.url);
+    const check = url.searchParams.get('check');
+    if (check !== null) {
+      await assertRateLimit(`handle-check:${clientAddress(request)}`, 40, 60_000);
+      const handle = normalizeHandle(check);
+      const profileId = typeof url.searchParams.get('profileId') === 'string' ? url.searchParams.get('profileId')!.slice(0, 100) : '';
+      const available = handle ? await isUsernameAvailable(handle, owner, profileId || 'unknown') : false;
+      return privateJson({ available }, request);
+    }
+    const handle = url.searchParams.get('handle') ?? undefined;
     const result = await getEditorProfile(handle, owner);
     const recoveryScope = owner.startsWith('account:') ? owner : 'legacy';
     return privateJson({ ...result, recoveryScope }, request, recoveryScope === 'legacy' && session.fresh ? session.token : undefined);

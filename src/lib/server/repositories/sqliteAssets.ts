@@ -3,6 +3,7 @@ import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { getDatabase, dataDirectory } from '../database';
 import { HttpError } from '../http';
+import { assetIsPublished } from '../publishedAssets';
 import type { AssetRepository, StoredImage } from './types';
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -34,11 +35,17 @@ async function storeImage(bytes: Uint8Array, owner: string): Promise<string> {
   return `/api/assets/${id}`;
 }
 
-async function readImage(id: string): Promise<StoredImage> {
+async function readImage(id: string, requesterOwner?: string): Promise<StoredImage> {
   if (!/^[a-f0-9-]{36}$/.test(id)) throw new HttpError(404, 'Image not found.');
-  const asset = getDatabase().prepare('SELECT mime FROM assets WHERE id = ?').get(id);
-  if (!asset || typeof asset.mime !== 'string') throw new HttpError(404, 'Image not found.');
-  return { bytes: new Uint8Array(await readFile(path.join(dataDirectory(), 'assets', id))), mime: asset.mime };
+  const asset = getDatabase().prepare('SELECT owner, mime FROM assets WHERE id = ?').get(id);
+  if (!asset || typeof asset.mime !== 'string' || typeof asset.owner !== 'string') throw new HttpError(404, 'Image not found.');
+  const isPublic = assetIsPublished(id);
+  if (!isPublic && asset.owner !== requesterOwner) throw new HttpError(404, 'Image not found.');
+  return {
+    bytes: new Uint8Array(await readFile(path.join(dataDirectory(), 'assets', id))),
+    mime: asset.mime,
+    isPublic,
+  };
 }
 
 export const sqliteAssets: AssetRepository = { storeImage, readImage };

@@ -21,10 +21,17 @@ export interface StoredImage {
   isPublic?: boolean;
 }
 
+export interface PublishedHandle {
+  username: string;
+  updatedAt: string;
+}
+
 export interface ProfileRepository {
   getPublishedProfile(handle: string): Promise<CreatorProfile | null>;
+  listPublishedHandles(limit: number): Promise<PublishedHandle[]>;
   getEditorProfile(handle: string | undefined, owner: string): Promise<EditorProfile>;
   saveEditorProfile(profile: CreatorProfile, owner: string, publish: boolean, revision: number): Promise<EditorProfile>;
+  isUsernameAvailable(handle: string, owner: string, profileId: string): Promise<boolean>;
 }
 
 export interface SubscriberRepository {
@@ -34,7 +41,7 @@ export interface SubscriberRepository {
 
 export interface AssetRepository {
   storeImage(bytes: Uint8Array, owner: string): Promise<string>;
-  readImage(id: string): Promise<StoredImage>;
+  readImage(id: string, requesterOwner?: string): Promise<StoredImage>;
 }
 
 export interface Repositories {

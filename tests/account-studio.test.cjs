@@ -43,7 +43,9 @@ test('expired identity blocks writes and keeps dirty memory available only after
   studio = await view.settle();
   assert.equal(view.saves, 0);
   assert.equal(studio.state.canEdit, false);
-  assert.equal(studio.state.profile.bio, '');
+  assert.equal(studio.state.profile.bio, 'Still editing, keep this.');
+  view.flushRecovery();
+  assert.match(view.values.get(`flought_studio_draft:shared-handle:${ACCOUNT_A}`), /Still editing, keep this/);
   view.identity(ACCOUNT_B);
   studio.reload();
   studio = await view.settle();

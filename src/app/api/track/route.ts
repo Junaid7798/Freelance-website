@@ -1,6 +1,6 @@
 import { isRecord } from '@/lib/handles';
 import { dataBackend } from '@/lib/server/config';
-import { HttpError, assertSameOrigin, requestCountry } from '@/lib/server/http';
+import { HttpError, assertTrackOrigin, requestCountry } from '@/lib/server/http';
 import { acceptTraffic } from '@/lib/server/analytics/ingest';
 import { localTrafficStore } from '@/lib/server/analytics/local';
 import { parseTrafficInput } from '@/lib/analytics/event';
@@ -10,7 +10,7 @@ import { readMeasurementJson } from '@/lib/server/analytics/request';
 
 export async function POST(request: Request): Promise<Response> {
   try {
-    assertSameOrigin(request);
+    assertTrackOrigin(request);
     const input = await readMeasurementJson(request);
     if (!isRecord(input)) throw new HttpError(400, 'Send an event object.');
     if (dataBackend() !== 'supabase') {

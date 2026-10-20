@@ -3,7 +3,10 @@
 import { useState } from 'react';
 import type { JSX } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, CheckCircle, LinkSimple, SpinnerGap } from '@phosphor-icons/react';
+import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
+import { CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle';
+import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple';
+import { SpinnerGap } from '@phosphor-icons/react/dist/csr/SpinnerGap';
 import type { CreatorProfile } from '@/lib/types';
 import { normalizeLinktreeHandle } from '@/lib/linktreeInput';
 import { useLinktreeImport } from './importer/useLinktreeImport';

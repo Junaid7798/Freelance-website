@@ -47,7 +47,7 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.example
 
 Use a **persistent Node server/volume**. Multiple processes can share the same SQLite file on the same host; separate instances must not use independent local copies. A temporary serverless filesystem needs a shared database/object-storage adapter.
 
-Opening Studio establishes an HTTP-only owner cookie; the first save claims the handle for that browser. Other visitors can read published pages and subscribe; they cannot edit the profile, read its draft or export subscribers. Production cookies require HTTPS. Email login, cross-device accounts and account recovery are not implemented: clearing the owner cookie removes that browser's editor access. Add an account system before offering recoverable customer accounts.
+Accounts use email and password on `/account` and Studio. Sign-up creates a Supabase account with the email already confirmed (`email_confirm: true`), so Studio can open immediately without a confirmation message. Sign-in works on another device with the same credentials. Forgot password sends a reset link by email; after the recovery callback, `POST /api/auth/reset/confirm` requires the HttpOnly HMAC cookie `flought_recovery_proof` (15 minutes, derived from the Supabase secret) and then signs out other sessions. The legacy HTTP-only owner cookie still authorizes writes during migration; confirmed-account sessions are the long-term model. Production cookies require HTTPS. Clearing site cookies or signing out on a device requires the password (or a completed reset) to edit again on that device.
 
 Saving a handle change moves that profile and its subscriber list together. If it was already public, the address changes immediately while other edits remain private until Publish.
 
@@ -67,9 +67,9 @@ Profile components use container queries so the narrow preview and the actual mo
 
 ## Verification and scope
 
-Regression tests use Node's built-in test runner and the installed TypeScript/React toolchain. They cover ownership, shared publication/leads, save failures, imports, navigation, pixels, theme/block rendering, schedules/hours, upload validation, recovery and editor transformations.
+Regression tests use Node's built-in test runner and the installed TypeScript/React toolchain (308 tests as of 20 October 2026). They cover ownership, shared publication/leads, save failures, imports, navigation, pixels, theme/block rendering, schedules/hours, upload validation, recovery, auth routes, adapter parity and editor hooks.
 
-Traffic charts and the speed audit are labelled illustrations. The tracking endpoint validates attribution but does not persist or aggregate audience events. Paid billing, customer account recovery and custom-domain provisioning are not connected. No claimed payload size, Lighthouse score or global latency is a measured guarantee.
+Traffic charts may be labelled illustrations where sample data is shown; paid traffic uses the server ingest path when enabled. Checkout and live custom-domain activation are not turned on in production yet. Field Web Vitals report through `POST /api/vitals` via `PerformanceObserver` in the client reporter (no `next/web-vitals` import). Homepage declared JS gzip is budget-checked against the 20 October baseline (`npm run build` then `node scripts/measure-home.mjs --budget`). No claimed Lighthouse score or global latency is a measured guarantee.
 
 Planning/review records:
 
@@ -77,4 +77,4 @@ Planning/review records:
 - [Original code review](docs/CODE_REVIEW_2026-10-19.md)
 - [Frontend/customization plan](docs/FRONTEND_UI_CUSTOMIZATION_PLAN_2026-10-19.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS_2026-10-19.md)
-- [Session history](SESSION.md)
+- [Session history](docs/SESSION.md) (older entries in [SESSION.md](SESSION.md))

@@ -10,6 +10,12 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.cjs",
     "launch:check": "node scripts/launch-check.mjs",
+    "migrate:dry-run": "node scripts/migrate/run.mjs",
+    "migrate:apply": "node scripts/migrate/run.mjs --apply",
+    "migrate:verify": "node scripts/migrate/verify.mjs",
+    "rls:check": "node scripts/rls-check.mjs",
+    "jobs:run": "node scripts/run-jobs.mjs",
+    "readiness:check": "node scripts/check-readiness.mjs",
     "predev": "node scripts/styles.mjs",
     "prebuild": "node scripts/styles.mjs"
   },
@@ -17,7 +23,6 @@
     "@phosphor-icons/react": "^2.1.10",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
-    "canvas-confetti": "^1.9.4",
     "clsx": "^2.1.1",
     "next": "16.4.2",
     "react": "19.3.0",
@@ -26,7 +31,6 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
-    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

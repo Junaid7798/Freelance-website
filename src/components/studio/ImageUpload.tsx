@@ -1,7 +1,8 @@
 'use client';
 
 import { ReactElement, useEffect, useRef, useState } from 'react';
-import { UploadSimple, Trash } from '@phosphor-icons/react';
+import { Trash } from '@phosphor-icons/react/dist/csr/Trash';
+import { UploadSimple } from '@phosphor-icons/react/dist/csr/UploadSimple';
 import { uploadImage } from '@/lib/profileApi';
 import { cropImage } from '@/lib/studio/cropImage';
 import { Field } from './Fields';

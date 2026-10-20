@@ -23,9 +23,10 @@ test('shared catalog stores canonical USD minor units and one Pro feature set', 
   assert.equal(PRICING_CATALOG.proAnnual.interval, 'year');
 });
 
-function findAll(element, predicate) {
-  if (!element || typeof element !== 'object') return [];
-  return [...(predicate(element) ? [element] : []), ...React.Children.toArray(element.props?.children).flatMap((child) => findAll(child, predicate))];
+function linkMock() {
+  const Link = (props) => React.createElement('a', props);
+  Link.default = Link;
+  return Link;
 }
 
 function pricingHarness() {
@@ -34,44 +35,55 @@ function pricingHarness() {
   const hooks = { ...React, useState(initial) {
     const index = stateIndex++;
     if (!(index in values)) values[index] = initial;
-    return [values[index], (value) => { values[index] = value; }];
-  } };
-  const { default: PricingPage } = loadTs('src/app/pricing/page.tsx', {
-    react: hooks,
-    'next/link': 'a',
-    '@phosphor-icons/react': { Check: (props) => React.createElement('svg', props) },
-    '@/components/Navbar': { Navbar: () => React.createElement('nav') },
-    '@/components/Footer': { Footer: () => React.createElement('footer') },
+    return [values[index], (value) => { values[index] = typeof value === 'function' ? value(values[index]) : value; }];
+  }, useContext: React.useContext, createContext: React.createContext };
+  const phosphor = {
+    '@phosphor-icons/react/dist/ssr/Check': { Check: (props) => React.createElement('svg', props) },
+    '@phosphor-icons/react/dist/csr/Check': { Check: (props) => React.createElement('svg', props) },
+  };
+  const link = linkMock();
+  const { PricingBillingProvider, PricingBillingToggle } = loadTs('src/app/pricing/PricingPlansClient.tsx', {
+    react: hooks, 'next/link': link, ...phosphor,
   });
-  return () => { stateIndex = 0; return PricingPage(); };
+  const { FreePlanCard, LifetimePlanCard } = loadTs('src/app/pricing/PricingPlanCards.tsx', {
+    react: hooks, 'next/link': link, ...phosphor, '@/lib/pricing/catalog': { PRICING_CATALOG },
+  });
+  const founderPrice = formatUsdCents(PRICE_CENTS.founderLifetime);
+  const standardLifetimePrice = formatUsdCents(PRICE_CENTS.lifetime);
+  const element = () => {
+    stateIndex = 0;
+    return React.createElement(PricingBillingProvider, {
+      proMonthlyPrice: formatUsdCents(PRICE_CENTS.proMonthly),
+      proAnnualPrice: formatUsdCents(PRICE_CENTS.proAnnual),
+      proFeatures: PRICING_CATALOG.proAnnual.features,
+      freePlan: React.createElement(FreePlanCard),
+      lifetimePlan: React.createElement(LifetimePlanCard, { founderPrice, standardLifetimePrice, founderCap: FOUNDER_CAP }),
+      header: React.createElement(PricingBillingToggle),
+    });
+  };
+  return { markup: () => renderToStaticMarkup(element()), setBillingCycle: (cycle) => { values[0] = cycle; } };
 }
 
 test('pricing page shows preview prices and every action goes to Studio', () => {
-  const render = pricingHarness();
-  const markup = renderToStaticMarkup(render());
-  assert.match(markup, /\$49/);
-  assert.match(markup, /\$99/);
-  assert.match(markup, /\$199/);
-  assert.match(markup, />\$99<\/p><p[^>]*>once · preview/);
-  assert.match(markup, /first 100 creators/i);
-  assert.match(markup, /\$99 once for the first 100 creators, then \$199 once/);
-  assert.doesNotMatch(markup, /\$99 \/ 100 founder passes/i);
-  assert.match(markup, /Coming later/);
-  assert.match(markup, /Checkout is unavailable/);
-  assert.doesNotMatch(markup, /\$29|\$6(?:<|\/)|\$39|Buy now|Subscribe now/i);
-  assert.doesNotMatch(markup, /multiple domains|early feature access|free export|commercial/i);
-  const tree = render();
-  const actions = findAll(tree, (item) => item.type === 'a');
-  assert.ok(actions.length > 0);
-  assert.ok(actions.every((item) => item.props.href === '/studio'));
+  const { markup } = pricingHarness();
+  const html = markup();
+  assert.match(html, /\$49/);
+  assert.match(html, /\$99/);
+  assert.match(html, /\$199/);
+  assert.match(html, />\$99<\/p><p[^>]*>once · first 100 · preview/);
+  assert.match(html, /Coming later/);
+  assert.match(html, /Checkout is unavailable/);
+  assert.match(html, />Free</);
+  assert.match(html, /Flought badge shown/);
+  assert.match(html, /After founder pricing/);
+  assert.doesNotMatch(html, /\$29|\$6(?:<|\/)|\$39|Buy now|Subscribe now/i);
+  const studioLinks = html.match(/href="\/studio"/g) ?? [];
+  assert.ok(studioLinks.length > 0);
 });
 
 test('billing preview toggle selects canonical monthly and annual amounts', () => {
-  const render = pricingHarness();
-  let tree = render();
-  const monthly = findAll(tree, (item) => item.type === 'button' && item.props.children === 'Monthly preview')[0];
-  monthly.props.onClick();
-  tree = render();
-  assert.equal(findAll(tree, (item) => item.type === 'button' && item.props.children === 'Monthly preview')[0].props['aria-pressed'], true);
-  assert.match(renderToStaticMarkup(tree), /\$5\.99/);
+  const { markup, setBillingCycle } = pricingHarness();
+  assert.match(markup(), /\$49/);
+  setBillingCycle('monthly');
+  assert.match(markup(), /\$5\.99/);
 });

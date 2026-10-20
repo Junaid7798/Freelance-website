@@ -169,7 +169,7 @@ test('schedule timers target the next active transition and skip inactive/invali
   assert.equal(getNextScheduleTransition([], now), undefined);
 });
 
-test('Test interactions enables outbound links and media while keeping audience actions disabled', () => {
+test('Test interactions enables outbound links, media, newsletter and share without persisting data', () => {
   let options;
   const { ProfileLink } = loadTs('src/components/profile/ProfileLink.tsx', { '@/lib/deepLinks': {
     getSmartLinkHref: () => 'https://example.com', handleSmartLinkClick: (_event, _destination, _id, value) => { options = value; },
@@ -184,6 +184,18 @@ test('Test interactions enables outbound links and media while keeping audience 
     layout: 'sonic', preview: true, interactivePreview: true });
   assert.match(html, /<audio/);
   assert.match(html, /<iframe/);
-  assert.match(html, /type="submit" disabled/);
-  assert.match(html, /disabled="" aria-label="Copy profile link"/);
+  assert.doesNotMatch(html, /type="submit" disabled/);
+  assert.doesNotMatch(html, /disabled="" aria-label="Copy profile link"/);
+});
+
+test('interactive share copy in preview shows preview-only feedback without clipboard writes', async () => {
+  let copied = 0;
+  const view = hookHarness('src/components/profile/SocialLinks.tsx', { __globals: { window: { location: { origin: 'https://flought.test' } },
+    navigator: { clipboard: { writeText: async () => { copied++; } } } } });
+  const props = { profile: { ...fixture, username: 'demo-user' }, preview: true, interactivePreview: true };
+  const tree = view('SocialLinks', props);
+  const button = find(tree, 'button');
+  await button.props.onClick();
+  assert.equal(copied, 0);
+  assert.match(renderToStaticMarkup(view('SocialLinks', props)), /Preview only — not saved/);
 });

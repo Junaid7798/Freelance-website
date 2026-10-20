@@ -10,8 +10,23 @@ if (process.env.FLOUGHT_PRO_READY === 'true') {
 if (process.env.LIVE_CHECKOUT_ENABLED === 'true' && !process.env.DODO_PAYOUT_COUNTRY?.trim()) {
   problems.push('Set DODO_PAYOUT_COUNTRY from Dodo before live charges. Do not guess the business country.');
 }
-if (process.env.NODE_ENV === 'production' && process.env.FLOUGHT_DATA_BACKEND === 'supabase' && !String(process.env.NEXT_PUBLIC_SITE_URL || '').startsWith('https://')) {
-  problems.push('Production accounts require https NEXT_PUBLIC_SITE_URL.');
+if (process.env.NODE_ENV === 'production') {
+  const site = String(process.env.NEXT_PUBLIC_SITE_URL || '').trim();
+  if (!site) problems.push('Set NEXT_PUBLIC_SITE_URL before production deploy.');
+  else {
+    try {
+      const parsed = new URL(site);
+      const host = parsed.hostname.toLowerCase();
+      if (parsed.protocol === 'http:' && host !== 'localhost' && host !== '127.0.0.1') {
+        problems.push('Production requires https NEXT_PUBLIC_SITE_URL for non-local deployments.');
+      }
+    } catch {
+      problems.push('NEXT_PUBLIC_SITE_URL must be a valid origin.');
+    }
+  }
+}
+if (process.env.NODE_ENV === 'production' && (process.env.FLOUGHT_DATA_BACKEND || 'sqlite') === 'sqlite' && process.env.FLOUGHT_PERSISTENT_VOLUME !== 'true') {
+  problems.push('Production sqlite requires FLOUGHT_PERSISTENT_VOLUME=true on a persistent volume.');
 }
 if (problems.length) {
   console.error(problems.join('\n'));

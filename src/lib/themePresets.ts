@@ -50,7 +50,7 @@ export function getBackgroundStyle(theme: ThemeConfig): CSSProperties {
 
 export function getButtonInlineStyle(theme: ThemeConfig): CSSProperties {
   const style: CSSProperties = {};
-  const btnStyle = theme.buttonStyle || 'glass';
+  const btnStyle = theme.buttonStyle || 'fill';
 
   style.borderRadius = { pill: '999px', rounded: '16px', 'rounded-lg': '8px', square: '0' }[theme.buttonShape || 'rounded'];
   style.borderWidth = 1;

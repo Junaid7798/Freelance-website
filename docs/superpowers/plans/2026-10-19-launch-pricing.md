@@ -14,7 +14,7 @@
 
 **Files:** Create `src/lib/pricing/catalog.ts`, `tests/pricing.test.cjs`; modify `src/app/pricing/page.tsx`, `docs/PRICING.md`, `README.md`.
 
-The current page shows $29/year, $6/month and $39 lifetime. Replace them with the authoritative commercial definition below. Currency is USD and prices are stored as integer minor units; do not infer tax inclusion.
+The public page and `src/lib/pricing/catalog.ts` now follow the authoritative commercial definition below (Free; Pro preview at $5.99/month and $49/year; founder lifetime **$99** for the first 100, then **$199**; checkout remains unavailable). Currency is USD and prices are stored as integer minor units; do not infer tax inclusion.
 
 ```ts
 export const PRICE_CENTS = {
@@ -44,7 +44,7 @@ export const FOUNDER_CAP = 100;
 - [ ] Confirm what counts toward 15 links. Proposed default: destination `link` blocks; keep social icons under the existing separate validation limit. Inventory other destination-bearing block types before accepting this rule.
 - [ ] Confirm the one-published-page rule and grandfathering for an existing browser owner with several published profiles. Proposed default: preserve existing publications and restrict new publication beyond the quota.
 - [ ] Preserve all existing subscriber records, including lists already larger than 25. New Free collection stops at 25 unique entries; existing excess records remain readable, as the pricing decision requires.
-- [ ] Define overdue-payment grace, full/partial refunds, disputed lifetime passes and founder slot reuse before payment code. Proposed default: no new founder slot after a completed founder allocation is refunded; expired unpaid reservations can be released.
+- [x] Unpaid founder checkout reservations release after **60 minutes** (D1, 20 Oct). Refund/dispute behavior for claimed slots remains policy before live checkout.
 - [ ] Decide how gated existing settings render after downgrade. Proposed default: retain stored values/design, add the Free footer and disable paid execution such as pixels, schedules, export, import, mail and domain routing. Never delete a creator's draft to enforce a plan.
 
 These decisions are reviewable policy proposals, not silent changes to existing behavior. Capture them before implementing server enforcement.

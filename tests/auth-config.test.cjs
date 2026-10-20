@@ -7,6 +7,8 @@ test('auth return paths only retain approved internal surfaces and valid handles
   assert.equal(safeAuthReturn('/studio?handle=my-page&token=private#fragment'), '/studio?handle=my-page');
   assert.equal(safeAuthReturn('/studio?new=1&token=private'), '/studio?new=1');
   assert.equal(safeAuthReturn('/analytics?handle=alexrivera'), '/analytics?handle=alexrivera');
+  assert.equal(safeAuthReturn('/account/reset'), '/account/reset');
+  assert.equal(safeAuthReturn('/account/reset/'), '/account/reset');
   for (const value of ['//evil.example', 'https://evil.example', '/\\evil.example', '/api/leads', '/account\n', '/studio/../api', null]) assert.equal(safeAuthReturn(value), '/account');
 });
 
@@ -58,5 +60,26 @@ test('production backend configuration cannot silently fall back or expose serve
     process.env.FLOUGHT_WRITE_MAINTENANCE = 'true'; assert.throws(() => assertWritesEnabled(), /temporarily paused/);
   } finally {
     ['FLOUGHT_DATA_BACKEND', 'SUPABASE_SECRET_KEY', 'FLOUGHT_WRITE_MAINTENANCE'].forEach((key, index) => { if (previous[index] === undefined) delete process.env[key]; else process.env[key] = previous[index]; });
+  }
+});
+
+test('production sqlite requires an explicit persistent volume flag', () => {
+  const { assertProductionStorage } = loadTs('src/lib/server/database.ts');
+  const previous = [process.env.NODE_ENV, process.env.FLOUGHT_DATA_BACKEND, process.env.FLOUGHT_PERSISTENT_VOLUME, process.env.NEXT_PHASE];
+  try {
+    process.env.NODE_ENV = 'production';
+    delete process.env.FLOUGHT_DATA_BACKEND;
+    delete process.env.FLOUGHT_PERSISTENT_VOLUME;
+    delete process.env.NEXT_PHASE;
+    assert.throws(() => assertProductionStorage(), /FLOUGHT_PERSISTENT_VOLUME/);
+    process.env.NEXT_PHASE = 'phase-production-build';
+    assert.doesNotThrow(() => assertProductionStorage());
+    delete process.env.NEXT_PHASE;
+    process.env.FLOUGHT_PERSISTENT_VOLUME = 'true';
+    assert.doesNotThrow(() => assertProductionStorage());
+  } finally {
+    ['NODE_ENV', 'FLOUGHT_DATA_BACKEND', 'FLOUGHT_PERSISTENT_VOLUME', 'NEXT_PHASE'].forEach((key, index) => {
+      if (previous[index] === undefined) delete process.env[key]; else process.env[key] = previous[index];
+    });
   }
 });

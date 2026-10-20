@@ -1,0 +1,88 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { loadTs } = require('./helpers.cjs');
+
+test('public image helpers upgrade http, absoluteize assets, and drop unsafe values', () => {
+  const { preferHttpsForPublicImage, absolutePublicImageUrl, publicSiteOrigin } = loadTs('src/lib/urlSafety.ts');
+  const previous = process.env.NEXT_PUBLIC_SITE_URL;
+  process.env.NEXT_PUBLIC_SITE_URL = 'https://flought.test';
+  try {
+    assert.equal(preferHttpsForPublicImage('http://cdn.test/photo.jpg'), 'https://cdn.test/photo.jpg');
+    assert.equal(preferHttpsForPublicImage('javascript:alert(1)'), null);
+    assert.equal(
+      absolutePublicImageUrl('/api/assets/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', publicSiteOrigin()),
+      'https://flought.test/api/assets/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+    );
+    assert.equal(absolutePublicImageUrl('http://cdn.test/avatar.png', publicSiteOrigin()), 'https://cdn.test/avatar.png');
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = previous;
+  }
+});
+
+test('sitemap lists marketing routes from the configured origin', async () => {
+  const previous = process.env.NEXT_PUBLIC_SITE_URL;
+  process.env.NEXT_PUBLIC_SITE_URL = 'https://flought.test';
+  try {
+    const sitemap = loadTs('src/app/sitemap.ts', {
+      'next/server': { connection: async () => {} },
+      '@/lib/server/profiles': { listPublishedHandles: async () => [] },
+    });
+    const urls = (await sitemap.default()).map((entry) => entry.url);
+    assert.equal(urls.length, 5);
+    assert.equal(urls[0], 'https://flought.test');
+    assert.equal(urls[1], 'https://flought.test/pricing');
+    assert.equal(urls[4], 'https://flought.test/privacy');
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = previous;
+  }
+});
+
+test('route metadata helpers always include the default open graph image', () => {
+  const { pageMetadata } = loadTs('src/lib/seo/metadata.ts');
+  const expectDefaultImage = (metadata) => {
+    const image = metadata.openGraph?.images?.[0];
+    assert.match(String(image?.url), /\/opengraph-image$/);
+    assert.match(String(metadata.twitter?.images?.[0]), /\/opengraph-image$/);
+  };
+  const routes = [
+    pageMetadata({
+      title: 'Your world, well linked',
+      description: 'A thoughtful home for everything you do.',
+      shareTitle: 'Flought — Your world, well linked',
+      shareDescription: 'Your links, your work, your little corner of the internet.',
+    }),
+    loadTs('src/app/pricing/layout.tsx').metadata,
+    loadTs('src/app/audit/layout.tsx').metadata,
+    loadTs('src/app/account/layout.tsx').metadata,
+    loadTs('src/app/analytics/layout.tsx').metadata,
+    loadTs('src/app/studio/layout.tsx').metadata,
+    pageMetadata({
+      title: 'Terms of use',
+      description: 'Draft terms describing how Flought handles accounts, published profiles, analytics, and planned billing.',
+    }),
+    pageMetadata({
+      title: 'Privacy notice',
+      description: 'Draft privacy notice covering account data, newsletter subscribers, traffic analytics, and creator pixels.',
+    }),
+  ];
+  for (const metadata of routes) expectDefaultImage(metadata);
+});
+
+test('opengraph-image exports brand dimensions and png content type', () => {
+  const og = loadTs('src/app/opengraph-image.tsx');
+  assert.equal(og.contentType, 'image/png');
+  assert.equal(og.size.width, 1200);
+  assert.equal(og.size.height, 630);
+  assert.match(og.alt, /Flought/);
+});
+
+test('robots allows public pages and blocks private app routes', () => {
+  const robots = loadTs('src/app/robots.ts').default();
+  const rule = robots.rules[0];
+  assert.equal(rule.userAgent, '*');
+  assert.equal(rule.allow, '/');
+  for (const path of ['/api/', '/studio', '/account', '/analytics']) assert.ok(rule.disallow.includes(path));
+  assert.match(robots.sitemap, /\/sitemap\.xml$/);
+});

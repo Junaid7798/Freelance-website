@@ -6,7 +6,7 @@
 
 **Architecture:** First-party endpoints validate events against published profiles, persist bounded records in Supabase and return paid owner aggregates. Lab audit jobs call a configured PageSpeed adapter; field Web Vitals are a separate data source, never inferred from Lighthouse.
 
-**Tech Stack:** Existing Next route handlers/TypeScript/Node tests, Supabase, optional Google PSI/CrUX APIs; no analytics vendor. Use existing `next/web-vitals` when enabled.
+**Tech Stack:** Existing Next route handlers/TypeScript/Node tests, Supabase, optional Google PSI/CrUX APIs; no analytics vendor. Field Web Vitals: `PerformanceObserver` in `src/components/metrics/fieldWebVitals.ts` posting to `POST /api/vitals` (does not import `next/web-vitals`).
 
 ---
 

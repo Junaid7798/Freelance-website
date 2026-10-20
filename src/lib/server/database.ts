@@ -1,8 +1,19 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { backfillPublishedAssets } from './publishedAssets';
 
 let database: DatabaseSync | undefined;
+
+const PRODUCTION_BUILD_PHASE = 'phase-production-build';
+
+export function assertProductionStorage(): void {
+  if (process.env.NEXT_PHASE === PRODUCTION_BUILD_PHASE) return;
+  const backend = process.env.FLOUGHT_DATA_BACKEND || 'sqlite';
+  if (process.env.NODE_ENV === 'production' && backend === 'sqlite' && process.env.FLOUGHT_PERSISTENT_VOLUME !== 'true') {
+    throw new Error('Production sqlite requires FLOUGHT_PERSISTENT_VOLUME=true on a persistent volume.');
+  }
+}
 
 export function dataDirectory(): string {
   const configured = process.env.FLOUGHT_DATA_DIR;
@@ -12,6 +23,7 @@ export function dataDirectory(): string {
 
 export function getDatabase(): DatabaseSync {
   if (database) return database;
+  assertProductionStorage();
   const directory = dataDirectory();
   mkdirSync(directory, { recursive: true });
   const next = new DatabaseSync(path.join(directory, 'flought.sqlite'));
@@ -31,6 +43,11 @@ export function getDatabase(): DatabaseSync {
     CREATE TABLE IF NOT EXISTS assets (
       id TEXT PRIMARY KEY, owner TEXT NOT NULL, mime TEXT NOT NULL,
       created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS published_profile_assets (
+      username TEXT NOT NULL REFERENCES profiles(username) ON DELETE CASCADE,
+      asset_id TEXT NOT NULL REFERENCES assets(id) ON DELETE CASCADE,
+      PRIMARY KEY (username, asset_id)
     );
     CREATE TABLE IF NOT EXISTS entitlements (
       username TEXT PRIMARY KEY, tier TEXT NOT NULL, status TEXT NOT NULL, notify_email TEXT
@@ -56,6 +73,7 @@ export function getDatabase(): DatabaseSync {
       PRIMARY KEY (username, day, block_id)
     );
   `);
+  backfillPublishedAssets(next);
   database = next;
   return next;
 }

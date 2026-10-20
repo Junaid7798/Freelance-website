@@ -3,7 +3,8 @@
 import { useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
+import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
+import { ArrowUpRight } from '@phosphor-icons/react/dist/csr/ArrowUpRight';
 import { LANDING_EXAMPLES, type ExampleKey } from '@/lib/landing/catalog';
 import { buildShowcaseProfile, GALLERY_THEMES, type GalleryPresetId } from '@/lib/landing/examples';
 import { commitExampleDraft, type DraftResult } from '@/lib/landing/draft';
@@ -71,7 +72,7 @@ export function StyleGallery(): ReactElement {
             <p aria-live="polite">{theme.name}</p>
           </fieldset>
           <button type="button" className="gallery-use" onClick={createDraft} disabled={creating}>{creating ? 'Creating your draft…' : 'Use this example'}<ArrowUpRight size={18} aria-hidden="true" /></button>
-          <Link className="gallery-blank" href="/studio?new=1">Or start with a blank page <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link className="gallery-blank" href="/studio?new=1&blank=1">Or start with a blank page <ArrowRight size={16} aria-hidden="true" /></Link>
           {error && <p className="gallery-error" role="alert">{error}</p>}
           {savedHref && <a href={savedHref} className="gallery-saved">Open your saved draft <ArrowRight size={16} aria-hidden="true" /></a>}
         </div>

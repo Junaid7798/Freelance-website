@@ -1,0 +1,20 @@
+.studio-starter-shell{width:min(760px,100%);margin:0 auto;padding:8px 0 32px;overflow-x:clip}
+.studio-starter-intro{margin-bottom:24px}
+.studio-starter-intro h1{font-size:clamp(24px,4vw,34px);font-weight:650;letter-spacing:-.035em;line-height:1.2;margin:0 0 8px}
+.studio-starter-intro p{margin:0;color:var(--studio-muted);font-size:14px;line-height:1.5;max-width:48ch}
+.studio-starter-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.studio-starter-card{position:relative;display:grid;gap:12px;width:100%;min-height:44px;padding:12px;border:1px solid var(--studio-line);border-radius:14px;background:var(--studio-surface);text-align:left;cursor:pointer}
+.studio-starter-card[aria-pressed=true]{border-color:var(--studio-accent);box-shadow:0 0 0 1px var(--studio-accent)}
+.studio-starter-card-copy{display:grid;gap:4px}
+.studio-starter-card-copy strong{font-size:15px}
+.studio-starter-card-copy span{font-size:12px;color:var(--studio-muted);line-height:1.4}
+.studio-starter-selected{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--studio-accent);color:#20251F}
+.studio-starter-preview{pointer-events:none;max-height:280px;overflow:hidden;border-radius:12px;width:100%;max-width:100%}
+.studio-starter-preview .studio-starter-phone-frame{transform:scale(.72);transform-origin:top center;margin:0 auto -120px;width:100%;max-width:270px}
+.studio-starter-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;align-items:center}
+.studio-starter-text{border:none;background:transparent;padding:10px 4px;min-height:44px;color:var(--studio-muted);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.studio-starter-form{display:grid;gap:16px}
+.studio-starter-links{border:0;margin:0;padding:0;display:grid;gap:12px}
+.studio-starter-links legend{font-size:14px;font-weight:650;margin-bottom:4px;padding:0}
+@media(min-width:640px){.studio-starter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:960px){.studio-starter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.studio-starter-card:first-child,.studio-starter-card:last-child{grid-column:span 1}}

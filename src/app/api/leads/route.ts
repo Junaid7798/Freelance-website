@@ -1,7 +1,7 @@
 import { isRecord } from '@/lib/handles';
 import { apiError, assertSameOrigin, clientAddress, HttpError, privateJson, readJson } from '@/lib/server/http';
 import { assertRateLimit } from '@/lib/server/limits';
-import { sqliteProfileIsPro } from '@/lib/server/entitlements';
+import { isPaidPlan } from '@/lib/server/entitlements';
 import { assertWritesEnabled, dataBackend } from '@/lib/server/config';
 import { getEditorProfile } from '@/lib/server/profiles';
 import { captureSubscriber, readSubscribers } from '@/lib/server/subscribers';
@@ -15,7 +15,8 @@ export async function GET(request: Request): Promise<Response> {
     const owner = await requestOwner(request);
     const leads = await readSubscribers(username, owner);
     if (url.searchParams.get('export') === '1') {
-      const pro = dataBackend() === 'sqlite' ? sqliteProfileIsPro(username) : (await getEditorProfile(username, owner)).profile?.planStatus === 'pro';
+      const pro = dataBackend() === 'sqlite' ? isPaidPlan(username)
+        : ['pro', 'lifetime'].includes((await getEditorProfile(username, owner)).profile?.planStatus || '');
       if (!pro) throw new HttpError(403, 'Subscriber export is included with Pro.');
     }
     return privateJson({ leads }, request);
@@ -26,7 +27,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     assertSameOrigin(request);
     assertWritesEnabled();
-    assertRateLimit('lead:' + clientAddress(request), 20, 10 * 60 * 1000);
+    await assertRateLimit('lead:' + clientAddress(request), 20, 10 * 60 * 1000);
     const body = await readJson(request);
     if (!isRecord(body) || typeof body.username !== 'string' || typeof body.email !== 'string') throw new HttpError(400, 'Enter a valid email address.');
     await captureSubscriber(body.username, body.email);

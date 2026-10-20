@@ -5,6 +5,7 @@ import type { CreatorProfile } from '@/lib/types';
 import { saveProfile } from '@/lib/storage';
 import { isCreatorProfile } from '@/lib/validation/profile';
 import { normalizeLinktreeHandle } from '@/lib/linktreeInput';
+import { resolveRecoveryScope } from '@/lib/studio/accountScope';
 import { markStarterDraft } from '@/lib/studio/starterHandoff';
 import { createSampleProfile } from './sampleProfiles';
 
@@ -30,8 +31,9 @@ export function useLinktreeImport(onImported?: (profile: CreatorProfile) => void
   const [claimedProfile, setClaimedProfile] = useState<CreatorProfile | null>(null);
   const [sample, setSample] = useState<boolean>(false);
 
-  const persist = (profile: CreatorProfile, isSample: boolean): void => {
-    const result = saveProfile(profile);
+  const persist = async (profile: CreatorProfile, isSample: boolean): Promise<void> => {
+    const scope = await resolveRecoveryScope();
+    const result = saveProfile(profile, scope);
     if (!result.success) throw new Error(result.error || 'This browser could not save your draft. Please try again.');
     markStarterDraft(profile);
     setSample(isSample);
@@ -61,7 +63,7 @@ export function useLinktreeImport(onImported?: (profile: CreatorProfile) => void
         || data.success !== true || !('profile' in data) || !isCreatorProfile(data.profile)) {
         throw new Error(responseError(data));
       }
-      persist(data.profile, false);
+      await persist(data.profile, false);
     } catch (failure: unknown) {
       setError(failure instanceof Error && failure.name === 'TimeoutError'
         ? 'Import took too long. Please try again.'
@@ -75,13 +77,15 @@ export function useLinktreeImport(onImported?: (profile: CreatorProfile) => void
     if (loading) return;
     setError('');
     setClaimedProfile(null);
-    try {
-      const profile = createSampleProfile(key);
-      if (!profile) throw new Error('This sample is unavailable. Please choose another.');
-      persist(profile, true);
-    } catch (failure: unknown) {
-      setError(failure instanceof Error ? failure.message : 'The sample could not be saved.');
-    }
+    void (async (): Promise<void> => {
+      try {
+        const profile = createSampleProfile(key);
+        if (!profile) throw new Error('This sample is unavailable. Please choose another.');
+        await persist(profile, true);
+      } catch (failure: unknown) {
+        setError(failure instanceof Error ? failure.message : 'The sample could not be saved.');
+      }
+    })();
   };
   return { loading, error, claimedProfile, sample, importProfile, trySample };
 }

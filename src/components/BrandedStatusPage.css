@@ -1,0 +1,13 @@
+.flought-status-page { box-sizing: border-box; width: 100%; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: max(1.5rem, env(safe-area-inset-top, 0px)) 1.25rem max(2.5rem, env(safe-area-inset-bottom, 0px)); background: var(--background); color: var(--text-primary); text-align: center; }
+.flought-status-wordmark { margin: 0; font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 650; letter-spacing: -.035em; color: var(--brand-ink); }
+.flought-status-wordmark span { color: var(--brand-gold); }
+.flought-status-page h1 { margin: 0; max-width: 18ch; font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.08; }
+.flought-status-copy { margin: 0; max-width: 42ch; color: var(--text-secondary); line-height: 1.65; }
+.flought-status-actions { display: flex; flex-direction: column; align-items: stretch; width: min(100%, 20rem); gap: .75rem; margin-top: .5rem; }
+.flought-status-actions a, .flought-status-actions button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1.15rem; border-radius: .5rem; border: 1px solid var(--surface-border); font-size: .875rem; font-weight: 600; color: var(--text-primary); }
+.flought-status-actions a:hover { border-color: var(--strong-line, #A5AA9F); }
+.flought-status-actions .flought-status-primary, .flought-status-actions button.flought-status-primary { border-color: var(--brand-gold); background: var(--brand-gold); color: var(--brand-ink); cursor: pointer; font: inherit; }
+@media (min-width: 480px) {
+  .flought-status-actions { flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; }
+  .flought-status-actions a, .flought-status-actions button { min-width: 8.5rem; }
+}

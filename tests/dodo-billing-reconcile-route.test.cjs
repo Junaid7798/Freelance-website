@@ -4,14 +4,20 @@ const { loadTs } = require('./helpers.cjs');
 const route = 'src/app/api/billing/reconcile/route.ts';
 const secret = 'a'.repeat(40);
 function request(key = secret) { return new Request('https://flought.test/api/billing/reconcile', { method: 'POST', headers: { Authorization: `Bearer ${key}` } }); }
-function mocked(health = { deadEvents: 0, overdueEvents: 0, uncertainCheckouts: 0 }) {
+function mocked(health = { deadEvents: 0, overdueEvents: 0, uncertainCheckouts: 0, unresolvedEvents: 0, founderUnassigned: 0 }) {
   const calls = [];
+  const queueHealth = loadTs('src/lib/server/billing/queueHealth.ts');
   const mocks = {
     '@/lib/server/config': { dataBackend: () => 'supabase' },
     '@/lib/server/billing/catalog': { providerConfig: () => ({ environment: 'test_mode' }) },
     '@/lib/server/billing/store': { BillingStore: class { async call(name) { calls.push(name); if (name === 'billing_reconcile_candidates') return [{ id: 'one' }]; return health; } } },
     '@/lib/server/billing/provider': { DodoProvider: class {} },
-    '@/lib/server/billing/reconcile': { processInboxEvent: async () => 'idle', reconcileCheckout: async () => { calls.push('reconciled'); } },
+    '@/lib/server/billing/reconcile': {
+      processInboxEvent: async () => 'idle',
+      reconcileCheckout: async () => { calls.push('reconciled'); },
+      billingAttentionRequired: queueHealth.billingAttentionRequired,
+      parseBillingQueueHealth: queueHealth.parseBillingQueueHealth,
+    },
   };
   return { calls, mocks };
 }
@@ -31,11 +37,23 @@ test('reconciliation repairs one missed-webhook checkout and exposes dead-letter
   const before = process.env.BILLING_RECONCILE_SECRET;
   process.env.BILLING_RECONCILE_SECRET = secret;
   try {
-    const { calls, mocks } = mocked({ deadEvents: 1, overdueEvents: 0, uncertainCheckouts: 0 });
+    const { calls, mocks } = mocked({ deadEvents: 1, overdueEvents: 0, uncertainCheckouts: 0, unresolvedEvents: 0, founderUnassigned: 0 });
     const { POST } = loadTs(route, mocks);
     const response = await POST(request());
     assert.equal(response.status, 503);
     assert.equal((await response.json()).attentionRequired, true);
-    assert.deepEqual(calls, ['billing_reconcile_candidates', 'reconciled', 'billing_queue_health']);
+    assert.deepEqual(calls, ['billing_release_founder_reservations', 'rate_limit_windows_cleanup', 'billing_reconcile_candidates', 'reconciled', 'billing_queue_health']);
+  } finally { if (before === undefined) delete process.env.BILLING_RECONCILE_SECRET; else process.env.BILLING_RECONCILE_SECRET = before; }
+});
+
+test('reconciliation exposes founder-unassigned attention via503', async () => {
+  const before = process.env.BILLING_RECONCILE_SECRET;
+  process.env.BILLING_RECONCILE_SECRET = secret;
+  try {
+    const { mocks } = mocked({ deadEvents: 0, overdueEvents: 0, uncertainCheckouts: 0, unresolvedEvents: 0, founderUnassigned: 2 });
+    const { POST } = loadTs(route, mocks);
+    const response = await POST(request());
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).health.founderUnassigned, 2);
   } finally { if (before === undefined) delete process.env.BILLING_RECONCILE_SECRET; else process.env.BILLING_RECONCILE_SECRET = before; }
 });

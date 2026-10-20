@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AuditReport } from '@/lib/types';
-import { HttpError } from '@/lib/server/http';
+import { clientAddress, HttpError, readJson } from '@/lib/server/http';
+import { assertRateLimit } from '@/lib/server/limits';
+import { readAuditResponse, writeAuditResponse } from '@/lib/server/audit/responseCache';
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    const body: unknown = await req.json();
+    await assertRateLimit('audit:' + clientAddress(req), 15, 10 * 60 * 1000);
+    const body: unknown = await readJson(req);
     const value = body && typeof body === 'object' && 'url' in body ? body.url : null;
     if (typeof value !== 'string' || !value.trim() || value.length > 2048) {
       return NextResponse.json({ success: false, error: 'Enter a supported bio URL.' }, { status: 400 });
@@ -25,11 +28,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       const { measurePageSpeed } = await import('@/lib/server/audit/pagespeed');
       const { pageSpeedKey, auditTarget } = await import('@/lib/server/audit/policy');
       const target = auditTarget(input);
+      const cacheKey = target + ':mobile';
+      const cached = readAuditResponse(cacheKey);
+      if (cached) return NextResponse.json(cached);
       const lab = await measurePageSpeed(target, 'mobile', pageSpeedKey());
       const score = lab.performanceScore ?? 0;
       const grade = score > 85 ? 'A' : score > 70 ? 'B' : score > 50 ? 'C' : 'F';
       const status = score > 85 ? 'optimal' : score > 60 ? 'warning' : 'critical';
-      return NextResponse.json({
+      const payload = {
         success: true, sample: false, note: 'PageSpeed lab measurement for mobile.',
         report: {
           targetUrl: lab.finalUrl, analyzedAt: lab.analyzedAt, overallScore: score, ttfbMs: lab.metrics.fcpMs ?? 0,
@@ -41,7 +47,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
           },
           detectedTraps: [],
         },
-      });
+      };
+      writeAuditResponse(cacheKey, payload);
+      return NextResponse.json(payload);
     }
     const isFlought = hostname === 'flought.com';
     const isLinktree = hostname === 'linktr.ee';

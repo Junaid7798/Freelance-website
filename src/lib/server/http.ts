@@ -22,6 +22,8 @@ export function requestIsSecure(request: Request): boolean {
 }
 
 export function clientAddress(request: Request): string {
+  const trustProxy = process.env.TRUST_PROXY === 'true' || Boolean(request.headers.get('cf-ray'));
+  if (!trustProxy) return 'local';
   const cloudflare = request.headers.get('cf-connecting-ip')?.trim();
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   return (cloudflare || forwarded || 'local').slice(0, 80);
@@ -41,11 +43,41 @@ export function privateJson(data: unknown, request: Request, token?: string, sta
   return Response.json(data, { status, headers });
 }
 
+function sameOriginFailure(): never {
+  throw new HttpError(403, 'Open this action from your Flought editor.');
+}
+
 export function assertSameOrigin(request: Request): void {
   const origin = request.headers.get('origin');
-  if ((origin && origin !== new URL(request.url).origin) || request.headers.get('sec-fetch-site') === 'cross-site') {
-    throw new HttpError(403, 'Open this action from your Flought editor.');
+  const site = request.headers.get('sec-fetch-site');
+  const expected = new URL(request.url).origin;
+  if (site === 'cross-site') sameOriginFailure();
+  if (origin) {
+    if (origin !== expected) sameOriginFailure();
+    return;
   }
+  if (site !== 'same-origin') sameOriginFailure();
+}
+
+export function assertTrackOrigin(request: Request): void {
+  const origin = request.headers.get('origin');
+  const site = request.headers.get('sec-fetch-site');
+  const expected = new URL(request.url).origin;
+  if (site === 'cross-site') sameOriginFailure();
+  if (origin) {
+    if (origin !== expected) sameOriginFailure();
+    return;
+  }
+  if (site === 'same-origin') return;
+  if (!origin && !site) {
+    const referer = request.headers.get('referer');
+    if (referer) {
+      try {
+        if (new URL(referer).origin === expected) return;
+      } catch { /* invalid referer */ }
+    }
+  }
+  sameOriginFailure();
 }
 
 export async function readJson(request: Request): Promise<unknown> {

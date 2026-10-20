@@ -1,13 +1,8 @@
 'use client';
 
 import { useState, type FormEvent, type ReactElement } from 'react';
+import { ACCOUNT_CREATE_STEPS, ACCOUNT_PASSWORD_HINT } from '@/lib/auth/copy';
 import { isRecord } from '@/lib/handles';
-
-const STEPS = [
-  ['Choose an email and a password.', 'This is how you come back. Nothing is sent to your inbox.'],
-  ['Open Studio.', 'Your page stays with that email on any device.'],
-  ['Make the page.', 'Add your name and the first link, then publish.'],
-] as const;
 
 export function StudioStart(): ReactElement {
   const [mode, setMode] = useState<'create' | 'return'>('create');
@@ -39,7 +34,7 @@ export function StudioStart(): ReactElement {
   return <section className="studio-start" aria-labelledby="studio-start-title">
     <h1 id="studio-start-title">{mode === 'create' ? 'Create your page.' : 'Welcome back.'}</h1>
     <p>{mode === 'create' ? 'Three short steps. Anyone can finish the first page.' : 'Use the email and password from when you created the page.'}</p>
-    {mode === 'create' && <ol>{STEPS.map(([title, detail]) => <li key={title}><span><strong>{title}</strong> {detail}</span></li>)}</ol>}
+    {mode === 'create' && <ol>{ACCOUNT_CREATE_STEPS.map(([title, detail]) => <li key={title}><span><strong>{title}</strong> {detail}</span></li>)}</ol>}
     <div className="studio-start-modes" role="group" aria-label="Account">
       <button type="button" aria-pressed={mode === 'create'} onClick={() => { setMode('create'); setError(''); }}>New page</button>
       <button type="button" aria-pressed={mode === 'return'} onClick={() => { setMode('return'); setError(''); }}>I already have one</button>
@@ -50,7 +45,7 @@ export function StudioStart(): ReactElement {
       <label htmlFor="studio-start-password">Password</label>
       <input id="studio-start-password" type="password" autoComplete={mode === 'create' ? 'new-password' : 'current-password'} required minLength={8} maxLength={72} value={password} onChange={event => setPassword(event.target.value)} />
       <button className="studio-primary" type="submit" disabled={busy || !email.trim() || password.length < 8}>{busy ? 'Opening…' : mode === 'create' ? 'Create my page' : 'Sign in'}</button>
-      <p className="studio-start-hint">At least 8 characters. Use the same email and password whenever you come back.</p>
+      <p className="studio-start-hint">{ACCOUNT_PASSWORD_HINT}</p>
     </form>
     {error && <p className="studio-error" role="alert">{error}</p>}
   </section>;

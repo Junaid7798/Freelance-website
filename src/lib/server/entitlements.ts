@@ -25,11 +25,21 @@ function scheduleSignature(profile: CreatorProfile | null): string {
   return JSON.stringify(rows);
 }
 
-export function sqliteProfileIsPro(handle: string): boolean {
+function entitlementRow(handle: string): { tier: string; status: string } | undefined {
   const username = normalizeHandle(handle);
-  if (!username) return false;
-  const row = getDatabase().prepare('SELECT tier, status FROM entitlements WHERE username = ?').get(username);
-  return row?.tier === 'pro' && row?.status === 'active';
+  if (!username) return undefined;
+  const row = getDatabase().prepare('SELECT tier, status FROM entitlements WHERE username = ?').get(username) as { tier?: string; status?: string } | undefined;
+  if (!row || typeof row.tier !== 'string' || typeof row.status !== 'string') return undefined;
+  return { tier: row.tier, status: row.status };
+}
+
+export function isPaidPlan(handle: string): boolean {
+  const row = entitlementRow(handle);
+  return Boolean(row && row.status === 'active' && (row.tier === 'pro' || row.tier === 'lifetime'));
+}
+
+export function sqliteProfileIsPro(handle: string): boolean {
+  return isPaidPlan(handle);
 }
 
 export function notificationEmail(handle: string): string | null {
@@ -48,7 +58,10 @@ export function grantProfilePro(handle: string, notifyEmail?: string): void {
 }
 
 export function presentPlan(profile: CreatorProfile): CreatorProfile {
-  return { ...profile, planStatus: sqliteProfileIsPro(profile.username) ? 'pro' : 'free', isVerified: false };
+  const row = entitlementRow(profile.username);
+  const planStatus = row?.status === 'active' && row.tier === 'lifetime' ? 'lifetime'
+    : isPaidPlan(profile.username) ? 'pro' : 'free';
+  return { ...profile, planStatus, isVerified: false };
 }
 
 export function assertFreeProfileChange(previous: CreatorProfile | null, next: CreatorProfile, pro: boolean): void {

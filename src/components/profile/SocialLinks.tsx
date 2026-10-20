@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, type ReactElement } from 'react';
-import { CheckCircle, ShareNetwork } from '@phosphor-icons/react';
+import { CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle';
+import { ShareNetwork } from '@phosphor-icons/react/dist/csr/ShareNetwork';
 import { SocialIcon } from '@/components/SocialIcon';
 import { ProfileProps } from './types';
 import { ProfileLink } from './ProfileLink';
@@ -12,12 +13,13 @@ const PLATFORM_COLORS: Record<string, string> = {
 };
 
 export function SocialLinks({ profile, preview = false, interactivePreview = false }: ProfileProps): ReactElement {
-  const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed' | 'preview'>('idle');
   const [shareUrl, setShareUrl] = useState('');
   const theme = profile.themeConfig;
   const share = async (): Promise<void> => {
-    const url = window.location.origin + '/' + encodeURIComponent(profile.username);
+    const url = window.location.origin + '/' + encodeURIComponent(profile.username || 'preview');
     setShareUrl(url);
+    if (preview && interactivePreview) { setShareState('preview'); return; }
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(url);
@@ -34,11 +36,11 @@ export function SocialLinks({ profile, preview = false, interactivePreview = fal
             <SocialIcon platform={social.platform} size={20} />
           </ProfileLink>
         ))}
-        <button type="button" className="profile-social" onClick={share} disabled={preview} aria-label="Copy profile link">
-          {shareState === 'copied' ? <CheckCircle size={20} /> : <ShareNetwork size={20} />}
+        <button type="button" className="profile-social" onClick={share} disabled={preview && !interactivePreview} aria-label="Copy profile link">
+          {shareState === 'copied' || shareState === 'preview' ? <CheckCircle size={20} /> : <ShareNetwork size={20} />}
         </button>
       </div>
-      <span className="profile-feedback" role="status">{shareState === 'copied' ? 'Profile link copied.' : ''}</span>
+      <span className="profile-feedback" role="status">{shareState === 'copied' ? 'Profile link copied.' : shareState === 'preview' ? 'Preview only — not saved.' : ''}</span>
       {shareState === 'failed' && <label className="profile-copy-fallback">Copy this profile link
         <input readOnly value={shareUrl} onFocus={(event) => event.target.select()} />
       </label>}

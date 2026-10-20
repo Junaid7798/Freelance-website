@@ -3,7 +3,8 @@
 import type { ReactElement } from 'react';
 import { CreatorProfile, ArchetypeId } from '@/lib/types';
 import { ArchetypeView } from './ArchetypeView';
-import { BatteryCharging, WifiHigh } from '@phosphor-icons/react';
+import { BatteryCharging } from '@phosphor-icons/react/dist/csr/BatteryCharging';
+import { WifiHigh } from '@phosphor-icons/react/dist/csr/WifiHigh';
 
 interface PhoneFrameProps {
   profile: CreatorProfile;

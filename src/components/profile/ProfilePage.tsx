@@ -2,6 +2,7 @@
 
 import type { CSSProperties, ReactElement } from 'react';
 import { ArchetypeId, ThemeConfig } from '@/lib/types';
+import { creatorFontVariables } from '@/lib/fonts';
 import { getBackgroundStyle, getFontFamily, isLightTheme } from '@/lib/themePresets';
 import { ProfileBlocks } from './ProfileBlocks';
 import { ProfileHeader } from './ProfileHeader';
@@ -35,7 +36,7 @@ export function ProfilePage({ profile, layout, preview = false, interactivePrevi
     backgroundColor: theme.bgColor || '#111114',
   } as CSSProperties;
   return (
-    <div className={`profile-container${preview ? ' profile-preview' : ''}`}>
+    <div className={`creator-font-scope profile-container${preview ? ' profile-preview' : ''} ${creatorFontVariables}`}>
       <article className={`profile-page profile-layout-${layout} profile-density-${theme.density || 'comfortable'} profile-width-${theme.contentWidth || 'comfortable'} profile-text-${theme.textSize || 'medium'} profile-effect-${theme.visualEffect || 'none'} ${theme.animateEntrance ? 'profile-entrance' : ''}`}
         style={style} data-preview={preview || undefined}>
         <div className="profile-background" aria-hidden style={{ ...getBackgroundStyle(theme), filter: theme.bgStyle === 'blur' || theme.bgBlur ? `blur(${theme.bgBlur ?? 12}px)` : undefined }} />
@@ -44,7 +45,7 @@ export function ProfilePage({ profile, layout, preview = false, interactivePrevi
           <ProfileHeader profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} />
           <ProfileBlocks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} />
           {theme.socialPosition === 'below' && <div className="profile-bottom-socials"><SocialLinks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} /></div>}
-          {(theme.badgeEnabled || isFreezeMode || profile.planStatus === 'free') && <footer className="profile-footer">
+          {(profile.planStatus === 'free' || isFreezeMode || theme.badgeEnabled !== false) && <footer className="profile-footer">
             <a href={preview && !interactivePreview ? '#' : `/?ref=${encodeURIComponent(profile.username)}&archetype=${layout}`} aria-disabled={preview && !interactivePreview || undefined} onClick={(event) => { if (preview && !interactivePreview) event.preventDefault(); }}>Made with Flought</a>
           </footer>}
         </div>

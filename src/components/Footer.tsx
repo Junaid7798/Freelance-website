@@ -17,6 +17,8 @@ export function Footer(): ReactElement {
           <Link href="/pricing">Plans</Link>
           <Link href="/audit">Link audit</Link>
           <Link href="/analytics">Audience</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
         </nav>
         <p className="flought-footer-copyright">© 2026 Flought</p>
       </div>

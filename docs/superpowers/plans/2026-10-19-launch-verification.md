@@ -14,7 +14,7 @@
 
 **Create:** `docs/verification/launch-matrix.md`, `docs/verification/performance-baseline.md`, `docs/verification/release-evidence.md`; add focused tests from each phase, not an implementation-mirroring mega-test.
 
-- [ ] Before source work, record Node/Next versions and the 67-test baseline. Preserve the original ownership, publication, recovery, import, schedule, media, renderer and light-brand regressions.
+- [ ] Before source work, record Node/Next versions and the regression baseline (308 tests pass as of 20 October 2026). Preserve the original ownership, publication, recovery, import, schedule, media, renderer and light-brand regressions. The browser/device matrix rows below were not run in this pass — leave them unchecked until recorded evidence exists.
 - [ ] After each meaningful change run focused tests, typecheck and lint. At every phase exit run `rtk proxy npm test`, `rtk proxy npm run typecheck`, `rtk proxy npm run lint`, `rtk proxy npm run build`; expected: no new warnings, errors, failures or skipped required checks.
 - [ ] Test real RLS/storage policies using anonymous and two authenticated identities, not only server mocks. Test migrations/restore, single-writer cutover, tenant caches and webhook/founder concurrency against isolated persistent state.
 - [ ] Verify production bundle/server boundaries: no secret/service credentials in browser output, no fixture history beside real data, no paid privilege from client JSON or success redirects. Record failures with synthetic identities and redacted evidence.

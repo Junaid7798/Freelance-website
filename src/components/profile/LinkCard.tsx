@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
-import { ArrowUpRight, MapPin, WhatsappLogo } from '@phosphor-icons/react';
+import { ArrowUpRight } from '@phosphor-icons/react/dist/csr/ArrowUpRight';
+import { MapPin } from '@phosphor-icons/react/dist/csr/MapPin';
+import { WhatsappLogo } from '@phosphor-icons/react/dist/csr/WhatsappLogo';
 import { ProductThumb, SafeImage } from '@/components/SafeImage';
 import { getButtonInlineStyle } from '@/lib/themePresets';
 import { ProfileBlock } from '@/lib/types';

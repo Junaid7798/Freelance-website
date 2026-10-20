@@ -1,6 +1,12 @@
 import { ReactElement, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowUp, Copy, Plus, Trash, CaretDown, LinkSimple } from '@phosphor-icons/react';
+import { ArrowDown } from '@phosphor-icons/react/dist/csr/ArrowDown';
+import { ArrowUp } from '@phosphor-icons/react/dist/csr/ArrowUp';
+import { CaretDown } from '@phosphor-icons/react/dist/csr/CaretDown';
+import { Copy } from '@phosphor-icons/react/dist/csr/Copy';
+import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple';
+import { Plus } from '@phosphor-icons/react/dist/csr/Plus';
+import { Trash } from '@phosphor-icons/react/dist/csr/Trash';
 import { CreatorProfile, ProfileBlock } from '@/lib/types';
 import { BLOCK_TYPES, createBlock, duplicateBlock, orderBlocks, reorder } from '@/lib/studio/model';
 import { getScheduleStatus } from '@/lib/types';
@@ -10,13 +16,17 @@ import { Field, Section, TextArea } from './Fields';
 import { ImageUpload } from './ImageUpload';
 import { BlockEditor } from './BlockEditor';
 
-interface Props { profile: CreatorProfile; onChange: (profile: CreatorProfile) => void; }
-interface DeletedBlock { block: ProfileBlock; index: number; }
+export interface DeletedBlockState { block: ProfileBlock; index: number; profileId: string; }
+
+interface Props {
+  profile: CreatorProfile; onChange: (profile: CreatorProfile) => void;
+  onDelete: (block: ProfileBlock, index: number) => void; socialsRevision: number;
+}
+
 const MAX_BLOCKS = 60;
 
-export function ContentPanel({ profile, onChange }: Props): ReactElement {
+export function ContentPanel({ profile, onChange, onDelete, socialsRevision }: Props): ReactElement {
   const [selected, setSelected] = useState<string | null>(null);
-  const [deleted, setDeleted] = useState<DeletedBlock | null>(null);
   const [adding, setAdding] = useState(false);
   const [identityOpen, setIdentityOpen] = useState(!profile.displayName);
   const blocks = profile.blocks;
@@ -26,12 +36,6 @@ export function ContentPanel({ profile, onChange }: Props): ReactElement {
     if (block.id === id) return { ...block, ...patch };
     return patch.isSpotlight ? { ...block, isSpotlight: false } : block;
   }));
-  const remove = (block: ProfileBlock, index: number): void => { setDeleted({ block, index }); changeBlocks(blocks.filter(item => item.id !== block.id)); };
-  const restore = (): void => {
-    if (!deleted) return;
-    const next = [...blocks]; next.splice(deleted.index, 0, deleted.block);
-    changeBlocks(next); setDeleted(null);
-  };
   return <>
     <Section title="Your introduction" description="A familiar face, a clear name, and a few words about you.">
       <details className="studio-identity" open={identityOpen} onToggle={event => setIdentityOpen(event.currentTarget.open)}><summary>
@@ -47,7 +51,6 @@ export function ContentPanel({ profile, onChange }: Props): ReactElement {
       {adding && <div className="studio-add-menu" aria-label="Choose content type">{BLOCK_TYPES.map(item => <button type="button" key={item.type} onClick={() => {
         const block = createBlock(item.type, blocks.length); changeBlocks([...blocks, block]); setSelected(block.id); setAdding(false);
       }}><strong>{item.label}</strong><span>{item.description}</span></button>)}</div>}
-      {deleted && <div className="studio-notice" role="status"><span>Deleted “{deleted.block.title}”.</span><button type="button" onClick={restore}>Undo delete</button></div>}
       {blocks.length === 0 && <div className="studio-empty"><LinkSimple size={32} /><h3>Make this page yours.</h3><p>Start with a link, a release, or a place to find you.</p><button type="button" onClick={() => {
         const block = createBlock('link', 0); changeBlocks([block]); setSelected(block.id);
       }}>Add your first link</button><Link href="/">Import an existing page</Link></div>}
@@ -61,11 +64,11 @@ export function ContentPanel({ profile, onChange }: Props): ReactElement {
           <button type="button" disabled={index === 0} aria-label={`Move ${block.title} up`} onClick={() => changeBlocks(reorder(blocks, index, -1))}><ArrowUp size={16} /></button>
           <button type="button" disabled={index === blocks.length - 1} aria-label={`Move ${block.title} down`} onClick={() => changeBlocks(reorder(blocks, index, 1))}><ArrowDown size={16} /></button>
           <button type="button" disabled={blocks.length >= MAX_BLOCKS} aria-label={`Duplicate ${block.title}`} onClick={() => changeBlocks(duplicateBlock(blocks, block.id))}><Copy size={16} /></button>
-          <button type="button" aria-label={`Delete ${block.title}`} onClick={() => remove(block, index)}><Trash size={16} /></button>
+          <button type="button" aria-label={`Delete ${block.title}`} onClick={() => onDelete(block, index)}><Trash size={16} /></button>
         </div></div>
         {selected === block.id && <BlockEditor block={block} timezone={profile.timezone || 'UTC'} onChange={patch => changeBlock(block.id, patch)} />}
       </li>)}</ol>
     </Section>
-    <Section title="Social icons" description="Your networks and shops, in the order you choose."><SocialEditor socials={profile.socials} onChange={socials => onChange({ ...profile, socials })} /></Section>
+    <Section title="Social icons" description="Your networks and shops, in the order you choose."><SocialEditor socials={profile.socials} profileId={profile.id} socialsRevision={socialsRevision} onChange={socials => onChange({ ...profile, socials })} /></Section>
   </>;
 }

@@ -1,6 +1,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { compareHomeScriptBudget } from './home-budget.mjs';
+
+const args = process.argv.slice(2);
+const budgetMode = args.includes('--budget');
+const outputPath = args.find((arg) => arg !== '--budget' && !arg.startsWith('--baseline='));
+const baselinePath = args.find((arg) => arg.startsWith('--baseline='))?.slice('--baseline='.length)
+  ?? 'docs/perf-baseline-2026-10-20.json';
 
 const html = await readFile('.next/server/app/index.html', 'utf8');
 const paths = [...new Set(Array.from(html.matchAll(/(?:src|href)="(\/_next\/static\/[^"?]+)"/g), match => match[1]))];
@@ -21,5 +28,14 @@ const measurement = {
   }])),
   resources: groups,
 };
-if (process.argv[2]) await writeFile(process.argv[2], JSON.stringify(measurement, null, 2) + '\n');
+if (outputPath) await writeFile(outputPath, JSON.stringify(measurement, null, 2) + '\n');
 process.stdout.write(JSON.stringify(measurement.totals) + '\n');
+
+if (budgetMode) {
+  const baseline = JSON.parse(await readFile(baselinePath, 'utf8'));
+  const result = compareHomeScriptBudget(baseline, measurement);
+  if (!result.ok) {
+    process.stderr.write(`Homepage script budget failed: ${result.reason} (${result.next} gzip bytes vs limit ${result.limit}, baseline ${result.base})\n`);
+    process.exit(1);
+  }
+}
