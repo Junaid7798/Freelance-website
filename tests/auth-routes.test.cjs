@@ -90,14 +90,14 @@ test('password reset status on sqlite reports disabled without ready state', asy
   assert.deepEqual(await response.json(), { enabled: false, ready: false });
 });
 
-test('password reset request returns503 when auth rate-limit storage errors', async () => {
+test('password reset request returns 429 when the sign-in limit is reached', async () => {
   const cache = new Map();
   const { HttpError } = loadTs('src/lib/server/http.ts', {}, cache);
   const api = loadTs('src/app/api/auth/reset/route.ts', {
     '@/lib/server/config': { dataBackend: () => 'supabase' },
     '@/lib/server/limits': {
       assertRateLimit: async (key) => {
-        if (key.startsWith('auth-')) throw new HttpError(503, 'Too many reset attempts. Please wait a few minutes and try again.');
+        if (key.startsWith('auth-')) throw new HttpError(429, 'Too many reset attempts. Please wait a few minutes and try again.');
       },
     },
     '@/lib/auth/server': { accountClient: async () => ({ auth: { resetPasswordForEmail: async () => ({ error: null }) } }) },
@@ -105,7 +105,7 @@ test('password reset request returns503 when auth rate-limit storage errors', as
     '@/lib/auth/resetTiming': { padResetRequestDuration: async () => {} },
   }, cache);
   const response = await api.POST(new Request(`${ORIGIN}/api/auth/reset`, { method: 'POST', headers: sameOrigin, body: JSON.stringify({ email: 'creator@example.com' }) }));
-  assert.equal(response.status, 503);
+  assert.equal(response.status, 429);
 });
 
 test('password reset email bucket rate limits valid and malformed input equally', async () => {

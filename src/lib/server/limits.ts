@@ -1,6 +1,7 @@
 import { HttpError } from './http';
 import { dataBackend } from './config';
 import { rateLimitStorageKey } from './rateLimitKey';
+import { allowSharedOrLocal } from './rateLimitWindow';
 import { SupabaseRateLimitStore } from './rateLimitSupabase';
 
 export interface RateLimitStore {
@@ -41,17 +42,27 @@ function sharedRateLimitStore(): SupabaseRateLimitStore {
   return sharedStore;
 }
 
+let reportedSharedFailure = false;
+
+function noteSharedFailure(): void {
+  if (reportedSharedFailure) return;
+  reportedSharedFailure = true;
+  console.error(JSON.stringify({ scope: 'rate-limit', shared: 'unavailable' }));
+}
+
 export async function assertRateLimit(key: string, limit: number, windowMs: number, message = 'Too many requests. Please wait and try again.'): Promise<void> {
   const storageKey = rateLimitStorageKey(key);
-  const authKey = key.startsWith('auth-');
+  let shared: { allowed: boolean; error: boolean } | null = null;
   if (dataBackend() === 'supabase' && store === memoryStore) {
-    const outcome = await sharedRateLimitStore().consumeAsync(storageKey, limit, windowMs);
-    if (outcome.error) {
-      if (authKey) throw new HttpError(503, message);
-      return;
+    try {
+      shared = await sharedRateLimitStore().consumeAsync(storageKey, limit, windowMs);
+      if (shared.error) noteSharedFailure();
+    } catch (error) {
+      if (error instanceof HttpError) throw error;
+      shared = { allowed: false, error: true };
+      noteSharedFailure();
     }
-    if (!outcome.allowed) throw new HttpError(429, message);
-    return;
   }
-  if (!store.consume(storageKey, limit, windowMs)) throw new HttpError(429, message);
+  const localAllowed = shared && !shared.error ? true : store.consume(storageKey, limit, windowMs);
+  if (!allowSharedOrLocal(shared, localAllowed)) throw new HttpError(429, message);
 }
