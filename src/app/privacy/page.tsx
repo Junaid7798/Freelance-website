@@ -45,7 +45,7 @@ export default function PrivacyPage(): ReactElement {
         </section>
         <section className="account-panel legal-section">
           <h2>Payments and email</h2>
-          <p>Dodo Payments processes checkout. Live charges stay off until the live payment key is enabled. Product email is sent through Resend from notices@mail.flought.com. Password-reset email is sent through the account provider.</p>
+          <p>Dodo Payments processes checkout and charges the card. Product email is sent through Resend from notices@mail.flought.com. Password-reset email is sent through the account provider.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Your choices</h2>

@@ -28,7 +28,7 @@ export default function PricingPage(): JSX.Element {
             <div className="max-w-2xl space-y-6 mb-12">
               <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--text-secondary)]">A little space for everything</p>
               <h1 className="text-4xl sm:text-6xl font-semibold tracking-[-.05em] leading-[1.05]">Start with your ideas.<br />Make them yours.</h1>
-              <p className="max-w-xl text-base text-[var(--text-secondary)] leading-relaxed">Free includes one published page, 15 links, one newsletter, and 25 subscribers. Pro and Lifetime use the prices below. Card checkout stays closed until live payments are turned on.</p>
+              <p className="max-w-xl text-base text-[var(--text-secondary)] leading-relaxed">Free includes one published page, 15 links, one newsletter, and 25 subscribers. Pro and Lifetime use the prices below and open a card checkout.</p>
               <PricingBillingToggle />
             </div>
           )}
