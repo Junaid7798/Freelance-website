@@ -15,7 +15,8 @@ export async function POST(request: Request): Promise<Response> {
     const user = await verifiedAccount(await accountClient(), true);
     if (!user) throw new HttpError(401, 'Sign in to continue.');
     const input = object(await readJson(request));
-    const state = await new BillingStore().accountState(user.id, uuid(input.profileId, 'profile'));
+    const store = new BillingStore();
+    const state = await store.accountState(user.id, await store.billingProfileId(user.id, uuid(input.profileId, 'profile')));
     if (!state.customer) throw new HttpError(409, 'Billing management becomes available after a verified payment.');
     return privateJson({ url: await new DodoProvider(config).portal(string(state.customer)) }, request);
   } catch (error) { return apiError(error); }

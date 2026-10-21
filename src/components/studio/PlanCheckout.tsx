@@ -26,8 +26,10 @@ export function PlanCheckout({ profileId, requested, disabled }: {
     let cancelled = false;
     void fetch(`/api/billing/status?profileId=${encodeURIComponent(profileId)}`)
       .then(async (response) => {
-        const body = await response.json() as { liveCheckout?: boolean };
-        if (!cancelled) setLive(response.ok && body.liveCheckout === true);
+        const body = await response.json() as { liveCheckout?: boolean; error?: string };
+        if (cancelled) return;
+        if (!response.ok) { setLive(false); setMessage(body.error || 'Checkout status could not be checked.'); return; }
+        setLive(body.liveCheckout === true);
       })
       .catch(() => { if (!cancelled) setLive(false); });
     return () => { cancelled = true; };
@@ -51,9 +53,9 @@ export function PlanCheckout({ profileId, requested, disabled }: {
     finally { setBusy(false); }
   };
 
-  return <Section title="Plan" description="Free is available now. A card is charged only after live payments are turned on.">
+  return <Section title="Plan" description={live ? 'A card is charged when you continue to checkout.' : 'Free is available now. A card is charged only after live payments are turned on.'}>
     {live === null && <p className="studio-hint">Checking payment status.</p>}
-    {live === false && <p className="studio-hint">Live card payments are off. This page is not charged.</p>}
+    {live === false && !message && <p className="studio-hint">Live card payments are off. This page is not charged.</p>}
     {live && product && <button type="button" disabled={disabled || busy} onClick={() => void start()}>{busy ? 'Opening checkout…' : 'Continue to secure checkout'}</button>}
     {live && !product && <Link href="/pricing">Choose a plan</Link>}
     {message && <p role="status" className="studio-hint">{message}</p>}

@@ -12,8 +12,8 @@ export async function GET(request: Request): Promise<Response> {
     if (!user) throw new HttpError(401, 'Sign in to continue.');
     const query = new URL(request.url).searchParams;
     const store = new BillingStore();
-    const profile = query.has('profileId') ? uuid(query.get('profileId'), 'profile') : await store.ownedProfile(user.id, query.get('handle') || '');
-    const state = await store.accountState(user.id, profile);
+    const given = query.has('profileId') ? uuid(query.get('profileId'), 'profile') : await store.ownedProfile(user.id, query.get('handle') || '');
+    const state = await store.accountState(user.id, await store.billingProfileId(user.id, given));
     let checkoutAvailable = false;
     try { checkoutAvailable = checkoutConfig().environment === state.billingEnvironment; }
     catch (error) { if (!(error instanceof HttpError) || error.status !== 503) throw error; }

@@ -18,7 +18,9 @@ export async function POST(request: Request): Promise<Response> {
     if (!user) throw new HttpError(401, 'Sign in to continue.');
     if (!liveCheckoutOpen()) throw new HttpError(503, 'Checkout opens when live payments are turned on.');
     const input = parseCheckoutInput(await readJson(request), { accountId: user.id, idempotencyHeader: request.headers.get('Idempotency-Key') });
-    const result = await createOwnedCheckout(input, user, config, new BillingStore(), new DodoProvider(config));
+    const store = new BillingStore();
+    const profileId = await store.billingProfileId(user.id, input.profileId);
+    const result = await createOwnedCheckout({ ...input, profileId }, user, config, store, new DodoProvider(config));
     return privateJson(result, request, undefined, result.status === 'pending' ? 202 : 200);
   } catch (error) { return apiError(error); }
 }

@@ -12,10 +12,11 @@ function withEnvironment(run) {
 }
 function request(body = {}) { return new Request('https://flought.test/api/billing/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://flought.test' }, body: JSON.stringify({ profileId: profile, requestKey, product: 'proMonthly', ...body }) }); }
 function mocks(store, provider, user = { id: 'verified-account', email: 'owner@example.test', confirmed: true }) {
+  const instance = { billingProfileId: async (_user, id) => id, ...store };
   return {
     '@/lib/auth/server': { accountClient: async () => ({}), verifiedAccount: async () => user },
-    '@/lib/server/billing/store': { BillingStore: class { constructor() { return store; } }, decodeCheckout: (data) => ({ id: data.id, status: data.status, url: data.checkout_url }) },
-    './store': { BillingStore: class { constructor() { return store; } }, decodeCheckout: (data) => ({ id: data.id, status: data.status, url: data.checkout_url }) },
+    '@/lib/server/billing/store': { BillingStore: class { constructor() { return instance; } }, decodeCheckout: (data) => ({ id: data.id, status: data.status, url: data.checkout_url }) },
+    './store': { BillingStore: class { constructor() { return instance; } }, decodeCheckout: (data) => ({ id: data.id, status: data.status, url: data.checkout_url }) },
     '@/lib/server/billing/provider': { DodoProvider: class { constructor() { return provider; } }, hostedUrl: (url) => url },
   };
 }
@@ -79,6 +80,23 @@ test('checkout binds verified account and stored product; duplicate requests reu
   assert.equal(args.p_account_id, 'verified-account');
   assert.equal(args.p_amount, 599);
   assert.equal(args.p_provider_product, 'prod_month');
+}));
+
+test('checkout resolves the editor page id to the saved billing id', () => withEnvironment(async () => {
+  const draft = '33333333-3333-4333-8333-333333333333';
+  const store = {
+    billingProfileId: async (user, id) => { assert.equal(user, 'verified-account'); assert.equal(id, draft); return profile; },
+    accountState: async (_user, id) => { assert.equal(id, profile); return {}; },
+    call: async (name, args) => {
+      assert.equal(args.p_profile_id, profile);
+      if (name === 'billing_prepare_checkout') return { create: false, checkout: { id: 'checkout-one', status: 'ready', checkout_url: 'https://checkout.dodopayments.com/one' } };
+      throw new Error('Unexpected RPC');
+    },
+  };
+  const { POST } = loadTs(prefix + 'checkout/route.ts', mocks(store, { retrieve: async () => product, createCheckout: async () => { throw new Error('Must not recreate'); } }));
+  const response = await POST(request({ profileId: draft }));
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).url, 'https://checkout.dodopayments.com/one');
 }));
 
 test('existing uncertain create returns202pending without another provider write', () => withEnvironment(async () => {

@@ -18,6 +18,10 @@ export function decodeCheckout(value: unknown): StoredCheckout {
     status: string(data.status), url: optionalString(data.checkout_url), environment: string(data.environment) };
 }
 
+interface ProfileRow { id: string }
+interface ProfileQuery { maybeSingle: () => Promise<{ data: ProfileRow | null; error: { message?: string } | null }> }
+interface ProfileLookup { from: (table: 'profiles') => { select: (columns: 'id') => { eq: (column: 'owner_user_id', value: string) => { eq: (column: 'id' | 'payload_id', value: string) => ProfileQuery } } } }
+
 export class BillingStore {
   private readonly client: SupabaseClient<BillingDatabase>;
   constructor(client?: SupabaseClient<BillingDatabase>) {
@@ -35,6 +39,16 @@ export class BillingStore {
   }
   async accountState(account: string, profile: string): Promise<DataObject> {
     return object(await this.call('billing_account_state', { p_account_id: account, p_profile_id: profile }));
+  }
+  async billingProfileId(account: string, givenId: string): Promise<string> {
+    const rows = this.client as unknown as ProfileLookup;
+    const owned = await rows.from('profiles').select('id').eq('owner_user_id', account).eq('id', givenId).maybeSingle();
+    if (owned.error) throw new HttpError(503, 'Billing storage is unavailable. Please retry shortly.');
+    if (owned.data?.id) return owned.data.id;
+    const saved = await rows.from('profiles').select('id').eq('owner_user_id', account).eq('payload_id', givenId).maybeSingle();
+    if (saved.error) throw new HttpError(503, 'Billing storage is unavailable. Please retry shortly.');
+    if (!saved.data?.id) throw new HttpError(403, 'This profile does not belong to a verified account.');
+    return saved.data.id;
   }
   async ownedProfile(account: string, handle: string): Promise<string> {
     const result = object(await this.call('billing_account_profile', { p_account_id: account, p_handle: handle }));
