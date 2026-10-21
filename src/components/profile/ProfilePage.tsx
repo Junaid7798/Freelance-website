@@ -6,6 +6,7 @@ import { creatorFontVariables } from '@/lib/fonts';
 import { getBackgroundStyle, getFontFamily, isLightTheme } from '@/lib/themePresets';
 import { ProfileBlocks } from './ProfileBlocks';
 import { ProfileHeader } from './ProfileHeader';
+import { showsFloughtBadge } from '@/lib/planGrant';
 import { ProfileProps } from './types';
 import { SocialLinks } from './SocialLinks';
 import './profile.css';
@@ -17,7 +18,7 @@ const DEFAULTS: Record<ArchetypeId, ThemeConfig> = {
   local: { accentColor: '#34d399', fontFamily: 'outfit', bgColor: '#101613' },
 };
 
-export function ProfilePage({ profile, layout, preview = false, interactivePreview = false, isFreezeMode = false }: ProfileProps & { layout: ArchetypeId }): ReactElement {
+export function ProfilePage({ profile, layout, preview = false, interactivePreview = false }: ProfileProps & { layout: ArchetypeId }): ReactElement {
   const theme: ThemeConfig = { bgStyle: 'solid', ...DEFAULTS[layout], ...profile.themeConfig };
   if (!theme.buttonStyle && theme.glassmorphism === false) theme.buttonStyle = 'fill';
   const light = isLightTheme(theme);
@@ -45,7 +46,7 @@ export function ProfilePage({ profile, layout, preview = false, interactivePrevi
           <ProfileHeader profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} />
           <ProfileBlocks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} />
           {theme.socialPosition === 'below' && <div className="profile-bottom-socials"><SocialLinks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} /></div>}
-          {(profile.planStatus === 'free' || isFreezeMode || theme.badgeEnabled !== false) && <footer className="profile-footer">
+          {showsFloughtBadge(profile, theme.badgeEnabled) && <footer className="profile-footer">
             <a href={preview && !interactivePreview ? '#' : `/?ref=${encodeURIComponent(profile.username)}&archetype=${layout}`} aria-disabled={preview && !interactivePreview || undefined} onClick={(event) => { if (preview && !interactivePreview) event.preventDefault(); }}>Made with Flought</a>
           </footer>}
         </div>

@@ -6,7 +6,7 @@ function createMemoryStore(loadTs) {
   const { FLAGSHIP_PROFILES } = loadTs('src/lib/mockData.ts');
   const { HttpError } = loadTs('src/lib/server/http.ts');
   const { publicProfileDocument } = loadTs('src/lib/server/publicProjection.ts');
-  const { presentPlan, assertFreeProfileChange } = loadTs('src/lib/server/entitlements.ts');
+  const { presentPlan, assertFreeProfileChange, retainFreePaidFields } = loadTs('src/lib/server/entitlements.ts');
   const FLAGSHIP_USERNAMES = new Set(Object.values(FLAGSHIP_PROFILES).map((p) => p.username.toLowerCase()));
 
   const profiles = new Map();
@@ -95,7 +95,7 @@ function createMemoryStore(loadTs) {
       return editorPayload(latest, owner, latest.draft);
     },
     saveEditorProfile(profile, owner, publish, revision) {
-      const clean = { ...validateProfile(profile), planStatus: 'free', isVerified: false };
+      let clean = { ...validateProfile(profile), planStatus: 'free', isVerified: false };
       const target = profiles.get(clean.username);
       if (target && target.owner !== owner) throw new HttpError(403, 'This handle belongs to another creator. Choose a different handle.');
       const targetDraft = target ? storedProfile(target.draft) : null;
@@ -117,6 +117,7 @@ function createMemoryStore(loadTs) {
       if (previous && Number(previous.revision) !== revision) throw new HttpError(409, 'This profile changed in another tab. Reload before saving again.');
       const pro = memoryProfileIsPro(clean.username) || Boolean(previousUsername && memoryProfileIsPro(previousUsername));
       // Parity scenarios use asFreeProfile (forced free); proUsernames stays empty unless a pro case is added later.
+      clean = retainFreePaidFields(previousDraft, clean, pro);
       assertFreeProfileChange(previousDraft, clean, pro);
       assertSingleFreePublication(owner, clean.username, previousUsername, publish && !previous?.published, pro);
       const nextRevision = previous ? Number(previous.revision) + 1 : 1;

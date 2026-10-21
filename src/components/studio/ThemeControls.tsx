@@ -3,6 +3,7 @@ import { ThemeConfig } from '@/lib/types';
 import { BUTTON_SHAPES, BUTTON_STYLES, FONT_OPTIONS, getButtonInlineStyle } from '@/lib/themePresets';
 import { pickerHex } from '@/lib/studio/colorInput';
 import type { PlanStatus } from '@/lib/types';
+import { hasPaidAddons } from '@/lib/planGrant';
 import { Select, Toggle } from './Fields';
 import { ImageUpload } from './ImageUpload';
 
@@ -61,14 +62,14 @@ export function SocialControls({ theme, onChange }: Props): ReactElement {
   </>;
 }
 
-export function SpacingControls({ theme, onChange, planStatus = 'free' }: Props & { planStatus?: PlanStatus }): ReactElement {
-  const canHideBadge = planStatus === 'pro' || planStatus === 'lifetime';
+export function SpacingControls({ theme, onChange, planStatus = 'free', planGrant }: Props & { planStatus?: PlanStatus; planGrant?: string | null }): ReactElement {
+  const canHideBadge = hasPaidAddons({ planStatus, planGrant });
   return <>
     <Select label="Content spacing" value={theme.density || 'comfortable'} options={[{ value: 'compact', label: 'Compact' }, { value: 'comfortable', label: 'Comfortable' }]} onChange={density => onChange({ density })} />
     <Select label="Content width" value={theme.contentWidth || 'comfortable'} options={[{ value: 'compact', label: 'Narrow' }, { value: 'comfortable', label: 'Comfortable' }, { value: 'wide', label: 'Wide' }]} onChange={contentWidth => onChange({ contentWidth })} />
     <Select label="Visual effect" value={theme.visualEffect || 'none'} options={[{ value: 'none', label: 'None' }, { value: 'sparkle', label: 'Sparkle' }, { value: 'gradient-shift', label: 'Gradient shift' }, { value: 'glow', label: 'Glow' }]} onChange={visualEffect => onChange({ visualEffect })} />
     <Toggle label="Animate page entrance" checked={theme.animateEntrance !== false} onChange={animateEntrance => onChange({ animateEntrance })} />
-    <Toggle label="Show Flought badge" checked={theme.badgeEnabled !== false} disabled={!canHideBadge} onChange={badgeEnabled => onChange({ badgeEnabled })} />
-    {!canHideBadge && <p className="studio-hint">Available on Pro. Free pages always show the Flought badge.</p>}
+    <Toggle label="Show Flought badge" checked={canHideBadge ? theme.badgeEnabled !== false : true} disabled={!canHideBadge} onChange={badgeEnabled => onChange({ badgeEnabled })} />
+    {!canHideBadge && <p className="studio-hint">{planGrant === 'gift' ? 'A gift year keeps the Flought name on the page.' : 'Hiding the Flought name needs a paid subscription.'}</p>}
   </>;
 }

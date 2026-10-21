@@ -1,4 +1,5 @@
 import type { ArchetypeId, PlanStatus } from './coreTypes';
+import type { PlanGrant } from './planGrant';
 import type { ProfileBlock } from './blockTypes';
 import type { SocialLink } from './socialTypes';
 import type { ThemeConfig } from './themeTypes';
@@ -25,6 +26,7 @@ export interface CreatorProfile {
   avatarUrl: string;
   archetypeId: ArchetypeId;
   planStatus: PlanStatus;
+  planGrant?: PlanGrant;
   trialEndsAt: string;
   customDomain?: string;
   isVerified: boolean;

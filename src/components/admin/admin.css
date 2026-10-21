@@ -1,0 +1,10 @@
+.admin-main { max-width: 880px; }
+.admin-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.admin-counts li { border: 1px solid var(--surface-border); border-radius: 12px; padding: 16px; background: var(--surface-raised); }
+.admin-counts strong { display: block; font-size: 28px; letter-spacing: -.03em; line-height: 1.1; }
+.admin-counts span { color: var(--text-secondary); font-size: 14px; }
+.admin-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; overflow-wrap: anywhere; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-fresh { background: #EAF2E8; color: #31543A; padding: 16px; border-radius: 8px; margin-top: 16px; }
+.admin-fresh ul { margin: 8px 0 0; }
+@media (max-width: 359px) { .admin-counts { grid-template-columns: 1fr; } }

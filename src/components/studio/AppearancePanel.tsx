@@ -49,7 +49,7 @@ export function AppearancePanel({ profile, onChange, applyTheme, canUndoTheme, u
         {group === 'Typography' && <TypographyControls {...controls} />}
         {group === 'Links' && <LinkControls {...controls} />}
         {group === 'Social icons' && <SocialControls {...controls} />}
-        {group === 'Spacing & effects' && <SpacingControls {...controls} planStatus={profile.planStatus} />}
+        {group === 'Spacing & effects' && <SpacingControls {...controls} planStatus={profile.planStatus} planGrant={profile.planGrant} />}
       </div>
       {warnings.length > 0 && <div role="status" className="studio-warning">{warnings.map(warning => <p key={warning}>{warning}</p>)}</div>}
       {(theme.bgStyle === 'image' || theme.bgStyle === 'blur' || theme.bgStyle === 'gradient') && !warnings.some(item => item.includes('Check readability')) && <p className="studio-hint">Check text against every part of your background. An image overlay can improve readability.</p>}

@@ -159,6 +159,20 @@ test('lifetime entitlements unlock subscriber export on sqlite', async () => {
   } finally { restore(); }
 });
 
+test('a Free save keeps the last saved search and tracking fields', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const migration = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261021160200_free_save_keeps_paid_fields.sql'), 'utf8');
+  const save = migration.slice(migration.indexOf('function private.save_profile'));
+  assert.match(save, /clean := private\.keep_saved_paid_fields\(clean, previous\.draft\)/);
+  assert.ok(save.indexOf('keep_saved_paid_fields') < save.indexOf('check_profile_quota'));
+  const { retainFreePaidFields } = loadTs('src/lib/server/entitlements.ts');
+  const previous = asFreeProfile({ username: 'free-seo', blocks: [], seoConfig: { appendUtmParams: true } });
+  const next = { ...previous, seoConfig: { ...previous.seoConfig, metaTitle: 'Custom title' } };
+  assert.equal(retainFreePaidFields(previous, next, false).seoConfig.metaTitle, '');
+  assert.equal(retainFreePaidFields(previous, next, true).seoConfig.metaTitle, 'Custom title');
+});
+
 test('checkout stays unavailable until Pro is ready and the founder cap is 100', () => {
   const { checkoutConfig } = loadTs('src/lib/server/billing/catalog.ts');
   const { FOUNDER_CAP, PRICE_CENTS } = loadTs('src/lib/pricing/catalog.ts');

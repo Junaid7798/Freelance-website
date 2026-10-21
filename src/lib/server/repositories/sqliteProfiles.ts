@@ -3,7 +3,7 @@ import { FLAGSHIP_PROFILES } from '../../mockData';
 import { normalizeHandle } from '../../handles';
 import { validateProfile } from '../../validation/profile';
 import { getDatabase } from '../database';
-import { assertFreeProfileChange, assertSingleFreePublication, presentPlan, sqliteProfileIsPro } from '../entitlements';
+import { assertFreeProfileChange, assertSingleFreePublication, presentPlan, retainFreePaidFields, sqliteProfileIsPro } from '../entitlements';
 import { HttpError } from '../http';
 import { publicProfileDocument } from '../publicProjection';
 import { syncPublishedAssets } from '../publishedAssets';
@@ -59,7 +59,7 @@ async function getEditorProfile(handle: string | undefined, owner: string): Prom
 }
 
 async function saveEditorProfile(profile: CreatorProfile, owner: string, publish: boolean, revision: number): Promise<EditorProfile> {
-  const clean = { ...validateProfile(profile), planStatus: 'free' as const, isVerified: false };
+  let clean = { ...validateProfile(profile), planStatus: 'free' as const, isVerified: false };
   const db = getDatabase();
   db.exec('BEGIN IMMEDIATE');
   try {
@@ -73,6 +73,7 @@ async function saveEditorProfile(profile: CreatorProfile, owner: string, publish
     if (previous && !previousDraft) throw new HttpError(409, 'This profile could not be read. Reload before saving again.');
     if (previous && Number(previous.revision) !== revision) throw new HttpError(409, 'This profile changed in another tab. Reload before saving again.');
     const pro = sqliteProfileIsPro(clean.username) || Boolean(previous && sqliteProfileIsPro(String(previous.username)));
+    clean = retainFreePaidFields(previousDraft, clean, pro);
     assertFreeProfileChange(previousDraft, clean, pro);
     assertSingleFreePublication(owner, clean.username, previous ? String(previous.username) : null, publish && !previous?.published, pro);
     const nextRevision = previous ? Number(previous.revision) + 1 : 1;

@@ -7,6 +7,7 @@ import { isTimezone } from '@/lib/studio/scheduling';
 import { Field, Section, TextArea, Toggle } from './Fields';
 import { HandleAvailability, HandleField } from './HandleField';
 import { ImageUpload } from './ImageUpload';
+import { GiftCodeField } from './GiftCodeField';
 import Link from 'next/link';
 
 export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSaveHandle, onHandleAvailabilityChange }: {
@@ -32,6 +33,7 @@ export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSa
       <Link href="/account">Manage your account ↗</Link>
       <p className="studio-hint">Connect pages from this browser before switching devices. Unsaved changes remain in this browser until you save.</p>
     </Section>
+    <GiftCodeField savedUsername={savedUsername} disabled={disabled} />
     <Section title="Profile address" description="Choose the link you will share everywhere.">
       <HandleField username={profile.username} profileId={profile.id} savedUsername={savedUsername} disabled={disabled}
         onChange={username => onChange({ ...profile, username })} onBlurSave={onSaveHandle} onAvailabilityChange={onHandleAvailabilityChange} />
@@ -40,7 +42,7 @@ export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSa
       <datalist id="studio-timezones">{['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney'].map(value => <option key={value} value={value} />)}</datalist>
       {!isTimezone(timezone) && <p className="studio-error" role="alert">Enter an IANA timezone such as Asia/Kolkata or Europe/London.</p>}
     </Section>
-    <Section title="Search & sharing" description="Control how your page appears in search and messages.">
+    <Section title="Search & sharing" description="Custom search text, a share image, and tracking IDs are part of Pro. A Free page still saves and publishes without those changes.">
       <Field label="Search title" value={seo.metaTitle || ''} maxLength={60} placeholder={`${profile.displayName || 'Your name'} — Flought`} onChange={metaTitle => updateSeo({ metaTitle })} />
       <TextArea label="Search description" value={seo.metaDescription || ''} maxLength={155} onChange={metaDescription => updateSeo({ metaDescription })} />
       <ImageUpload label="Share image" value={seo.ogImageUrl || ''} onChange={ogImageUrl => updateSeo({ ogImageUrl })} />

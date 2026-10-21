@@ -1,0 +1,45 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { loadTs } = require('./helpers.cjs');
+
+const migration = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261021170000_gift_codes.sql'), 'utf8');
+
+test('gift codes are one-year Pro grants and are not callable by visitors', () => {
+  assert.match(migration, /duration_days = 365/);
+  assert.match(migration, /source = 'manual'/);
+  assert.match(migration, /grant execute on function public.redeem_gift_code\(text, uuid, text\) to service_role/);
+  assert.doesNotMatch(migration, /grant execute on function public.redeem_gift_code[\s\S]*to (?:anon|authenticated)/);
+  assert.doesNotMatch(migration, /grant execute on function public.admin_gift_overview\(\) to (?:anon|authenticated)/);
+  const redeem = migration.slice(migration.indexOf('function public.redeem_gift_code'), migration.indexOf('function public.admin_create_gift_codes'));
+  assert.ok(redeem.indexOf('gift_codes where code = normalized for update') < redeem.indexOf('insert into public.profile_entitlements'));
+  const limits = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261021170300_gift_plan_limits.sql'), 'utf8');
+  assert.match(limits, /e\.source = 'dodo'\) then 'paid'/);
+  assert.match(limits, /then 'gift' else 'free'/);
+  assert.match(limits, /planGrant' is distinct from 'paid'/);
+  const connectGrant = limits.split('\n').find((line) => line.includes('grant execute on function public.account_connect_hostname'));
+  assert.match(connectGrant, /to authenticated;$/);
+  assert.doesNotMatch(connectGrant, /anon/);
+});
+
+test('a gift keeps the Flought name and a paid plan can hide it', () => {
+  const { showsFloughtBadge, hasPaidAddons } = loadTs('src/lib/planGrant.ts');
+  assert.equal(showsFloughtBadge({ planStatus: 'pro', planGrant: 'gift' }, false), true);
+  assert.equal(hasPaidAddons({ planStatus: 'pro', planGrant: 'gift' }), false);
+  assert.equal(showsFloughtBadge({ planStatus: 'pro', planGrant: 'paid' }, false), false);
+  assert.equal(showsFloughtBadge({ planStatus: 'free' }, false), true);
+});
+
+test('codes use the public form and only an allowlisted email opens admin', () => {
+  const { giftCodes, normalizeGiftCode, assertAdmin } = loadTs('src/lib/server/gifts/codes.ts');
+  const batch = giftCodes(5);
+  assert.equal(new Set(batch).size, 5);
+  for (const code of batch) assert.equal(normalizeGiftCode(code.toLowerCase()), code);
+  assert.throws(() => normalizeGiftCode('free-year'), /FL-XXXX-XXXX/);
+  process.env.FLOUGHT_ADMIN_EMAILS = 'owner@example.test';
+  assert.doesNotThrow(() => assertAdmin({ id: '1', email: 'Owner@example.test', confirmed: true }));
+  assert.throws(() => assertAdmin({ id: '2', email: 'friend@example.test', confirmed: true }), /cannot open the admin panel/);
+  delete process.env.FLOUGHT_ADMIN_EMAILS;
+  assert.throws(() => assertAdmin({ id: '1', email: 'owner@example.test', confirmed: true }), /cannot open the admin panel/);
+});

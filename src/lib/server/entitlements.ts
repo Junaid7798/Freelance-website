@@ -64,6 +64,16 @@ export function presentPlan(profile: CreatorProfile): CreatorProfile {
   return { ...profile, planStatus, isVerified: false };
 }
 
+export function retainFreePaidFields<T extends CreatorProfile>(previous: CreatorProfile | null, next: T, pro: boolean): T {
+  if (pro || paidSignature(next) === paidSignature(previous)) return next;
+  const seo = previous?.seoConfig || {};
+  return {
+    ...next,
+    pixelConfig: previous?.pixelConfig || {},
+    seoConfig: { ...(next.seoConfig || {}), metaTitle: seo.metaTitle || '', metaDescription: seo.metaDescription || '', ogImageUrl: seo.ogImageUrl || '' },
+  };
+}
+
 export function assertFreeProfileChange(previous: CreatorProfile | null, next: CreatorProfile, pro: boolean): void {
   if (pro) return;
   if (countBlocks(next, LINK_TYPES) > Math.max(15, countBlocks(previous, LINK_TYPES))) {
