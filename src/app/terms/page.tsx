@@ -46,7 +46,7 @@ export default function TermsPage(): ReactElement {
         <section className="account-panel legal-section">
           <h2>Payments and email</h2>
           <p>Dodo Payments processes checkout and charges the card. Product email is sent through Resend from notices@mail.flought.com. Password-reset email is sent through the account provider.</p>
-          <p>The founder lifetime price applies to the first 100 founder purchases. An unpaid founder checkout releases its reserved slot after 60 minutes. If payment completes after all 100 slots are taken, you keep lifetime access at the price paid but without a numbered founder slot. A custom domain is part of a paid plan and stays off until that subscription and the hostname service are both on.</p>
+          <p>The founder lifetime price applies to the first 100 founder purchases. An unpaid founder checkout releases its reserved slot after 60 minutes. If payment completes after all 100 slots are taken, you keep lifetime access at the price paid but without a numbered founder slot.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Contact</h2>

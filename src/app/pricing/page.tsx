@@ -33,7 +33,7 @@ export default function PricingPage(): JSX.Element {
             </div>
           )}
         />
-        <p className="max-w-3xl text-sm text-[var(--text-secondary)] leading-relaxed">{`The founder price is ${founderPrice} once for the first ${FOUNDER_CAP} creators, then ${standardLifetimePrice} once. An unpaid founder checkout releases its slot after 60 minutes. A custom domain is part of a paid plan and stays off until that subscription and the hostname service are both on.`}</p>
+        <p className="max-w-3xl text-sm text-[var(--text-secondary)] leading-relaxed">{`The founder price is ${founderPrice} once for the first ${FOUNDER_CAP} creators, then ${standardLifetimePrice} once. An unpaid founder checkout releases its slot after 60 minutes.`}</p>
       </main>
       <Footer />
     </div>

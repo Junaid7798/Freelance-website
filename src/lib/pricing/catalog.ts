@@ -28,7 +28,6 @@ const PRO_FEATURES = [
   'Subscriber notification emails',
   'Scheduled links',
   'Meta, TikTok, and GA4 pixels',
-  'One custom domain',
   'SEO title, description, and share image',
   'Linktree import',
 ] as const;

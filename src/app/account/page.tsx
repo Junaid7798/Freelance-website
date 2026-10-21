@@ -34,7 +34,7 @@ export default function AccountPage(): ReactElement {
         <h2 id="account-heading">{state.user ? 'Your account' : mode === 'sign-up' ? 'Create account' : mode === 'forgot-password' ? 'Reset password' : 'Sign in'}</h2>
         {state.user ? <>
           <p>{state.user.email}</p>
-          <p className="account-hint">A gift code is entered in Studio, under Settings. It does not add a custom domain or remove the Flought name.</p>
+          <p className="account-hint">A gift code is entered in Studio, under Settings. It does not remove the Flought name.</p>
           <button type="button" disabled={busy} onClick={() => void signOut()}>Sign out on this device</button>
         </> : state.enabled ? <>
           {mode !== 'forgot-password' && <div className="account-mode-toggle" role="group" aria-label="Account access">

@@ -9,7 +9,7 @@ export function AdminCodes({ codes, busy, label, count, uses, fresh, notice, onL
   return <>
     <section className="account-panel" aria-labelledby="gift-create-heading">
       <h2 id="gift-create-heading">Year-long gift codes</h2>
-      <p>Each code is free for one year, starting when it is redeemed. It includes more links, schedules, search text, pixels, analytics, the subscriber list, and Linktree import. It does not include a custom domain, hiding the Flought name, or subscriber notification emails.</p>
+      <p>Each code is free for one year, starting when it is redeemed. It includes more links, schedules, search text, pixels, analytics, the subscriber list, and Linktree import. It does not include hiding the Flought name or subscriber notification emails.</p>
       <form onSubmit={onCreate}>
         <label htmlFor="gift-label">Batch name</label>
         <input id="gift-label" value={label} maxLength={80} required onChange={(event) => onLabel(event.target.value)} />

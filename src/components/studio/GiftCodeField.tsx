@@ -25,7 +25,7 @@ export function GiftCodeField({ savedUsername, disabled }: { savedUsername: stri
     } finally { setBusy(false); }
   }
 
-  return <Section title="Gift code" description="A gift year adds more links, schedules, search text, pixels, analytics, and the subscriber list. The Flought name stays, and a custom domain is not included.">
+  return <Section title="Gift code" description="A gift year adds more links, schedules, search text, pixels, analytics, and the subscriber list. The Flought name stays on the page.">
     {handle ? <>
       <label className="studio-field" htmlFor="studio-gift-code"><span>Code</span>
         <input id="studio-gift-code" value={code} autoComplete="off" spellCheck={false} maxLength={20} placeholder="FL-XXXX-XXXX"
