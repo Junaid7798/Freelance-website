@@ -21,7 +21,7 @@ export default function TermsPage(): ReactElement {
         <p className="account-intro">These draft terms describe how Flought works today based on the product code. They are not legal advice.</p>
         <section className="account-panel legal-section">
           <h2>Service</h2>
-          <p>Flought lets creators build and publish a customizable public profile with links, media, and optional newsletter capture. Marketing pages explain capabilities; checkout and paid plans are preview-only until billing goes live.</p>
+          <p>Flought lets creators build and publish a customizable public profile with links, media, and optional newsletter capture. Free pages can be published now. Paid checkout charges a card only after live payments are turned on.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Accounts and access</h2>
@@ -45,8 +45,8 @@ export default function TermsPage(): ReactElement {
         </section>
         <section className="account-panel legal-section">
           <h2>Payments and email</h2>
-          <p>Checkout is planned through Dodo Payments and is not live in this build. Product email is sent through Resend from notices@mail.flought.com. Password-reset email is sent through the account provider.</p>
-          <p>When billing launches, the founder lifetime price applies to the first 100 founder purchases. An unpaid founder checkout releases its reserved slot after 60 minutes. If payment completes after all 100 slots are taken, you keep lifetime access at the price paid but without a numbered founder slot.</p>
+          <p>Dodo Payments processes checkout. Live charges stay off until the live payment key is enabled. Product email is sent through Resend from notices@mail.flought.com. Password-reset email is sent through the account provider.</p>
+          <p>The founder lifetime price applies to the first 100 founder purchases. An unpaid founder checkout releases its reserved slot after 60 minutes. If payment completes after all 100 slots are taken, you keep lifetime access at the price paid but without a numbered founder slot. A custom domain is part of a paid plan and stays off until that subscription and the hostname service are both on.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Contact</h2>

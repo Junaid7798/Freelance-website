@@ -12,6 +12,12 @@ test('gift codes are one-year Pro grants and are not callable by visitors', () =
   assert.match(migration, /grant execute on function public.redeem_gift_code\(text, uuid, text\) to service_role/);
   assert.doesNotMatch(migration, /grant execute on function public.redeem_gift_code[\s\S]*to (?:anon|authenticated)/);
   assert.doesNotMatch(migration, /grant execute on function public.admin_gift_overview\(\) to (?:anon|authenticated)/);
+  const dashboard = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261021180000_admin_dashboard.sql'), 'utf8');
+  assert.match(dashboard, /plan_grant/);
+  assert.match(dashboard, /'accounts'/);
+  assert.match(dashboard, /'leads'/);
+  assert.match(dashboard, /grant execute on function public.admin_gift_overview\(\) to service_role/);
+  assert.doesNotMatch(dashboard, /checkout_url|verification|encrypted_password/);
   const redeem = migration.slice(migration.indexOf('function public.redeem_gift_code'), migration.indexOf('function public.admin_create_gift_codes'));
   assert.ok(redeem.indexOf('gift_codes where code = normalized for update') < redeem.indexOf('insert into public.profile_entitlements'));
   const limits = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261021170300_gift_plan_limits.sql'), 'utf8');

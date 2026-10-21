@@ -43,7 +43,7 @@ function StudioContent(): ReactElement {
     await reloadLatest();
     resetThemeHistory();
   }, [reloadLatest, resetThemeHistory]);
-  const [tab, setTab] = useState<EditorTab>('Content');
+  const [tab, setTab] = useState<EditorTab>(params.get('checkout') ? 'Settings' : 'Content');
   const [starterComplete, setStarterComplete] = useState(false);
   const [pickerProfileId, setPickerProfileId] = useState<string | null>(null);
   const [pickerSessionDone, setPickerSessionDone] = useState(false);
@@ -149,7 +149,7 @@ function StudioContent(): ReactElement {
           {tab === 'Content' && <ContentPanel key={profile.id} profile={profile} socialsRevision={state.revision} onChange={update} onDelete={deleteBlock} />}
           {tab === 'Appearance' && <AppearancePanel key={profile.id} profile={profile} onChange={update} applyTheme={applyTheme} canUndoTheme={canUndoTheme} undoTheme={undoTheme} />}
           {tab === 'Settings' && <SettingsPanel key={profile.id} profile={profile} onChange={update} savedUsername={state.savedUsername} disabled={saving || !state.canEdit}
-            onSaveHandle={() => save(false)} onHandleAvailabilityChange={onHandleAvailabilityChange} />}
+            requestedCheckout={params.get('checkout')} onSaveHandle={() => save(false)} onHandleAvailabilityChange={onHandleAvailabilityChange} />}
         </fieldset>
         {state.published && state.liveHandle && <div className="studio-share-actions"><Link href={`/${state.liveHandle}`} target="_blank">View live<ArrowSquareOut size={16} /></Link><button type="button" onClick={() => void copyLink()}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Link copied' : 'Copy live link'}</button>{dirty && <small>Your latest edits are in this draft. Publish to update your live page.</small>}</div>}
         {shareError && <p className="studio-error" role="alert">{shareError}</p>}

@@ -4,7 +4,7 @@ const { loadTs } = require('./helpers.cjs');
 const prefix = 'src/app/api/billing/';
 const profile = '11111111-1111-4111-8111-111111111111';
 const requestKey = '22222222-2222-4222-8222-222222222222';
-const env = { FLOUGHT_DATA_BACKEND: 'supabase', NEXT_PUBLIC_SITE_URL: 'https://flought.test', DODO_ENVIRONMENT: 'test_mode', DODO_API_KEY: 'test', DODO_WEBHOOK_SECRET: 'whsec_c2VjcmV0', DODO_CHECKOUT_ENABLED: 'true', FLOUGHT_PRO_READY: 'true', BILLING_RECONCILE_SECRET: 'a'.repeat(40), DODO_PRODUCT_PRO_MONTHLY: 'prod_month', DODO_PRODUCT_PRO_ANNUAL: 'prod_year', DODO_PRODUCT_FOUNDER_LIFETIME: 'prod_founder', DODO_PRODUCT_LIFETIME: 'prod_life' };
+const env = { FLOUGHT_DATA_BACKEND: 'supabase', NEXT_PUBLIC_SITE_URL: 'https://flought.test', DODO_ENVIRONMENT: 'live_mode', LIVE_CHECKOUT_ENABLED: 'true', DODO_API_KEY: 'test', DODO_WEBHOOK_SECRET: 'whsec_c2VjcmV0', DODO_CHECKOUT_ENABLED: 'true', FLOUGHT_PRO_READY: 'true', BILLING_RECONCILE_SECRET: 'a'.repeat(40), DODO_PRODUCT_PRO_MONTHLY: 'prod_month', DODO_PRODUCT_PRO_ANNUAL: 'prod_year', DODO_PRODUCT_FOUNDER_LIFETIME: 'prod_founder', DODO_PRODUCT_LIFETIME: 'prod_life' };
 function withEnvironment(run) {
   const prior = { ...process.env };
   Object.assign(process.env, env);
@@ -20,6 +20,18 @@ function mocks(store, provider, user = { id: 'verified-account', email: 'owner@e
   };
 }
 const product = { product_id: 'prod_month', is_recurring: true, price: { type: 'recurring_price', currency: 'USD', price: 599, payment_frequency_count: 1, payment_frequency_interval: 'month' } };
+
+test('test mode refuses checkout before a founder slot or provider call', () => withEnvironment(async () => {
+  process.env.DODO_ENVIRONMENT = 'test_mode';
+  delete process.env.LIVE_CHECKOUT_ENABLED;
+  let called = false;
+  const store = { accountState: async () => { called = true; return {}; }, call: async () => { called = true; return {}; } };
+  const { POST } = loadTs(prefix + 'checkout/route.ts', mocks(store, { retrieve: async () => { called = true; return product; }, createCheckout: async () => { called = true; throw new Error('must not create'); } }));
+  const response = await POST(request());
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /live payments/i);
+  assert.equal(called, false);
+}));
 
 test('unconfigured checkout returns503 before provider or database access', () => withEnvironment(async () => {
   delete process.env.DODO_API_KEY;

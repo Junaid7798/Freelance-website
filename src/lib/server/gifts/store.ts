@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { requireSupabaseConfig, supabaseSecret } from '../config';
 import { HttpError } from '../http';
 import { isRecord } from '../../handles';
-import type { GiftOverview } from '../../gifts/view';
+import type { AdminAccountRow, AdminCheckoutRow, AdminDomainRow, AdminLeadRow, AdminMailRow, AdminOperations, AdminPageRow, GiftCodeRow, GiftOverview, PlanGrantLabel } from '../../gifts/view';
 import type { Json } from '../supabase/databaseTypes';
 
 type Rpc<Args> = { Args: Args; Returns: Json };
@@ -23,32 +23,57 @@ function text(value: unknown, label: string): string {
   return value;
 }
 
+function optionalText(value: unknown): string | null {
+  return typeof value === 'string' && value ? value : null;
+}
+
 function count(value: unknown): number {
   const number = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(number)) throw new HttpError(503, 'The admin summary could not be read.');
-  return number;
+  return Number.isFinite(number) ? number : 0;
+}
+
+function rows<T>(value: unknown, map: (item: Record<string, unknown>) => T): T[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) => {
+    if (!isRecord(item)) throw new HttpError(503, 'The admin summary could not be read.');
+    return map(item);
+  });
+}
+
+function grantOf(value: unknown): PlanGrantLabel {
+  return value === 'paid' || value === 'gift' ? value : 'free';
 }
 
 export function parseOverview(value: unknown): GiftOverview {
   if (!isRecord(value) || !isRecord(value.counts) || !Array.isArray(value.codes) || !Array.isArray(value.pages)) throw new HttpError(503, 'The admin summary could not be read.');
   const counts = value.counts;
+  const operations = isRecord(value.operations) ? value.operations : {};
   return {
-    counts: { pages: count(counts.pages), published: count(counts.published), pro: count(counts.pro), openCodes: count(counts.openCodes) },
-    codes: value.codes.map((item) => {
-      if (!isRecord(item) || !Array.isArray(item.redeemedBy)) throw new HttpError(503, 'The admin summary could not be read.');
-      return { id: text(item.id, 'a code'), code: text(item.code, 'a code'), label: text(item.label, 'a label'),
-        redeemed: Number(item.redeemed), max: Number(item.max), revoked: item.revoked === true, createdAt: text(item.createdAt, 'a date'),
+    counts: {
+      pages: count(counts.pages), published: count(counts.published), pro: count(counts.pro), openCodes: count(counts.openCodes),
+      accounts: count(counts.accounts), leads: count(counts.leads), assets: count(counts.assets), views7: count(counts.views7), clicks7: count(counts.clicks7),
+      mailWaiting: count(counts.mailWaiting), checkouts: count(counts.checkouts), founderClaimed: count(counts.founderClaimed), domains: count(counts.domains),
+    },
+    operations: { billingEnvironment: optionalText(operations.billingEnvironment) || 'unset', quotaEnforcement: operations.quotaEnforcement === true, analyticsEnabled: operations.analyticsEnabled === true } satisfies AdminOperations,
+    accounts: rows(value.accounts, (item): AdminAccountRow => ({ email: text(item.email, 'an account'), confirmed: item.confirmed === true, createdAt: text(item.createdAt, 'a date'), lastSignInAt: optionalText(item.lastSignInAt), pages: count(item.pages) })),
+    codes: rows(value.codes, (item): GiftCodeRow => {
+      if (!Array.isArray(item.redeemedBy)) throw new HttpError(503, 'The admin summary could not be read.');
+      return { id: text(item.id, 'a code'), code: text(item.code, 'a code'), label: text(item.label, 'a label'), redeemed: count(item.redeemed), max: count(item.max), revoked: item.revoked === true, createdAt: text(item.createdAt, 'a date'),
         redeemedBy: item.redeemedBy.map((redemption) => {
           if (!isRecord(redemption)) throw new HttpError(503, 'The admin summary could not be read.');
           return { handle: text(redemption.handle, 'a page'), at: text(redemption.at, 'a date') };
         }) };
     }),
-    pages: value.pages.map((item) => {
-      if (!isRecord(item) || (item.plan !== 'pro' && item.plan !== 'free')) throw new HttpError(503, 'The admin summary could not be read.');
-      return { id: text(item.id, 'a page'), handle: text(item.handle, 'a page'), published: item.published === true, plan: item.plan,
-        source: typeof item.source === 'string' ? item.source : null, endsAt: typeof item.endsAt === 'string' ? item.endsAt : null,
-        owner: typeof item.owner === 'string' ? item.owner : null };
+    pages: rows(value.pages, (item): AdminPageRow => {
+      if (item.plan !== 'pro' && item.plan !== 'free') throw new HttpError(503, 'The admin summary could not be read.');
+      return { id: text(item.id, 'a page'), handle: text(item.handle, 'a page'), displayName: optionalText(item.displayName) || text(item.handle, 'a page'), published: item.published === true, publishedAt: optionalText(item.publishedAt),
+        plan: item.plan, grant: grantOf(item.grant), source: optionalText(item.source), endsAt: optionalText(item.endsAt), owner: optionalText(item.owner), revision: count(item.revision),
+        createdAt: optionalText(item.createdAt), updatedAt: optionalText(item.updatedAt), blocks: count(item.blocks), leads: count(item.leads), assets: count(item.assets), views7: count(item.views7), clicks7: count(item.clicks7) };
     }),
+    leads: rows(value.leads, (item): AdminLeadRow => ({ email: text(item.email, 'a subscriber'), handle: text(item.handle, 'a page'), at: text(item.at, 'a date') })),
+    mail: rows(value.mail, (item): AdminMailRow => ({ handle: optionalText(item.handle), status: text(item.status, 'mail'), attempts: count(item.attempts), error: optionalText(item.error), at: text(item.at, 'a date') })),
+    checkouts: rows(value.checkouts, (item): AdminCheckoutRow => ({ handle: optionalText(item.handle), product: text(item.product, 'a checkout'), amountCents: count(item.amountCents), status: text(item.status, 'a checkout'), environment: optionalText(item.environment) || 'unset', at: text(item.at, 'a date') })),
+    domains: rows(value.domains, (item): AdminDomainRow => ({ hostname: text(item.hostname, 'a domain'), handle: optionalText(item.handle), hostnameStatus: optionalText(item.hostnameStatus) || 'unknown', sslStatus: optionalText(item.sslStatus) || 'unknown', updatedAt: text(item.updatedAt, 'a date') })),
   };
 }
 

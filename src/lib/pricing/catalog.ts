@@ -8,6 +8,10 @@ export const PRICE_CENTS = {
 export const FOUNDER_CAP = 100;
 
 export type PriceKey = keyof typeof PRICE_CENTS;
+
+export function isPriceKey(value: string | null | undefined): value is PriceKey {
+  return typeof value === 'string' && Object.hasOwn(PRICE_CENTS, value);
+}
 export type BillingInterval = 'month' | 'year' | 'once';
 
 export interface PricingProduct {

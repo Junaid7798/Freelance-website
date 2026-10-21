@@ -32,6 +32,7 @@ function linkMock() {
 function pricingHarness() {
   const values = [];
   let stateIndex = 0;
+  let checkoutOpen = false;
   const hooks = { ...React, useState(initial) {
     const index = stateIndex++;
     if (!(index in values)) values[index] = initial;
@@ -56,29 +57,40 @@ function pricingHarness() {
       proMonthlyPrice: formatUsdCents(PRICE_CENTS.proMonthly),
       proAnnualPrice: formatUsdCents(PRICE_CENTS.proAnnual),
       proFeatures: PRICING_CATALOG.proAnnual.features,
+      checkoutOpen,
       freePlan: React.createElement(FreePlanCard),
-      lifetimePlan: React.createElement(LifetimePlanCard, { founderPrice, standardLifetimePrice, founderCap: FOUNDER_CAP }),
+      lifetimePlan: React.createElement(LifetimePlanCard, { founderPrice, standardLifetimePrice, founderCap: FOUNDER_CAP, checkoutOpen }),
       header: React.createElement(PricingBillingToggle),
     });
   };
-  return { markup: () => renderToStaticMarkup(element()), setBillingCycle: (cycle) => { values[0] = cycle; } };
+  return { markup: () => renderToStaticMarkup(element()), setBillingCycle: (cycle) => { values[0] = cycle; }, setCheckoutOpen: (open) => { checkoutOpen = open; } };
 }
 
-test('pricing page shows preview prices and every action goes to Studio', () => {
+test('pricing page shows live prices and keeps card checkout closed', () => {
   const { markup } = pricingHarness();
   const html = markup();
   assert.match(html, /\$49/);
   assert.match(html, /\$99/);
   assert.match(html, /\$199/);
-  assert.match(html, />\$99<\/p><p[^>]*>once · first 100 · preview/);
-  assert.match(html, /Coming later/);
-  assert.match(html, /Checkout is unavailable/);
+  assert.match(html, />\$99<\/p><p[^>]*>once · first 100</);
+  assert.match(html, /Payments off/);
+  assert.match(html, /Checkout opens when live payments are on/);
   assert.match(html, />Free</);
+  assert.match(html, /available now/);
   assert.match(html, /Flought badge shown/);
   assert.match(html, /After founder pricing/);
-  assert.doesNotMatch(html, /\$29|\$6(?:<|\/)|\$39|Buy now|Subscribe now/i);
+  assert.doesNotMatch(html, /Coming later|preview-only|\$29|\$6(?:<|\/)|\$39|Buy now|Subscribe now/i);
   const studioLinks = html.match(/href="\/studio"/g) ?? [];
-  assert.ok(studioLinks.length > 0);
+  assert.equal(studioLinks.length, 1);
+});
+
+test('open checkout links each paid plan to its Studio product', () => {
+  const { markup, setCheckoutOpen } = pricingHarness();
+  setCheckoutOpen(true);
+  const html = markup();
+  assert.match(html, /href="\/studio\?checkout=proAnnual"/);
+  assert.match(html, /href="\/studio\?checkout=founderLifetime"/);
+  assert.match(html, /Continue to checkout/);
 });
 
 test('billing preview toggle selects canonical monthly and annual amounts', () => {

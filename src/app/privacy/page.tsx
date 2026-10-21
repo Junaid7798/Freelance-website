@@ -25,7 +25,7 @@ export default function PrivacyPage(): ReactElement {
         </section>
         <section className="account-panel legal-section">
           <h2>Account data</h2>
-          <p>With Supabase enabled, account email and password hashes are handled by Supabase Auth. Flought stores profile records, drafts, uploads, billing placeholders, and subscriber rows linked to your account or browser ownership cookie on SQLite locally.</p>
+          <p>On the published site, account email and password hashes are handled by Supabase Auth. Flought stores profile records, drafts, uploaded images, billing records, and subscriber rows for that account.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Profile and media</h2>
@@ -45,7 +45,7 @@ export default function PrivacyPage(): ReactElement {
         </section>
         <section className="account-panel legal-section">
           <h2>Payments and email</h2>
-          <p>Dodo Payments will process checkout when billing launches; until then no live charges run. Product email is sent through Resend from notices@mail.flought.com. Password-reset email is sent through the account provider.</p>
+          <p>Dodo Payments processes checkout. Live charges stay off until the live payment key is enabled. Product email is sent through Resend from notices@mail.flought.com. Password-reset email is sent through the account provider.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Your choices</h2>

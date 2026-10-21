@@ -1,6 +1,7 @@
 import { accountClient, verifiedAccount } from '@/lib/auth/server';
 import { assertWritesEnabled, dataBackend } from '@/lib/server/config';
 import { apiError, assertSameOrigin, HttpError, privateJson, readJson } from '@/lib/server/http';
+import { liveCheckoutOpen } from '@/lib/billing/liveCheckout';
 import { checkoutConfig, parseCheckoutInput } from '@/lib/server/billing/catalog';
 import { createOwnedCheckout } from '@/lib/server/billing/checkout';
 import { DodoProvider } from '@/lib/server/billing/provider';
@@ -15,6 +16,7 @@ export async function POST(request: Request): Promise<Response> {
     const client = await accountClient();
     const user = await verifiedAccount(client, true);
     if (!user) throw new HttpError(401, 'Sign in to continue.');
+    if (!liveCheckoutOpen()) throw new HttpError(503, 'Checkout opens when live payments are turned on.');
     const input = parseCheckoutInput(await readJson(request), { accountId: user.id, idempotencyHeader: request.headers.get('Idempotency-Key') });
     const result = await createOwnedCheckout(input, user, config, new BillingStore(), new DodoProvider(config));
     return privateJson(result, request, undefined, result.status === 'pending' ? 202 : 200);

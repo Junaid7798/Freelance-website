@@ -8,11 +8,13 @@ import { Field, Section, TextArea, Toggle } from './Fields';
 import { HandleAvailability, HandleField } from './HandleField';
 import { ImageUpload } from './ImageUpload';
 import { GiftCodeField } from './GiftCodeField';
+import { PlanCheckout } from './PlanCheckout';
 import Link from 'next/link';
 
-export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSaveHandle, onHandleAvailabilityChange }: {
+export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSaveHandle, onHandleAvailabilityChange, requestedCheckout = null }: {
   profile: CreatorProfile; onChange: (profile: CreatorProfile) => void; savedUsername: string; disabled: boolean;
   onSaveHandle: () => Promise<boolean>; onHandleAvailabilityChange?: (state: { availability: HandleAvailability; validationError: string | null }) => void;
+  requestedCheckout?: string | null;
 }): ReactElement {
   const [exportState, setExportState] = useState('');
   const [exporting, setExporting] = useState(false);
@@ -33,6 +35,7 @@ export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSa
       <Link href="/account">Manage your account ↗</Link>
       <p className="studio-hint">Connect pages from this browser before switching devices. Unsaved changes remain in this browser until you save.</p>
     </Section>
+    <PlanCheckout profileId={profile.id} requested={requestedCheckout} disabled={disabled} />
     <GiftCodeField savedUsername={savedUsername} disabled={disabled} />
     <Section title="Profile address" description="Choose the link you will share everywhere.">
       <HandleField username={profile.username} profileId={profile.id} savedUsername={savedUsername} disabled={disabled}

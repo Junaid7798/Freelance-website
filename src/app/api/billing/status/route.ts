@@ -1,6 +1,7 @@
 import { accountClient, verifiedAccount } from '@/lib/auth/server';
 import { dataBackend } from '@/lib/server/config';
 import { apiError, HttpError, privateJson } from '@/lib/server/http';
+import { liveCheckoutOpen } from '@/lib/billing/liveCheckout';
 import { checkoutConfig, uuid } from '@/lib/server/billing/catalog';
 import { BillingStore } from '@/lib/server/billing/store';
 
@@ -17,6 +18,6 @@ export async function GET(request: Request): Promise<Response> {
     try { checkoutAvailable = checkoutConfig().environment === state.billingEnvironment; }
     catch (error) { if (!(error instanceof HttpError) || error.status !== 503) throw error; }
     return privateJson({ profileId: state.profileId, plan: state.plan, validUntil: state.validUntil, checkoutStatus: state.checkoutStatus,
-      checkoutAvailable, founderRemaining: state.founderRemaining }, request);
+      checkoutAvailable, liveCheckout: liveCheckoutOpen(), founderRemaining: state.founderRemaining }, request);
   } catch (error) { return apiError(error); }
 }
