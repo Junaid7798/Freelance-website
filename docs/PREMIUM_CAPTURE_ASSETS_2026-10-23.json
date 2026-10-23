@@ -1,0 +1,994 @@
+{
+  "generatedAt": "2026-10-23T14:38:25.482Z",
+  "processor": "Installed Sharp; mechanical crop, proportional resize and labeled contact-sheet composition.",
+  "evidence": "JPEG screenshots captured from actual local Flought renders. Generated photographs remain separate source assets.",
+  "sourceEvidence": "docs/screenshots/premium-visual/template-checks.json",
+  "visualAcceptance": "Not established by this asset-preparation step. Review the contact sheets and source captures separately.",
+  "quality": 86,
+  "captures": [
+    {
+      "source": "docs/screenshots/premium-visual/canvas-finished.jpg",
+      "width": 390,
+      "height": 1365,
+      "bytes": 73211,
+      "modifiedAt": "2026-10-23T14:04:34.213Z",
+      "sha256": "b62c1885dfec0c09dfbca9fae1221479d35746987c07ee9c24d9048a4d6eb9ef"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/canvas-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 18877,
+      "modifiedAt": "2026-10-23T14:04:34.988Z",
+      "sha256": "f2b2c357d2347eb45fd48506c0ae7ce26b6c2854ed149d439c69f902c8a046aa"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/canvas-creator.jpg",
+      "width": 390,
+      "height": 1570,
+      "bytes": 95242,
+      "modifiedAt": "2026-10-23T14:04:36.840Z",
+      "sha256": "2d755c66aef7e3d0c18b05d7c334a327fec46002ace97b78529c5d3c62a7da6a"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/persona-finished.jpg",
+      "width": 390,
+      "height": 924,
+      "bytes": 47231,
+      "modifiedAt": "2026-10-23T14:04:38.868Z",
+      "sha256": "cc96ccfc4e6250c4d6babd68d73f1787eb11fd7dc0531886305150cf693330f6"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/persona-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 16806,
+      "modifiedAt": "2026-10-23T14:04:39.660Z",
+      "sha256": "86ed5f2fbcc83e43b2a71d48342cb6a2d4b5e3cec8435f9898fd3e19146cad0c"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/persona-creator.jpg",
+      "width": 390,
+      "height": 1560,
+      "bytes": 86092,
+      "modifiedAt": "2026-10-23T14:04:41.615Z",
+      "sha256": "aaf4cef91ff4859589f215c3ef5c80263a64f5fa497446f05f82da3512700c6d"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/journal-finished.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 34032,
+      "modifiedAt": "2026-10-23T14:04:42.508Z",
+      "sha256": "cb7e4b84b6690095d09d48a8d4a8cecb81ed952726833a1dd5444c4119b771b2"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/journal-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 16455,
+      "modifiedAt": "2026-10-23T14:04:43.234Z",
+      "sha256": "403363ad9dba8ee87dac306a37882b0c7224fd90460d18e708b71fccc55ec962"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/journal-creator.jpg",
+      "width": 390,
+      "height": 1468,
+      "bytes": 66849,
+      "modifiedAt": "2026-10-23T14:04:45.170Z",
+      "sha256": "e9f737820b3ab66536600d4a1a14824580676b911349ae118c6ef278ab0fb555"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/frame-finished.jpg",
+      "width": 390,
+      "height": 1664,
+      "bytes": 108293,
+      "modifiedAt": "2026-10-23T14:04:47.067Z",
+      "sha256": "e2535bd80770237098acb4023fb3a9245b048c4a23d319134e23d1a722a4ab1e"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/frame-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 20172,
+      "modifiedAt": "2026-10-23T14:04:47.776Z",
+      "sha256": "0e24bb2036f244e0e09901baf2ce030c2b061a58d6a3b634dbae174986138f25"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/frame-creator.jpg",
+      "width": 390,
+      "height": 1912,
+      "bytes": 123237,
+      "modifiedAt": "2026-10-23T14:04:49.601Z",
+      "sha256": "9fcb8341f0f71cbbac7924c7985e7fa6e904ca9369a04552e7111a416a9daa7a"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/sound-finished.jpg",
+      "width": 390,
+      "height": 1740,
+      "bytes": 95549,
+      "modifiedAt": "2026-10-23T14:04:51.552Z",
+      "sha256": "bf81ff6788e8f18fce2e116e4531d9c6faffd10923b261d1b6d03957e6460354"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/sound-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 19536,
+      "modifiedAt": "2026-10-23T14:04:52.267Z",
+      "sha256": "79ca0aa5d633bf4f58df01ca9268f7e82c448af464b7c57563b573165f98682a"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/sound-creator.jpg",
+      "width": 390,
+      "height": 1680,
+      "bytes": 100249,
+      "modifiedAt": "2026-10-23T14:04:54.160Z",
+      "sha256": "a2be770c0b8d32d27835e0f2fc511cf40dc2fd6620ccf8e1f2f02b44a082d239"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/motion-finished.jpg",
+      "width": 390,
+      "height": 1761,
+      "bytes": 113854,
+      "modifiedAt": "2026-10-23T14:04:55.993Z",
+      "sha256": "941314d5af8bed56ee90b33c223d3ff4e527cb15c79c125e4a31a9125de1f748"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/motion-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 18812,
+      "modifiedAt": "2026-10-23T14:04:56.678Z",
+      "sha256": "c41a793cde9390d778492a08d777990074ba35368033ac04fc4d0e87fd4ae681"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/motion-creator.jpg",
+      "width": 390,
+      "height": 1925,
+      "bytes": 120916,
+      "modifiedAt": "2026-10-23T14:04:58.200Z",
+      "sha256": "2247af0921ad1671d0629989797e7c25d15f1fee25c418fb06b2087e67bfde0e"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/corner-finished.jpg",
+      "width": 390,
+      "height": 1173,
+      "bytes": 68848,
+      "modifiedAt": "2026-10-23T14:35:10.176Z",
+      "sha256": "8f1fa08356d7a66dca48c446977f4a315cc72baad80ebf09c10f27e72b985a74"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/corner-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 17265,
+      "modifiedAt": "2026-10-23T14:35:11.378Z",
+      "sha256": "13731296956a184411833992a33660994da6f8338b8d1860d6880b26d809defa"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/corner-creator.jpg",
+      "width": 390,
+      "height": 1502,
+      "bytes": 84763,
+      "modifiedAt": "2026-10-23T14:35:13.157Z",
+      "sha256": "f1f7862a3603579ca2f9dbd7ea7e539ee3ecb13eb2bf5eca124ee31e4b42a969"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/practice-finished.jpg",
+      "width": 390,
+      "height": 968,
+      "bytes": 42262,
+      "modifiedAt": "2026-10-23T14:05:28.640Z",
+      "sha256": "c802ea5b1424d833fb303b9fffe872857e98e47e42a507305e86f8faceb810fa"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/practice-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 18989,
+      "modifiedAt": "2026-10-23T14:05:29.463Z",
+      "sha256": "a0c345ff34c97c7bd13e3c8857e650b1195267f76bfabd5190d6edd03a2d64be"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/practice-creator.jpg",
+      "width": 390,
+      "height": 1481,
+      "bytes": 78760,
+      "modifiedAt": "2026-10-23T14:05:31.276Z",
+      "sha256": "b036beddb6d747cd06677604996e9e6d06bf9e26d6875b28a8d92030aeee171e"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/market-finished.jpg",
+      "width": 390,
+      "height": 1336,
+      "bytes": 61474,
+      "modifiedAt": "2026-10-23T14:05:33.081Z",
+      "sha256": "aa21ac07d1299538938c1941042c4f25a4ee2da0d224b91eca9785e87596e888"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/market-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 17542,
+      "modifiedAt": "2026-10-23T14:05:33.892Z",
+      "sha256": "ed1bbba850917015691b760a44bc0fa6a477d3cebb4c5b74f34c64a3f817baf3"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/market-creator.jpg",
+      "width": 390,
+      "height": 1529,
+      "bytes": 86903,
+      "modifiedAt": "2026-10-23T14:05:35.799Z",
+      "sha256": "422ffc3d67e7858ecc5a26ad6d8531e0db8766fdf73012e8adc489e0f3c22337"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/relay-finished.jpg",
+      "width": 390,
+      "height": 1647,
+      "bytes": 86586,
+      "modifiedAt": "2026-10-23T14:05:37.643Z",
+      "sha256": "658455d7f6d330ed09bc6c39df5c34f5a8bc8468df9b86e81a68aa103215c95c"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/relay-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 16793,
+      "modifiedAt": "2026-10-23T14:05:38.462Z",
+      "sha256": "c19adc7d76ec872b0eda5be6d0d09fbc55766e19bdd8806c601b510f6779b600"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/relay-creator.jpg",
+      "width": 390,
+      "height": 1647,
+      "bytes": 91545,
+      "modifiedAt": "2026-10-23T14:05:40.234Z",
+      "sha256": "2c6d5f69f4463dbc547ffa0b97c787ac39369f3c834bfd216fc8c9a9034532cf"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/gather-finished.jpg",
+      "width": 390,
+      "height": 1227,
+      "bytes": 74372,
+      "modifiedAt": "2026-10-23T14:05:42.183Z",
+      "sha256": "20c71ddcf4441a734d224652fe3f68701142800ee28d71707b97ac494f326e29"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/gather-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 18533,
+      "modifiedAt": "2026-10-23T14:05:42.952Z",
+      "sha256": "792bec184c03c63225e44e57d2186bc45b7840de665cf33025c98b6f26e5c48b"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/gather-creator.jpg",
+      "width": 390,
+      "height": 1915,
+      "bytes": 117093,
+      "modifiedAt": "2026-10-23T14:05:44.755Z",
+      "sha256": "f6785da684f02534621f03fe11f5091751f85bc0824349c561ab4bf289d66c60"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/learn-finished.jpg",
+      "width": 390,
+      "height": 1476,
+      "bytes": 72450,
+      "modifiedAt": "2026-10-23T14:05:46.645Z",
+      "sha256": "23a8c7b875bf5d61a02a580f9fd5ae3848010eba3b8fdb784da06cba8b97d7af"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/learn-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 19756,
+      "modifiedAt": "2026-10-23T14:05:47.448Z",
+      "sha256": "ecd5df769397701d2be361ceed2f868cdd16dc6d5fddab9f751b71b0603710ce"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/learn-creator.jpg",
+      "width": 390,
+      "height": 1577,
+      "bytes": 78234,
+      "modifiedAt": "2026-10-23T14:05:49.291Z",
+      "sha256": "8630067f6e98bda46e998b1f5198cf865f64191638e0db3b0d7648ffc093b6fc"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/index-finished.jpg",
+      "width": 390,
+      "height": 1072,
+      "bytes": 44422,
+      "modifiedAt": "2026-10-23T14:06:25.572Z",
+      "sha256": "dc182ed76e7a6aad493071671a297ef43ac2648aba26e433440e9d6ee58a0444"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/index-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 19665,
+      "modifiedAt": "2026-10-23T14:06:26.412Z",
+      "sha256": "2b50ba275c407ac2ce608c63f8fd7f449a5b549a24afff130f9ef752d66c06b3"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/index-creator.jpg",
+      "width": 390,
+      "height": 1498,
+      "bytes": 83229,
+      "modifiedAt": "2026-10-23T14:06:28.306Z",
+      "sha256": "db979261bb2cf94e5385b24015094df7e60ff1a02c89f8bf67fd1834769871d6"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/press-finished.jpg",
+      "width": 390,
+      "height": 1316,
+      "bytes": 55513,
+      "modifiedAt": "2026-10-23T14:06:29.824Z",
+      "sha256": "f6faf6f667afaf92307cef73353f550bcbfcbe292715622daf8b27ff0064968e"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/press-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 20047,
+      "modifiedAt": "2026-10-23T14:06:30.464Z",
+      "sha256": "28fc5d84fd134a85431dd34b3e9900f9e3a84bc3e3f404e6d6e821e427182a1a"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/press-creator.jpg",
+      "width": 390,
+      "height": 1784,
+      "bytes": 98309,
+      "modifiedAt": "2026-10-23T14:06:32.284Z",
+      "sha256": "cca9d82d718efa14361a86e37ae3124343b3cb5edf9790d02d10e978521f6604"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/table-finished.jpg",
+      "width": 390,
+      "height": 1346,
+      "bytes": 70765,
+      "modifiedAt": "2026-10-23T14:35:14.924Z",
+      "sha256": "7cffee3bc8fff87f5167ce924e17aed549d07bf4d42e34a9c6f5fef14889cb5b"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/table-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 16775,
+      "modifiedAt": "2026-10-23T14:35:15.542Z",
+      "sha256": "21d0fc160f797fae780982ef6293719ff7cfcca25b04a516e691b9a83bb1c3ab"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/table-creator.jpg",
+      "width": 390,
+      "height": 1397,
+      "bytes": 78645,
+      "modifiedAt": "2026-10-23T14:35:17.296Z",
+      "sha256": "d8510475afa9d9aea912349103597ca6b110b2dbbe9d9ce077d46af3ab61cd68"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/club-finished.jpg",
+      "width": 390,
+      "height": 1256,
+      "bytes": 97714,
+      "modifiedAt": "2026-10-23T14:06:38.524Z",
+      "sha256": "fc7edfd19d744d44348983c8ee6d2b83bdb7ce74433a96e98bb05dbaa1be1a64"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/club-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 19149,
+      "modifiedAt": "2026-10-23T14:06:38.848Z",
+      "sha256": "69567ed538f71884a0df98bab4d63ff6d23a0ff2de30e0d9212593d3b846ddf0"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/club-creator.jpg",
+      "width": 390,
+      "height": 1809,
+      "bytes": 112191,
+      "modifiedAt": "2026-10-23T14:06:40.749Z",
+      "sha256": "8d61740ccc0ebc6d5023a5ce8c0d34143d0bf8b4230582de80decb03f4fce8d1"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/resume-finished.jpg",
+      "width": 390,
+      "height": 1140,
+      "bytes": 46888,
+      "modifiedAt": "2026-10-23T14:06:42.586Z",
+      "sha256": "4d8b505e21045121e667d7d1c6dc618c668329204906e9f8059553b8023029a9"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/resume-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 19836,
+      "modifiedAt": "2026-10-23T14:06:43.463Z",
+      "sha256": "dec8c4600cbc17beb180ee6822809d9974a152cd4940655c8cb3daf92c419506"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/resume-creator.jpg",
+      "width": 390,
+      "height": 1553,
+      "bytes": 78922,
+      "modifiedAt": "2026-10-23T14:06:45.218Z",
+      "sha256": "61d8a0c8681e165529a58f8ec44029e6788a6a334cd97dd2cb5b5eead360f464"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/launch-finished.jpg",
+      "width": 390,
+      "height": 1477,
+      "bytes": 100032,
+      "modifiedAt": "2026-10-23T14:06:47.074Z",
+      "sha256": "ed93ee35d1d3b4c5e21ea07e4a4f206b8b1ebf168a173d63b71da7a75877dc0e"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/launch-minimum.jpg",
+      "width": 405,
+      "height": 900,
+      "bytes": 20264,
+      "modifiedAt": "2026-10-23T14:06:47.778Z",
+      "sha256": "20776a6fb3d43fbb6bb3cd88883979600d4bfbad78c8ae012c432506843cce76"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/launch-creator.jpg",
+      "width": 390,
+      "height": 1841,
+      "bytes": 121325,
+      "modifiedAt": "2026-10-23T14:06:49.630Z",
+      "sha256": "fded9113a5821048b3d7f9be4ba325e3c1f7656ddfe419dd7b6dffb134b7b2c1"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/studio-choose.jpg",
+      "width": 1425,
+      "height": 990,
+      "bytes": 95518,
+      "modifiedAt": "2026-10-23T14:37:14.629Z",
+      "sha256": "b4a53a589915f03476b48965a83676c8d67a007002bb0ba6d5de021a8f98033a"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/studio-personalize.jpg",
+      "width": 1425,
+      "height": 990,
+      "bytes": 72086,
+      "modifiedAt": "2026-10-23T14:37:54.192Z",
+      "sha256": "e114c3183f95091518dc3ce5fa4891ee8db7dcaf31973171ae91d812f15c7f06"
+    },
+    {
+      "source": "docs/screenshots/premium-visual/studio-preview.jpg",
+      "width": 1425,
+      "height": 990,
+      "bytes": 72074,
+      "modifiedAt": "2026-10-23T14:38:10.036Z",
+      "sha256": "2c5f58d021f9c39ec690862cb878c970cea176d2f5a0aa697bc9f5244c1d1ebe"
+    }
+  ],
+  "thumbnails": [
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/canvas-finished.jpg",
+        "width": 390,
+        "height": 1365,
+        "bytes": 73211,
+        "modifiedAt": "2026-10-23T14:04:34.213Z",
+        "sha256": "b62c1885dfec0c09dfbca9fae1221479d35746987c07ee9c24d9048a4d6eb9ef"
+      },
+      "output": "public/templates/canvas.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 23410,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/persona-finished.jpg",
+        "width": 390,
+        "height": 924,
+        "bytes": 47231,
+        "modifiedAt": "2026-10-23T14:04:38.868Z",
+        "sha256": "cc96ccfc4e6250c4d6babd68d73f1787eb11fd7dc0531886305150cf693330f6"
+      },
+      "output": "public/templates/persona.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 30086,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/journal-finished.jpg",
+        "width": 405,
+        "height": 900,
+        "bytes": 34032,
+        "modifiedAt": "2026-10-23T14:04:42.508Z",
+        "sha256": "cb7e4b84b6690095d09d48a8d4a8cecb81ed952726833a1dd5444c4119b771b2"
+      },
+      "output": "public/templates/journal.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 19796,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/frame-finished.jpg",
+        "width": 390,
+        "height": 1664,
+        "bytes": 108293,
+        "modifiedAt": "2026-10-23T14:04:47.067Z",
+        "sha256": "e2535bd80770237098acb4023fb3a9245b048c4a23d319134e23d1a722a4ab1e"
+      },
+      "output": "public/templates/frame.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 27290,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/sound-finished.jpg",
+        "width": 390,
+        "height": 1740,
+        "bytes": 95549,
+        "modifiedAt": "2026-10-23T14:04:51.552Z",
+        "sha256": "bf81ff6788e8f18fce2e116e4531d9c6faffd10923b261d1b6d03957e6460354"
+      },
+      "output": "public/templates/sound.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 31140,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/motion-finished.jpg",
+        "width": 390,
+        "height": 1761,
+        "bytes": 113854,
+        "modifiedAt": "2026-10-23T14:04:55.993Z",
+        "sha256": "941314d5af8bed56ee90b33c223d3ff4e527cb15c79c125e4a31a9125de1f748"
+      },
+      "output": "public/templates/motion.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 29940,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/corner-finished.jpg",
+        "width": 390,
+        "height": 1173,
+        "bytes": 68848,
+        "modifiedAt": "2026-10-23T14:35:10.176Z",
+        "sha256": "8f1fa08356d7a66dca48c446977f4a315cc72baad80ebf09c10f27e72b985a74"
+      },
+      "output": "public/templates/corner.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 42940,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/practice-finished.jpg",
+        "width": 390,
+        "height": 968,
+        "bytes": 42262,
+        "modifiedAt": "2026-10-23T14:05:28.640Z",
+        "sha256": "c802ea5b1424d833fb303b9fffe872857e98e47e42a507305e86f8faceb810fa"
+      },
+      "output": "public/templates/practice.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 21548,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/market-finished.jpg",
+        "width": 390,
+        "height": 1336,
+        "bytes": 61474,
+        "modifiedAt": "2026-10-23T14:05:33.081Z",
+        "sha256": "aa21ac07d1299538938c1941042c4f25a4ee2da0d224b91eca9785e87596e888"
+      },
+      "output": "public/templates/market.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 23716,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/relay-finished.jpg",
+        "width": 390,
+        "height": 1647,
+        "bytes": 86586,
+        "modifiedAt": "2026-10-23T14:05:37.643Z",
+        "sha256": "658455d7f6d330ed09bc6c39df5c34f5a8bc8468df9b86e81a68aa103215c95c"
+      },
+      "output": "public/templates/relay.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 24362,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/gather-finished.jpg",
+        "width": 390,
+        "height": 1227,
+        "bytes": 74372,
+        "modifiedAt": "2026-10-23T14:05:42.183Z",
+        "sha256": "20c71ddcf4441a734d224652fe3f68701142800ee28d71707b97ac494f326e29"
+      },
+      "output": "public/templates/gather.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 44066,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/learn-finished.jpg",
+        "width": 390,
+        "height": 1476,
+        "bytes": 72450,
+        "modifiedAt": "2026-10-23T14:05:46.645Z",
+        "sha256": "23a8c7b875bf5d61a02a580f9fd5ae3848010eba3b8fdb784da06cba8b97d7af"
+      },
+      "output": "public/templates/learn.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 22908,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/index-finished.jpg",
+        "width": 390,
+        "height": 1072,
+        "bytes": 44422,
+        "modifiedAt": "2026-10-23T14:06:25.572Z",
+        "sha256": "dc182ed76e7a6aad493071671a297ef43ac2648aba26e433440e9d6ee58a0444"
+      },
+      "output": "public/templates/index.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 19842,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/press-finished.jpg",
+        "width": 390,
+        "height": 1316,
+        "bytes": 55513,
+        "modifiedAt": "2026-10-23T14:06:29.824Z",
+        "sha256": "f6faf6f667afaf92307cef73353f550bcbfcbe292715622daf8b27ff0064968e"
+      },
+      "output": "public/templates/press.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 19766,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/table-finished.jpg",
+        "width": 390,
+        "height": 1346,
+        "bytes": 70765,
+        "modifiedAt": "2026-10-23T14:35:14.924Z",
+        "sha256": "7cffee3bc8fff87f5167ce924e17aed549d07bf4d42e34a9c6f5fef14889cb5b"
+      },
+      "output": "public/templates/table.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 33732,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/club-finished.jpg",
+        "width": 390,
+        "height": 1256,
+        "bytes": 97714,
+        "modifiedAt": "2026-10-23T14:06:38.524Z",
+        "sha256": "fc7edfd19d744d44348983c8ee6d2b83bdb7ce74433a96e98bb05dbaa1be1a64"
+      },
+      "output": "public/templates/club.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 42528,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/resume-finished.jpg",
+        "width": 390,
+        "height": 1140,
+        "bytes": 46888,
+        "modifiedAt": "2026-10-23T14:06:42.586Z",
+        "sha256": "4d8b505e21045121e667d7d1c6dc618c668329204906e9f8059553b8023029a9"
+      },
+      "output": "public/templates/resume.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 22436,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/launch-finished.jpg",
+        "width": 390,
+        "height": 1477,
+        "bytes": 100032,
+        "modifiedAt": "2026-10-23T14:06:47.074Z",
+        "sha256": "ed93ee35d1d3b4c5e21ea07e4a4f206b8b1ebf168a173d63b71da7a75877dc0e"
+      },
+      "output": "public/templates/launch.webp",
+      "width": 390,
+      "height": 650,
+      "bytes": 33112,
+      "operation": {
+        "kind": "crop",
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 650
+      }
+    }
+  ],
+  "studio": [
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/studio-choose.jpg",
+        "width": 1425,
+        "height": 990,
+        "bytes": 95518,
+        "modifiedAt": "2026-10-23T14:37:14.629Z",
+        "sha256": "b4a53a589915f03476b48965a83676c8d67a007002bb0ba6d5de021a8f98033a"
+      },
+      "output": "public/showcase/premium/studio-choose.webp",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 48274,
+      "operation": {
+        "kind": "contain",
+        "width": 1440,
+        "height": 1000,
+        "background": "#F5F6FA"
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/studio-personalize.jpg",
+        "width": 1425,
+        "height": 990,
+        "bytes": 72086,
+        "modifiedAt": "2026-10-23T14:37:54.192Z",
+        "sha256": "e114c3183f95091518dc3ce5fa4891ee8db7dcaf31973171ae91d812f15c7f06"
+      },
+      "output": "public/showcase/premium/studio-personalize.webp",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 34230,
+      "operation": {
+        "kind": "contain",
+        "width": 1440,
+        "height": 1000,
+        "background": "#F5F6FA"
+      }
+    },
+    {
+      "source": {
+        "source": "docs/screenshots/premium-visual/studio-preview.jpg",
+        "width": 1425,
+        "height": 990,
+        "bytes": 72074,
+        "modifiedAt": "2026-10-23T14:38:10.036Z",
+        "sha256": "2c5f58d021f9c39ec690862cb878c970cea176d2f5a0aa697bc9f5244c1d1ebe"
+      },
+      "output": "public/showcase/premium/studio-preview.webp",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 34014,
+      "operation": {
+        "kind": "contain",
+        "width": 1440,
+        "height": 1000,
+        "background": "#F5F6FA"
+      }
+    }
+  ],
+  "contactSheets": [
+    {
+      "output": "docs/screenshots/premium-visual/all-templates-finished-contact-sheet.png",
+      "width": 1284,
+      "height": 2667,
+      "bytes": 3259846,
+      "state": "finished",
+      "sourceCaptures": [
+        "docs/screenshots/premium-visual/canvas-finished.jpg",
+        "docs/screenshots/premium-visual/persona-finished.jpg",
+        "docs/screenshots/premium-visual/journal-finished.jpg",
+        "docs/screenshots/premium-visual/frame-finished.jpg",
+        "docs/screenshots/premium-visual/sound-finished.jpg",
+        "docs/screenshots/premium-visual/motion-finished.jpg",
+        "docs/screenshots/premium-visual/corner-finished.jpg",
+        "docs/screenshots/premium-visual/practice-finished.jpg",
+        "docs/screenshots/premium-visual/market-finished.jpg",
+        "docs/screenshots/premium-visual/relay-finished.jpg",
+        "docs/screenshots/premium-visual/gather-finished.jpg",
+        "docs/screenshots/premium-visual/learn-finished.jpg",
+        "docs/screenshots/premium-visual/index-finished.jpg",
+        "docs/screenshots/premium-visual/press-finished.jpg",
+        "docs/screenshots/premium-visual/table-finished.jpg",
+        "docs/screenshots/premium-visual/club-finished.jpg",
+        "docs/screenshots/premium-visual/resume-finished.jpg",
+        "docs/screenshots/premium-visual/launch-finished.jpg"
+      ],
+      "operation": "Whole-page proportional scaling with native SVG labels; six columns and three rows."
+    },
+    {
+      "output": "docs/screenshots/premium-visual/all-templates-minimum-contact-sheet.png",
+      "width": 1284,
+      "height": 1494,
+      "bytes": 567594,
+      "state": "minimum",
+      "sourceCaptures": [
+        "docs/screenshots/premium-visual/canvas-minimum.jpg",
+        "docs/screenshots/premium-visual/persona-minimum.jpg",
+        "docs/screenshots/premium-visual/journal-minimum.jpg",
+        "docs/screenshots/premium-visual/frame-minimum.jpg",
+        "docs/screenshots/premium-visual/sound-minimum.jpg",
+        "docs/screenshots/premium-visual/motion-minimum.jpg",
+        "docs/screenshots/premium-visual/corner-minimum.jpg",
+        "docs/screenshots/premium-visual/practice-minimum.jpg",
+        "docs/screenshots/premium-visual/market-minimum.jpg",
+        "docs/screenshots/premium-visual/relay-minimum.jpg",
+        "docs/screenshots/premium-visual/gather-minimum.jpg",
+        "docs/screenshots/premium-visual/learn-minimum.jpg",
+        "docs/screenshots/premium-visual/index-minimum.jpg",
+        "docs/screenshots/premium-visual/press-minimum.jpg",
+        "docs/screenshots/premium-visual/table-minimum.jpg",
+        "docs/screenshots/premium-visual/club-minimum.jpg",
+        "docs/screenshots/premium-visual/resume-minimum.jpg",
+        "docs/screenshots/premium-visual/launch-minimum.jpg"
+      ],
+      "operation": "Whole-page proportional scaling with native SVG labels; six columns and three rows."
+    },
+    {
+      "output": "docs/screenshots/premium-visual/all-templates-creator-contact-sheet.png",
+      "width": 1284,
+      "height": 3075,
+      "bytes": 4006385,
+      "state": "creator",
+      "sourceCaptures": [
+        "docs/screenshots/premium-visual/canvas-creator.jpg",
+        "docs/screenshots/premium-visual/persona-creator.jpg",
+        "docs/screenshots/premium-visual/journal-creator.jpg",
+        "docs/screenshots/premium-visual/frame-creator.jpg",
+        "docs/screenshots/premium-visual/sound-creator.jpg",
+        "docs/screenshots/premium-visual/motion-creator.jpg",
+        "docs/screenshots/premium-visual/corner-creator.jpg",
+        "docs/screenshots/premium-visual/practice-creator.jpg",
+        "docs/screenshots/premium-visual/market-creator.jpg",
+        "docs/screenshots/premium-visual/relay-creator.jpg",
+        "docs/screenshots/premium-visual/gather-creator.jpg",
+        "docs/screenshots/premium-visual/learn-creator.jpg",
+        "docs/screenshots/premium-visual/index-creator.jpg",
+        "docs/screenshots/premium-visual/press-creator.jpg",
+        "docs/screenshots/premium-visual/table-creator.jpg",
+        "docs/screenshots/premium-visual/club-creator.jpg",
+        "docs/screenshots/premium-visual/resume-creator.jpg",
+        "docs/screenshots/premium-visual/launch-creator.jpg"
+      ],
+      "operation": "Whole-page proportional scaling with native SVG labels; six columns and three rows."
+    }
+  ]
+}

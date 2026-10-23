@@ -1,0 +1,122 @@
+[
+  {
+    "template": "persona",
+    "state": "finished",
+    "brokenImages": [],
+    "documentWidth": 390,
+    "firstActionTop": 514.4500122070312,
+    "pageWidth": 390,
+    "presentation": "portrait",
+    "viewportWidth": 406
+  },
+  {
+    "template": "persona",
+    "state": "minimum",
+    "brokenImages": [],
+    "documentWidth": 406,
+    "firstActionTop": 225.65000915527344,
+    "pageWidth": 390,
+    "presentation": "portrait",
+    "viewportWidth": 406
+  },
+  {
+    "template": "persona",
+    "state": "creator",
+    "brokenImages": [],
+    "documentWidth": 390,
+    "firstActionTop": 779.5,
+    "pageWidth": 390,
+    "presentation": "portrait",
+    "viewportWidth": 406
+  },
+  {
+    "template": "frame",
+    "state": "finished",
+    "brokenImages": [],
+    "documentWidth": 390,
+    "firstActionTop": 624.7125244140625,
+    "pageWidth": 390,
+    "presentation": "portfolio",
+    "viewportWidth": 406
+  },
+  {
+    "template": "frame",
+    "state": "minimum",
+    "brokenImages": [],
+    "documentWidth": 406,
+    "firstActionTop": 242.71250915527344,
+    "pageWidth": 390,
+    "presentation": "portfolio",
+    "viewportWidth": 406
+  },
+  {
+    "template": "frame",
+    "state": "creator",
+    "brokenImages": [],
+    "documentWidth": 390,
+    "firstActionTop": 901.8875122070312,
+    "pageWidth": 390,
+    "presentation": "portfolio",
+    "viewportWidth": 406
+  },
+  {
+    "template": "sound",
+    "state": "finished",
+    "brokenImages": [],
+    "documentWidth": 390,
+    "firstActionTop": 324.6499938964844,
+    "pageWidth": 390,
+    "presentation": "media",
+    "viewportWidth": 406
+  },
+  {
+    "template": "sound",
+    "state": "minimum",
+    "brokenImages": [],
+    "documentWidth": 406,
+    "firstActionTop": 238.65000915527344,
+    "pageWidth": 390,
+    "presentation": "media",
+    "viewportWidth": 406
+  },
+  {
+    "template": "sound",
+    "state": "creator",
+    "brokenImages": [],
+    "documentWidth": 390,
+    "firstActionTop": 589.7000122070312,
+    "pageWidth": 390,
+    "presentation": "media",
+    "viewportWidth": 406
+  },
+  {
+    "template": "table",
+    "state": "finished",
+    "brokenImages": [],
+    "documentWidth": 390,
+    "firstActionTop": 493.9750061035156,
+    "pageWidth": 390,
+    "presentation": "hospitality",
+    "viewportWidth": 406
+  },
+  {
+    "template": "table",
+    "state": "minimum",
+    "brokenImages": [],
+    "documentWidth": 406,
+    "firstActionTop": 228.5749969482422,
+    "pageWidth": 390,
+    "presentation": "hospitality",
+    "viewportWidth": 406
+  },
+  {
+    "template": "table",
+    "state": "creator",
+    "brokenImages": [],
+    "documentWidth": 390,
+    "firstActionTop": 710.5,
+    "pageWidth": 390,
+    "presentation": "hospitality",
+    "viewportWidth": 406
+  }
+]

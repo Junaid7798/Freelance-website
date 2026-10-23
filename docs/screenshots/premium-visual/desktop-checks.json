@@ -1,0 +1,128 @@
+[
+  {
+    "id": "canvas",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "persona",
+    "requestedWidth": 1440,
+    "content": 420,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "journal",
+    "requestedWidth": 1440,
+    "content": 420,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "frame",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "sound",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "motion",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "corner",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "practice",
+    "requestedWidth": 1440,
+    "content": 420,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "market",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "relay",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "gather",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "learn",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "index",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "press",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "table",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "club",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "resume",
+    "requestedWidth": 1440,
+    "content": 520,
+    "scroll": 1440,
+    "width": 1440
+  },
+  {
+    "id": "launch",
+    "requestedWidth": 1440,
+    "content": 420,
+    "scroll": 1440,
+    "width": 1440
+  }
+]

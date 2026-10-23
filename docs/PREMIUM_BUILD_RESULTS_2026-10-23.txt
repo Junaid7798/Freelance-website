@@ -1,0 +1,86 @@
+
+> flought@0.1.0 prebuild
+> node scripts/styles.mjs
+
+
+> flought@0.1.0 build
+> next build
+
+▲ Next.js 16.4.2 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 43ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1584ms
+  Running TypeScript ...
+  Finished TypeScript in 7.0s ...
+  Collecting page data using 19 workers ...
+  Generating static pages using 19 workers (0/47) ...
+  Generating static pages using 19 workers (11/47) 
+  Generating static pages using 19 workers (23/47) 
+  Generating static pages using 19 workers (35/47) 
+✓ Generating static pages using 19 workers (47/47) in 931ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ◐ /
+├ ○ /_not-found
+├   /[username]
+│ └ ◐ /[username]
+├ ○ /account
+├ ○ /account/reset
+├ ○ /admin
+├ ○ /analytics
+├ ƒ /api/account
+├ ƒ /api/account/claim
+├ ƒ /api/admin/gifts
+├ ƒ /api/admin/gifts/revoke
+├ ƒ /api/admin/plans
+├ ƒ /api/analytics
+├ ƒ /api/assets
+├ ƒ /api/assets/[id]
+├ ƒ /api/audit
+├ ƒ /api/auth/reset
+├ ƒ /api/auth/reset/confirm
+├ ƒ /api/auth/reset/status
+├ ƒ /api/auth/sign-in
+├ ƒ /api/auth/sign-out
+├ ƒ /api/auth/sign-up
+├ ƒ /api/billing/checkout
+├ ƒ /api/billing/portal
+├ ƒ /api/billing/reconcile
+├ ƒ /api/billing/status
+├ ƒ /api/domains
+├ ƒ /api/gifts/redeem
+├ ○ /api/health
+├ ƒ /api/health/ready
+├ ƒ /api/import
+├ ƒ /api/jobs/mail
+├ ƒ /api/leads
+├ ƒ /api/profiles
+├ ƒ /api/track
+├ ƒ /api/vitals
+├ ƒ /api/webhooks/dodo
+├ ○ /audit
+├ ƒ /auth/callback
+├ ○ /opengraph-image
+├ ○ /pricing
+├ ○ /privacy
+├ ○ /robots.txt
+├ ƒ /sitemap.xml
+├ ○ /studio
+└ ○ /terms
+
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+
+Final production build after landing hero spacing correction: exit 0; compilation, TypeScript and 47 generated pages completed.
+Homepage JavaScript: 203993 gzip bytes; hard cap 209647; headroom 5654 bytes.
+Homepage CSS: 60454 raw bytes / 14519 gzip bytes.
+Measurement is locally computed gzip for declared production homepage resources, not observed network transfer.
+Temporary visual-check route is absent. Earlier stale generated development types failure is preserved separately in PREMIUM_BUILD_INITIAL_STALE_TYPES_2026-10-23.txt.
