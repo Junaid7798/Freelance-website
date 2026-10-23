@@ -83,6 +83,6 @@ test('robots allows public pages and blocks private app routes', () => {
   const rule = robots.rules[0];
   assert.equal(rule.userAgent, '*');
   assert.equal(rule.allow, '/');
-  for (const path of ['/api/', '/studio', '/account', '/analytics']) assert.ok(rule.disallow.includes(path));
+  for (const path of ['/api/', '/studio$', '/studio/', '/account$', '/account/', '/analytics$', '/analytics/']) assert.ok(rule.disallow.includes(path));
   assert.match(robots.sitemap, /\/sitemap\.xml$/);
 });

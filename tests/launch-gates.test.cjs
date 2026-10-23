@@ -65,7 +65,8 @@ test('free limits keep existing pages and stop new additions', async () => {
       id: 'extra-' + index, type: 'link', title: 'Extra ' + index, destinationUrl: 'https://example.com/' + index, isActive: true, sortOrder: 20 + index,
     })));
     await assert.rejects(profiles.saveEditorProfile({ ...saved.profile, blocks: extraLinks }, 'owner-a', true, saved.revision), /15 destination links/);
-    await assert.rejects(profiles.saveEditorProfile({ ...saved.profile, importedFrom: 'https://linktr.ee/free-creator' }, 'owner-a', false, saved.revision), /import/i);
+    const imported = await profiles.saveEditorProfile({ ...saved.profile, importedFrom: 'https://linktr.ee/free-creator' }, 'owner-a', false, saved.revision);
+    assert.equal(imported.profile.importedFrom, 'https://linktr.ee/free-creator');
     const second = asFreeProfile({ ...fixture, id: 'second-page', username: 'second-page' });
     await assert.rejects(profiles.saveEditorProfile(second, 'owner-a', true, 0), /already has a published/);
     for (let index = 0; index < 25; index += 1) await subscribers.captureSubscriber('free-creator', 'person' + index + '@example.com');
@@ -163,6 +164,28 @@ test('lifetime entitlements unlock subscriber export on sqlite', async () => {
     const exported = await leads.GET(new Request('http://localhost/api/leads?username=lifetime-owner&export=1', { headers: { cookie } }));
     assert.equal(exported.status, 200);
   } finally { restore(); }
+});
+
+test('a Free plan can save a brand-new imported profile', async () => {
+  const { cache, restore } = isolated('flought-import-free-');
+  try {
+    const profiles = loadTs('src/lib/server/profiles.ts', {}, cache);
+    const fixture = asFreeProfile({ ...loadTs('src/lib/mockData.ts', {}, cache).FLAGSHIP_PROFILES.alex, id: 'fresh-import-id', username: 'fresh-import' });
+    const saved = await profiles.saveEditorProfile({ ...fixture, importedFrom: 'https://linktr.ee/x' }, 'owner-import', false, 0);
+    assert.equal(saved.profile.importedFrom, 'https://linktr.ee/x');
+  } finally { restore(); }
+});
+
+test('no migration still rejects Linktree import on the Free plan', () => {
+  const dir = path.join(__dirname, '..', 'supabase', 'migrations');
+  const latest = fs.readdirSync(dir).sort().map((name) => fs.readFileSync(path.join(dir, name), 'utf8'))
+    .filter((sql) => /function private\.check_paid_fields/.test(sql)).pop();
+  const start = latest.indexOf('function private.check_paid_fields');
+  const body = latest.slice(start, latest.indexOf('$$;', latest.indexOf('as $$', start) + 5));
+  assert.doesNotMatch(body, /Linktree import is included/);
+  assert.doesNotMatch(body, /importedFrom/);
+  assert.match(body, /Upgrade this profile to change tracking pixels/);
+  assert.match(body, /scheduled visibility/);
 });
 
 test('a Free save keeps the last saved search and tracking fields', () => {

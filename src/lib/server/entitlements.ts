@@ -133,7 +133,6 @@ export function assertFreeProfileChange(previous: CreatorProfile | null, next: C
   if (scheduleSignature(next) !== scheduleSignature(previous)) {
     throw new HttpError(403, 'Upgrade this profile to add or change scheduled visibility. Existing schedules remain protected.');
   }
-  if ((next.importedFrom || '') !== (previous?.importedFrom || '')) throw new HttpError(403, 'Linktree import is included with Pro.');
 }
 
 export function assertSingleFreePublication(owner: string, username: string, previousUsername: string | null, publishingNew: boolean, pro: boolean): void {

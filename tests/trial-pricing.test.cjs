@@ -227,9 +227,10 @@ test('a first publish starts one 14-day trial, and day 15 keeps the designed pag
       assert.throws(() => analytics.readLocalTraffic('trial-page', 7, trialOwner), /included with Pro/);
       const denied = await leads.GET(new Request('http://localhost/api/leads?username=trial-page&export=1', { headers: { cookie: trialCookie } }));
       assert.equal(denied.status, 403);
-      await assert.rejects(profiles.saveEditorProfile({
+      const reimported = await profiles.saveEditorProfile({
         ...seven.profile, importedFrom: 'https://linktr.ee/someone-else',
-      }, trialOwner, false, seven.revision), /import/i);
+      }, trialOwner, false, seven.revision);
+      assert.equal(reimported.profile.importedFrom, 'https://linktr.ee/someone-else');
 
       for (let index = 0; index < 5; index += 1) await subscribers.captureSubscriber('closed-page', 'person' + index + '@example.com');
       await assert.rejects(subscribers.captureSubscriber('closed-page', 'sixth@example.com'), /not collecting more addresses/);

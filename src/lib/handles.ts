@@ -2,6 +2,7 @@ const RESERVED = new Set([
   'api', 'studio', 'analytics', 'audit', 'pricing', 'admin', 'auth', 'login',
   'signup', 'settings', 'billing', 'help', 'terms', 'privacy', 'claim',
   '__proto__', 'constructor', 'prototype', 'assets', 'favicon.ico',
+  'account', 'robots.txt', 'sitemap.xml', 'opengraph-image', 'flought-mark.svg',
 ]);
 
 export function normalizeHandle(value: unknown): string | null {

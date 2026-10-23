@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('./helpers.cjs');
 
-function hookRenderer(file, name, mocks = {}) {
+function hookRenderer(file, name, mocks = {}, args = []) {
   const state = [];
   let index = 0;
   let mounted = true;
@@ -14,7 +14,7 @@ function hookRenderer(file, name, mocks = {}) {
     },
   };
   const hook = loadTs(file, { ...mocks, react })[name];
-  const render = () => { index = 0; return hook(); };
+  const render = () => { index = 0; return hook(...args); };
   render.unmount = () => { mounted = false; };
   return render;
 }
@@ -73,4 +73,23 @@ test('Linktree import maps abort/timeouts to retryable errors', async () => {
   await render().importProfile('linktr.ee/alice');
   assert.match(render().error, /too long|try again/i);
   assert.equal(render().loading, false);
+});
+
+test('Linktree import works signed out and hands the draft to sign-in', async () => {
+  const profile = { ...loadTs('src/lib/mockData.ts').FLAGSHIP_PROFILES.alex, blocks: [] };
+  const marked = [];
+  const imported = [];
+  let saves = 0;
+  const render = hookRenderer('src/components/importer/useLinktreeImport.ts', 'useLinktreeImport', {
+    '@/lib/studio/accountScope': { resolveRecoveryScope: async () => { throw new Error('Sign in to open your account drafts.'); } },
+    '@/lib/storage': { saveProfile: () => { saves += 1; return { success: true }; } },
+    '@/lib/studio/starterHandoff': { markStarterDraft: (value) => { marked.push(value); } },
+    __globals: { fetch: async () => Response.json({ success: true, profile }) },
+  }, [(value) => imported.push(value)]);
+  await render().importProfile('https://linktr.ee/alice');
+  assert.equal(render().error, '');
+  assert.equal(render().claimedProfile?.username, profile.username);
+  assert.equal(marked.length, 1);
+  assert.equal(imported.length, 1);
+  assert.equal(saves, 0);
 });
