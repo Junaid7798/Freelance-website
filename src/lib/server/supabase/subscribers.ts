@@ -1,4 +1,4 @@
-import { publicDataClient } from '@/lib/auth/server';
+import { privilegedDataClient } from '@/lib/auth/server';
 import { normalizeHandle } from '../../handles';
 import { HttpError } from '../http';
 import type { Subscriber, SubscriberRepository } from '../repositories/types';
@@ -10,7 +10,7 @@ export const supabaseSubscribers: SubscriberRepository = {
     const username = normalizeHandle(handle);
     const email = address.trim().toLowerCase();
     if (!username || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Enter a valid email address.');
-    const { error } = await publicDataClient().rpc('capture_profile_lead', { p_handle: username, p_email: email });
+    const { error } = await privilegedDataClient().rpc('capture_profile_lead', { p_handle: username, p_email: email });
     databaseError(error);
   },
   async readSubscribers(handle: string, owner: string): Promise<Subscriber[]> {
