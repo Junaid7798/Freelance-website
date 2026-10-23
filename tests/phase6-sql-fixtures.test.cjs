@@ -8,6 +8,7 @@ const files = [
   '20261021140200_billing_apply_snapshot.sql',
   '20261021140300_billing_unresolved_events.sql',
   '20261021140400_rate_limit_windows.sql',
+  '20261024000400_two_plans_checkout_lifecycle.sql',
 ];
 
 function balancedParens(text) {
@@ -41,5 +42,11 @@ test('billing_prepare_checkout keeps the original seven-arg signature', () => {
 
 test('billing_apply_snapshot resets reclaimed each receipt iteration', () => {
   const sql = fs.readFileSync('supabase/migrations/20261021140200_billing_apply_snapshot.sql', 'utf8');
+  assert.match(sql, /for receipt in[\s\S]*loop[\s\S]*reclaimed := false;/);
+});
+
+test('two-plans migration keeps the seven-arg prepare signature and per-receipt reclaim reset', () => {
+  const sql = fs.readFileSync('supabase/migrations/20261024000400_two_plans_checkout_lifecycle.sql', 'utf8');
+  assert.match(sql, /billing_prepare_checkout\(p_account_id uuid, p_profile_id uuid, p_product text,\s*p_request_key uuid, p_provider_product text, p_amount integer, p_environment text\)/);
   assert.match(sql, /for receipt in[\s\S]*loop[\s\S]*reclaimed := false;/);
 });

@@ -32,7 +32,7 @@ When queue health reports any nonzero counter, reconcile returns 503 and `attent
 
 | Field | Meaning | Owner action |
 | --- | --- | --- |
-| `founderUnassigned` | Paid founder checkout without a slot assignment | Reconcile provider receipts; assign or refund under service-role admin per billing runbook |
+| `founderUnassigned` | Paid early-customer annual checkout (or legacy founder checkout) without a slot assignment; the field name is kept | Reconcile provider receipts; assign or refund under service-role admin per billing runbook |
 | `unresolvedEvents` | Inbox events still retrying | Fix provider/API/storage fault; do not reset until root cause is gone |
 | `deadEvents` | Events exhausted retries | Manual replay or mark dead after verified provider state |
 | `overdueEvents` | Lease expired while worker stalled | Ensure scheduler is running; investigate stuck workers |

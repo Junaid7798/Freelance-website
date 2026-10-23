@@ -11,15 +11,15 @@ test('sqlite checkout revives after TTL release with the same derived request ke
   const account = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   const profile = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
   const now = Date.now();
-  const first = sqlitePrepareCheckout(db, { accountId: account, profileId: profile, product: 'founderLifetime' }, now);
+  const first = sqlitePrepareCheckout(db, { accountId: account, profileId: profile, product: 'proAnnualEarly' }, now);
   assert.equal(first.create, true);
   assert.equal(first.founderSlot, 1);
   releaseSqliteFounderReservations(db, now + FOUNDER_CHECKOUT_TTL_MS + 1000);
-  const revived = sqlitePrepareCheckout(db, { accountId: account, profileId: profile, product: 'founderLifetime', requestKey: deriveCheckoutRequestKey(account, 'founderLifetime') }, now + FOUNDER_CHECKOUT_TTL_MS + 2000);
+  const revived = sqlitePrepareCheckout(db, { accountId: account, profileId: profile, product: 'proAnnualEarly', requestKey: deriveCheckoutRequestKey(account, 'proAnnualEarly') }, now + FOUNDER_CHECKOUT_TTL_MS + 2000);
   assert.equal(revived.create, true);
   assert.equal(revived.checkoutId, first.checkoutId);
   assert.equal(revived.founderSlot, 1);
-  const pending = sqlitePrepareCheckout(db, { accountId: account, profileId: profile, product: 'founderLifetime' }, now + FOUNDER_CHECKOUT_TTL_MS + 3000);
+  const pending = sqlitePrepareCheckout(db, { accountId: account, profileId: profile, product: 'proAnnualEarly' }, now + FOUNDER_CHECKOUT_TTL_MS + 3000);
   assert.equal(pending.create, false);
   const slots = db.prepare('SELECT COUNT(*) AS total FROM founder_slots WHERE user_id IS NOT NULL').get().total;
   assert.equal(slots, 1);

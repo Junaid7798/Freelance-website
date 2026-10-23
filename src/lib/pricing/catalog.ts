@@ -1,13 +1,20 @@
 export const PRICE_CENTS = {
-  proMonthly: 599,
-  proAnnual: 4900,
-  founderLifetime: 9900,
-  lifetime: 19900,
+  proMonthly: 600,
+  proAnnual: 4800,
+  proAnnualEarly: 3600,
 } as const;
 
-export const FOUNDER_CAP = 100;
+export const EARLY_CUSTOMER_CAP = 100;
 
 export type PriceKey = keyof typeof PRICE_CENTS;
+
+// Users only ever choose proMonthly or proAnnual; the server swaps in proAnnualEarly while early-customer slots remain.
+export const SELECTABLE_PRICE_KEYS = ['proMonthly', 'proAnnual'] as const;
+export type SelectablePriceKey = (typeof SELECTABLE_PRICE_KEYS)[number];
+
+export function isSelectablePriceKey(value: string | null | undefined): value is SelectablePriceKey {
+  return typeof value === 'string' && (SELECTABLE_PRICE_KEYS as readonly string[]).includes(value);
+}
 
 export function isPriceKey(value: string | null | undefined): value is PriceKey {
   return typeof value === 'string' && Object.hasOwn(PRICE_CENTS, value);
@@ -24,19 +31,17 @@ const PRO_FEATURES = [
   'Remove the Flought footer',
   'Unlimited links',
   'Traffic analytics',
-  'Full subscriber list and CSV export',
-  'Subscriber notification emails',
+  'Subscriber list and notification emails',
   'Scheduled links',
   'Meta, TikTok, and GA4 pixels',
   'SEO title, description, and share image',
-  'Linktree import',
+  'Custom domain',
 ] as const;
 
 export const PRICING_CATALOG = {
   proMonthly: { priceKey: 'proMonthly', interval: 'month', features: PRO_FEATURES },
   proAnnual: { priceKey: 'proAnnual', interval: 'year', features: PRO_FEATURES },
-  founderLifetime: { priceKey: 'founderLifetime', interval: 'once', features: PRO_FEATURES },
-  lifetime: { priceKey: 'lifetime', interval: 'once', features: PRO_FEATURES },
+  proAnnualEarly: { priceKey: 'proAnnualEarly', interval: 'year', features: PRO_FEATURES },
 } as const satisfies Record<string, PricingProduct>;
 
 export function formatUsdCents(amountCents: number): string {

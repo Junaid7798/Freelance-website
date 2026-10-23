@@ -1,96 +1,111 @@
 # Flought pricing
 
-Decision recorded 19 October 2026. This file is the current plan. Older notes in `docs/LINK-IN-BIO-RESEARCH.md` and `docs/MASTER_ARCHITECTURE_AND_FEATURE_GUIDE.md` still quote $29 a year, $6 a month, and a $39 lifetime pass. Do not follow those prices.
+Owner decisions of 24 October 2026 (`docs/DECISIONS_2026-10-24.md`). This file is the current plan. It replaces the 19 and 23 October versions and every older note that quotes $29 a year, $5.99, $49, a $39, $99 or $199 lifetime pass, a founder offer, a pre-sale or a permanent Free plan. Do not follow those.
 
-The public pricing page shows these proposed prices as coming-later previews until checkout is on. While `trials_enabled` is false, every new page stays on today's Free plan: 15 destination links and 25 subscribers. Do not advertise a running trial before payments can take a charge.
-
-Decision recorded 23 October 2026. When `DODO_CHECKOUT_ENABLED` and `FLOUGHT_PRO_READY` are both true, and `private.runtime_config.trials_enabled` is turned on in the same step, a page's first publish starts 14 days of Pro with no card. This clock belongs to Flought. It is not a Dodo trial, and the Dodo products stay without `trial_period_days`. On day 15 the public URL stays up with the creator's saved theme, colors, type, and every link already published. The Flought badge returns. Pro tools turn off. The creator can still fix the live page. Paying turns Pro back on, including badge removal. Existing pages do not get a retroactive trial. Drafts, themes, links, and subscriber rows are not deleted.
+There are two plans: Pro monthly and Pro annual. Both have the same features.
 
 ## Prices
 
-| Plan | Price | Who it is for |
+| Plan | Price | Notes |
 | --- | --- | --- |
-| Free | $0 | A creator who needs one finished page on flought.com |
-| Pro monthly | $5.99 / month | The same page, paid month to month |
-| Pro annual | $49 / year | The same Pro features. About eight months of the monthly price ($5.99 × 12 = $71.88) |
-| Founder lifetime | $99 once | The first 100 creators. Pro forever. About two years of the annual plan |
-| Lifetime after the cap | $199 once | Pro forever after the 100 founder passes are gone. About four years of the annual plan |
+| Pro monthly | $6 / month | Same features as annual |
+| Pro annual | $48 / year | Two months cheaper than twelve monthly payments ($72) |
+| Pro annual, early customer | $36 / year | The first 100 annual customers. They keep $36 for as long as they stay subscribed. Everyone after pays $48 |
 
-$29 a year was about four months of a $5.99 plan, and $39 forever was cheaper than one year. Those prices make Pro look temporary. $49 and the two lifetime prices do not.
+Rules for the early price:
 
-Show the founder cap on the pricing page. When 100 passes are claimed, the $99 price comes off the page and $199 is the lifetime price. A founder price that stays up becomes the real price.
+- Users choose only Pro monthly or Pro annual. The server decides whether the early product applies. It is never a choice on the page.
+- The cap is `EARLY_CUSTOMER_CAP` (100) in `src/lib/pricing/catalog.ts`. The billing status reports `earlyRemaining`. The pricing page and Studio must read that value and never hard-code a count.
+- An unpaid early checkout releases its slot after 60 minutes, so abandoned sessions do not hold the 100 places.
+- The lock means the $36 price continues on renewal. Server-side enforcement and its tests are described in `docs/operations/billing.md`.
+- There are no lifetime passes, no one-time founding payment and no pre-sale.
 
-An unpaid founder checkout reservation releases after **60 minutes** so abandoned sessions do not hold one of the 100 slots indefinitely (decision D1, 20 October 2026).
+## Trial
 
-Sell the $99 pass only after Pro does what it charges for: real traffic, the subscriber email, CSV export, scheduled links, and one custom domain. The price will not hurt the brand. Charging for a forever plan before those exist will.
+A page's first publish starts 14 days of Pro with no card. The clock belongs to Flought. It is not a Dodo trial, and the Dodo products have no `trial_period_days`.
 
-## Free
+It runs only when checkout is live: `DODO_CHECKOUT_ENABLED` and `FLOUGHT_PRO_READY` are true and `private.runtime_config.trials_enabled` is switched on in the same step. Do not advertise a running trial before then. Existing pages do not get a retroactive trial. Drafts, themes, links and subscriber rows are never deleted.
 
-Free is a page someone can publish and share. The designed page stays public after a trial ends. Do not replace the creator's template with a Flought theme, hide links the audience already saw, or lock edits.
+## After the trial
 
-Until the trial switch is on:
+There is no permanent Free plan. The stored plan state `free` means a page without Pro, which includes every page after its trial. The page stays live.
 
-- One published page at `flought.com/{handle}`
-- All layouts, templates, colors, type, and the app handoff
-- Up to 15 destination links
-- One newsletter block
-- Up to 25 stored subscribers, all readable by the owner
-- A small “Made with Flought” footer
+What stays after the trial:
 
-When the trial switch is on, the first publish includes 14 days of Pro. After `ends_at`:
+- The public page at `flought.com/{handle}`, with the creator's saved template, colors and type, and the links already published
+- A small "Made with Flought" badge
+- Light editing: text, photo swap, up to 5 links
+- Linktree import
+- Subscriber CSV export. Export always works, on every plan, for the signed-in owner of the profile
 
-- The saved design and every destination link already published stay on the public page
-- New destination links stop at 7, or at the current count when that is already higher
-- One newsletter block
-- Addresses already stored stay readable. A page with fewer than 5 can collect up to 5. At 5 or more, new sign-ups stop with “This page is not collecting more addresses.”
-- The Flought badge returns and links back to Flought
-- No analytics, CSV export, join email, schedule changes, pixels, custom SEO, Linktree import, or custom domain
+What needs Pro:
 
-Do not lock layouts or the app handoff behind Pro. A free page that cannot open Instagram or Spotify feels broken, and hiding a layout does not make Pro feel valuable.
+- Premium design controls
+- Traffic analytics
+- Scheduled links
+- Custom domain
+- The subscriber list and the join email to the creator
+- More than 5 links
+- Removing the badge, pixels and custom SEO
+
+Do not lock layouts or the app handoff behind Pro. A page that cannot open Instagram or Spotify feels broken, and hiding a layout does not make Pro feel valuable.
 
 ## Pro
 
-Pro is the same page run as a business. Monthly and annual Pro are the same feature set.
+Pro is the same page run as a business. Monthly and annual are the same feature set. The list lives in `PRO_FEATURES` in `src/lib/pricing/catalog.ts` and is shown on the pricing page.
 
-- The footer is removed
+- The badge is removed
 - Unlimited links
-- Real traffic: page views, clicks per link, in-app browser, device, and country
-- The full subscriber list
-- CSV export
-- An email to the creator when someone joins
+- Real traffic: page views, clicks per link, in-app browser, device and country
+- The subscriber list and an email to the creator when someone joins
 - Links that appear and expire on a schedule
-- Meta, TikTok, and GA4 pixels, sent to the creator’s own ad accounts
+- Meta, TikTok and GA4 pixels, sent to the creator's own ad accounts
 - One custom domain
-- SEO title, description, and share image
-- Linktree import
+- SEO title, description and share image
 
-Founder lifetime and the later lifetime pass include this list only. They are not a third feature set. They do not include extra domains, extra layouts, or a commerce checkout.
+Pro does not include extra domains, extra layouts or a commerce checkout.
+
+## Promises on the public pages
+
+Written as commitments on the pricing, Terms and Privacy pages:
+
+- Refunds within 30 days of any payment, including renewals
+- 90 days' notice before Flought closes
+- The early price stays while the subscription continues
+- Export on every plan
+- A page that stays live after the trial
+
+Promised in the decisions but not stated on any page, because the product does not do it yet: cancel in two clicks (a Dodo customer-portal route exists at `/api/billing/portal` but no screen links to it) and a 7-day renewal reminder (no reminder email exists).
 
 ## Not a Flought fee
 
-Flought does not take a percentage of tips, digital products, or shop sales. Those payments happen on the creator’s own Shopify, Etsy, Stripe, or PayPal link. Do not advertise “0% commission” on the pricing page. It implies a fee that does not exist.
+Flought does not take a percentage of tips, digital products or shop sales. Those payments happen on the creator's own Shopify, Etsy, Stripe or PayPal link. Do not advertise "0% commission" on the pricing page. It implies a fee that does not exist.
 
 ## What each service covers
 
-No other product service is required for Free and Pro beyond these three, plus a payment provider when billing is turned on.
+- **Supabase** stores profiles, subscribers and click events, handles sign-in, and stores uploaded images.
+- **Cloudflare** serves the domain, HTTPS and the country on each request.
+- **Resend** sends mail Flought initiates, such as "someone subscribed." It does not replace the creator's own newsletter.
+- **Dodo Payments** charges the card. Checkout stays closed until the Pro features above work.
 
-- **Supabase** stores profiles, subscribers, and click events, replaces the browser owner cookie with sign-in, and stores uploaded images.
-- **Cloudflare** serves the domain, HTTPS, and the country on each request. HTTPS is also what lets a phone keep the editor session.
-- **Resend** sends mail Flought initiates, such as “someone subscribed.” It does not replace the creator’s own newsletter.
-- **Stripe or Dodo** charges $5.99, $49, $99, and later $199. Connect this only when the Pro features above work.
-
-Do not add a separate analytics vendor, auth vendor, or image host for this split. Creator pixels stay inside Studio and report to the creator’s ad accounts, not to Flought’s traffic page.
+Do not add a separate analytics vendor, auth vendor or image host for this split. Creator pixels stay inside Studio and report to the creator's ad accounts, not to Flought's traffic page.
 
 ## Enforcement
 
-Until `trials_enabled` is on, keep new saves on Free, keep the 15-link and 25-subscriber caps, and keep the footer. A client `planStatus`, `planGrant`, or `trialEndsAt` never grants Pro.
+A client `planStatus`, `planGrant` or `trialEndsAt` never grants Pro. `planStatus` is `trial`, `free` or `pro`. A stored `lifetime` value from older data loads as `pro`. `planGrant` is `free`, `trial`, `gift` or `paid`.
 
-When the switch is on, the first publish inserts one entitlement: `source = 'trial'`, `tier = 'pro'`, `status = 'active'`, `ends_at` 14 days out. A draft save does not start it. A second publish does not move `ends_at`. The quota check for that first publish still uses Free limits, because the trial row is written after the check. A paid Dodo snapshot may replace an active trial. An unpaid snapshot may not. A gift redeem replaces the trial with `source = 'manual'` and does not stack on top of it.
+When the switch is on, the first publish inserts one entitlement: `source = 'trial'`, `tier = 'pro'`, `status = 'active'`, `ends_at` 14 days out. A draft save does not start it. A second publish does not move `ends_at`. A paid Dodo snapshot may replace an active trial. An unpaid snapshot may not. A gift redeem replaces the trial with `source = 'manual'` and does not stack on top of it.
 
-After the trial date, or when any paid period ends:
+Export: `GET /api/leads?username=...&export=1` requires only that the caller is the signed-in owner of the profile. It does not check the plan. The CSV builder is in `src/lib/leads.ts`.
 
-- Reject a destination link past `greatest(7, previous count)` while the switch is on, and past `greatest(15, previous count)` while it is off. Reject a second newsletter block, pixel IDs, a schedule change, a custom domain, and a Linktree import while the plan is Free.
-- With the switch on, stop new subscriber addresses at 5. With it off, stop at 25. Stored rows remain readable either way.
-- Export and the Resend notification run for an active paid plan or an unexpired trial. A gift does not send the join email or hide the badge. A custom domain requires `planGrant = 'paid'`.
-- Traffic history is empty on Free. Do not show sample view or click counts next to a real subscriber list.
-- `planStatus` may be `free`, `pro`, or `lifetime`. `planGrant` may be `free`, `trial`, `gift`, or `paid`. The published design stays. The footer returns.
+Join email and the notification run for an active paid plan or an unexpired trial. A gift does not send the join email or hide the badge. A custom domain requires `planGrant = 'paid'`. Traffic history is empty without Pro. Do not show sample counts next to a real subscriber list.
+
+### Where today's code differs from the decisions
+
+These limits predate the decisions and are being changed separately. Until they are, the code enforces:
+
+- After the trial: new destination links stop at 7 (or the current count when higher), not at 5
+- Before the trial switch is on: 15 links and 25 subscribers
+- After the trial: new subscriber sign-ups stop at 5 stored addresses, with "This page is not collecting more addresses."
+
+When the post-trial limits change, update this section and the pricing, Terms and Privacy copy together.

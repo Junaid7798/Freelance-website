@@ -43,3 +43,6 @@ next-env.d.ts
 
 # persistent local server data
 .data/
+
+# Supabase CLI local state
+supabase/.temp/

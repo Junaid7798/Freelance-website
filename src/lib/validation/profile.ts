@@ -35,7 +35,7 @@ export function validateProfile(value: unknown): CreatorProfile {
     id: text(value.id, 100, username), username, displayName,
     bio: text(value.bio, 500), avatarUrl: imageUrl(value.avatarUrl),
     archetypeId: choice(value.archetypeId, ['bento', 'editorial', 'sonic', 'local'], 'bento'),
-    planStatus: choice(value.planStatus, ['trial', 'free', 'pro', 'lifetime'], 'free'),
+    planStatus: choice(value.planStatus === 'lifetime' ? 'pro' : value.planStatus, ['trial', 'free', 'pro'], 'free'),
     planGrant: value.planGrant === 'paid' || value.planGrant === 'trial' || value.planGrant === 'gift' || value.planGrant === 'free' ? value.planGrant : undefined,
     trialEndsAt: text(value.trialEndsAt, 50), isVerified: value.isVerified === true,
     timezone: timezone(value.timezone), socials, blocks: validateBlocks(value.blocks),

@@ -4,7 +4,7 @@ import type { GiftOverview } from '@/lib/gifts/view';
 const TILES: Array<[keyof GiftOverview['counts'], string]> = [
   ['accounts', 'Accounts'], ['pages', 'Pages'], ['published', 'Published'], ['pro', 'Pro now'],
   ['openCodes', 'Open codes'], ['leads', 'Subscribers'], ['assets', 'Images'], ['views7', 'Views, 7 days'],
-  ['clicks7', 'Clicks, 7 days'], ['mailWaiting', 'Mail waiting'], ['checkouts', 'Checkouts'], ['founderClaimed', 'Founder slots'],
+  ['clicks7', 'Clicks, 7 days'], ['mailWaiting', 'Mail waiting'], ['checkouts', 'Checkouts'], ['founderClaimed', 'Early places taken'],
   ['domains', 'Domains'],
 ];
 

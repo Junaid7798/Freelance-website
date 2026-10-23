@@ -29,9 +29,12 @@ interface PricingBillingProviderProps {
   header: ReactNode;
   proMonthlyPrice: string;
   proAnnualPrice: string;
+  earlyAnnualPrice: string;
+  earlyCap: number;
+  /** Early places left from the billing status, or null when no count is available. Never hard-code it. */
+  earlyRemaining: number | null;
   proFeatures: readonly string[];
-  freePlan: ReactNode;
-  lifetimePlan: ReactNode;
+  afterTrial: ReactNode;
   checkoutOpen: boolean;
 }
 
@@ -39,33 +42,46 @@ export function PricingBillingProvider({
   header,
   proMonthlyPrice,
   proAnnualPrice,
+  earlyAnnualPrice,
+  earlyCap,
+  earlyRemaining,
   proFeatures,
-  freePlan,
-  lifetimePlan,
+  afterTrial,
   checkoutOpen,
 }: PricingBillingProviderProps): JSX.Element {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('annual');
-  const proPrice = billingCycle === 'annual' ? proAnnualPrice : proMonthlyPrice;
-  const proPeriod = billingCycle === 'annual' ? '/ year' : '/ month';
-  const proProduct = billingCycle === 'annual' ? 'proAnnual' : 'proMonthly';
+  const annual = billingCycle === 'annual';
+  const earlyOpen = annual && earlyRemaining !== null && earlyRemaining > 0;
+  const proPrice = !annual ? proMonthlyPrice : earlyOpen ? earlyAnnualPrice : proAnnualPrice;
+  const proPeriod = annual ? '/ year' : '/ month';
+  const proProduct = annual ? 'proAnnual' : 'proMonthly';
 
   return (
     <BillingCycleContext.Provider value={billingCycle}>
       <BillingCycleSetterContext.Provider value={setBillingCycle}>
         {header}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-          {freePlan}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
           <section className="p-6 sm:p-7 rounded-2xl border flex flex-col gap-8 min-w-0 bg-[var(--surface-raised)] border-[var(--surface-border)]">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-semibold">Pro Creator</h2>
+                <h2 className="font-semibold">Pro</h2>
                 <span className="text-xs text-[var(--text-secondary)]">{checkoutOpen ? 'Available' : 'Payments off'}</span>
               </div>
               <div>
                 <p className="text-4xl sm:text-5xl font-semibold tracking-[-.035em] break-words">{proPrice}</p>
                 <p className="mt-2 text-sm text-[var(--text-secondary)]">{proPeriod}</p>
               </div>
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">The same page, with the tools for running it as a business.</p>
+              {earlyOpen && (
+                <p className="text-sm leading-relaxed">
+                  {`Early-customer price: ${earlyRemaining} of ${earlyCap} places left. ${proAnnualPrice} a year after that. You keep ${earlyAnnualPrice} for as long as you stay subscribed.`}
+                </p>
+              )}
+              {annual && earlyRemaining === null && (
+                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                  {`The first ${earlyCap} annual customers pay ${earlyAnnualPrice} a year while places last. Studio shows how many are left.`}
+                </p>
+              )}
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">The same page, with the tools for running it as a business. Try it free for 14 days, no card.</p>
             </div>
             <ul className="space-y-3 border-t border-[var(--surface-border)] pt-6 text-sm flex-1">
               {proFeatures.map((feature) => (
@@ -77,7 +93,7 @@ export function PricingBillingProvider({
             </ul>
             <PlanCheckoutLink open={checkoutOpen} href={`/studio?checkout=${proProduct}`} />
           </section>
-          {lifetimePlan}
+          {afterTrial}
         </div>
       </BillingCycleSetterContext.Provider>
     </BillingCycleContext.Provider>

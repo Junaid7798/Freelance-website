@@ -24,13 +24,19 @@ export function ensureSqliteBillingSchema(db: DatabaseSync): void {
   }
 }
 
+// Reference model of billing_release_founder_reservations in 20261024000400_two_plans_checkout_lifecycle.sql.
+// The SQLite model is a test aid only; it does not prove PostgreSQL behavior.
 export function releaseSqliteFounderReservations(db: DatabaseSync, now = Date.now()): number {
+  return releaseSqliteReservations(db, now).released;
+}
+
+export function releaseSqliteReservations(db: DatabaseSync, now = Date.now()): { released: number; expired: number } {
   ensureSqliteBillingSchema(db);
   const cutoff = new Date(now - FOUNDER_CHECKOUT_TTL_MS).toISOString();
   const stale = db.prepare(`
     SELECT fs.slot, c.id AS checkout_id FROM founder_slots fs
       JOIN billing_checkouts c ON c.id = fs.checkout_id
-    WHERE c.product_key = 'founderLifetime' AND c.status IN ('creating','ready')
+    WHERE c.status IN ('creating','ready')
       AND c.created_at <= ? AND fs.claimed_at IS NULL
       AND NOT EXISTS (SELECT 1 FROM billing_payments p WHERE p.checkout_id = c.id AND p.paid = 1)
   `).all(cutoff) as { slot: number; checkout_id: string }[];
@@ -44,14 +50,19 @@ export function releaseSqliteFounderReservations(db: DatabaseSync, now = Date.no
     revoke.run(row.checkout_id);
     released += 1;
   }
-  return released;
+  // H4: unpaid checkouts of every product expire after the same 60 minutes; a paid payment keeps the checkout alive.
+  const expired = db.prepare(`
+    UPDATE billing_checkouts SET status = 'revoked'
+    WHERE status IN ('creating','ready') AND created_at <= ?
+      AND NOT EXISTS (SELECT 1 FROM billing_payments p WHERE p.checkout_id = billing_checkouts.id AND p.paid = 1)`).run(cutoff);
+  return { released, expired: Number(expired.changes) };
 }
 
 export function countSqliteFounderUnassigned(db: DatabaseSync): number {
   ensureSqliteBillingSchema(db);
   const row = db.prepare(`
     SELECT COUNT(*) AS total FROM billing_checkouts c
-    WHERE c.product_key = 'founderLifetime'
+    WHERE c.product_key IN ('proAnnualEarly','founderLifetime')
       AND (c.status = 'paid' OR EXISTS (SELECT 1 FROM billing_payments p WHERE p.checkout_id = c.id AND p.paid = 1))
       AND NOT EXISTS (SELECT 1 FROM founder_slots fs WHERE fs.checkout_id = c.id)
   `).get() as { total: number };
@@ -66,7 +77,7 @@ export function countSqliteFounderRemaining(db: DatabaseSync, now = Date.now()):
     WHERE fs.user_id IS NULL OR (
       fs.claimed_at IS NULL AND EXISTS (
         SELECT 1 FROM billing_checkouts c WHERE c.id = fs.checkout_id
-          AND c.product_key = 'founderLifetime' AND c.status IN ('creating','ready')
+          AND c.status IN ('creating','ready')
           AND c.created_at <= ? AND NOT EXISTS (SELECT 1 FROM billing_payments p WHERE p.checkout_id = c.id AND p.paid = 1)
       )
     )`).get(cutoff) as { total: number };

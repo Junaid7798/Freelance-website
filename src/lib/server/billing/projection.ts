@@ -5,6 +5,8 @@ import { date, object, optionalString, string, type DataObject } from './values'
 
 export interface CheckoutBinding {
   id: string; product: PriceKey; providerProduct: string; session: string | null; subscription: string | null; amount: number;
+  /** Every checkout session this checkout has had; a revived checkout keeps its earlier sessions. */
+  sessions?: readonly string[];
 }
 export interface PaymentProjection { paymentId: string; customer: string; subscription: string | null; paid: boolean; settled: boolean; validFrom: string | null; validUntil: string | null; session: string | null }
 const NON_BLOCKING_DISPUTES = new Set(['dispute_won', 'dispute_cancelled']);
@@ -24,7 +26,10 @@ export function paymentProjection(checkout: CheckoutBinding, payment: DataObject
   const session = optionalString(payment.checkout_session_id);
   const subscriptionId = optionalString(payment.subscription_id);
   const renewal = Boolean(checkout.subscription && checkout.subscription === subscriptionId);
-  if ((metadata.flought_checkout_id && metadata.flought_checkout_id !== checkout.id) || (!renewal && (metadata.flought_checkout_id !== checkout.id || (checkout.session && session !== checkout.session)))) {
+  const knownSessions = new Set(checkout.sessions ?? []);
+  if (checkout.session) knownSessions.add(checkout.session);
+  const unknownSession = knownSessions.size > 0 && (!session || !knownSessions.has(session));
+  if ((metadata.flought_checkout_id && metadata.flought_checkout_id !== checkout.id) || (!renewal && (metadata.flought_checkout_id !== checkout.id || unknownSession))) {
     throw new HttpError(409, 'The provider payment does not match this checkout.');
   }
   if (payment.status === 'succeeded' && (payment.currency !== 'USD' || typeof payment.total_amount !== 'number' || payment.total_amount < checkout.amount || payment.is_update_payment_method)) {
@@ -33,23 +38,17 @@ export function paymentProjection(checkout: CheckoutBinding, payment: DataObject
   let paid = payment.status === 'succeeded' && unreversed(payment);
   let validFrom: string | null = null;
   let validUntil: string | null = null;
-  if (checkout.product === 'proMonthly' || checkout.product === 'proAnnual') {
-    if (!subscription || !subscriptionId || subscription.subscription_id !== subscriptionId || subscription.product_id !== checkout.providerProduct || string(object(subscription.customer).customer_id) !== customer) {
-      throw new HttpError(409, 'The provider subscription does not match this product.');
-    }
-    const periods = Array.isArray(payment.service_periods) ? payment.service_periods.map(object) : [];
-    const period = periods.find((entry) => entry.subscription_id === subscriptionId);
-    if (period) {
-      validFrom = date(period.starts_at);
-      validUntil = date(period.ends_at);
-      if (validFrom >= validUntil) throw new HttpError(502, 'The provider returned an invalid paid service period.');
-    }
-    paid = paid && Boolean(validUntil) && ALLOWED_SUBSCRIPTION_STATES.has(string(subscription.status));
-  } else {
-    const cart = Array.isArray(payment.product_cart) ? payment.product_cart.map(object) : [];
-    if (subscriptionId || cart.length !== 1 || cart[0].product_id !== checkout.providerProduct || cart[0].quantity !== 1) {
-      throw new HttpError(409, 'The provider product does not match this checkout.');
-    }
+  // Every product is a subscription (monthly, annual, early-customer annual).
+  if (!subscription || !subscriptionId || subscription.subscription_id !== subscriptionId || subscription.product_id !== checkout.providerProduct || string(object(subscription.customer).customer_id) !== customer) {
+    throw new HttpError(409, 'The provider subscription does not match this product.');
   }
+  const periods = Array.isArray(payment.service_periods) ? payment.service_periods.map(object) : [];
+  const period = periods.find((entry) => entry.subscription_id === subscriptionId);
+  if (period) {
+    validFrom = date(period.starts_at);
+    validUntil = date(period.ends_at);
+    if (validFrom >= validUntil) throw new HttpError(502, 'The provider returned an invalid paid service period.');
+  }
+  paid = paid && Boolean(validUntil) && ALLOWED_SUBSCRIPTION_STATES.has(string(subscription.status));
   return { paymentId, customer, subscription: subscriptionId, paid, settled: payment.status === 'succeeded', validFrom, validUntil, session };
 }

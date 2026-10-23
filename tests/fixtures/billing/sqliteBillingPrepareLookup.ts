@@ -24,7 +24,7 @@ export function findAccountFounderCheckout(db: DatabaseSync, accountId: string, 
     { checkout_id: string | null; profile_id: string | null } | undefined;
   if (!slot?.checkout_id) return undefined;
   if (slot.profile_id && slot.profile_id !== profileId) {
-    throwBillingCheckoutConflict('Your founder allocation belongs to another profile. Choose the standard lifetime plan.');
+    throwBillingCheckoutConflict('The early-customer price belongs to another profile of your account.');
   }
   return db.prepare('SELECT * FROM billing_checkouts WHERE id = ?').get(slot.checkout_id) as SqliteCheckoutRow | undefined;
 }

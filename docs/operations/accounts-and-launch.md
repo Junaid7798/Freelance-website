@@ -81,7 +81,7 @@ Clerk was not added. Supabase is already the account system. A second login prod
 | Git | Private `github.com/Junaid7798/flought`, branch `main`. A push to `main` deploys production |
 | Password sign-in commit | `0e2286d` (20 October 2026). Production deployment was ready and aliased to `www.flought.com` |
 | Earlier production commits | `e1a8cf7` published the app. `4f3a110` let the Cache Components build finish. `030dd2e` added the first Studio start screen, which the password screen replaced |
-| Data | Supabase project Flought, ref `mvtrkjbrpouciqwrxost`, Tokyo (`ap-northeast-1`), Postgres 17. Schema, quotas, founder slots, mail outbox, and custom-hostname tables are applied. Do not re-apply the early migrations |
+| Data | Supabase project Flought, ref `mvtrkjbrpouciqwrxost`, Tokyo (`ap-northeast-1`), Postgres 17. Schema, quotas, early-customer slots (the `founder_slots` table), mail outbox, and custom-hostname tables are applied. Do not re-apply the early migrations |
 | DNS | Cloudflare zone `flought.com` is active. Nameservers are `lily.ns.cloudflare.com` and `peyton.ns.cloudflare.com`. SSL is Full (strict) |
 | `www` record | CNAME to `cname.vercel-dns.com`, proxied (orange cloud). Domain is verified on the Vercel project |
 | Apex and mail | Left as they were. Do not change apex `A` records or mail records as part of the web launch. Apex `flought.com` without `www` is not the live app |
@@ -116,12 +116,12 @@ Set on Vercel for production, preview, and development unless noted. Values live
 ## What stays off
 
 - Checkout, Dodo products, and `DODO_PAYOUT_COUNTRY`. Do not guess the payout country. Do not set `FLOUGHT_PRO_READY` until traffic, the join email, CSV export, schedules, and one custom domain work on a staging pass. `POST /api/billing/reconcile` stays unscheduled until Dodo exists.
-- Custom domains. Cloudflare for SaaS stays off until Pro is sold. Free pages stay at `flought.com/{handle}`.
+- Custom domains. Cloudflare for SaaS stays off until Pro is sold. Pages without Pro stay at `flought.com/{handle}`.
 - A second analytics vendor, Clerk, Cloudinary, or another file store. Supabase holds accounts, profiles, subscribers, events, and images. Cloudflare holds DNS, HTTPS, country, and later custom hostnames. Resend holds the mail Flought sends. Dodo will hold charges.
 - Moving the Next.js app onto Cloudflare Workers. The app stays on the Node 24 origin. Cloudflare is the edge in front of it.
 - Apex DNS and mail DNS.
 
-Prices, the Free and Pro lists, and the rule that existing pages over a limit are kept, are in `docs/PRICING.md`. The public pricing page shows those prices as coming later. Every profile is stored on the free plan until checkout is enabled.
+Prices, the trial, what stays after the trial and what needs Pro are in `docs/PRICING.md`. There is no permanent Free plan: the stored `free` state means a page without Pro, including a page after its trial. Every profile is stored in that state until checkout is enabled.
 
 ## Code map
 

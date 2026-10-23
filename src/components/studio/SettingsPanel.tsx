@@ -45,7 +45,7 @@ export function SettingsPanel({ profile, onChange, savedUsername, published = fa
       <datalist id="studio-timezones">{['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney'].map(value => <option key={value} value={value} />)}</datalist>
       {!isTimezone(timezone) && <p className="studio-error" role="alert">Enter an IANA timezone such as Asia/Kolkata or Europe/London.</p>}
     </Section>
-    <Section title="Search & sharing" description="Custom search text, a share image, and tracking IDs are part of Pro. A Free page still saves and publishes without those changes.">
+    <Section title="Search & sharing" description="Custom search text, a share image, and tracking IDs are part of Pro. Without Pro, your page still saves and publishes without those changes.">
       <Field label="Search title" value={seo.metaTitle || ''} maxLength={60} placeholder={`${profile.displayName || 'Your name'} — Flought`} onChange={metaTitle => updateSeo({ metaTitle })} />
       <TextArea label="Search description" value={seo.metaDescription || ''} maxLength={155} onChange={metaDescription => updateSeo({ metaDescription })} />
       <ImageUpload label="Share image" value={seo.ogImageUrl || ''} onChange={ogImageUrl => updateSeo({ ogImageUrl })} />
@@ -53,7 +53,7 @@ export function SettingsPanel({ profile, onChange, savedUsername, published = fa
       <Toggle label="Add campaign tags to outbound links" checked={seo.appendUtmParams !== false} onChange={appendUtmParams => updateSeo({ appendUtmParams })} />
       <p className="studio-hint">Adds utm_source=flought, utm_medium=bio and your handle as the campaign.</p>
     </Section>
-    <Section title="Audience" description="Subscribers collected through your newsletter blocks.">
+    <Section title="Audience" description="Subscribers collected through your newsletter blocks. CSV export works on every plan.">
       <button type="button" disabled={exporting || !handle} onClick={() => void exportLeads()}><DownloadSimple size={17} />{exporting ? 'Exporting…' : 'Export subscribers as CSV'}</button>
       {exportState && <p role="status" className="studio-hint">{exportState}</p>}
     </Section>

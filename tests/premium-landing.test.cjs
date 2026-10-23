@@ -175,10 +175,13 @@ test('homepage plan teaser uses catalog prices and keeps unavailable checkout cl
     '@/lib/billing/liveCheckout': { liveCheckoutOpen: () => false },
   });
   const html = renderToStaticMarkup(PlansAndQuestions());
-  assert.match(html, /\$5\.99/);
-  assert.match(html, /\$49 per year/);
+  assert.match(html, />\$6<span> \/ month/);
+  assert.match(html, /\$48 per year/);
   assert.match(html, /Paid checkout is not open yet/);
-  assert.match(html, /up to 25 subscribers/);
+  assert.match(html, /14 days/);
+  assert.match(html, /stays live/);
+  assert.doesNotMatch(html, />Free<|\$0|25 subscribers|lifetime|founder|Full subscriber list and CSV export/i);
+  assert.match(html, /Linktree/);
   assert.match(html, /href="\/pricing"/);
   assert.doesNotMatch(html, /checkout\/|Buy now|Upgrade now/);
   assert.equal((html.match(/<details>/g) || []).length, 5);

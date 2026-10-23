@@ -202,11 +202,14 @@ test('a Free save keeps the last saved search and tracking fields', () => {
   assert.equal(retainFreePaidFields(previous, next, true).seoConfig.metaTitle, 'Custom title');
 });
 
-test('checkout stays unavailable until Pro is ready and the founder cap is 100', () => {
+test('checkout stays unavailable until Pro is ready and the early-customer cap is 100', () => {
   const { checkoutConfig } = loadTs('src/lib/server/billing/catalog.ts');
-  const { FOUNDER_CAP, PRICE_CENTS } = loadTs('src/lib/pricing/catalog.ts');
-  assert.equal(FOUNDER_CAP, 100);
-  assert.equal(PRICE_CENTS.founderLifetime, 9900);
-  assert.equal(PRICE_CENTS.lifetime, 19900);
+  const { EARLY_CUSTOMER_CAP, PRICE_CENTS } = loadTs('src/lib/pricing/catalog.ts');
+  assert.equal(EARLY_CUSTOMER_CAP, 100);
+  assert.equal(PRICE_CENTS.proMonthly, 600);
+  assert.equal(PRICE_CENTS.proAnnual, 4800);
+  assert.equal(PRICE_CENTS.proAnnualEarly, 3600);
+  assert.equal(PRICE_CENTS.founderLifetime, undefined);
+  assert.equal(PRICE_CENTS.lifetime, undefined);
   assert.throws(() => checkoutConfig({ DODO_ENVIRONMENT: 'test_mode', DODO_API_KEY: 'test', DODO_WEBHOOK_SECRET: 'secret', DODO_CHECKOUT_ENABLED: 'true', BILLING_RECONCILE_SECRET: 'a'.repeat(40) }), /unavailable/i);
 });

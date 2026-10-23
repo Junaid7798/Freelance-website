@@ -11,7 +11,7 @@ test('sqlite late payment reclaims the original founder slot when it is still fr
   const account = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   const profile = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
   const now = Date.now();
-  const created = sqlitePrepareCheckout(db, { accountId: account, profileId: profile, product: 'founderLifetime' }, now);
+  const created = sqlitePrepareCheckout(db, { accountId: account, profileId: profile, product: 'proAnnualEarly' }, now);
   releaseSqliteFounderReservations(db, now + FOUNDER_CHECKOUT_TTL_MS + 1000);
   const slot = sqliteClaimFounderOnPayment(db, created.checkoutId);
   assert.equal(slot, 1);

@@ -105,8 +105,7 @@ export function grantFirstPublishTrial(username: string): void {
 export function presentPlan(profile: CreatorProfile): CreatorProfile {
   const row = entitlementRow(profile.username);
   const planGrant = planGrantFor(profile.username);
-  const planStatus = planGrant === 'paid' && row?.tier === 'lifetime' ? 'lifetime'
-    : planGrant === 'free' ? 'free' : 'pro';
+  const planStatus = planGrant === 'free' ? 'free' : 'pro';
   return { ...profile, planStatus, planGrant, trialEndsAt: planGrant === 'trial' && row?.endsAt ? row.endsAt : '', isVerified: false };
 }
 

@@ -8,14 +8,15 @@ import { object, optionalString, string, type DataObject } from './values';
 import type { CheckoutBinding } from './projection';
 import { PRICE_CENTS, type PriceKey } from '../../pricing/catalog';
 
-export interface StoredCheckout extends CheckoutBinding { environment: string; status: string; url: string | null }
+export interface StoredCheckout extends CheckoutBinding { environment: string; status: string; url: string | null; sessions: string[] }
 export function decodeCheckout(value: unknown): StoredCheckout {
   const data = object(value);
   const product = string(data.product_key);
   if (!Object.hasOwn(PRICE_CENTS, product) || typeof data.amount_cents !== 'number') throw new HttpError(503, 'Stored billing product needs review.');
   return { id: string(data.id), product: product as PriceKey, providerProduct: string(data.provider_product_id), amount: data.amount_cents,
     session: optionalString(data.provider_session_id), subscription: optionalString(data.provider_subscription_id),
-    status: string(data.status), url: optionalString(data.checkout_url), environment: string(data.environment) };
+    status: string(data.status), url: optionalString(data.checkout_url), environment: string(data.environment),
+    sessions: Array.isArray(data.provider_session_history) ? data.provider_session_history.filter((entry): entry is string => typeof entry === 'string') : [] };
 }
 
 interface ProfileRow { id: string }

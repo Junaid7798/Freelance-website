@@ -1,15 +1,16 @@
 import 'server-only';
-import { PRICE_CENTS, type PriceKey } from '../../pricing/catalog';
+import { PRICE_CENTS, isSelectablePriceKey, type PriceKey, type SelectablePriceKey } from '../../pricing/catalog';
 import { HttpError } from '../http';
 import { assertUuid, checkoutRequestKey } from './idempotency';
 
 type Environment = Readonly<Record<string, string | undefined>>;
 const PRODUCT_ENV: Record<PriceKey, string> = {
   proMonthly: 'DODO_PRODUCT_PRO_MONTHLY', proAnnual: 'DODO_PRODUCT_PRO_ANNUAL',
-  founderLifetime: 'DODO_PRODUCT_FOUNDER_LIFETIME', lifetime: 'DODO_PRODUCT_LIFETIME',
+  proAnnualEarly: 'DODO_PRODUCT_PRO_ANNUAL_EARLY',
 };
 export interface DodoConfig { apiKey: string; webhookSecret: string; origin: string; environment: 'test_mode' | 'live_mode' }
-export interface CheckoutInput { profileId: string; product: PriceKey; requestKey: string }
+// The browser may only request a selectable product; the server decides whether annual becomes proAnnualEarly.
+export interface CheckoutInput { profileId: string; product: SelectablePriceKey; requestKey: string }
 export interface BillingProduct { key: PriceKey; providerId: string; amount: number; recurring: boolean }
 
 export function providerConfig(env: Environment = process.env): DodoConfig {
@@ -35,7 +36,7 @@ export function checkoutConfig(env: Environment = process.env): DodoConfig {
 export function productFor(key: PriceKey, env: Environment = process.env): BillingProduct {
   const providerId = env[PRODUCT_ENV[key]]?.trim();
   if (!providerId || !/^[a-zA-Z0-9_-]{3,200}$/.test(providerId)) throw new HttpError(503, 'Checkout is unavailable until products are configured.');
-  return { key, providerId, amount: PRICE_CENTS[key], recurring: key === 'proMonthly' || key === 'proAnnual' };
+  return { key, providerId, amount: PRICE_CENTS[key], recurring: true };
 }
 
 export function uuid(value: unknown, field: string): string {
@@ -45,8 +46,8 @@ export function uuid(value: unknown, field: string): string {
 export function parseCheckoutInput(value: unknown, options: { accountId: string; idempotencyHeader?: string | null }): CheckoutInput {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HttpError(400, 'Send a checkout request.');
   const input = value as Record<string, unknown>;
-  if (typeof input.product !== 'string' || !Object.hasOwn(PRICE_CENTS, input.product)) throw new HttpError(400, 'Choose a valid billing product.');
-  const product = input.product as PriceKey;
+  if (typeof input.product !== 'string' || !isSelectablePriceKey(input.product)) throw new HttpError(400, 'Choose a valid billing product.');
+  const product = input.product;
   return {
     profileId: assertUuid(input.profileId, 'profile'),
     requestKey: checkoutRequestKey(options.accountId, product, options.idempotencyHeader, input.requestKey),

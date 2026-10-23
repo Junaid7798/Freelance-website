@@ -225,8 +225,8 @@ test('a first publish starts one 14-day trial, and day 15 keeps the designed pag
       await assert.rejects(subscribers.captureSubscriber('trial-page', 'overflow@example.com'), /not collecting more addresses/);
       assert.equal((await subscribers.readSubscribers('trial-page', trialOwner)).length, 6);
       assert.throws(() => analytics.readLocalTraffic('trial-page', 7, trialOwner), /included with Pro/);
-      const denied = await leads.GET(new Request('http://localhost/api/leads?username=trial-page&export=1', { headers: { cookie: trialCookie } }));
-      assert.equal(denied.status, 403);
+      const afterTrial = await leads.GET(new Request('http://localhost/api/leads?username=trial-page&export=1', { headers: { cookie: trialCookie } }));
+      assert.equal(afterTrial.status, 200);
       const reimported = await profiles.saveEditorProfile({
         ...seven.profile, importedFrom: 'https://linktr.ee/someone-else',
       }, trialOwner, false, seven.revision);

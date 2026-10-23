@@ -28,7 +28,7 @@ function reserveFounderSlot(db: DatabaseSync, accountId: string, profileId: stri
   }
   if (slot === null) {
     const next = db.prepare('SELECT slot FROM founder_slots WHERE user_id IS NULL ORDER BY slot LIMIT 1').get() as { slot: number } | undefined;
-    if (!next) throwBillingCheckoutConflict('Founder allocation is full. Choose the standard lifetime plan.');
+    if (!next) throwBillingCheckoutConflict('The early-customer price is sold out.');
     slot = next.slot;
   }
   db.prepare(`UPDATE founder_slots SET user_id = ?, profile_id = ?, checkout_id = ?, reserved_at = ? WHERE slot = ?`)
@@ -41,7 +41,7 @@ function reviveRevokedCheckout(db: DatabaseSync, row: SqliteCheckoutRow, input: 
   const id = String(row.id);
   db.prepare(`UPDATE billing_checkouts SET status = 'creating', created_at = ? WHERE id = ?`).run(new Date(now).toISOString(), id);
   let founderSlot = row.founder_slot as number | null;
-  if (input.product === 'founderLifetime') founderSlot = reserveFounderSlot(db, input.accountId, input.profileId, id, founderSlot);
+  if (input.product === 'proAnnualEarly') founderSlot = reserveFounderSlot(db, input.accountId, input.profileId, id, founderSlot);
   return { create: true, checkoutId: id, status: 'creating', founderSlot };
 }
 
@@ -77,7 +77,7 @@ export function sqlitePrepareCheckout(db: DatabaseSync, input: {
   const existing = findProfileProductCheckout(db, input.profileId, input.product);
   if (existing) return toResult(existing, false);
 
-  if (input.product === 'founderLifetime') {
+  if (input.product === 'proAnnualEarly') {
     const held = findAccountFounderCheckout(db, input.accountId, input.profileId);
     if (held) return toResult(held, false);
   }
@@ -86,6 +86,6 @@ export function sqlitePrepareCheckout(db: DatabaseSync, input: {
   db.prepare(`INSERT INTO billing_checkouts (id, user_id, profile_id, product_key, request_key, status, created_at, founder_slot)
     VALUES (?, ?, ?, ?, ?, 'creating', ?, NULL)`).run(id, input.accountId, input.profileId, input.product, requestKey, new Date(now).toISOString());
   let founderSlot: number | null = null;
-  if (input.product === 'founderLifetime') founderSlot = reserveFounderSlot(db, input.accountId, input.profileId, id, null);
+  if (input.product === 'proAnnualEarly') founderSlot = reserveFounderSlot(db, input.accountId, input.profileId, id, null);
   return { create: true, checkoutId: id, status: 'creating', founderSlot };
 }
