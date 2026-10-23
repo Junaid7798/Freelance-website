@@ -1,12 +1,9 @@
-import { Suspense } from 'react';
-import type { ReactElement } from 'react';
+import { Suspense, type ReactElement } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight } from '@phosphor-icons/react/dist/ssr/ArrowUpRight';
 import { ImportIsland } from './ImportIsland';
+import { LandingIcon } from './LandingIcon';
 
 export function StartSection(): ReactElement {
-  return <section id="import" className="landing-start landing-container" aria-labelledby="start-title">
-    <div><h2 id="start-title">Start somewhere.<br />Make it yours.</h2><p>A fresh start, or a familiar collection of links.<br />There&apos;s a place for both.</p><Link href="/studio?new=1" className="landing-button">Create your page<ArrowUpRight size={18} /></Link></div>
-    <div className="landing-import"><h3>Already have a Linktree?</h3><p>Bring your links along. Personalize your draft in Studio, then publish when you&apos;re ready.</p><Suspense fallback={<div className="landing-import-slot" role="status">Opening the importer…</div>}><ImportIsland /></Suspense><small>Import creates a draft. Your current Linktree stays as it is.</small></div>
-  </section>;
+  return <><section className="landing-final" aria-labelledby="start-title"><div className="landing-container"><p className="landing-eyebrow">Your little corner. A bigger possibility.</p><h2 id="start-title">Make room<br />for <span>all of you.</span></h2><p>Your next idea deserves a place to land.</p><a href="#templates" className="landing-button">Choose your template <LandingIcon /></a><Link href="/studio?new=1&blank=1" prefetch={false} className="landing-text-link">Or start blank <LandingIcon /></Link></div><span className="final-word" aria-hidden="true">Flought.</span></section>
+    <section id="import" className="landing-import landing-container" aria-labelledby="import-title"><div><h2 id="import-title">Already have a Linktree?</h2><p>Import your links into a private draft, then find your new look in Studio.</p><small>Your current Linktree stays as it is.</small></div><Suspense fallback={<p role="status">Opening the importer…</p>}><ImportIsland /></Suspense></section></>;
 }

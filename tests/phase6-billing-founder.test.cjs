@@ -14,7 +14,7 @@ test('founder TTL migration is definer-only with empty search_path and service_r
 });
 
 test('sqlite founder release clears stale reservations and counts remaining slots lazily', () => {
-  const { ensureSqliteBillingSchema, releaseSqliteFounderReservations, countSqliteFounderRemaining, FOUNDER_CHECKOUT_TTL_MS } = loadTs('src/lib/server/billing/sqliteFounder.ts');
+  const { ensureSqliteBillingSchema, releaseSqliteFounderReservations, countSqliteFounderRemaining, FOUNDER_CHECKOUT_TTL_MS } = loadTs('tests/fixtures/billing/sqliteFounder.ts');
   const db = new DatabaseSync(':memory:');
   ensureSqliteBillingSchema(db);
   const old = new Date(Date.now() - FOUNDER_CHECKOUT_TTL_MS - 1000).toISOString();

@@ -1,23 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafaf6;
-  --foreground: #20251f;
+  --background: #fcfcf9;
+  --foreground: #171b24;
   
   --surface-raised: #ffffff;
-  --surface-overlay: #f0f0e9;
-  --surface-border: #dcddd5;
-  --surface-border-strong: #a5aa9f;
+  --surface-overlay: #f1f3f8;
+  --surface-border: #dee2eb;
+  --surface-border-strong: #9ba5b5;
   
-  --accent-amber: #e6b64a;
-  --accent-amber-hover: #dba932;
-  --accent-amber-subtle: #f8edd0;
+  --brand-accent: #3155e7;
+  --brand-accent-hover: #2342c5;
+  --brand-accent-soft: #edf0ff;
+  --on-accent: #ffffff;
+  --accent-amber: var(--brand-accent);
+  --accent-amber-hover: var(--brand-accent-hover);
+  --accent-amber-subtle: var(--brand-accent-soft);
   
-  --text-primary: #20251f;
-  --text-secondary: #62665e;
-  --text-tertiary: #6b7066;
-  --brand-ink: #20251f;
-  --brand-gold: #e6b64a;
+  --text-primary: #171b24;
+  --text-secondary: #596173;
+  --text-tertiary: #626a79;
+  --brand-ink: #171b24;
+  --brand-gold: var(--brand-accent);
+  --gold-wash: var(--brand-accent-soft);
+  --focus-ring: #2342c5;
   color-scheme: light;
 }
 
@@ -34,7 +40,7 @@ body {
   letter-spacing: -0.01em;
 }
 
-:where(#examples, #how-it-works, #import) { scroll-margin-top: 6rem; }
+:where(#templates, #examples, #how-it-works, #import) { scroll-margin-top: 6rem; }
 
 /* Hide scrollbar for clean embedded canvases */
 .no-scrollbar::-webkit-scrollbar {
@@ -80,7 +86,7 @@ body {
   animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-:focus-visible { outline: 2px solid #71520b; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .flought-main-content:focus:not(:focus-visible),
 #main-content:focus:not(:focus-visible) { outline: none; }
 @media (prefers-reduced-motion: reduce) {

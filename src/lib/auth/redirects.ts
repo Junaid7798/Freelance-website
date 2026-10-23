@@ -1,4 +1,5 @@
 import { normalizeHandle } from '../handles';
+import { getTemplateMetadata } from '../templates/catalog';
 
 const RETURN_ORIGIN = 'https://return.flought.invalid';
 const ALLOWED_PATHS = new Set(['/account', '/account/reset', '/studio', '/analytics']);
@@ -12,7 +13,12 @@ export function safeAuthReturn(value: unknown): string {
   const fresh = pathname === '/studio' && parsed.searchParams.get('new') === '1';
   const query = new URLSearchParams();
   if (handle && pathname !== '/account') query.set('handle', handle);
-  else if (fresh) query.set('new', '1');
+  if (fresh) query.set('new', '1');
+  if (pathname === '/studio') {
+    const template = getTemplateMetadata(parsed.searchParams.get('template'));
+    if (template) query.set('template', template.id);
+    if (parsed.searchParams.get('blank') === '1') query.set('blank', '1');
+  }
   const search = query.toString();
   return pathname + (search ? '?' + search : '');
 }

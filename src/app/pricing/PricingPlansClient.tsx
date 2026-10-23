@@ -62,7 +62,7 @@ export function PricingBillingProvider({
                 <span className="text-xs text-[var(--text-secondary)]">{checkoutOpen ? 'Available' : 'Payments off'}</span>
               </div>
               <div>
-                <p className="text-4xl sm:text-5xl font-semibold tracking-[-.05em] break-words">{proPrice}</p>
+                <p className="text-4xl sm:text-5xl font-semibold tracking-[-.035em] break-words">{proPrice}</p>
                 <p className="mt-2 text-sm text-[var(--text-secondary)]">{proPeriod}</p>
               </div>
               <p className="text-sm text-[var(--text-secondary)] leading-relaxed">The same page, with the tools for running it as a business.</p>

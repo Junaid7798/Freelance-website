@@ -1,6 +1,6 @@
 import 'server-only';
 import type { DatabaseSync } from 'node:sqlite';
-import type { PriceKey } from '../../pricing/catalog';
+import type { PriceKey } from '../../../src/lib/pricing/catalog';
 import { throwBillingCheckoutConflict } from './checkoutConflict';
 
 export type SqliteCheckoutRow = Record<string, unknown> & {

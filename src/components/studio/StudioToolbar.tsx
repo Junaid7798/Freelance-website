@@ -6,8 +6,9 @@ import { FloppyDisk } from '@phosphor-icons/react/dist/csr/FloppyDisk';
 import { studioStatusChip } from '@/lib/studio/statusChip';
 import type { EditorState } from '@/lib/studio/editorState';
 
-export function StudioToolbar({ state, dirty, saving, publishReason, toolbarRef, profiles, currentKnown, profileUsername, profileLabel, onSwitch, onSaveDraft, onPublish }: {
+export function StudioToolbar({ state, dirty, saving, publishReason, trialActive = false, toolbarRef, profiles, currentKnown, profileUsername, profileLabel, onSwitch, onSaveDraft, onPublish }: {
   state: EditorState; dirty: boolean; saving: boolean; publishReason: string | null;
+  trialActive?: boolean;
   toolbarRef: RefObject<HTMLElement | null>;
   profiles: { username: string; displayName?: string }[]; currentKnown: boolean;
   profileUsername: string; profileLabel: string;
@@ -24,8 +25,9 @@ export function StudioToolbar({ state, dirty, saving, publishReason, toolbarRef,
       </select></label>
     <div className={`studio-status-chip tone-${chip.tone}`} role="status" aria-live={chip.live ? 'assertive' : 'polite'}>{chip.label}</div>
     <div className="studio-save-actions">
-      <button type="button" className="studio-save-draft" disabled={saving || !state.canEdit} title="Save draft" onClick={onSaveDraft}><FloppyDisk size={17} aria-hidden="true" /><span>Save draft</span></button>
-      <button type="button" className="studio-primary" disabled={saving || !state.canEdit || Boolean(publishReason)} title={publishReason || undefined} onClick={onPublish}>{state.status === 'Publishing…' ? 'Publishing…' : 'Publish'}</button>
+      <button type="button" className="studio-save-draft" disabled={saving || !state.canEdit || trialActive} aria-describedby={trialActive ? 'studio-trial-save-hint' : undefined} title="Save draft" onClick={onSaveDraft}><FloppyDisk size={17} aria-hidden="true" /><span>Save draft</span></button>
+      <button type="button" className="studio-primary" disabled={saving || !state.canEdit || trialActive || Boolean(publishReason)} aria-describedby={trialActive ? 'studio-trial-save-hint' : undefined} title={publishReason || undefined} onClick={onPublish}>{state.status === 'Publishing…' ? 'Publishing…' : 'Publish'}</button>
     </div>
+    {trialActive && <p id="studio-trial-save-hint" className="studio-trial-save-hint">Apply or cancel the template preview to save or publish.</p>}
   </header>;
 }

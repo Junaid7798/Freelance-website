@@ -24,6 +24,7 @@ export function AdminSummary({ overview }: { overview: GiftOverview }): ReactEle
       <li>{billingLabel(operations.billingEnvironment)}</li>
       <li>{operations.quotaEnforcement ? 'Free limits on' : 'Free limits off'}</li>
       <li>{operations.analyticsEnabled ? 'Analytics on' : 'Analytics off'}</li>
+      <li>{operations.trialsEnabled ? 'Trials on' : 'Trials off'}</li>
     </ul>
   </>;
 }

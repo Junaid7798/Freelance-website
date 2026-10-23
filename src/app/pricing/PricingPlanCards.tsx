@@ -4,13 +4,23 @@ import { Check } from '@phosphor-icons/react/dist/ssr/Check';
 import { PRICING_CATALOG } from '@/lib/pricing/catalog';
 
 const FREE_FEATURES = [
-  'Four profile layouts',
+  'Every template and content arrangement',
   'Themes and custom styling',
   'Up to 15 links',
   'One newsletter block',
   'Up to 25 subscribers',
   'One published page per account',
   'Flought badge shown on your page',
+] as const;
+
+const TRIAL_FEATURES = [
+  '14 days of Pro on your first publish',
+  'Your design stays published after the trial',
+  'Then up to 7 new links, with links you already published kept',
+  'One newsletter block',
+  'Then up to 5 new subscribers',
+  'One published page per account',
+  'Flought badge returns when the trial ends',
 ] as const;
 
 function FeatureList({ features }: { features: readonly string[] }): ReactElement {
@@ -34,13 +44,13 @@ export function PlanCheckoutLink({ open, href }: { open: boolean; href: string }
 
 function PlanShell({ preview, children }: { preview: boolean; children: ReactNode }): ReactElement {
   return (
-    <section className={`p-6 sm:p-7 rounded-2xl border flex flex-col gap-8 min-w-0 ${preview ? 'bg-[var(--surface-raised)] border-[var(--surface-border)]' : 'bg-[#F8EBC9] border-[#D8BE7B]'}`}>
+    <section className={`pricing-plan p-6 sm:p-7 rounded-2xl border flex flex-col gap-8 min-w-0 ${preview ? 'bg-[var(--surface-raised)] border-[var(--surface-border)]' : 'pricing-plan-free'}`}>
       {children}
     </section>
   );
 }
 
-export function FreePlanCard(): ReactElement {
+export function FreePlanCard({ checkoutOpen = false }: { checkoutOpen?: boolean }): ReactElement {
   return (
     <PlanShell preview={false}>
       <div className="space-y-4">
@@ -49,10 +59,12 @@ export function FreePlanCard(): ReactElement {
           <p className="text-4xl sm:text-5xl font-semibold tracking-[-.05em] break-words">$0</p>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">available now</p>
         </div>
-        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">Build, customize, publish, and share one page on flought.com.</p>
+        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{checkoutOpen
+          ? 'Your first publish includes 14 days of Pro. The page you design stays up afterwards, and the Flought badge comes back.'
+          : 'Build, customize, publish, and share one page on flought.com. A 14-day Pro trial starts when payments are on. Until then, this Free plan is what is live.'}</p>
       </div>
-      <FeatureList features={FREE_FEATURES} />
-      <Link href="/studio" className="min-h-12 flex items-center justify-center px-5 rounded-xl text-sm font-semibold transition-colors bg-[var(--foreground)] text-[var(--background)] hover:opacity-90">Start creating</Link>
+      <FeatureList features={checkoutOpen ? TRIAL_FEATURES : FREE_FEATURES} />
+      <Link href="/#templates" className="pricing-free-action min-h-12 flex items-center justify-center px-5 rounded-xl text-sm font-semibold transition-colors">Choose your template</Link>
     </PlanShell>
   );
 }

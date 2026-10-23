@@ -1,0 +1,10 @@
+.pricing-main { padding-top: clamp(56px, 7vw, 100px); }
+.pricing-main h1 { max-width: 15ch; text-wrap: balance; }
+.pricing-plan { border-radius: 16px; }
+.pricing-plan-free { background: var(--brand-accent-soft); border-color: #c9d2ff; }
+.pricing-free-action { background: var(--brand-accent); color: var(--on-accent); }
+.pricing-free-action:hover { background: var(--brand-accent-hover); }
+.pricing-main :where(button, a) { min-height: 44px; }
+.pricing-main :where(button:disabled) { cursor: not-allowed; opacity: .65; }
+.pricing-main p[class*="text-4xl"] { letter-spacing: -.035em; }
+@media (max-width: 359px) { .pricing-main { padding-inline: 18px; } }

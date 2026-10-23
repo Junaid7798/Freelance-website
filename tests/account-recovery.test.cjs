@@ -33,7 +33,7 @@ test('accounts isolate cached profiles, active handles and unsaved recovery with
   assert.equal(local.getLocalProfile('shared-handle').displayName, legacy.displayName);
   assert.equal(local.getLocalProfile('shared-handle', ACCOUNT_A).displayName, first.displayName);
   assert.equal(local.getLocalProfile('shared-handle', ACCOUNT_B).displayName, second.displayName);
-  assert.equal(catalog.getProfileByUsername('shared-handle', ACCOUNT_A).displayName, first.displayName);
+  assert.equal(catalog.getStoredProfiles(ACCOUNT_A)['shared-handle'].displayName, first.displayName);
   drafts.setActiveUsername('first-account', ACCOUNT_A);
   drafts.setActiveUsername('second-account', ACCOUNT_B);
   assert.equal(drafts.getActiveUsername(ACCOUNT_A), 'first-account');
@@ -56,7 +56,7 @@ test('unverified recovery scopes cannot read browser drafts or write anonymous r
   assert.equal(drafts.getActiveUsername(null), '');
   assert.equal(local.getLocalProfile('private-draft', null), null);
   assert.equal(recovery.readRecovery('new', null), null);
-  assert.equal(catalog.getProfileByUsername('private-draft', null), null);
+  assert.equal(Object.keys(catalog.getStoredProfiles(null)).length, 0);
   assert.equal(drafts.saveProfile(profile, null).success, false);
   assert.equal(reads.length, 0);
 });

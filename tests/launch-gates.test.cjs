@@ -55,7 +55,10 @@ test('free limits keep existing pages and stop new additions', async () => {
   try {
     const profiles = loadTs('src/lib/server/profiles.ts', {}, cache);
     const subscribers = loadTs('src/lib/server/subscribers.ts', {}, cache);
-    const entitlements = loadTs('src/lib/server/entitlements.ts', {}, cache);
+    const entitlements = {
+      ...loadTs('src/lib/server/entitlements.ts', {}, cache),
+      ...loadTs('tests/fixtures/entitlements.ts', {}, cache),
+    };
     const fixture = asFreeProfile({ ...loadTs('src/lib/mockData.ts', {}, cache).FLAGSHIP_PROFILES.alex, username: 'free-creator' });
     const saved = await profiles.saveEditorProfile(fixture, 'owner-a', true, 0);
     const extraLinks = fixture.blocks.concat(Array.from({ length: 16 }, (_, index) => ({
@@ -90,7 +93,10 @@ test('a custom hostname routes only after it is active for that page', async () 
   const { cache, restore } = isolated('flought-host-');
   try {
     const profiles = loadTs('src/lib/server/profiles.ts', {}, cache);
-    const entitlements = loadTs('src/lib/server/entitlements.ts', {}, cache);
+    const entitlements = {
+      ...loadTs('src/lib/server/entitlements.ts', {}, cache),
+      ...loadTs('tests/fixtures/entitlements.ts', {}, cache),
+    };
     const domains = loadTs('src/lib/server/domains.ts', {}, cache);
     const fixture = asFreeProfile({ ...loadTs('src/lib/mockData.ts', {}, cache).FLAGSHIP_PROFILES.alex, username: 'hosted-creator' });
     await profiles.saveEditorProfile(fixture, 'owner-a', true, 0);

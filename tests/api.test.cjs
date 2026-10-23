@@ -49,7 +49,7 @@ test('HTTP APIs publish across clients and protect private subscribers', async (
 test('local recovery rejects malformed data and reports unavailable storage', () => {
   const localStorage = { getItem: () => '{"broken":{}}', setItem: () => { throw new Error('Quota exceeded'); } };
   const storage = loadTs('src/lib/storage.ts', { __globals: { window: {}, localStorage } });
-  assert.equal(storage.getProfileByUsername('broken'), null);
+  assert.equal(storage.getStoredProfiles().broken, undefined);
   const fixture = loadTs('src/lib/mockData.ts').FLAGSHIP_PROFILES.alex;
   const result = storage.saveProfile({ ...fixture, blocks: [] });
   assert.equal(result.success, false);

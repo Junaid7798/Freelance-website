@@ -1,0 +1,29 @@
+.profile-page:where([data-presentation]) { min-height: 100svh; }
+.profile-page:where([data-presentation][data-preview]) { min-height: 650px; }
+:where(.profile-page[data-presentation]) .profile-content { padding-bottom: 28px; }
+:where(.profile-page[data-presentation]) .profile-header { margin-bottom: 24px; }
+:where(.profile-page[data-presentation]) .profile-header-body { gap: 10px; }
+:where(.profile-page[data-presentation]) .profile-header :is(h1, .profile-title) { font-size: clamp(32px, 9cqi, 48px); letter-spacing: -.045em; font-weight: 500; line-height: 1.04; text-wrap: balance; }
+:where(.profile-page[data-presentation]) .profile-bio { max-width: 36ch; line-height: 1.55; text-wrap: pretty; }
+:where(.profile-page[data-presentation]) :is(.profile-handle, .profile-card-subtitle, .profile-form-note, .profile-business-status, .profile-hours, .profile-newsletter-form label) { font-size: 15px; }
+:where(.profile-page[data-presentation]) .profile-card { min-height: 52px; }
+:where(.profile-page[data-presentation]) .profile-card-title { font-size: 17px; font-weight: 500; letter-spacing: -.02em; }
+:where(.profile-page[data-presentation]) .profile-card-subtitle { line-height: 1.5; }
+:where(.profile-page[data-presentation]) .profile-section-title { margin: 12px 0 0; font-size: 20px; font-weight: 500; letter-spacing: -.03em; }
+:where(.profile-page[data-presentation]) .profile-section-copy > p { margin-top: 6px; }
+:where(.profile-page[data-presentation]) .profile-socials { gap: 6px; }
+:where(.profile-page[data-presentation]) .profile-footer { padding-top: 24px; }
+:where(.profile-page[data-presentation]) .profile-footer a { font-size: 13px; }
+:where(.profile-page[data-presentation]) .profile-content-item[data-first-visual] .profile-card-cover { aspect-ratio: 3 / 2; }
+:where(.profile-page[data-presentation][data-content-layout=grid]) .profile-content-item[data-full-width] { grid-column: 1 / -1; }
+:where(.profile-page[data-presentation=publication]) .profile-content-item { padding-block: 10px; }
+:where(.profile-page[data-presentation=publication]) .profile-section-title { font-size: 24px; }
+:where(.profile-page[data-presentation=publication]) .profile-section-copy { padding-block: 0 8px; }
+:where(.profile-page[data-presentation=professional]) .profile-section-title { margin-top: 14px; font-size: 16px; letter-spacing: .01em; font-weight: 600; }
+:where(.profile-page[data-presentation=professional]) .profile-section-copy > p { font-size: 15px; }
+:where(.profile-page[data-presentation=poster]) .profile-section-title { font-size: 25px; }
+:where(.profile-page[data-presentation=poster][data-content-layout=agenda]) .profile-content-item { padding-left: 16px; }
+@container (max-width: 340px) {
+  :where(.profile-page[data-presentation]) .profile-card-row { gap: 10px; }
+  :where(.profile-page[data-presentation]) .profile-card-arrow { width: 18px; }
+}

@@ -53,7 +53,7 @@ export function AuditResults({ report, sample, note }: { report: AuditReport; sa
         </div>
       )}
       {handle && <Link href={`/?ref=audit&handle=${encodeURIComponent(handle)}`}
-        className="inline-flex items-center gap-2 min-h-11 px-5 py-2 rounded-lg bg-[var(--accent-amber)] text-[#20251F] font-semibold text-sm">
+        className="inline-flex items-center gap-2 min-h-11 px-5 py-2 rounded-lg bg-[var(--accent-amber)] text-white font-semibold text-sm">
         Import this Linktree <ArrowRight size={13} weight="bold" />
       </Link>}
     </div>

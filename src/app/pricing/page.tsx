@@ -5,6 +5,7 @@ import { liveCheckoutOpen } from '@/lib/billing/liveCheckout';
 import { FOUNDER_CAP, PRICE_CENTS, PRICING_CATALOG, formatUsdCents } from '@/lib/pricing/catalog';
 import { FreePlanCard, LifetimePlanCard } from './PricingPlanCards';
 import { PricingBillingProvider, PricingBillingToggle } from './PricingPlansClient';
+import './pricing.css';
 
 export default function PricingPage(): JSX.Element {
   const founderPrice = formatUsdCents(PRICE_CENTS[PRICING_CATALOG.founderLifetime.priceKey]);
@@ -16,19 +17,18 @@ export default function PricingPage(): JSX.Element {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] flex flex-col font-sans">
       <Navbar />
-      <main id="main-content" tabIndex={-1} className="flex-1 max-w-6xl mx-auto w-full px-5 sm:px-8 py-16 sm:py-24 space-y-12">
+      <main id="main-content" tabIndex={-1} className="pricing-main flex-1 max-w-6xl mx-auto w-full px-5 sm:px-8 py-16 sm:py-24 space-y-12">
         <PricingBillingProvider
           proMonthlyPrice={proMonthlyPrice}
           proAnnualPrice={proAnnualPrice}
           proFeatures={PRICING_CATALOG.proAnnual.features}
           checkoutOpen={checkoutOpen}
-          freePlan={<FreePlanCard />}
+          freePlan={<FreePlanCard checkoutOpen={checkoutOpen} />}
           lifetimePlan={<LifetimePlanCard founderPrice={founderPrice} standardLifetimePrice={standardLifetimePrice} founderCap={FOUNDER_CAP} checkoutOpen={checkoutOpen} />}
           header={(
             <div className="max-w-2xl space-y-6 mb-12">
-              <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--text-secondary)]">A little space for everything</p>
-              <h1 className="text-4xl sm:text-6xl font-semibold tracking-[-.05em] leading-[1.05]">Start with your ideas.<br />Make them yours.</h1>
-              <p className="max-w-xl text-base text-[var(--text-secondary)] leading-relaxed">Free includes one published page, 15 links, one newsletter, and 25 subscribers. Pro and Lifetime use the prices below and open a card checkout.</p>
+              <h1 className="text-4xl sm:text-6xl font-semibold tracking-[-.035em] leading-[1.05]">Your page starts free.<br />Room to grow, too.</h1>
+              <p className="max-w-xl text-base text-[var(--text-secondary)] leading-relaxed">Choose a purposeful template, make every detail yours, and publish one page for free. {checkoutOpen ? 'The first publish includes 14 days of Pro. Your design stays up afterwards.' : 'A 14-day Pro trial starts when payments are on. Until then, the Free plan below is what is live, and paid plans are a preview.'}</p>
               <PricingBillingToggle />
             </div>
           )}

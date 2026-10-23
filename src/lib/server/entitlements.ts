@@ -1,9 +1,14 @@
 import type { CreatorProfile } from '../types';
+import { liveCheckoutOpen } from '../billing/liveCheckout';
 import { normalizeHandle } from '../handles';
+import type { PlanGrant } from '../planGrant';
 import { getDatabase } from './database';
 import { HttpError } from './http';
 
 const LINK_TYPES = new Set(['link', 'bento_card']);
+const TRIAL_LENGTH_MS = 14 * 24 * 60 * 60 * 1000;
+
+type EntitlementRow = { tier: string; status: string; source: string; endsAt: string | null };
 
 function countBlocks(profile: CreatorProfile | null, types: Set<string>): number {
   return profile?.blocks.filter((block) => types.has(block.type)).length ?? 0;
@@ -25,43 +30,84 @@ function scheduleSignature(profile: CreatorProfile | null): string {
   return JSON.stringify(rows);
 }
 
-function entitlementRow(handle: string): { tier: string; status: string } | undefined {
+function unexpired(endsAt: string | null): boolean {
+  if (!endsAt) return true;
+  const ends = Date.parse(endsAt);
+  return Number.isFinite(ends) && ends > Date.now();
+}
+
+function entitlementRow(handle: string): EntitlementRow | undefined {
   const username = normalizeHandle(handle);
   if (!username) return undefined;
-  const row = getDatabase().prepare('SELECT tier, status FROM entitlements WHERE username = ?').get(username) as { tier?: string; status?: string } | undefined;
+  const row = getDatabase().prepare('SELECT tier, status, source, ends_at FROM entitlements WHERE username = ?').get(username) as { tier?: string; status?: string; source?: string; ends_at?: string | null } | undefined;
   if (!row || typeof row.tier !== 'string' || typeof row.status !== 'string') return undefined;
-  return { tier: row.tier, status: row.status };
+  return {
+    tier: row.tier,
+    status: row.status,
+    source: typeof row.source === 'string' && row.source ? row.source : 'manual',
+    endsAt: typeof row.ends_at === 'string' && row.ends_at ? row.ends_at : null,
+  };
+}
+
+export function trialsOpen(): boolean {
+  return liveCheckoutOpen();
+}
+
+export function freeLinkFloor(): number {
+  return trialsOpen() ? 7 : 15;
+}
+
+export function freeSubscriberCap(): number {
+  return trialsOpen() ? 5 : 25;
+}
+
+export function planGrantFor(handle: string): PlanGrant {
+  const row = entitlementRow(handle);
+  if (!row || row.status !== 'active' || !unexpired(row.endsAt)) return 'free';
+  if (row.tier === 'lifetime' || row.source === 'dodo') return 'paid';
+  if (row.source === 'trial' && row.tier === 'pro') return 'trial';
+  if (row.tier === 'pro') return 'gift';
+  return 'free';
 }
 
 export function isPaidPlan(handle: string): boolean {
   const row = entitlementRow(handle);
-  return Boolean(row && row.status === 'active' && (row.tier === 'pro' || row.tier === 'lifetime'));
+  return Boolean(row && row.status === 'active' && (row.tier === 'pro' || row.tier === 'lifetime') && unexpired(row.endsAt));
 }
 
 export function sqliteProfileIsPro(handle: string): boolean {
   return isPaidPlan(handle);
 }
 
+export function mailEligible(handle: string): boolean {
+  const grant = planGrantFor(handle);
+  return grant === 'paid' || grant === 'trial';
+}
+
 export function notificationEmail(handle: string): string | null {
   const username = normalizeHandle(handle);
-  if (!username || !sqliteProfileIsPro(username)) return null;
+  if (!username || !mailEligible(username)) return null;
   const row = getDatabase().prepare('SELECT notify_email FROM entitlements WHERE username = ?').get(username);
   return typeof row?.notify_email === 'string' && row.notify_email.includes('@') ? row.notify_email : null;
 }
 
-export function grantProfilePro(handle: string, notifyEmail?: string): void {
-  const username = normalizeHandle(handle);
-  if (!username) throw new HttpError(400, 'Choose a valid profile handle.');
-  getDatabase().prepare(`INSERT INTO entitlements (username, tier, status, notify_email) VALUES (?, 'pro', 'active', ?)
-    ON CONFLICT(username) DO UPDATE SET tier = 'pro', status = 'active', notify_email = excluded.notify_email`)
-    .run(username, notifyEmail || null);
+export function grantFirstPublishTrial(username: string): void {
+  if (!trialsOpen()) return;
+  const handle = normalizeHandle(username);
+  if (!handle) return;
+  const existing = getDatabase().prepare('SELECT username FROM entitlements WHERE username = ?').get(handle);
+  if (existing) return;
+  const endsAt = new Date(Date.now() + TRIAL_LENGTH_MS).toISOString();
+  getDatabase().prepare(`INSERT INTO entitlements (username, tier, status, source, ends_at, notify_email)
+    VALUES (?, 'pro', 'active', 'trial', ?, null)`).run(handle, endsAt);
 }
 
 export function presentPlan(profile: CreatorProfile): CreatorProfile {
   const row = entitlementRow(profile.username);
-  const planStatus = row?.status === 'active' && row.tier === 'lifetime' ? 'lifetime'
-    : isPaidPlan(profile.username) ? 'pro' : 'free';
-  return { ...profile, planStatus, isVerified: false };
+  const planGrant = planGrantFor(profile.username);
+  const planStatus = planGrant === 'paid' && row?.tier === 'lifetime' ? 'lifetime'
+    : planGrant === 'free' ? 'free' : 'pro';
+  return { ...profile, planStatus, planGrant, trialEndsAt: planGrant === 'trial' && row?.endsAt ? row.endsAt : '', isVerified: false };
 }
 
 export function retainFreePaidFields<T extends CreatorProfile>(previous: CreatorProfile | null, next: T, pro: boolean): T {
@@ -76,8 +122,9 @@ export function retainFreePaidFields<T extends CreatorProfile>(previous: Creator
 
 export function assertFreeProfileChange(previous: CreatorProfile | null, next: CreatorProfile, pro: boolean): void {
   if (pro) return;
-  if (countBlocks(next, LINK_TYPES) > Math.max(15, countBlocks(previous, LINK_TYPES))) {
-    throw new HttpError(403, 'Free profiles support up to 15 destination links. Upgrade this profile to add more.');
+  const floor = freeLinkFloor();
+  if (countBlocks(next, LINK_TYPES) > Math.max(floor, countBlocks(previous, LINK_TYPES))) {
+    throw new HttpError(403, `Free profiles support up to ${floor} destination links. Upgrade this profile to add more.`);
   }
   if (countBlocks(next, new Set(['lead_capture'])) > Math.max(1, countBlocks(previous, new Set(['lead_capture'])))) {
     throw new HttpError(403, 'Free profiles support one newsletter block. Upgrade this profile to add more.');

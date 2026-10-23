@@ -33,7 +33,7 @@ export default function TermsPage(): ReactElement {
         </section>
         <section className="account-panel legal-section">
           <h2>Newsletter and audience data</h2>
-          <p>Lead capture stores subscriber emails for the profile owner. On the Free plan, each page keeps up to 25 stored subscribers; new sign-ups beyond that limit are not accepted. Creators can review stored subscribers in Audience. Exporting the subscriber list to CSV from Audience or Studio Settings is a Pro feature.</p>
+          <p>Lead capture stores subscriber emails for the profile owner. While the 14-day Pro trial is off, a Free page keeps up to 25 stored subscribers and does not accept new sign-ups beyond that limit. When that trial is on, the first publish includes 14 days of Pro, the designed page stays public afterwards, and a Free page then keeps stored addresses readable while new sign-ups stop at 5. Creators can review stored subscribers in Audience. Exporting the subscriber list to CSV is included with Pro and an active trial.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Analytics</h2>

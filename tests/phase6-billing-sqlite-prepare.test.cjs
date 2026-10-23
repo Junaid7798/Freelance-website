@@ -8,7 +8,7 @@ const profileA = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const profileB = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
 function loadPrepare() {
-  return loadTs('src/lib/server/billing/sqliteBillingPrepare.ts');
+  return loadTs('tests/fixtures/billing/sqliteBillingPrepare.ts');
 }
 
 function isCheckoutConflict(error, fragment) {

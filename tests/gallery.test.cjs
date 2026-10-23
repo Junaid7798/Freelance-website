@@ -1,8 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const React = require('react');
-const { renderToStaticMarkup } = require('react-dom/server');
 const { loadTs } = require('./helpers.cjs');
 
 const globals = { crypto, structuredClone };
@@ -88,90 +86,3 @@ test('bundled artwork is accepted only in image fields with an exact safe path',
   assert.throws(() => validateProfile(profile));
 });
 
-function galleryHarness(save, navigationError) {
-  const values = [];
-  const refs = [];
-  const navigation = [];
-  let stateIndex = 0;
-  let refIndex = 0;
-  const GalleryPreview = () => React.createElement('div', { 'data-preview': true });
-  const hooks = { ...React, useMemo: (factory) => factory(), useState: (initial) => {
-    const index = stateIndex++;
-    if (!(index in values)) values[index] = initial;
-    return [values[index], (value) => { values[index] = value; }];
-  }, useRef: (initial) => { const index = refIndex++; return refs[index] ||= { current: initial }; } };
-  const { StyleGallery } = loadTs('src/components/landing/StyleGallery.tsx', {
-    react: hooks, './gallery.css': {}, './GalleryPreview': { GalleryPreview },
-    'next/navigation': { useRouter: () => ({ push: (href) => { if (navigationError) throw navigationError; navigation.push(href); } }) },
-    '@phosphor-icons/react/dist/csr/ArrowRight': { ArrowRight: (props) => React.createElement('svg', props) },
-    '@phosphor-icons/react/dist/csr/ArrowUpRight': { ArrowUpRight: (props) => React.createElement('svg', props) },
-    'next/link': (props) => React.createElement('a', props), '@/lib/profileDraftStorage': { saveProfile: save }, __globals: globals,
-  });
-  return { navigation, GalleryPreview, render: () => { stateIndex = 0; refIndex = 0; return StyleGallery(); } };
-}
-
-function findAll(element, predicate) {
-  if (!element || typeof element !== 'object') return [];
-  return [...(predicate(element) ? [element] : []), ...React.Children.toArray(element.props?.children).flatMap((child) => findAll(child, predicate))];
-}
-
-test('gallery controls expose selection, render one preview, and keep chosen appearance on handoff', () => {
-  let saved;
-  const view = galleryHarness((profile) => { saved = profile; return { success: true }; });
-  let tree = view.render();
-  const layouts = findAll(tree, (item) => item.type === 'button' && item.props['aria-controls']);
-  assert.equal(layouts.length, 4);
-  assert.equal(layouts.filter((item) => item.props['aria-pressed']).length, 1);
-  layouts[1].props.onClick();
-  tree = view.render();
-  findAll(tree, (item) => item.type === 'input' && item.props.value === 'cream-editorial')[0].props.onChange();
-  tree = view.render();
-  const previews = findAll(tree, (item) => item.type === view.GalleryPreview);
-  assert.equal(previews.length, 1);
-  assert.equal(previews[0].props.profile.archetypeId, 'editorial');
-  assert.equal(previews[0].props.profile.themeConfig.themePresetId, 'cream-editorial');
-  findAll(tree, (item) => item.props.className === 'gallery-use')[0].props.onClick();
-  assert.equal(saved.themeConfig.themePresetId, 'cream-editorial');
-  assert.equal(saved.archetypeId, 'editorial');
-  assert.equal(view.navigation[0], `/studio?handle=${saved.username}`);
-});
-
-test('gallery storage failure remains visible and does not navigate', () => {
-  const view = galleryHarness(() => ({ success: false, error: 'Storage unavailable.' }));
-  findAll(view.render(), (item) => item.props.className === 'gallery-use')[0].props.onClick();
-  const html = renderToStaticMarkup(view.render());
-  assert.match(html, /role="alert">Storage unavailable/);
-  assert.equal(view.navigation.length, 0);
-  assert.match(html, /href="\/studio\?new=1&amp;blank=1"/);
-});
-
-test('gallery renderer always protects examples and removes their actions from keyboard navigation', () => {
-  const ArchetypeView = () => null;
-  const { GalleryPreview } = loadTs('src/components/landing/GalleryPreview.tsx', {
-    react: { ...React, useState: () => [true, () => {}], useRef: () => ({ current: null }), useEffect: () => {} },
-    '@/components/ArchetypeView': { ArchetypeView },
-  });
-  const tree = GalleryPreview({ profile: buildShowcaseProfile('stack', 'flought-light'), artwork: '/showcase/stack-work.webp', label: 'Stack' });
-  const views = findAll(tree, (item) => item.type === ArchetypeView);
-  assert.equal(views.length, 1);
-  assert.equal(views[0].props.preview, true);
-  assert.equal(views[0].props.interactivePreview, false);
-  assert.equal(findAll(tree, (item) => item.props.className === 'gallery-render')[0].props.inert, true);
-  assert.equal(tree.props.tabIndex, 0);
-});
-
-test('failed navigation retains the saved draft, releases the action, and offers native navigation', () => {
-  let saves = 0;
-  const view = galleryHarness(() => { saves++; return { success: true }; }, new Error('Router unavailable'));
-  findAll(view.render(), (item) => item.props.className === 'gallery-use')[0].props.onClick();
-  let tree = view.render();
-  assert.equal(findAll(tree, (item) => item.props.className === 'gallery-use')[0].props.disabled, false);
-  const link = findAll(tree, (item) => item.props.className === 'gallery-saved')[0];
-  assert.match(link.props.href, /^\/studio\?handle=my-page-/);
-  assert.match(renderToStaticMarkup(tree), /Your draft is saved/);
-  findAll(tree, (item) => item.props.className === 'gallery-use')[0].props.onClick();
-  assert.equal(saves, 1);
-  tree = view.render();
-  findAll(tree, (item) => item.type === 'input' && item.props.value === 'cream-editorial')[0].props.onChange();
-  assert.equal(findAll(view.render(), (item) => item.props.className === 'gallery-saved').length, 0);
-});

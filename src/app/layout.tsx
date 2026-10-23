@@ -5,7 +5,7 @@ import { publicSiteOrigin } from "@/lib/urlSafety";
 import { WebVitalsReporter } from "@/components/metrics/WebVitalsReporter";
 import "./globals.css";
 
-const siteDescription = "Make a personal page that feels like you. Explore four layouts, customize every detail, and bring your links together.";
+const siteDescription = "Turn your links, work, media, and contact options into a personal page. Choose a purposeful template and make it yours with Flought.";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

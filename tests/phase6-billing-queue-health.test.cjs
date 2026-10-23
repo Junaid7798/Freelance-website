@@ -23,7 +23,7 @@ test('billingAttentionRequired is true when founderUnassigned is positive', () =
 });
 
 test('sqlite founder unassigned mirrors postgres queue-health predicate', () => {
-  const { countSqliteFounderUnassigned, ensureSqliteBillingSchema } = loadTs('src/lib/server/billing/sqliteFounder.ts');
+  const { countSqliteFounderUnassigned, ensureSqliteBillingSchema } = loadTs('tests/fixtures/billing/sqliteFounder.ts');
   const db = new DatabaseSync(':memory:');
   const checkout = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
   ensureSqliteBillingSchema(db);

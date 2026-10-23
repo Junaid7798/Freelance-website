@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { publicSiteOrigin } from '@/lib/urlSafety';
 
-export const defaultOpenGraphImagePath = '/opengraph-image';
+const defaultOpenGraphImagePath = '/opengraph-image';
 
 function defaultOpenGraphImageUrl(): string {
   return new URL(defaultOpenGraphImagePath, publicSiteOrigin()).toString();
@@ -53,19 +53,3 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
   };
 }
 
-export function openGraphImageUrl(metadata: Metadata): string | undefined {
-  const images = metadata.openGraph?.images;
-  const image = Array.isArray(images) ? images[0] : images;
-  if (!image || typeof image === 'string') return undefined;
-  if (image instanceof URL) return image.toString();
-  return image.url?.toString();
-}
-
-export function twitterImagePath(metadata: Metadata): string | undefined {
-  const twitterImages = metadata.twitter?.images;
-  const twitterImage = Array.isArray(twitterImages) ? twitterImages[0] : twitterImages;
-  if (!twitterImage) return undefined;
-  if (typeof twitterImage === 'string') return twitterImage;
-  if (twitterImage instanceof URL) return twitterImage.toString();
-  return twitterImage.url?.toString();
-}

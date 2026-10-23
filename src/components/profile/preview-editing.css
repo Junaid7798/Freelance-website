@@ -1,0 +1,11 @@
+.profile-edit-region{position:relative;min-width:0;max-width:100%}
+.profile-header-body>.profile-edit-region{width:100%}
+.profile-header-body>.profile-edit-avatar{width:auto}
+.profile-edit-cover,.profile-edit-cover>.profile-edit-visual{width:100%;height:100%}
+.profile-edit-visual{pointer-events:none;min-width:0}
+.profile-page .profile-edit-button{position:absolute;inset:0;top:50%;transform:translateY(-50%);min-height:44px;width:100%;height:100%;margin:0;padding:0;border:2px solid transparent;border-radius:5px;background:transparent;color:#fff;box-shadow:none;z-index:2;cursor:pointer}
+.profile-page .profile-edit-button:hover,.profile-page .profile-edit-button:focus-visible,.profile-edit-region[data-selected=true]>.profile-edit-button{border-color:#3155E7;background:#3155E708;outline:0;box-shadow:0 0 0 2px #fff}
+.profile-edit-button>span{position:absolute;top:0;right:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#2342C5;color:#fff;font:500 11px/1.5 var(--font-geist-sans),sans-serif;padding:3px 7px;border-radius:0 0 0 4px;opacity:0}
+.profile-edit-button:hover>span,.profile-edit-button:focus-visible>span{opacity:1}
+.profile-page[data-editing=true] .profile-avatar{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.profile-edit-button{transition:none}}

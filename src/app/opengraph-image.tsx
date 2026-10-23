@@ -15,8 +15,8 @@ export default function OpenGraphImage(): ImageResponse {
           width: '100%',
           height: '100%',
           padding: '72px 80px',
-          background: '#FAFAF6',
-          color: '#20251F',
+          background: '#FCFCF9',
+          color: '#171B24',
           fontFamily: 'system-ui, sans-serif',
         }}
       >
@@ -32,13 +32,13 @@ export default function OpenGraphImage(): ImageResponse {
             }}
           >
             <span>Flought</span>
-            <span style={{ color: '#E6B64A' }}>.</span>
+            <span style={{ color: '#3155E7' }}>.</span>
           </div>
-          <p style={{ margin: 0, maxWidth: 720, fontSize: 34, lineHeight: 1.35, color: '#62665E' }}>
-            Your world, well linked. Make a personal page that feels like you.
+          <p style={{ margin: 0, maxWidth: 720, fontSize: 34, lineHeight: 1.35, color: '#596173' }}>
+            Your links, work, and ideas. One personal page, made yours.
           </p>
         </div>
-        <div style={{ width: 120, height: 6, borderRadius: 999, background: '#E6B64A' }} />
+        <div style={{ width: 120, height: 6, borderRadius: 999, background: '#3155E7' }} />
       </div>
     ),
     { ...size },

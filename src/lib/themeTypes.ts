@@ -4,9 +4,15 @@ export type ButtonShape = 'pill' | 'rounded' | 'square' | 'rounded-lg';
 export type FontId = 'geist' | 'inter' | 'playfair' | 'space-grotesk' | 'dm-serif' | 'jetbrains' | 'outfit' | 'crimson';
 export type SocialIconStyle = 'circle' | 'pill' | 'minimal' | 'colored';
 export type ProfileLayout = 'centered' | 'left-aligned' | 'card';
+export type ContentLayout = 'stack' | 'grid' | 'editorial' | 'directory' | 'agenda';
+export const PRESENTATIONS = ['portrait', 'portfolio', 'publication', 'media', 'hospitality', 'commerce', 'poster', 'professional'] as const;
+export type Presentation = typeof PRESENTATIONS[number];
 export type VisualEffect = 'none' | 'sparkle' | 'gradient-shift' | 'glow';
 
 export interface ThemeConfig {
+  presentation?: Presentation;
+  contentLayout?: ContentLayout;
+  coverImageUrl?: string;
   showTitle?: boolean;
   showBio?: boolean;
   socialPosition?: 'above' | 'below';

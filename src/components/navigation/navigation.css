@@ -1,4 +1,4 @@
-.flought-skip-link { position: fixed; top: 0; left: 0; z-index: 1000; margin: 0; padding: .65rem 1rem; border-radius: .5rem; background: var(--brand-gold); color: var(--brand-ink); font-size: .875rem; font-weight: 600; text-decoration: none; transform: translateY(-130%); transition: transform 160ms ease; }
+.flought-skip-link { position: fixed; top: 0; left: 0; z-index: 1000; margin: 0; padding: .65rem 1rem; border-radius: .5rem; background: var(--brand-accent); color: var(--on-accent); font-size: .875rem; font-weight: 600; text-decoration: none; transform: translateY(-130%); transition: transform 160ms ease; }
 @media (prefers-reduced-motion: reduce) { .flought-skip-link { transition: none; } }
 .flought-nav-bar-main { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex: 1; min-width: 0; }
 .flought-nav-cta { display: none; }
@@ -15,8 +15,8 @@
 .flought-nav-desktop a:hover { color: var(--text-primary); }
 .flought-nav-actions { display: flex; align-items: center; gap: .5rem; }
 .flought-nav-signin { display: none; align-items: center; justify-content: center; min-height: 44px; min-width: 5.75rem; padding-inline: .75rem; color: var(--text-secondary); font-size: .875rem; font-weight: 550; text-align: center; }
-.flought-nav-cta { align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .65rem .9rem; border-radius: .5rem; color: var(--brand-ink); background: var(--brand-gold); font-size: .8rem; font-weight: 600; transition: background-color 180ms ease; }
-.flought-nav-cta:hover { background: var(--accent-amber-hover); }
+.flought-nav-cta { align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .65rem .9rem; border-radius: .5rem; color: var(--on-accent); background: var(--brand-accent); font-size: .8rem; font-weight: 600; transition: background-color 180ms ease; }
+.flought-nav-cta:hover { background: var(--brand-accent-hover); }
 .flought-nav-toggle { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--text-primary); background: transparent; border-radius: .5rem; cursor: pointer; }
 .flought-nav-toggle:hover { background: var(--surface-overlay); }
 .flought-nav-mobile { max-height: calc(100svh - 72px); overflow-y: auto; padding: .5rem 1rem 1.25rem; border-top: 1px solid var(--surface-border); }

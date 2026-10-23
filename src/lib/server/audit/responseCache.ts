@@ -24,6 +24,3 @@ export function writeAuditResponse(key: string, body: unknown): void {
   cache.set(key, { expires: now + TTL_MS, body });
 }
 
-export function auditResponseCacheSize(): number {
-  return cache.size;
-}

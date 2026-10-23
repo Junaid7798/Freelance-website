@@ -1,8 +1,8 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { deriveCheckoutRequestKey } from './idempotency';
-import type { PriceKey } from '../../pricing/catalog';
+import { deriveCheckoutRequestKey } from '../../../src/lib/server/billing/idempotency';
+import type { PriceKey } from '../../../src/lib/pricing/catalog';
 import { throwBillingCheckoutConflict } from './checkoutConflict';
 import { FOUNDER_CHECKOUT_TTL_MS, ensureSqliteBillingSchema, releaseSqliteFounderReservations } from './sqliteFounder';
 import {

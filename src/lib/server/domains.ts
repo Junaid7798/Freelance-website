@@ -1,6 +1,6 @@
 import { normalizeHandle } from '../handles';
 import { getDatabase } from './database';
-import { sqliteProfileIsPro } from './entitlements';
+import { planGrantFor } from './entitlements';
 import { HttpError } from './http';
 import { dataBackend, siteOrigin } from './config';
 
@@ -16,7 +16,7 @@ export function rememberHostname(username: string, hostname: string, owner: stri
   const handle = normalizeHandle(username);
   const host = normalizeHostname(hostname);
   if (!handle || !host) throw new HttpError(400, 'Enter a subdomain such as links.example.com.');
-  if (!sqliteProfileIsPro(handle)) throw new HttpError(403, 'A custom domain is included with Pro.');
+  if (planGrantFor(handle) !== 'paid') throw new HttpError(403, 'A custom domain needs a paid subscription.');
   const db = getDatabase();
   const profile = db.prepare('SELECT owner, published FROM profiles WHERE username = ?').get(handle);
   if (!profile || profile.owner !== owner || !profile.published) throw new HttpError(403, 'Publish this page before connecting a domain.');
@@ -46,7 +46,7 @@ export function resolveActiveHostname(host: string): string | null {
   if (!hostname) return null;
   const row = getDatabase().prepare('SELECT username, hostname_status, ssl_status FROM custom_hostnames WHERE hostname = ?').get(hostname);
   if (!row || row.hostname_status !== 'active' || row.ssl_status !== 'active') return null;
-  if (!sqliteProfileIsPro(String(row.username))) {
+  if (planGrantFor(String(row.username)) !== 'paid') {
     getDatabase().prepare(`UPDATE custom_hostnames SET hostname_status = 'suspended', updated_at = ? WHERE hostname = ?`)
       .run(new Date().toISOString(), hostname);
     return null;

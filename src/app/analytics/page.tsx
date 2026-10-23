@@ -91,7 +91,7 @@ export default function AnalyticsPage(): ReactNode {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div><h1 className="text-4xl sm:text-5xl tracking-[-.04em] font-semibold">Your audience</h1><p className="mt-3 text-[var(--text-secondary)]">Manage subscribers collected by your published profile.</p></div>
         {!loading && <div className="grid gap-1 text-end">
-          <button onClick={() => { void exportAudience(); }} disabled={exportDisabled} aria-describedby="export-pro-note" className="min-h-11 rounded-lg bg-[var(--accent-amber)] px-5 font-semibold text-[#20251F] disabled:opacity-50">Export CSV (Pro)</button>
+          <button onClick={() => { void exportAudience(); }} disabled={exportDisabled} aria-describedby="export-pro-note" className="min-h-11 rounded-lg bg-[var(--accent-amber)] px-5 font-semibold text-white disabled:opacity-50">Export CSV (Pro)</button>
           <p id="export-pro-note" className="max-w-xs text-xs text-[var(--text-secondary)]">{exportDisabled ? 'CSV export is included with Pro and Lifetime.' : 'Download every subscriber for this profile.'}</p>
         </div>}
       </div>
@@ -99,7 +99,7 @@ export default function AnalyticsPage(): ReactNode {
       {!loading && missingProfile && <section className="rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-raised)] p-6 sm:p-8">
         <h2 className="text-xl font-medium">No page to measure yet</h2>
         <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">Open Studio and save a page to see its audience here.</p>
-        <Link href="/studio" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-amber)] px-5 font-semibold text-[#20251F]">Open Studio</Link>
+        <Link href="/studio" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-amber)] px-5 font-semibold text-white">Open Studio</Link>
       </section>}
       {!loading && !missingProfile && <section aria-labelledby="subscribers-heading" className="space-y-6 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-raised)] p-5 sm:p-7">
         <h2 id="subscribers-heading" className="text-xl font-medium">Subscribers {audience ? '(' + audience.leads.length + ')' : ''}</h2>

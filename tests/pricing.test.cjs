@@ -80,8 +80,9 @@ test('pricing page shows live prices and keeps card checkout closed', () => {
   assert.match(html, /Flought badge shown/);
   assert.match(html, /After founder pricing/);
   assert.doesNotMatch(html, /Coming later|preview-only|\$29|\$6(?:<|\/)|\$39|Buy now|Subscribe now/i);
-  const studioLinks = html.match(/href="\/studio"/g) ?? [];
-  assert.equal(studioLinks.length, 1);
+  const templateLinks = html.match(/href="\/#templates"/g) ?? [];
+  assert.equal(templateLinks.length, 1);
+  assert.match(html, /Every template and content arrangement/);
 });
 
 test('open checkout links each paid plan to its Studio product', () => {

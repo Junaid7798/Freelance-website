@@ -4,7 +4,7 @@ const { loadTs } = require('./helpers.cjs');
 
 test('syncCloudflareHostname skips create when providerId is set', async () => {
   const cache = new Map();
-  const { FakeHostnameProvider } = loadTs('src/lib/server/domains/cloudflareProvider.ts', {}, cache);
+  const { FakeHostnameProvider } = loadTs('tests/fixtures/domains.ts', {}, cache);
   const provider = new FakeHostnameProvider();
   await provider.create('links.example.com');
   let createCalls = 0;

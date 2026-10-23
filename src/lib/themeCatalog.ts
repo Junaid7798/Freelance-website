@@ -1,25 +1,5 @@
 import { FontId, ButtonStyle, ButtonShape } from './types';
 
-export interface ColorPalette {
-  id: string;
-  name: string;
-  colors: string[];
-  preview: string; // CSS gradient for the swatch
-}
-
-export const COLOR_PALETTES: ColorPalette[] = [
-  { id: 'midnight', name: 'Midnight', colors: ['#0ea5e9', '#0284c7', '#075985'], preview: 'linear-gradient(135deg, #0ea5e9, #075985)' },
-  { id: 'rose-gold', name: 'Rose Gold', colors: ['#fb7185', '#f43f5e', '#be123c'], preview: 'linear-gradient(135deg, #fb7185, #be123c)' },
-  { id: 'emerald', name: 'Emerald', colors: ['#34d399', '#10b981', '#047857'], preview: 'linear-gradient(135deg, #34d399, #047857)' },
-  { id: 'amber', name: 'Amber', colors: ['#fbbf24', '#f59e0b', '#b45309'], preview: 'linear-gradient(135deg, #fbbf24, #b45309)' },
-  { id: 'violet', name: 'Violet', colors: ['#a78bfa', '#8b5cf6', '#6d28d9'], preview: 'linear-gradient(135deg, #a78bfa, #6d28d9)' },
-  { id: 'coral', name: 'Coral', colors: ['#fb923c', '#f97316', '#c2410c'], preview: 'linear-gradient(135deg, #fb923c, #c2410c)' },
-  { id: 'ice', name: 'Ice', colors: ['#e0f2fe', '#bae6fd', '#7dd3fc'], preview: 'linear-gradient(135deg, #e0f2fe, #7dd3fc)' },
-  { id: 'noir', name: 'Noir', colors: ['#a1a1aa', '#71717a', '#3f3f46'], preview: 'linear-gradient(135deg, #a1a1aa, #3f3f46)' },
-  { id: 'sunset', name: 'Sunset', colors: ['#f472b6', '#ec4899', '#a855f7'], preview: 'linear-gradient(135deg, #f472b6, #a855f7)' },
-  { id: 'ocean', name: 'Ocean', colors: ['#22d3ee', '#06b6d4', '#0e7490'], preview: 'linear-gradient(135deg, #22d3ee, #0e7490)' },
-];
-
 export interface GradientPreset {
   id: string;
   name: string;

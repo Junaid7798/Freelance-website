@@ -4,8 +4,8 @@ const { DatabaseSync } = require('node:sqlite');
 const { loadTs } = require('./helpers.cjs');
 
 test('sqlite checkout revives after TTL release with the same derived request key', () => {
-  const { sqlitePrepareCheckout } = loadTs('src/lib/server/billing/sqliteBillingPrepare.ts');
-  const { releaseSqliteFounderReservations, FOUNDER_CHECKOUT_TTL_MS } = loadTs('src/lib/server/billing/sqliteFounder.ts');
+  const { sqlitePrepareCheckout } = loadTs('tests/fixtures/billing/sqliteBillingPrepare.ts');
+  const { releaseSqliteFounderReservations, FOUNDER_CHECKOUT_TTL_MS } = loadTs('tests/fixtures/billing/sqliteFounder.ts');
   const { deriveCheckoutRequestKey } = loadTs('src/lib/server/billing/idempotency.ts');
   const db = new DatabaseSync(':memory:');
   const account = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

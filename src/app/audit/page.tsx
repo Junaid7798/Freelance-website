@@ -35,7 +35,7 @@ export default function AuditPage(): JSX.Element {
               aria-describedby={error ? 'audit-error' : undefined}
               className="min-w-0 min-h-11 flex-1 rounded-lg bg-transparent px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--text-secondary)]" />
             <button type="submit" disabled={loading || !targetUrl.trim()}
-              className="min-h-11 px-5 py-2 rounded-lg bg-[var(--accent-amber)] text-[#20251F] font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50">
+              className="min-h-11 px-5 py-2 rounded-lg bg-[var(--accent-amber)] text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50">
               {loading ? <SpinnerGap size={14} className="animate-spin" /> : <ArrowRight size={13} />}
               {loading ? 'Preparing…' : 'Show sample'}
             </button>

@@ -8,10 +8,10 @@ export function Footer(): ReactElement {
       <div className="flought-footer-inner">
         <div className="flought-footer-brand">
           <Link href="/" className="flought-wordmark">Flought<span aria-hidden="true">.</span></Link>
-          <p>A little page. Your whole world.</p>
+          <p>Your links, work, and ideas. Beautifully together.</p>
         </div>
         <nav aria-label="Footer navigation" className="flought-footer-links">
-          <Link href="/#examples">Examples</Link>
+          <Link href="/#templates">Templates</Link>
           <Link href="/account">Sign in</Link>
           <Link href="/studio">Studio</Link>
           <Link href="/pricing">Plans</Link>

@@ -13,6 +13,7 @@ export function LeadCapture({ profile, block, preview = false, interactivePrevie
   const [status, setStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [error, setError] = useState('');
   const testMode = preview && interactivePreview;
+  const disabled = (preview && !interactivePreview) || status === 'saving';
   const subscribe = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     if ((preview && !interactivePreview) || status === 'saving') return;
@@ -38,8 +39,8 @@ export function LeadCapture({ profile, block, preview = false, interactivePrevie
           <div className="profile-form-row">
             <input id={id} type="email" autoComplete="email" placeholder="your@email.com" required maxLength={254}
               value={email} onChange={(event) => setEmail(event.target.value)} aria-describedby={error ? `${id}-error` : undefined}
-              aria-invalid={status === 'error'} disabled={status === 'saving'} />
-            <button type="submit" disabled={(preview && !interactivePreview) || status === 'saving'}>{status === 'saving' ? 'Joining…' : status === 'error' ? 'Retry' : 'Join'}</button>
+              aria-invalid={status === 'error'} disabled={disabled} />
+            <button type="submit" disabled={disabled}>{status === 'saving' ? 'Joining…' : status === 'error' ? 'Retry' : 'Join'}</button>
           </div>
           {preview && !interactivePreview && <p className="profile-form-note">Preview · subscriptions are disabled.</p>}
           {error && <p id={`${id}-error`} role="alert" className="profile-error">{error}</p>}

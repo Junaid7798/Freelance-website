@@ -15,9 +15,9 @@ export const THEME_PRESETS: ThemePreset[] = [
   {
     id: FLOUGHT_LIGHT_PRESET_ID,
     name: 'Flought Light',
-    description: 'Warm paper, clear type and a golden signature',
+    description: 'Porcelain white, clear type and a cobalt signature',
     category: 'light',
-    preview: { bg: '#FAFAF6', accent: '#E6B64A', text: '#20251F' },
+    preview: { bg: '#FCFCF9', accent: '#3155E7', text: '#171B24' },
     config: FLOUGHT_LIGHT_THEME,
   },
   {

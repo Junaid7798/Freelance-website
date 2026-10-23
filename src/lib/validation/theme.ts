@@ -1,9 +1,12 @@
 import type { ThemeConfig } from '../types';
+import { PRESENTATIONS } from '../themeTypes';
 import { choice, imageUrl, optionalRecord, text } from './values';
 
 export function validateTheme(value: unknown): ThemeConfig {
   const record = optionalRecord(value);
   const result: ThemeConfig = {};
+  const presentation = PRESENTATIONS.find(item => item === record.presentation);
+  if (presentation) result.presentation = presentation;
   const colors = ['accentColor', 'bgColor', 'buttonColor', 'buttonTextColor', 'buttonBorderColor', 'titleColor', 'bioColor', 'avatarBorderColor', 'socialIconColor'] as const;
   for (const key of colors) {
     if (record[key] == null || record[key] === '') continue;
@@ -14,6 +17,8 @@ export function validateTheme(value: unknown): ThemeConfig {
   const flags = ['glassmorphism', 'badgeEnabled', 'showVerifiedBadge', 'animateEntrance', 'showTitle', 'showBio'] as const;
   for (const key of flags) if (typeof record[key] === 'boolean') result[key] = record[key];
   for (const key of ['bgImageUrl', 'logoUrl'] as const) if (record[key]) result[key] = imageUrl(record[key]);
+  if (record.coverImageUrl !== undefined) result.coverImageUrl = imageUrl(record.coverImageUrl);
+  if (record.contentLayout !== undefined) result.contentLayout = choice(record.contentLayout, ['stack', 'grid', 'editorial', 'directory', 'agenda'], 'stack');
   if (record.bgGradient) {
     const gradient = text(record.bgGradient, 500);
     if (!/^(linear|radial)-gradient\([#\w\s.,%()-]+\)$/.test(gradient)) throw new Error('Choose a valid gradient.');

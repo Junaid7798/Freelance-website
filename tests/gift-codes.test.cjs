@@ -24,6 +24,12 @@ test('gift codes are one-year Pro grants and are not callable by visitors', () =
   assert.match(limits, /e\.source = 'dodo'\) then 'paid'/);
   assert.match(limits, /then 'gift' else 'free'/);
   assert.match(limits, /planGrant' is distinct from 'paid'/);
+  const live = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261023000100_trial_entitlements.sql'), 'utf8');
+  assert.ok(live.indexOf("e.source = 'trial'") < live.indexOf("then 'gift' else 'free'"));
+  assert.match(redeem, /source = 'manual'/);
+  const endGift = migration.slice(migration.indexOf('function public.admin_end_gifted_plan'), migration.indexOf('revoke all on function public.admin_end_gifted_plan'));
+  assert.match(endGift, /source = 'manual'/);
+  assert.doesNotMatch(endGift, /trial/);
   const connectGrant = limits.split('\n').find((line) => line.includes('grant execute on function public.account_connect_hostname'));
   assert.match(connectGrant, /to authenticated;$/);
   assert.doesNotMatch(connectGrant, /anon/);
@@ -34,6 +40,8 @@ test('a gift keeps the Flought name and a paid plan can hide it', () => {
   assert.equal(showsFloughtBadge({ planStatus: 'pro', planGrant: 'gift' }, false), true);
   assert.equal(hasPaidAddons({ planStatus: 'pro', planGrant: 'gift' }), false);
   assert.equal(showsFloughtBadge({ planStatus: 'pro', planGrant: 'paid' }, false), false);
+  assert.equal(showsFloughtBadge({ planStatus: 'pro', planGrant: 'trial' }, false), false);
+  assert.equal(hasPaidAddons({ planStatus: 'pro', planGrant: 'trial' }), true);
   assert.equal(showsFloughtBadge({ planStatus: 'free' }, false), true);
 });
 

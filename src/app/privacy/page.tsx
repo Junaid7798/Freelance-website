@@ -33,7 +33,7 @@ export default function PrivacyPage(): ReactElement {
         </section>
         <section className="account-panel legal-section">
           <h2>Newsletter subscribers</h2>
-          <p>When visitors submit a lead form on a published profile, Flought stores their email address for the profile owner. On the Free plan, each page stores up to 25 subscribers and rejects new sign-ups after that limit. Creators can review stored subscribers in Audience. CSV export from Audience or Studio Settings requires Pro.</p>
+          <p>When visitors submit a lead form on a published profile, Flought stores their email address for the profile owner. While the 14-day Pro trial is off, a Free page stores up to 25 subscribers and rejects new sign-ups after that limit. When that trial is on, a Free page after the trial keeps every address already stored and accepts new ones only until it has 5. Creators can review stored subscribers in Audience. CSV export requires Pro or an active trial. A join email is sent during a paid plan or an active trial.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Traffic analytics</h2>
