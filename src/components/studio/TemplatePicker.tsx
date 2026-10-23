@@ -96,7 +96,7 @@ export function TemplatePicker({ profile, savedUsername, skipCards, initialTempl
     <fieldset className="studio-starter-form" disabled={busy || saving}>
       {step === 'details' ? <>
         <Field label="Display name" value={displayName} maxLength={100} onChange={setDisplayName} required />
-        <HandleField username={username} profileId={profile.id} savedUsername={savedUsername} disabled={saving || busy} onChange={setUsername} onBlurSave={async () => false} onAvailabilityChange={setHandleGate} />
+        <HandleField username={username} profileId={profile.id} savedUsername={savedUsername} disabled={saving || busy} onChange={setUsername} onAvailabilityChange={setHandleGate} />
         <details className="studio-setup-optional"><summary>Add a photo & bio <span>Optional</span></summary><ImageUpload label="Profile photo" value={avatarUrl} onChange={setAvatarUrl} crop /><TextArea label="A little about you" value={bio} maxLength={500} onChange={setBio} /></details>
       </> : <>
         {fields.filter(item => !item.optional).map(field)}

@@ -51,6 +51,7 @@ export async function openStudioDraft({ requestedHandle, prefillHandle, layout, 
   const base: CreatorProfile = memory?.profile || (shouldRecover ? recovery.profile : null) || remote.profile || starter || local || demo || createBlankProfile(handle);
   const profile = structuredClone(layout ? { ...base, archetypeId: layout } : base);
   return { key, state: { ...INITIAL_EDITOR, profile, revision: remote.revision, published: remote.published, recoveryScope: scope,
+    savedUsername: normalizeHandle(remote.profile?.username) || '',
     liveHandle: remote.published ? remote.profile?.username || '' : '', canEdit: remote.canEdit,
     status: memory || shouldRecover || !remote.profile || layout && layout !== base.archetypeId ? 'Unsaved changes' : remote.isPublishedVersion ? 'Published' : 'Draft saved',
     notice: memory ? 'Your unsaved changes are still here.' : shouldRecover ? 'Recovered your unsaved draft from this browser.' : starter ? 'Your selected starter is ready. Save it to add it to your account.' : '',

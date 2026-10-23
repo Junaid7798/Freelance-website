@@ -10,19 +10,14 @@ const HANDLE_FIELD_ID = 'studio-handle';
 
 export type HandleAvailability = 'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'error';
 
-export function HandleField({ username, profileId, savedUsername, disabled, onChange, onBlurSave, onAvailabilityChange }: {
-  username: string; profileId: string; savedUsername: string; disabled: boolean;
-  onChange: (username: string) => void; onBlurSave: () => Promise<boolean>;
+export function HandleField({ username, profileId, savedUsername, disabled, published = false, onChange, onSaveHandle, onAvailabilityChange }: {
+  username: string; profileId: string; savedUsername: string; disabled: boolean; published?: boolean;
+  onChange: (username: string) => void; onSaveHandle?: () => Promise<boolean>;
   onAvailabilityChange?: (state: { availability: HandleAvailability; validationError: string | null }) => void;
 }): ReactElement {
   const [remote, setRemote] = useState<{ handle: string; status: 'available' | 'taken' | 'error' } | null>(null);
   const timer = useRef<number | null>(null);
-  const autoTimer = useRef<number | null>(null);
   const mounted = useRef(true);
-  const saveRef = useRef(onBlurSave);
-  const autoSaved = useRef<string | null>(null);
-
-  useEffect(() => { saveRef.current = onBlurSave; }, [onBlurSave]);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
@@ -59,39 +54,27 @@ export function HandleField({ username, profileId, savedUsername, disabled, onCh
     onAvailabilityChange?.({ availability, validationError: validation.error });
   }, [availability, validation.error, onAvailabilityChange]);
 
-  useEffect(() => {
-    if (autoTimer.current) window.clearTimeout(autoTimer.current);
-    if (disabled || !handle || availability !== 'available') return;
-    if (saved && handle === saved) return;
-    if (autoSaved.current === handle) return;
-    autoTimer.current = window.setTimeout(() => {
-      void saveRef.current().then(ok => { if (ok) autoSaved.current = handle; });
-    }, DEBOUNCE_MS);
-    return () => { if (autoTimer.current) window.clearTimeout(autoTimer.current); };
-  }, [availability, disabled, handle, saved]);
-
-  useEffect(() => {
-    if (saved && handle === saved) autoSaved.current = handle;
-  }, [saved, handle]);
-
   const hint = (availability === 'checking' ? 'Checking availability…' : '')
     || (availability === 'taken' ? 'That handle is already in use.' : '')
     || (availability === 'error' ? 'Could not check availability. Try again in a moment.' : '')
     || (handle ? `Your address: /${handle}` : 'Use letters, numbers, dots, underscores or hyphens. Reserved names are unavailable.');
 
-  const blur = (): void => {
-    if (disabled || !handle || availability !== 'available') return;
-    if (saved && handle === saved) return;
-    if (autoSaved.current === handle) return;
-    void saveRef.current().then(ok => { if (ok) autoSaved.current = handle; });
+  const changeAddress = (): void => {
+    if (disabled || !onSaveHandle || !handle || availability !== 'available') return;
+    if (published && saved && !window.confirm(`Your live page moves from /${saved} to /${handle}. The old link stops working. Continue?`)) return;
+    void onSaveHandle();
   };
 
   const checking = availability === 'checking';
   const fieldError = validation.error || (availability === 'taken' ? 'That handle is already in use.' : '') || (availability === 'error' ? 'Could not verify handle availability.' : '');
 
-  return <Field label="Handle" fieldId={HANDLE_FIELD_ID} value={username} autoComplete="username" maxLength={60} placeholder="yourname"
-    disabled={disabled} onChange={onChange} onBlur={blur} hint={hint} hintLive
-    error={fieldError} ariaBusy={checking} />;
+  const canChange = Boolean(onSaveHandle) && !disabled && Boolean(handle) && availability === 'available' && handle !== saved;
+
+  return <>
+    <Field label="Handle" fieldId={HANDLE_FIELD_ID} value={username} autoComplete="username" maxLength={60} placeholder="yourname"
+      disabled={disabled} onChange={onChange} hint={hint} hintLive error={fieldError} ariaBusy={checking} />
+    {canChange && <button type="button" onClick={changeAddress}>{saved ? 'Change address' : 'Save address'}</button>}
+  </>;
 }
 
 export function publishHandleReason(username: string, savedUsername: string, availability: HandleAvailability): string | null {

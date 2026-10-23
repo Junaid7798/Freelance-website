@@ -3,7 +3,7 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { CreatorProfile } from '@/lib/types';
 import { loadEditorProfile, ProfileApiError, saveRemoteProfile } from '@/lib/profileApi';
-import { saveProfile } from '@/lib/profileDraftStorage';
+import { removeProfile, saveProfile } from '@/lib/profileDraftStorage';
 import { normalizeHandle } from '@/lib/handles';
 import { clearRecovery, writeRecovery } from '@/lib/studio/recovery';
 import { resolveRecoveryScope, assertRecoveryScope, RecoveryIdentityError } from '@/lib/studio/accountScope';
@@ -19,17 +19,21 @@ interface SaveRuntime {
   generation: MutableRefObject<number>;
   scopeRef: MutableRefObject<RecoveryScope | null>;
   revisionRef: MutableRefObject<number>;
+  savedUsernameRef: MutableRefObject<string>;
+  onRenamed?: (handle: string) => void;
   memory: MutableRefObject<Map<string, EditorState>>;
   state: EditorState;
   setState: Dispatch<SetStateAction<EditorState>>;
 }
 
+export interface SaveOptions { renameHandle?: boolean }
+
 export function useStudioProfileSave(runtime: SaveRuntime): {
-  save: (publish: boolean) => Promise<boolean>;
+  save: (publish: boolean, options?: SaveOptions) => Promise<boolean>;
   reloadLatest: () => Promise<void>;
 } {
-  const save = async (publish: boolean): Promise<boolean> => {
-    const { latest, saving, pendingDraftSave, editVersion, recoveryKey, generation, scopeRef, revisionRef, memory, state, setState } = runtime;
+  const save = async (publish: boolean, options: SaveOptions = {}): Promise<boolean> => {
+    const { latest, saving, pendingDraftSave, editVersion, recoveryKey, generation, scopeRef, revisionRef, savedUsernameRef, memory, state, setState } = runtime;
     const profile = latest.current;
     const scope = scopeRef.current;
     if (!profile || !scope || !state.canEdit) return false;
@@ -37,7 +41,9 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       if (!publish) pendingDraftSave.current = true;
       return false;
     }
-    const username = normalizeHandle(profile.username);
+    const typed = normalizeHandle(profile.username);
+    const committed = revisionRef.current > 0 ? normalizeHandle(savedUsernameRef.current) : '';
+    const username = options.renameHandle || !committed ? typed : committed;
     if (!username) {
       setState(previous => ({ ...previous, status: 'Could not save', lastSaveAttempt: publish ? 'publish' : 'draft',
         error: 'Choose an available handle in Settings using letters, numbers, dots, underscores or hyphens.' }));
@@ -60,21 +66,27 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       if (currentGeneration !== generation.current) return false;
       revisionRef.current = result.revision;
       const changedWhileSaving = version !== editVersion.current;
-      const saved = changedWhileSaving ? latest.current : result.profile;
+      const handlePending = username !== typed;
+      const unsaved = changedWhileSaving || handlePending;
+      const saved = changedWhileSaving ? latest.current : handlePending ? { ...result.profile, username: profile.username } : result.profile;
+      const oldKey = recoveryKey.current;
       latest.current = saved;
+      savedUsernameRef.current = result.profile.username;
       setState(previous => ({ ...previous, profile: saved, revision: result.revision, savedUsername: result.profile.username,
         liveHandle: result.published ? result.profile.username : previous.liveHandle,
-        published: result.published, canEdit: result.canEdit, status: changedWhileSaving ? 'Unsaved changes' : publish ? 'Published' : 'Draft saved' }));
+        published: result.published, canEdit: result.canEdit, status: unsaved ? 'Unsaved changes' : publish ? 'Published' : 'Draft saved' }));
       const cached = saveProfile(result.profile, scope);
+      const renamed = oldKey !== 'new' && oldKey !== result.profile.username;
+      if (renamed) removeProfile(oldKey, scope, result.profile.id);
       try {
-        const oldKey = recoveryKey.current;
         recoveryKey.current = result.profile.username;
-        if (changedWhileSaving && saved) writeRecovery(recoveryKey.current, { profile: saved, revision: result.revision }, scope);
+        if (unsaved && saved) writeRecovery(recoveryKey.current, { profile: saved, revision: result.revision }, scope);
         else clearRecovery(recoveryKey.current, scope);
         if (oldKey !== recoveryKey.current) { clearRecovery(oldKey, scope); memory.current.delete(`${scope}:${oldKey}`); }
       } catch { setState(previous => ({ ...previous, notice: 'Saved online. Browser recovery could not be updated.' })); }
       if (!cached.success) setState(previous => ({ ...previous, notice: 'Saved online. Browser recovery is unavailable.' }));
       succeeded = true;
+      if (renamed) runtime.onRenamed?.(result.profile.username);
     } catch (error) {
       if (currentGeneration !== generation.current) return false;
       if (error instanceof ProfileApiError && error.status === 409) {
@@ -107,14 +119,14 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
   };
 
   const reloadLatest = async (): Promise<void> => {
-    const { latest, scopeRef, revisionRef, recoveryKey, editVersion, setState, state } = runtime;
+    const { latest, scopeRef, revisionRef, savedUsernameRef, recoveryKey, editVersion, setState, state } = runtime;
     const profile = latest.current;
     const scope = scopeRef.current;
     if (profile && scope) {
       try { writeRecovery(recoveryKey.current, { profile, revision: revisionRef.current }, scope); }
       catch { /* keep in-memory copy */ }
     }
-    const handle = normalizeHandle(profile?.username) || recoveryKey.current;
+    const handle = normalizeHandle(savedUsernameRef.current) || recoveryKey.current;
     const key = handle === 'new' ? undefined : handle;
     try {
       const loaded = await loadEditorProfile(key);
@@ -123,6 +135,7 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       latest.current = loaded.profile;
       editVersion.current = 0;
       recoveryKey.current = loaded.profile.username || 'new';
+      savedUsernameRef.current = normalizeHandle(loaded.profile.username) || '';
       setState({ ...INITIAL, profile: loaded.profile, revision: loaded.revision, published: loaded.published, canEdit: loaded.canEdit,
         recoveryScope: scopeRef.current, savedUsername: loaded.profile.username,
         liveHandle: loaded.published ? loaded.profile.username : state.liveHandle,

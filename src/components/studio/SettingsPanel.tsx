@@ -11,8 +11,8 @@ import { GiftCodeField } from './GiftCodeField';
 import { PlanCheckout } from './PlanCheckout';
 import Link from 'next/link';
 
-export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSaveHandle, onHandleAvailabilityChange, requestedCheckout = null }: {
-  profile: CreatorProfile; onChange: (profile: CreatorProfile) => void; savedUsername: string; disabled: boolean;
+export function SettingsPanel({ profile, onChange, savedUsername, published = false, disabled, onSaveHandle, onHandleAvailabilityChange, requestedCheckout = null }: {
+  profile: CreatorProfile; onChange: (profile: CreatorProfile) => void; savedUsername: string; published?: boolean; disabled: boolean;
   onSaveHandle: () => Promise<boolean>; onHandleAvailabilityChange?: (state: { availability: HandleAvailability; validationError: string | null }) => void;
   requestedCheckout?: string | null;
 }): ReactElement {
@@ -38,9 +38,9 @@ export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSa
     <PlanCheckout profileId={profile.id} requested={requestedCheckout} disabled={disabled} />
     <GiftCodeField savedUsername={savedUsername} disabled={disabled} />
     <Section title="Profile address" description="Choose the link you will share everywhere.">
-      <HandleField username={profile.username} profileId={profile.id} savedUsername={savedUsername} disabled={disabled}
-        onChange={username => onChange({ ...profile, username })} onBlurSave={onSaveHandle} onAvailabilityChange={onHandleAvailabilityChange} />
-      <p className="studio-hint">Saving your draft applies a handle change to your live /address immediately, including subscribers. Other draft edits stay private until you publish.</p>
+      <HandleField username={profile.username} profileId={profile.id} savedUsername={savedUsername} disabled={disabled} published={published}
+        onChange={username => onChange({ ...profile, username })} onSaveHandle={onSaveHandle} onAvailabilityChange={onHandleAvailabilityChange} />
+      <p className="studio-hint">Changing your address moves your live page right away. Other draft edits stay private until you publish.</p>
       <Field label="Timezone" value={timezone} maxLength={80} list="studio-timezones" onChange={value => onChange({ ...profile, timezone: value })} hint="Used for opening hours and scheduled content." />
       <datalist id="studio-timezones">{['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney'].map(value => <option key={value} value={value} />)}</datalist>
       {!isTimezone(timezone) && <p className="studio-error" role="alert">Enter an IANA timezone such as Asia/Kolkata or Europe/London.</p>}

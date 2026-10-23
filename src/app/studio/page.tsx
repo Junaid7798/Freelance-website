@@ -41,7 +41,7 @@ function StudioContent(): ReactElement {
   const fresh = params.get('new') === '1';
   const prefillHandle = normalizeHandle(params.get('handle') || '');
   const skipStarterCards = params.get('blank') === '1' || Boolean(prefillHandle);
-  const { state, update, save, recover, createNew, reload, reloadLatest } = useStudioProfile(params.get('handle'), layout, fresh);
+  const { state, update, save, recover, createNew, reload, reloadLatest } = useStudioProfile(params.get('handle'), layout, fresh, renamedTo => router.replace(`/studio?handle=${encodeURIComponent(renamedTo)}`));
   const { applyTheme, applyAppearance, undoTheme, canUndoTheme, resetThemeHistory, beginAppearanceEdit, endAppearanceEdit } = useStudioThemeHistory(state.profile, update, state.recoveryScope);
   const saving = state.status === 'Saving draft…' || state.status === 'Publishing…';
   const preview = useStudioPreviewController({ profile: state.profile, scope: state.recoveryScope, canEdit: state.canEdit, saving, initialSettings: Boolean(params.get('checkout')), applyAppearance, endAppearanceEdit });
@@ -73,10 +73,10 @@ function StudioContent(): ReactElement {
     setPickerSessionDone(profileId ? readPickerDone(profileId) : false);
   }
 
-  const saveDraft = (publish: boolean): Promise<boolean> => {
+  const saveDraft = (publish: boolean, renameHandle = false): Promise<boolean> => {
     if (preview.trialActive) return Promise.resolve(false);
     endAppearanceEdit();
-    return save(publish);
+    return save(publish, { renameHandle });
   };
   const undoAppearance = (): void => {
     if (preview.trialActive || saving || !state.canEdit || !canUndoTheme) return;
@@ -162,7 +162,7 @@ function StudioContent(): ReactElement {
           {tab === 'Appearance' && <AppearancePanel key={profile.id} profile={profile} applyAppearance={next => { if (!preview.trialActive) applyAppearance(next); }} applyTheme={next => { if (!preview.trialActive) applyTheme(next); }} canUndoTheme={canUndoTheme} undoTheme={undoAppearance}
             entry={preview.entry} onEntryChange={preview.setEntry} tryingTemplateId={preview.tryingTemplateId} onTryTemplate={preview.tryTemplate} appearanceLocked={preview.trialActive} editRequest={preview.editRequest} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} disabled={saving} />}
           {tab === 'Settings' && <SettingsPanel key={profile.id} profile={profile} onChange={update} savedUsername={state.savedUsername} disabled={saving || !state.canEdit}
-            requestedCheckout={params.get('checkout')} onSaveHandle={() => saveDraft(false)} onHandleAvailabilityChange={onHandleAvailabilityChange} />}
+            requestedCheckout={params.get('checkout')} published={state.published} onSaveHandle={() => saveDraft(false, true)} onHandleAvailabilityChange={onHandleAvailabilityChange} />}
         </fieldset>
         {state.published && state.liveHandle && <div className="studio-share-actions"><Link href={`/${state.liveHandle}`} target="_blank">View live<ArrowSquareOut size={16} /></Link><button type="button" onClick={() => void copyLink()}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Link copied' : 'Copy live link'}</button>{dirty && <small>Your latest edits are in this draft. Publish to update your live page.</small>}</div>}
         {shareError && <p className="studio-error" role="alert">{shareError}</p>}
