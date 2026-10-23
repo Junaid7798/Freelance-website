@@ -25,6 +25,7 @@ export function normalizeGiftCode(input: unknown): string {
 }
 
 export function assertAdmin(user: AccountUser): void {
-  const allow = (process.env.FLOUGHT_ADMIN_EMAILS || '').split(',').map((item) => item.trim().toLowerCase()).filter(Boolean);
-  if (!allow.includes(user.email.trim().toLowerCase())) throw new HttpError(403, 'This account cannot open the admin panel.');
+  // Sign-up marks every address confirmed, so an email match is not proof of ownership; match the account id.
+  const allow = (process.env.FLOUGHT_ADMIN_USER_IDS || '').split(',').map((item) => item.trim().toLowerCase()).filter(Boolean);
+  if (!allow.includes(user.id.trim().toLowerCase())) throw new HttpError(403, 'This account cannot open the admin panel.');
 }
