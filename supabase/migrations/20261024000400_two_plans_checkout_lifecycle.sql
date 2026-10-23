@@ -69,6 +69,7 @@ create or replace function public.billing_prepare_checkout(p_account_id uuid, p_
   p_request_key uuid, p_provider_product text, p_amount integer, p_environment text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare entry public.billing_checkouts%rowtype; slot_number integer; existing_slot public.founder_slots%rowtype;
+  newer public.billing_checkouts%rowtype;
 begin
   if not exists (select 1 from auth.users where id = p_account_id and email_confirmed_at is not null) then
     raise sqlstate 'PT403' using message = 'Confirm your email before checkout.';
@@ -79,8 +80,8 @@ begin
   if not exists (select 1 from private.runtime_config where id and billing_environment = p_environment) then
     raise sqlstate 'PT503' using message = 'Billing environment needs operator verification.';
   end if;
-  if p_amount <> case p_product when 'proMonthly' then 600 when 'proAnnual' then 4800
-      when 'proAnnualEarly' then 3600 else -1 end then
+  if p_amount <> (case p_product when 'proMonthly' then 600 when 'proAnnual' then 4800
+      when 'proAnnualEarly' then 3600 else -1 end) then
     raise sqlstate 'PT400' using message = 'Invalid billing product.';
   end if;
   perform pg_advisory_xact_lock(hashtextextended('flought.billing.checkout', 0));
@@ -97,6 +98,11 @@ begin
       return jsonb_build_object('checkout',to_jsonb(entry),'create',false);
     end if;
     if entry.status = 'revoked' then
+      -- A stale tab retrying an old key after a newer checkout opened: hand back the newer one instead of
+      -- reviving this row into the one-active-checkout-per-product index.
+      select * into newer from public.billing_checkouts where profile_id = entry.profile_id
+        and product_key = entry.product_key and status in ('creating','ready','paid') and id <> entry.id limit 1;
+      if newer.id is not null then return jsonb_build_object('checkout',to_jsonb(newer),'create',false); end if;
       -- The session history is kept so a payment on the old session is still matched to this checkout.
       update public.billing_checkouts set status = 'creating', provider_session_id = null, checkout_url = null,
         customer_id = null, reconcile_token = null, reconcile_until = null, reconciled_at = null, created_at = now()

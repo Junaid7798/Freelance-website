@@ -14,6 +14,7 @@
     "migrate:apply": "node scripts/migrate/run.mjs --apply",
     "migrate:verify": "node scripts/migrate/verify.mjs",
     "rls:check": "node scripts/rls-check.mjs",
+    "db:test": "node scripts/db-test/run.mjs",
     "jobs:run": "node scripts/run-jobs.mjs",
     "readiness:check": "node scripts/check-readiness.mjs",
     "predev": "node scripts/styles.mjs",

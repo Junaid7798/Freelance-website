@@ -27,8 +27,8 @@ begin
   if not exists (select 1 from private.runtime_config where id and billing_environment = p_environment) then
     raise sqlstate 'PT503' using message = 'Billing environment needs operator verification.';
   end if;
-  if p_amount <> case p_product when 'proMonthly' then 599 when 'proAnnual' then 4900
-      when 'founderLifetime' then 9900 when 'lifetime' then 19900 else -1 end then
+  if p_amount <> (case p_product when 'proMonthly' then 599 when 'proAnnual' then 4900
+      when 'founderLifetime' then 9900 when 'lifetime' then 19900 else -1 end) then
     raise sqlstate 'PT400' using message = 'Invalid billing product.';
   end if;
   perform pg_advisory_xact_lock(hashtextextended('flought.billing.checkout', 0));
