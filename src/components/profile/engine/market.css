@@ -1,0 +1,36 @@
+[data-engine="2"][data-template="market"] .engine-market-header { border-top: 4px solid var(--profile-accent); border-bottom: 1px solid var(--profile-line); padding-block: 18px 28px; margin-bottom: 28px; }
+[data-engine="2"][data-template="market"] .engine-market-topline { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
+[data-engine="2"][data-template="market"] .engine-market-topline .engine-brand { margin: 0; }
+[data-engine="2"][data-template="market"] .engine-market-topline .engine-avatar-edit { margin-left: auto; }
+[data-engine="2"][data-template="market"] .engine-name { font-size: clamp(48px, 11.8cqi, 98px); font-weight: 500; letter-spacing: -.065em; line-height: .98; }
+[data-engine="2"][data-template="market"] .engine-header-copy { margin-top: 22px; gap: 16px; }
+[data-engine="2"][data-template="market"] .engine-bio { max-width: 40ch; line-height: 1.55; }
+[data-engine="2"][data-template="market"] .engine-cover { aspect-ratio: 1.75; margin-top: 26px; }
+[data-engine="2"][data-template="market"].engine-header-hero .engine-cover { aspect-ratio: 1.2; }
+[data-engine="2"][data-template="market"] .engine-product { padding-bottom: 30px; }
+[data-engine="2"][data-template="market"] .engine-owned-image { display: block; width: 100%; aspect-ratio: 1; height: auto; object-fit: contain; background: color-mix(in srgb, var(--profile-ink) 3%, transparent); }
+[data-engine="2"][data-template="market"] .engine-product figcaption { display: grid; gap: 12px; padding-top: 17px; }
+[data-engine="2"][data-template="market"] .engine-product .engine-card-title { font: 500 24px/1.16 var(--engine-display-font); letter-spacing: -.035em; }
+[data-engine="2"][data-template="market"] .engine-product .engine-card-description { font-size: 15px; line-height: 1.55; }
+[data-engine="2"][data-template="market"] .engine-product-details { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+[data-engine="2"][data-template="market"] .engine-product-details .engine-price { font-weight: 500; font-size: 16px; }
+[data-engine="2"][data-template="market"] .engine-product-details .engine-card-arrow { margin-left: auto; color: var(--profile-accent); }
+[data-engine="2"][data-template="market"] .engine-product-text figcaption { padding: 26px; min-height: 200px; align-content: space-between; border: 1px solid var(--profile-line); background: color-mix(in srgb, var(--profile-ink) 3%, transparent); }
+[data-engine="2"][data-template="market"] .engine-product-text .engine-card-title { font-size: clamp(30px, 6cqi, 44px); max-width: 24ch; }
+[data-engine="2"][data-template="market"] .engine-link-row { border-top: 1px solid var(--profile-line); border-bottom: 0; padding-block: 20px; }
+[data-engine="2"][data-template="market"] .engine-link-row .engine-card-title { font: 500 20px/1.25 var(--engine-display-font); letter-spacing: -.025em; }
+[data-engine="2"][data-template="market"] .engine-section-copy { padding-block: 22px; }
+[data-engine="2"][data-template="market"] .engine-section-copy h2 { font-size: 32px; font-weight: 500; letter-spacing: -.045em; }
+[data-engine="2"][data-template="market"] .engine-owned-audio-artwork { display: block; width: 100%; max-height: 480px; object-fit: contain; margin-top: 16px; }
+[data-engine="2"][data-template="market"] .profile-card { border-top: 1px solid var(--profile-line) !important; border-bottom: 0 !important; }
+[data-engine="2"][data-template="market"] .profile-card-title { font-size: 26px; font-weight: 500; letter-spacing: -.035em; }
+[data-engine="2"][data-template="market"].engine-alignment-centered .engine-market-topline { justify-content: center; }
+[data-engine="2"][data-template="market"].engine-alignment-centered .engine-market-topline .engine-avatar-edit { margin-left: 0; }
+[data-engine="2"][data-template="market"].engine-density-compact .engine-market-header { padding-bottom: 20px; }
+[data-engine="2"][data-template="market"].engine-density-compact .engine-product { padding-bottom: 20px; }
+@container (min-width: 620px) {
+  [data-engine="2"][data-template="market"] .engine-market-header { padding-block: 22px 34px; margin-bottom: 34px; }
+  [data-engine="2"][data-template="market"][data-content-layout="grid"] .engine-blocks { column-gap: 26px; }
+  [data-engine="2"][data-template="market"][data-content-layout="grid"] .engine-content-item[data-full-width="true"] .engine-owned-image { max-height: 650px; background: transparent; }
+  [data-engine="2"][data-template="market"] .engine-product .engine-card-title { font-size: 27px; }
+}

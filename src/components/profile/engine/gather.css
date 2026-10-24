@@ -1,0 +1,61 @@
+[data-engine="2"][data-template="gather"] .engine-gather-header { margin-bottom: 22px; }
+[data-engine="2"][data-template="gather"] .engine-gather-topline { display: flex; align-items: center; gap: 18px; padding-bottom: 20px; border-bottom: 1px solid var(--profile-line); }
+[data-engine="2"][data-template="gather"] .engine-gather-topline .engine-brand { margin: 0; }
+[data-engine="2"][data-template="gather"] .engine-gather-topline .engine-avatar-edit { margin-left: auto; }
+[data-engine="2"][data-template="gather"] .engine-name { font-size: clamp(72px, 18.5cqi, 164px); font-weight: 700; line-height: .91; letter-spacing: -.035em; text-transform: uppercase; padding-block: 27px 19px; }
+[data-engine="2"][data-template="gather"] .engine-gather-header[data-name-length="long"] .engine-name { font-size: clamp(46px, 11.5cqi, 96px); line-height: .95; }
+[data-engine="2"][data-template="gather"][data-content-layout="agenda"] .engine-agenda-index { flex-basis: 40px; }
+[data-engine="2"][data-template="gather"] .engine-event-meta { display: grid; gap: 5px; padding-block: 18px; border-top: 1px solid var(--profile-line); }
+[data-engine="2"][data-template="gather"] .engine-event-meta time { color: var(--profile-accent); font: 600 clamp(24px, 5cqi, 36px)/1.1 var(--engine-display-font); font-variant-numeric: tabular-nums; }
+[data-engine="2"][data-template="gather"] .engine-event-meta p { margin: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+[data-engine="2"][data-template="gather"] .engine-cover { aspect-ratio: 3 / 2; margin-block: 8px 24px; }
+[data-engine="2"][data-template="gather"].engine-header-hero .engine-cover { aspect-ratio: 4 / 5; }
+[data-engine="2"][data-template="gather"] .engine-header-copy { padding-block: 0 24px; border-bottom: 1px solid var(--profile-line); gap: 14px; }
+[data-engine="2"][data-template="gather"] .engine-bio { max-width: 52ch; line-height: 1.6; }
+[data-engine="2"][data-template="gather"] .engine-event-entry { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: start; gap: 18px; padding-block: 26px; border-bottom: 1px solid var(--profile-line); }
+[data-engine="2"][data-template="gather"] .engine-event-date { display: grid; gap: 6px; color: var(--profile-accent); font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
+[data-engine="2"][data-template="gather"] .engine-event-day { font: 700 58px/.9 var(--engine-display-font); letter-spacing: -.025em; }
+[data-engine="2"][data-template="gather"] .engine-event-month { font-size: 11px; font-weight: 600; letter-spacing: .035em; text-transform: uppercase; }
+[data-engine="2"][data-template="gather"] .engine-event-body { min-width: 0; }
+[data-engine="2"][data-template="gather"] .engine-event-entry .engine-card-title { font: 600 31px/1.05 var(--engine-display-font); letter-spacing: -.02em; }
+[data-engine="2"][data-template="gather"] .engine-event-entry .engine-card-description { font-size: 15px; line-height: 1.5; }
+[data-engine="2"][data-template="gather"] .engine-event-action { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 13px; }
+[data-engine="2"][data-template="gather"] .engine-event-action .engine-card-arrow { margin-left: auto; }
+[data-engine="2"][data-template="gather"] .engine-event-art { grid-column: 2; }
+[data-engine="2"][data-template="gather"] .engine-event-undated { grid-template-columns: minmax(0, 1fr); }
+[data-engine="2"][data-template="gather"] .engine-event-undated .engine-event-art { grid-column: 1; }
+[data-engine="2"][data-template="gather"] .engine-owned-image { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; }
+[data-engine="2"][data-template="gather"] .engine-link-row .engine-card-title { font-family: var(--engine-display-font); font-size: 28px; font-weight: 600; letter-spacing: -.015em; }
+[data-engine="2"][data-template="gather"] .engine-link-card[data-primary="true"] .engine-event-entry { border: 0; padding: 0; }
+[data-engine="2"][data-template="gather"] .engine-link-card[data-primary="true"] .engine-event-date { color: inherit; }
+[data-engine="2"][data-template="gather"] .engine-link-card[data-primary="true"] .engine-agenda-index { color: inherit; }
+[data-engine="2"][data-template="gather"] .engine-section-copy { padding-block: 28px 15px; }
+[data-engine="2"][data-template="gather"] .engine-section-copy h2 { font-size: 38px; font-weight: 600; line-height: 1; }
+[data-engine="2"][data-template="gather"] .engine-section-copy p { font-size: 15px; white-space: pre-line; overflow-wrap: anywhere; }
+[data-engine="2"][data-template="gather"][data-content-layout="agenda"] .engine-link-row .engine-card-icon { display: none; }
+[data-engine="2"][data-template="gather"] .profile-card-title { font-size: 31px; font-weight: 600; }
+[data-engine="2"][data-template="gather"] .engine-owned-audio-artwork { display: block; width: 100%; max-height: 480px; object-fit: contain; margin-top: 16px; }
+[data-engine="2"][data-template="gather"].engine-alignment-centered .engine-gather-topline { justify-content: center; }
+[data-engine="2"][data-template="gather"].engine-alignment-centered .engine-gather-topline .engine-avatar-edit { margin-left: 0; }
+[data-engine="2"][data-template="gather"].engine-alignment-centered .engine-event-meta { justify-items: center; text-align: center; }
+[data-engine="2"][data-template="gather"].engine-density-compact .engine-event-entry { padding-block: 18px; }
+@container (min-width: 620px) {
+  [data-engine="2"][data-template="gather"][data-content-layout="agenda"] .engine-agenda-index { flex-basis: 64px; }
+  [data-engine="2"][data-template="gather"] .engine-event-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 28px; padding-block: 22px; }
+  [data-engine="2"][data-template="gather"] .engine-event-entry { grid-template-columns: 96px minmax(0, 1fr); gap: 26px; }
+  [data-engine="2"][data-template="gather"] .engine-event-entry:has(.engine-event-art) { grid-template-columns: 96px minmax(0, 1fr) 130px; }
+  [data-engine="2"][data-template="gather"] .engine-event-art { grid-column: 3; grid-row: 1; }
+  [data-engine="2"][data-template="gather"] .engine-event-day { font-size: 76px; }
+  [data-engine="2"][data-template="gather"] .engine-event-entry .engine-card-title { font-size: 39px; }
+  [data-engine="2"][data-template="gather"] .engine-event-month { font-size: 12px; }
+  [data-engine="2"][data-template="gather"] .engine-event-undated { grid-template-columns: minmax(0, 1fr); }
+  [data-engine="2"][data-template="gather"] .engine-event-undated:has(.engine-event-art) { grid-template-columns: minmax(0, 1fr) 130px; }
+  [data-engine="2"][data-template="gather"] .engine-event-undated .engine-event-art { grid-column: 2; }
+  [data-engine="2"][data-template="gather"].engine-alignment-centered .engine-event-meta { justify-content: center; }
+}
+@container (max-width: 340px) {
+  [data-engine="2"][data-template="gather"] .engine-event-entry { grid-template-columns: 58px minmax(0, 1fr); gap: 14px; }
+  [data-engine="2"][data-template="gather"] .engine-event-day { font-size: 52px; }
+  [data-engine="2"][data-template="gather"] .engine-event-entry .engine-card-title { font-size: 28px; }
+  [data-engine="2"][data-template="gather"] .engine-event-undated { grid-template-columns: minmax(0, 1fr); }
+}

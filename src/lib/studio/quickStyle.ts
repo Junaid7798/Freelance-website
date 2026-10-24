@@ -3,6 +3,7 @@ import { getTemplateDefinition } from '../templates/model';
 import { getTemplateMetadata, type TemplateId } from '../templates/catalog';
 import { validateTheme } from '../validation/theme';
 import { FONT_RECIPES, PALETTE_RECIPES, type PaletteRecipe } from '../templates/styleRecommendations';
+import { hasUpdatedComposition, resolveComposition, usesLegacyTemplate } from '../templates/composition';
 
 const COLOR_KEYS = ['bgColor', 'accentColor', 'titleColor', 'bioColor', 'buttonColor', 'buttonTextColor', 'buttonBorderColor', 'socialIconColor', 'avatarBorderColor'] as const;
 type ColorKey = typeof COLOR_KEYS[number];
@@ -15,8 +16,8 @@ function palette(id: string, recipe: PaletteRecipe): PaletteChoice {
   return { id, name, patch: { bgColor: background, titleColor: ink, bioColor: muted, accentColor: accent, buttonColor: button, buttonTextColor: buttonInk, buttonBorderColor: muted, socialIconColor: ink, avatarBorderColor: muted } };
 }
 
-export function recommendedPalettes(id: TemplateId): readonly PaletteChoice[] {
-  const theme = getTemplateDefinition(id).themeConfig;
+export function recommendedPalettes(id: TemplateId, current?: ThemeConfig): readonly PaletteChoice[] {
+  const theme = getTemplateDefinition(id, current && usesLegacyTemplate(current) ? 'legacy' : 'current').themeConfig;
   const original: ColorPatch = {};
   for (const key of COLOR_KEYS) original[key] = theme[key];
   return [
@@ -25,8 +26,8 @@ export function recommendedPalettes(id: TemplateId): readonly PaletteChoice[] {
   ];
 }
 
-export function recommendedFontPairs(id: TemplateId): readonly FontPairChoice[] {
-  const theme = getTemplateDefinition(id).themeConfig;
+export function recommendedFontPairs(id: TemplateId, current?: ThemeConfig): readonly FontPairChoice[] {
+  const theme = getTemplateDefinition(id, current && usesLegacyTemplate(current) ? 'legacy' : 'current').themeConfig;
   return [
     { id: 'template', name: `${getTemplateMetadata(id)?.name ?? 'Template'} pairing`, patch: { titleFontFamily: theme.titleFontFamily || theme.fontFamily || 'geist', fontFamily: theme.fontFamily || 'geist' } },
     ...FONT_RECIPES[id].map(([name, titleFontFamily, fontFamily], index) => ({ id: `${id}-${index + 1}`, name, patch: { titleFontFamily, fontFamily } })),
@@ -34,13 +35,14 @@ export function recommendedFontPairs(id: TemplateId): readonly FontPairChoice[] 
 }
 
 export function currentTemplate(theme: ThemeConfig): { id: TemplateId | null; customized: boolean; previousDesign: boolean } {
-  const metadata = getTemplateMetadata(theme.themePresetId?.replace(/^template-/, ''));
+  const composition = resolveComposition(theme.composition);
+  const metadata = getTemplateMetadata(composition?.templateId || theme.themePresetId?.replace(/^template-/, ''));
   if (!metadata) return { id: null, customized: true, previousDesign: false };
-  const original = validateTheme(getTemplateDefinition(metadata.id).themeConfig);
+  const original = validateTheme(getTemplateDefinition(metadata.id, composition ? 'current' : 'legacy').themeConfig);
   const preserved = new Set<keyof ThemeConfig>(['bgImageUrl', 'coverImageUrl', 'logoUrl', 'badgeEnabled', 'showVerifiedBadge']);
   const keys = new Set<keyof ThemeConfig>([...Object.keys(original), ...Object.keys(theme)] as (keyof ThemeConfig)[]);
   const customized = [...keys].some(key => !preserved.has(key) && original[key] !== theme[key]);
-  return { id: metadata.id, customized, previousDesign: !theme.presentation };
+  return { id: metadata.id, customized, previousDesign: !theme.presentation || (!composition && hasUpdatedComposition(metadata.id)) };
 }
 
 export function matchesThemePatch(theme: ThemeConfig, patch: Partial<ThemeConfig>): boolean {

@@ -60,7 +60,7 @@ export const TEMPLATE_PREVIEWS: Record<TemplateId, TemplatePreviewContent> = {
     avatarUrl: '/showcase/premium/market-avatar.webp',
     blocks: {
       collection: { title: 'Small editions. Good company.' },
-      product: { title: 'Color study No. 04', subtitle: 'A studio print for a little everyday color.', thumbnailUrl: '/showcase/premium/market-work-1.webp', metadata: { price: '$32', badgeText: 'SMALL EDITION' } },
+      product: { title: 'Color study No. 04', subtitle: 'A studio print for a little everyday color.', thumbnailUrl: '/showcase/original-v2/market-product-v2.webp', metadata: { price: '$32', badgeText: 'SMALL EDITION' } },
       'second-product': { title: 'Light in motion', subtitle: 'Warm shapes, printed with care.', thumbnailUrl: '/showcase/premium/market-work-2.webp', metadata: { price: '$24' } },
       shop: { title: 'The whole collection', subtitle: 'Find your next favorite on our shop.' },
     },
@@ -77,7 +77,7 @@ export const TEMPLATE_PREVIEWS: Record<TemplateId, TemplatePreviewContent> = {
   },
   gather: {
     displayName: 'An Evening of Ideas', bio: 'A small gathering for big questions. Talks, good company, and a little time to think.',
-    avatarUrl: '/showcase/premium/gather-avatar.webp', coverImageUrl: '/showcase/premium/gather-cover.webp',
+    avatarUrl: '/showcase/premium/gather-avatar.webp', coverImageUrl: '/showcase/original-v2/gather-cover-v2.webp',
     blocks: {
       rsvp: { title: 'Join us for the evening', metadata: { date: '2027-05-21', venue: 'The Common Room', city: 'Bristol' } },
       agenda: { subtitle: '18:00 Doors & introductions\n18:30 Three short talks\n19:30 Open conversation' },
@@ -123,7 +123,7 @@ export const TEMPLATE_PREVIEWS: Record<TemplateId, TemplatePreviewContent> = {
   },
   resume: {
     displayName: 'Morgan Avery', bio: 'Product designer. Bringing clarity to complex problems and care to everyday details.',
-    avatarUrl: '/showcase/premium/resume-avatar.webp',
+    avatarUrl: '/showcase/original-v2/resume-portrait-v2.webp',
     blocks: {
       experience: { subtitle: 'Senior product designer, independent practice. Working across research, strategy, and thoughtful digital experiences.' },
       contact: { title: 'Let’s build something useful', subtitle: 'Open to considered opportunities & collaborations.' },

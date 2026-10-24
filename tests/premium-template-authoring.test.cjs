@@ -38,7 +38,7 @@ test('all fixtures assign distinct avatar, cover and content images explicitly',
     const images = [preview.avatarUrl, preview.themeConfig.coverImageUrl, ...preview.blocks.map(block => block.thumbnailUrl)].filter(Boolean);
     assert.equal(new Set(images).size, images.length);
     assert.ok(images.length >= 2);
-    assert.ok(images.every(image => image.startsWith('/showcase/premium/')));
+    assert.ok(images.every(image => /^\/showcase\/(premium|original-v2)\//.test(image)));
     for (const image of images) {
       assert.equal(allImages.has(image), false, `${id} must not reuse another template’s image`);
       allImages.add(image);

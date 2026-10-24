@@ -10,6 +10,9 @@ import { showsFloughtBadge } from '@/lib/planGrant';
 import { ProfileProps } from './types';
 import { SocialLinks } from './SocialLinks';
 import { getPresentation } from './presentation';
+import { resolveComposition } from '@/lib/templates/composition';
+import { additionalCreatorFontVariables } from '@/lib/newCreatorFonts';
+import { EngineProfilePage } from './engine/EngineProfilePage';
 import './profile.css';
 import './compositions.css';
 import './preview-editing.css';
@@ -25,6 +28,7 @@ const DEFAULTS: Record<ArchetypeId, ThemeConfig> = {
 };
 
 export function ProfilePage({ profile, layout, preview = false, interactivePreview = false, editing }: ProfileProps & { layout: ArchetypeId }): ReactElement {
+  if (resolveComposition(profile.themeConfig.composition)) return <EngineProfilePage profile={profile} layout={layout} preview={preview} interactivePreview={interactivePreview} editing={editing} />;
   const theme: ThemeConfig = { bgStyle: 'solid', ...DEFAULTS[layout], ...profile.themeConfig };
   if (!theme.buttonStyle && theme.glassmorphism === false) theme.buttonStyle = 'fill';
   const light = isLightTheme(theme);
@@ -44,7 +48,7 @@ export function ProfilePage({ profile, layout, preview = false, interactivePrevi
     backgroundColor: theme.bgColor || '#111114',
   } as CSSProperties;
   return (
-    <div className={`creator-font-scope profile-container${preview ? ' profile-preview' : ''} ${creatorFontVariables}`}>
+    <div className={`creator-font-scope profile-container${preview ? ' profile-preview' : ''} ${creatorFontVariables}${additionalCreatorFontVariables(theme)}`}>
       <article className={`profile-page profile-layout-${layout} profile-density-${theme.density || 'comfortable'} profile-width-${theme.contentWidth || 'comfortable'} profile-text-${theme.textSize || 'medium'} profile-effect-${theme.visualEffect || 'none'} ${theme.animateEntrance ? 'profile-entrance' : ''}`}
         style={style} data-preview={preview || undefined} data-content-layout={theme.contentLayout} data-presentation={getPresentation(theme.presentation)} data-editing={Boolean(editor) || undefined}>
         <div className="profile-background" aria-hidden style={{ ...getBackgroundStyle(theme), filter: theme.bgStyle === 'blur' || theme.bgBlur ? `blur(${theme.bgBlur ?? 12}px)` : undefined }} />

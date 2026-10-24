@@ -32,6 +32,13 @@ export function setupInputFromFields(fields: TemplateSetupField[], values: Recor
   return result;
 }
 
+export function setupFieldError(field: TemplateSetupField, value: string): string {
+  try {
+    normalizeBlockInput({ id: 'setup', type: 'link', title: '', isActive: false, sortOrder: 0 }, { [field.property || 'url']: value });
+    return '';
+  } catch (failure) { return failure instanceof Error ? failure.message : 'Fix or clear this field.'; }
+}
+
 function activateHeadings(blocks: ProfileBlock[], definition: TemplateDefinition): ProfileBlock[] {
   return blocks.map((block, index) => {
     if (block.type !== 'header_text' || block.isActive) return block;

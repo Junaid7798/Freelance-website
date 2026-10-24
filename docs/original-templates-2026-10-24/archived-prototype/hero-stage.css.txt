@@ -1,0 +1,37 @@
+.landing-page .landing-hero{padding:0;background:transparent}
+.hero-stage{--stage:#15191F;position:relative;display:grid;gap:36px;align-items:center;padding:56px max(20px,calc((100% - 1240px)/2)) 64px;background:var(--stage);color:#fff;transition:background-color 500ms var(--landing-ease)}
+.hero-stage-copy{position:relative;z-index:2;display:grid;gap:0;justify-items:start}
+.hero-kicker{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#ffffffb3;margin:0 0 22px}
+.hero-stage h1{font-size:clamp(2.9rem,8.4vw,5.9rem);line-height:.98;font-weight:640;letter-spacing:-.055em;margin:0;text-wrap:balance;max-width:11ch}
+.hero-stage .hero-lede{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.55;color:#ffffffd1;margin:30px 0 32px;max-width:34ch}
+.hero-claim{display:grid;grid-template-columns:1fr auto;gap:10px;width:min(100%,520px);align-items:center}
+.hero-claim label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hero-claim-field{display:flex;align-items:center;min-height:60px;padding:0 20px;border-radius:16px;background:#fff;color:#171B24;font-size:17px;font-weight:550;min-width:0}
+.hero-claim-field>span{color:#6B7080;white-space:nowrap}
+.hero-claim-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;color:#171B24;padding:0;margin-left:1px}
+.hero-claim-field input::placeholder{color:#9AA0AE}
+.hero-claim-field:focus-within{outline:3px solid #fff;outline-offset:3px}
+.hero-claim button{min-height:60px;padding:0 24px;border:0;border-radius:16px;background:var(--landing-ink);color:#fff;font-size:16px;font-weight:600;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff40;transition:background 180ms}
+.hero-claim button:hover{background:#000}
+.hero-claim button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hero-picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:26px}
+.hero-picker>span{font-size:13px;color:#ffffffb3;margin-right:4px}
+.hero-picker button{min-height:44px;padding:0 16px;border-radius:100px;border:1px solid #ffffff59;background:transparent;color:#fff;font-size:14px;font-weight:550;cursor:pointer;transition:background 180ms,color 180ms}
+.hero-picker button:hover{background:#ffffff1f}
+.hero-picker button[aria-pressed=true]{background:#fff;color:#171B24;border-color:#fff}
+.hero-picker button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hero-page{position:relative;margin:0;justify-self:center;width:min(100%,390px);aspect-ratio:390/650}
+.hero-page img{position:absolute;inset:0;width:100%;height:100%;border-radius:28px;opacity:0;box-shadow:0 40px 90px #00000066,0 0 0 1px #ffffff1f;transition:opacity 320ms var(--landing-ease);pointer-events:none}
+.hero-page img.is-active{opacity:1}
+.hero-page figcaption{position:absolute;top:calc(100% + 16px);left:0;right:0;text-align:center;font-size:12px;color:#ffffffb3}
+.hero-page figcaption strong{color:#fff;font-weight:600}
+@media(min-width:760px){
+  .hero-stage{grid-template-columns:1.1fr .9fr;gap:48px;padding-block:72px 88px;min-height:min(88vh,820px)}
+  .hero-page{width:min(100%,390px);justify-self:center}
+}
+@media(prefers-reduced-motion:reduce){.hero-stage,.hero-page img{transition:none}}
+@media(max-width:759px){
+  .hero-stage{padding-bottom:76px}
+  .hero-claim{grid-template-columns:1fr}.hero-claim button{width:100%}
+  .hero-claim-field{font-size:16px}
+}

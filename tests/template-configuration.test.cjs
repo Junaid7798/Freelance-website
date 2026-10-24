@@ -98,7 +98,7 @@ test('all templates accept their essentials as user content and keep the complet
   for (const { id } of TEMPLATES) {
     const definition = getTemplateDefinition(id);
     const values = Object.fromEntries(definition.quickStartFields.map(field => [field.key,
-      field.type === 'date' ? '2027-05-21' : field.type === 'price' ? '$12' : field.type === 'media' ? 'https://youtu.be/AbCdEf12345'
+      field.type === 'date' ? '2027-05-21' : field.type === 'price' ? '$12' : field.type === 'image' ? 'https://creator.test/own-image.webp' : field.type === 'media' ? 'https://youtu.be/AbCdEf12345'
         : !field.type || field.type === 'url' ? `https://creator.test/${field.key}` : 'My own details']));
     const profile = applyTemplateStarter(id, createBlankProfile('owner'), { blockValues: setupInputFromFields(definition.quickStartFields, values) });
     assert.ok(profile.blocks.some(item => item.isActive), `${id} must produce a useful configured section`);

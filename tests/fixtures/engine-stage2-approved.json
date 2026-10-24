@@ -1,0 +1,516 @@
+{
+  "profiles": [
+    {
+      "id": "template-preview-frame",
+      "username": "frame-example",
+      "displayName": "Noa Ellis",
+      "bio": "Photographs of quiet places. Available for editorial stories & commissions.",
+      "avatarUrl": "/showcase/premium/frame-avatar.webp",
+      "archetypeId": "editorial",
+      "planStatus": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "themeConfig": {
+        "composition": "frame:v2",
+        "presentation": "portfolio",
+        "accentColor": "#D4CEBF",
+        "bgColor": "#121514",
+        "buttonColor": "#29352F",
+        "buttonTextColor": "#F6F5F1",
+        "buttonBorderColor": "#657067",
+        "titleColor": "#F6F5F1",
+        "bioColor": "#BEC4BD",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#D2C4A8",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": false,
+        "showTitle": true,
+        "showBio": true,
+        "contentLayout": "editorial",
+        "fontFamily": "inter",
+        "titleFontFamily": "dm-serif",
+        "bgStyle": "solid",
+        "buttonStyle": "outline",
+        "buttonShape": "square",
+        "profileLayout": "left-aligned",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "hero",
+        "avatarSize": "small",
+        "density": "comfortable",
+        "contentWidth": "wide",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "template-frame",
+        "coverImageUrl": "/showcase/premium/frame-cover.webp"
+      },
+      "blocks": [
+        {
+          "type": "bento_card",
+          "title": "The shape of stillness",
+          "subtitle": "Architecture & the spaces between.",
+          "isActive": true,
+          "sortOrder": 0,
+          "metadata": {
+            "colSpan": 2
+          },
+          "id": "template-frame-photographs",
+          "destinationUrl": "https://example.com/frame/photographs",
+          "thumbnailUrl": "/showcase/premium/frame-work-1.webp"
+        },
+        {
+          "type": "bento_card",
+          "title": "Passing through",
+          "subtitle": "People, streets, ordinary magic.",
+          "isActive": true,
+          "sortOrder": 1,
+          "id": "template-frame-second-series",
+          "destinationUrl": "https://example.com/frame/second-series",
+          "thumbnailUrl": "/showcase/premium/frame-work-2.webp"
+        },
+        {
+          "type": "link",
+          "title": "Notes from the road",
+          "subtitle": "A visual journal, kept slowly.",
+          "isActive": true,
+          "sortOrder": 2,
+          "id": "template-frame-latest-chapter",
+          "destinationUrl": "https://example.com/frame/latest-chapter"
+        },
+        {
+          "type": "link",
+          "title": "Let’s make something",
+          "subtitle": "Editorial, portraits & considered collaborations.",
+          "isActive": true,
+          "sortOrder": 3,
+          "id": "template-frame-commissions",
+          "destinationUrl": "https://example.com/frame/commissions"
+        }
+      ]
+    },
+    {
+      "id": "template-preview-journal",
+      "username": "journal-example",
+      "displayName": "Ellis Rowan",
+      "bio": "Essays on attention, ordinary days, and learning to look a little closer.",
+      "avatarUrl": "/showcase/premium/journal-avatar.webp",
+      "archetypeId": "editorial",
+      "planStatus": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "themeConfig": {
+        "composition": "journal:v2",
+        "presentation": "publication",
+        "accentColor": "#8B3338",
+        "bgColor": "#F8F5EC",
+        "buttonColor": "#EAE2D1",
+        "buttonTextColor": "#252320",
+        "buttonBorderColor": "#9C9387",
+        "titleColor": "#252320",
+        "bioColor": "#605A54",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#773E36",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": false,
+        "showTitle": true,
+        "showBio": true,
+        "contentLayout": "editorial",
+        "fontFamily": "crimson",
+        "titleFontFamily": "instrument-serif",
+        "bgStyle": "solid",
+        "buttonStyle": "outline",
+        "buttonShape": "square",
+        "profileLayout": "left-aligned",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "small",
+        "density": "comfortable",
+        "contentWidth": "compact",
+        "socialPosition": "above",
+        "textSize": "large",
+        "themePresetId": "template-journal"
+      },
+      "blocks": [
+        {
+          "type": "bento_card",
+          "title": "In praise of ordinary days",
+          "subtitle": "On small rituals, paying attention & finding enough.",
+          "isActive": true,
+          "sortOrder": 0,
+          "id": "template-journal-latest-essay",
+          "destinationUrl": "https://example.com/journal/latest-essay",
+          "thumbnailUrl": "/showcase/premium/journal-work-1.webp",
+          "metadata": {
+            "badgeText": "THE LATEST ESSAY"
+          }
+        },
+        {
+          "type": "link",
+          "title": "On my reading table",
+          "subtitle": "Five books for a quieter kind of weekend.",
+          "isActive": true,
+          "sortOrder": 1,
+          "id": "template-journal-reading-list",
+          "destinationUrl": "https://example.com/journal/reading-list"
+        },
+        {
+          "type": "link",
+          "title": "The collected notes",
+          "subtitle": "An archive of essays to come back to.",
+          "isActive": true,
+          "sortOrder": 2,
+          "id": "template-journal-archive",
+          "destinationUrl": "https://example.com/journal/archive"
+        }
+      ]
+    },
+    {
+      "id": "template-preview-sound",
+      "username": "sound-example",
+      "displayName": "Sol Sessions",
+      "bio": "Electronic textures. Human feeling. Independent sounds from Bristol.",
+      "avatarUrl": "/showcase/premium/sound-avatar.webp",
+      "archetypeId": "sonic",
+      "planStatus": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "themeConfig": {
+        "composition": "sound:v2",
+        "presentation": "media",
+        "accentColor": "#D7F34B",
+        "bgColor": "#111313",
+        "buttonColor": "#25301E",
+        "buttonTextColor": "#F5F5EF",
+        "buttonBorderColor": "#606A52",
+        "titleColor": "#F5F5EF",
+        "bioColor": "#BEC6B7",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#D7F34B",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": false,
+        "showTitle": true,
+        "showBio": true,
+        "contentLayout": "stack",
+        "fontFamily": "inter",
+        "titleFontFamily": "big-shoulders",
+        "bgStyle": "solid",
+        "buttonStyle": "outline",
+        "buttonShape": "rounded-lg",
+        "profileLayout": "left-aligned",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "small",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "template-sound"
+      },
+      "blocks": [
+        {
+          "type": "bento_card",
+          "title": "Between places",
+          "subtitle": "The new EP · Four tracks, one late night.",
+          "isActive": true,
+          "sortOrder": 0,
+          "metadata": {
+            "colSpan": 2,
+            "badgeText": "NEW RELEASE"
+          },
+          "id": "template-sound-release",
+          "destinationUrl": "https://example.com/sound/release",
+          "thumbnailUrl": "/showcase/original-v2/sound-release.webp"
+        },
+        {
+          "type": "link",
+          "title": "Live from the studio",
+          "subtitle": "An intimate session, recorded in one take.",
+          "isActive": true,
+          "sortOrder": 1,
+          "id": "template-sound-sessions",
+          "destinationUrl": "https://example.com/sound/sessions",
+          "thumbnailUrl": "/showcase/premium/sound-work-1.webp"
+        },
+        {
+          "type": "link",
+          "title": "Find us in the room",
+          "subtitle": "Live dates & tickets.",
+          "isActive": true,
+          "sortOrder": 2,
+          "id": "template-sound-tickets",
+          "destinationUrl": "https://example.com/sound/tickets"
+        },
+        {
+          "type": "audio_track",
+          "title": "A first listen",
+          "subtitle": "An excerpt from Between places.",
+          "isActive": true,
+          "sortOrder": 3,
+          "id": "template-sound-track",
+          "destinationUrl": "https://example.com/sound/track"
+        },
+        {
+          "type": "tour_date",
+          "title": "A night between places",
+          "subtitle": "Join us in the room.",
+          "isActive": true,
+          "sortOrder": 4,
+          "id": "template-sound-live-date",
+          "destinationUrl": "https://example.com/sound/live-date",
+          "metadata": {
+            "date": "2027-04-16",
+            "venue": "The Listening Room",
+            "city": "Bristol",
+            "ticketStatus": "on_sale"
+          }
+        }
+      ]
+    },
+    {
+      "id": "template-preview-table",
+      "username": "table-example",
+      "displayName": "The Little Table",
+      "bio": "Seasonal plates. Natural wine. A little place to linger.",
+      "avatarUrl": "/showcase/premium/table-avatar.webp",
+      "archetypeId": "local",
+      "planStatus": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "themeConfig": {
+        "composition": "table:v2",
+        "presentation": "hospitality",
+        "accentColor": "#EDC878",
+        "bgColor": "#431D27",
+        "buttonColor": "#6C3543",
+        "buttonTextColor": "#FFF7E8",
+        "buttonBorderColor": "#AB8B84",
+        "titleColor": "#FFF7E8",
+        "bioColor": "#DDC7BF",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#EDC878",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": false,
+        "showTitle": true,
+        "showBio": true,
+        "contentLayout": "directory",
+        "fontFamily": "crimson",
+        "titleFontFamily": "fraunces",
+        "bgStyle": "solid",
+        "buttonStyle": "outline",
+        "buttonShape": "square",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "banner",
+        "avatarSize": "small",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "large",
+        "themePresetId": "template-table",
+        "coverImageUrl": "/showcase/premium/table-cover.webp"
+      },
+      "blocks": [
+        {
+          "type": "link",
+          "title": "Pull up a chair",
+          "subtitle": "Make a reservation for your next good evening.",
+          "isActive": true,
+          "sortOrder": 0,
+          "isSpotlight": true,
+          "id": "template-table-reserve",
+          "destinationUrl": "https://example.com/table/reserve"
+        },
+        {
+          "type": "header_text",
+          "title": "A taste of the season",
+          "subtitle": "A few favorites from our kitchen.",
+          "isActive": true,
+          "sortOrder": 1,
+          "id": "template-table-menu-heading"
+        },
+        {
+          "type": "bento_card",
+          "title": "Roasted garden squash",
+          "subtitle": "Herbed grains, whipped ricotta, toasted seeds.",
+          "isActive": true,
+          "sortOrder": 2,
+          "id": "template-table-dish",
+          "destinationUrl": "https://example.com/table/dish",
+          "thumbnailUrl": "/showcase/premium/table-work-1.webp",
+          "metadata": {
+            "price": "$18"
+          }
+        },
+        {
+          "type": "bento_card",
+          "title": "Warm apple cake",
+          "subtitle": "Brown butter, orchard apples, vanilla cream.",
+          "isActive": true,
+          "sortOrder": 3,
+          "id": "template-table-another-dish",
+          "destinationUrl": "https://example.com/table/another-dish",
+          "thumbnailUrl": "/showcase/premium/table-work-2.webp",
+          "metadata": {
+            "price": "$8"
+          }
+        },
+        {
+          "type": "header_text",
+          "title": "Stay a little longer",
+          "isActive": true,
+          "sortOrder": 4,
+          "id": "template-table-visit-heading"
+        },
+        {
+          "type": "store_hours",
+          "title": "Opening hours",
+          "isActive": true,
+          "sortOrder": 5,
+          "id": "template-table-hours",
+          "metadata": {
+            "operatingHours": [
+              {
+                "days": "Tuesday – Saturday",
+                "open": "12:00",
+                "close": "22:00"
+              }
+            ]
+          }
+        },
+        {
+          "type": "map_location",
+          "title": "Find our little corner",
+          "subtitle": "Illustrative restaurant address",
+          "isActive": true,
+          "sortOrder": 6,
+          "id": "template-table-location",
+          "destinationUrl": "https://example.com/table/location",
+          "metadata": {
+            "address": "12 Example Lane, Bristol"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage2-own-page",
+      "username": "my-table",
+      "displayName": "A Long Name for the Independent Neighborhood Table",
+      "bio": "Creator-written words about seasonal cooking, a welcoming room, and finding time to stay together. Creator-written words about seasonal cooking, a welcoming room, and finding time to stay together. ",
+      "avatarUrl": "",
+      "archetypeId": "local",
+      "planStatus": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "themeConfig": {
+        "composition": "table:v2",
+        "presentation": "hospitality",
+        "accentColor": "#EDC878",
+        "bgColor": "#431D27",
+        "buttonColor": "#6C3543",
+        "buttonTextColor": "#FFF7E8",
+        "buttonBorderColor": "#AB8B84",
+        "titleColor": "#FFF7E8",
+        "bioColor": "#DDC7BF",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#EDC878",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": false,
+        "showTitle": true,
+        "showBio": true,
+        "contentLayout": "directory",
+        "fontFamily": "crimson",
+        "titleFontFamily": "fraunces",
+        "bgStyle": "solid",
+        "buttonStyle": "outline",
+        "buttonShape": "square",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "banner",
+        "avatarSize": "small",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "large",
+        "themePresetId": "template-table",
+        "coverImageUrl": ""
+      },
+      "blocks": [
+        {
+          "id": "own-reservation",
+          "type": "link",
+          "title": "Reserve a table for Friday dinner",
+          "subtitle": "A small dining room with a seasonal menu and room to linger.",
+          "destinationUrl": "https://my-own.example/reserve",
+          "sortOrder": 0,
+          "isActive": true,
+          "isSpotlight": true
+        },
+        {
+          "id": "own-notes",
+          "type": "link",
+          "title": "Notes from the kitchen",
+          "subtitle": "A long creator-owned description A long creator-owned description A long creator-owned description A long creator-owned description A long creator-owned description A long creator-owned description ",
+          "destinationUrl": "https://my-own.example/notes",
+          "sortOrder": 1,
+          "isActive": true
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "template-preview-frame": {
+      "published": "4f3dd67857a4eaff94bbb545be011a7ff203ab9606c37812f6a0a3ad701c7c05",
+      "preview": "80b163dde02679133428f6a4801ea833ff6e03656f7c343032f335c11679e0ad",
+      "interactive": "491d969a4c052f3a8853b66dd999636af519d90cd6045d7237c4149d9ddc1b9c",
+      "editing": "820bcab220d243092aaa66417b64dbde6480bee184159ead41aa05087d1b6f01"
+    },
+    "template-preview-journal": {
+      "published": "ac9fd96233368886423a38dbc0ebc0457887e269f9dd09a3c212928ef979cfeb",
+      "preview": "735aee49108f1ee44d6665345f98d0b5a25d73a2411989debf331b6bb1bff7b9",
+      "interactive": "31162be141de94cade4e8208339d70e32b2df22e2e1d58d1f47d3a002fa9e1d5",
+      "editing": "a7904c078bb3d74aa17da35a3c9265817c996ee276f8a8af7541c59e77d7ef42"
+    },
+    "template-preview-sound": {
+      "published": "a3d8d7a06640141059e487092d1008b624c46ab21458b1fcaa36c6dc70d6f453",
+      "preview": "3a6dc63f6cca369a2319bcee15b2d562953907375f5bef76719644f43eea55aa",
+      "interactive": "dae156787491d91b21ca8add9aed22da4bfa38c3066e95bfaf11c3fcb0748cdf",
+      "editing": "85d3ffdb308315f60d0b453ea03d8939b6dcac139a8afe1bbc490a9091669b47"
+    },
+    "template-preview-table": {
+      "published": "02aa8c3fbb3e8943019583e43e9209cfb336485e5d12ada6f0a0075e1fdd3506",
+      "preview": "aa6e352eb286368b99282b3770bddf0f8197ae7781475a65fb51443fb209e4b3",
+      "interactive": "d19d75c2b43c36c180843b0a6881fbd192d4061a698a6e044aacf1825464f48f",
+      "editing": "8b7afaad17b6828473a9a9e796d4e53051d96a337536994a16a3b7cd1d3279e0"
+    },
+    "stage2-own-page": {
+      "published": "1161c07d59e5bbaa6a3f30015d75c80fa5d236b1c968ae378b70c4f734156c73",
+      "preview": "fb3bfcc01c56b26144ad0c63a9ccc471525603daa8f89b841c9e97e3dac07361",
+      "interactive": "11509638e1329369cdd1754d4a80ee0eab463cec957c5f46c93cb362cf15388c",
+      "editing": "2245cfa8cd79c3a94a75734b23c2b2458b39384dc18751b22e729c5fbf7334e4"
+    }
+  }
+}

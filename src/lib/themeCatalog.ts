@@ -36,6 +36,9 @@ export const FONT_OPTIONS: FontOption[] = [
   { id: 'dm-serif', name: 'DM Serif Display', cssFamily: 'var(--font-dm-serif), Georgia, serif', preview: 'The quick brown fox', category: 'serif' },
   { id: 'crimson', name: 'Crimson Pro', cssFamily: 'var(--font-crimson), Georgia, serif', preview: 'The quick brown fox', category: 'serif' },
   { id: 'jetbrains', name: 'JetBrains Mono', cssFamily: 'var(--font-jetbrains), var(--font-geist-mono), monospace', preview: 'The quick brown fox', category: 'mono' },
+  { id: 'instrument-serif', name: 'Instrument Serif', cssFamily: 'var(--font-instrument-serif), Georgia, serif', preview: 'The quick brown fox', category: 'serif' },
+  { id: 'fraunces', name: 'Fraunces', cssFamily: 'var(--font-fraunces), Georgia, serif', preview: 'The quick brown fox', category: 'serif' },
+  { id: 'big-shoulders', name: 'Big Shoulders', cssFamily: 'var(--font-big-shoulders), Impact, sans-serif', preview: 'The quick brown fox', category: 'display' },
 ];
 
 export interface ButtonStyleOption {

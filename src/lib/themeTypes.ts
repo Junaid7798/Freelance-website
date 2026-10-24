@@ -1,7 +1,10 @@
+import type { TemplateCompositionId } from './templates/composition';
+
 export type BgStyle = 'solid' | 'gradient' | 'image' | 'blur';
 export type ButtonStyle = 'fill' | 'outline' | 'glass' | 'hard-shadow' | 'soft-shadow';
 export type ButtonShape = 'pill' | 'rounded' | 'square' | 'rounded-lg';
-export type FontId = 'geist' | 'inter' | 'playfair' | 'space-grotesk' | 'dm-serif' | 'jetbrains' | 'outfit' | 'crimson';
+export type FontId = 'geist' | 'inter' | 'playfair' | 'space-grotesk' | 'dm-serif' | 'jetbrains' | 'outfit' | 'crimson'
+  | 'instrument-serif' | 'fraunces' | 'big-shoulders';
 export type SocialIconStyle = 'circle' | 'pill' | 'minimal' | 'colored';
 export type ProfileLayout = 'centered' | 'left-aligned' | 'card';
 export type ContentLayout = 'stack' | 'grid' | 'editorial' | 'directory' | 'agenda';
@@ -10,6 +13,7 @@ export type Presentation = typeof PRESENTATIONS[number];
 export type VisualEffect = 'none' | 'sparkle' | 'gradient-shift' | 'glow';
 
 export interface ThemeConfig {
+  composition?: TemplateCompositionId;
   presentation?: Presentation;
   contentLayout?: ContentLayout;
   coverImageUrl?: string;
