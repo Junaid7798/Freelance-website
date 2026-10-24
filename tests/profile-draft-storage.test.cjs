@@ -85,3 +85,28 @@ test('active-handle write failure does not claim success after preserving the sa
   assert.match(result.error, /Active profile storage denied/);
   assert.equal(JSON.parse(values.get(draftKey))['new-creator'].displayName, 'New creator');
 });
+
+test('removeProfile drops only the renamed profile old local record', () => {
+  const { api, values } = storageHarness();
+  const first = profile();
+  api.saveProfile({ ...first, username: 'old-handle' });
+  api.saveProfile({ ...profile(), id: 'someone-else', username: 'other-page' });
+  api.saveProfile({ ...first, username: 'new-handle' });
+  assert.equal(JSON.parse(values.get(draftKey))['old-handle'].username, 'old-handle');
+  assert.equal(api.removeProfile('@Old-Handle', 'legacy', first.id).success, true);
+  assert.deepEqual(Object.keys(JSON.parse(values.get(draftKey))).sort(), ['new-handle', 'other-page']);
+  assert.equal(values.get(activeKey), 'new-handle');
+  assert.equal(api.removeProfile('other-page', 'legacy', first.id).success, true);
+  assert.ok(JSON.parse(values.get(draftKey))['other-page'], 'a different profile with that handle is kept');
+  const { getLocalProfile } = loadTs('src/lib/localProfile.ts', { __globals: { window: {}, localStorage: { getItem: key => values.get(key) ?? null } } });
+  assert.equal(getLocalProfile('old-handle'), null);
+  assert.equal(getLocalProfile('new-handle').username, 'new-handle');
+});
+
+test('removeProfile leaves unreadable browser data untouched', () => {
+  const { api, values } = storageHarness({ [draftKey]: '{bad json' });
+  const result = api.removeProfile('old-handle');
+  assert.equal(result.success, false);
+  assert.equal(values.get(draftKey), '{bad json');
+  assert.equal(api.removeProfile('').success, false);
+});

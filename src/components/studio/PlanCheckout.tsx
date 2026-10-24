@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type ReactElement } from 'react';
 import Link from 'next/link';
-import { isPriceKey, type PriceKey } from '@/lib/pricing/catalog';
+import { EARLY_CUSTOMER_CAP, PRICE_CENTS, formatUsdCents, isSelectablePriceKey, type SelectablePriceKey } from '@/lib/pricing/catalog';
+import { reportFunnel } from '@/lib/funnelClient';
 import { Section } from './Fields';
 
 function paymentUrl(value: unknown): string | null {
@@ -17,8 +18,9 @@ function paymentUrl(value: unknown): string | null {
 export function PlanCheckout({ profileId, requested, disabled }: {
   profileId: string; requested: string | null; disabled: boolean;
 }): ReactElement {
-  const product: PriceKey | null = isPriceKey(requested) ? requested : null;
+  const product: SelectablePriceKey | null = isSelectablePriceKey(requested) ? requested : null;
   const [live, setLive] = useState<boolean | null>(null);
+  const [earlyRemaining, setEarlyRemaining] = useState(0);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -26,10 +28,12 @@ export function PlanCheckout({ profileId, requested, disabled }: {
     let cancelled = false;
     void fetch(`/api/billing/status?profileId=${encodeURIComponent(profileId)}`)
       .then(async (response) => {
-        const body = await response.json() as { liveCheckout?: boolean; error?: string };
+        const body = await response.json() as { liveCheckout?: boolean; earlyRemaining?: number; error?: string };
         if (cancelled) return;
         if (!response.ok) { setLive(false); setMessage(body.error || 'Checkout status could not be checked.'); return; }
+        reportFunnel('upgrade_view');
         setLive(body.liveCheckout === true);
+        setEarlyRemaining(typeof body.earlyRemaining === 'number' && body.earlyRemaining > 0 ? Math.floor(body.earlyRemaining) : 0);
       })
       .catch(() => { if (!cancelled) setLive(false); });
     return () => { cancelled = true; };
@@ -53,9 +57,11 @@ export function PlanCheckout({ profileId, requested, disabled }: {
     finally { setBusy(false); }
   };
 
-  return <Section title="Plan" description={live ? 'A card is charged when you continue to checkout.' : 'Free is available now. A card is charged only after live payments are turned on.'}>
+  const early = product === 'proAnnual' && earlyRemaining > 0;
+  return <Section title="Plan" description={live ? 'A card is charged when you continue to checkout.' : 'Nothing is charged until live payments are turned on.'}>
     {live === null && <p className="studio-hint">Checking payment status.</p>}
     {live === false && !message && <p className="studio-hint">Live card payments are off. This page is not charged.</p>}
+    {live && early && <p className="studio-hint">{`Early-customer price: ${formatUsdCents(PRICE_CENTS.proAnnualEarly)} a year, ${earlyRemaining} of ${EARLY_CUSTOMER_CAP} places left. You keep it while you stay subscribed.`}</p>}
     {live && product && <button type="button" disabled={disabled || busy} onClick={() => void start()}>{busy ? 'Opening checkout…' : 'Continue to secure checkout'}</button>}
     {live && !product && <Link href="/pricing">Choose a plan</Link>}
     {message && <p role="status" className="studio-hint">{message}</p>}

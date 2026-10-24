@@ -32,7 +32,7 @@ When queue health reports any nonzero counter, reconcile returns 503 and `attent
 
 | Field | Meaning | Owner action |
 | --- | --- | --- |
-| `founderUnassigned` | Paid founder checkout without a slot assignment | Reconcile provider receipts; assign or refund under service-role admin per billing runbook |
+| `founderUnassigned` | Paid early-customer annual checkout (or legacy founder checkout) without a slot assignment; the field name is kept | Reconcile provider receipts; assign or refund under service-role admin per billing runbook |
 | `unresolvedEvents` | Inbox events still retrying | Fix provider/API/storage fault; do not reset until root cause is gone |
 | `deadEvents` | Events exhausted retries | Manual replay or mark dead after verified provider state |
 | `overdueEvents` | Lease expired while worker stalled | Ensure scheduler is running; investigate stuck workers |
@@ -59,6 +59,67 @@ A small client reporter in the root layout sends LCP, INP, CLS, FCP, and TTFB vi
 | `RATE_LIMIT_KEY_SECRET` | Optional pepper for shared rate-limit keys in multi-instance Supabase mode |
 
 Accepted samples log one structured JSON line (`kind: vitals`) without IP, cookies, or raw URLs. There is no separate analytics table yet.
+
+## Error reporting and uptime
+
+Server errors are reported without an SDK. `src/instrumentation.ts` exports `onRequestError`, which Next calls for every uncaught server error (render, route handler, server action). `src/lib/server/errorReport.ts` does the work. No package was added and nothing loads in a browser, so the landing and public profile bundles are unchanged. `src/app/error.tsx` is unchanged and still only logs in the browser.
+
+| Variable | Purpose |
+| --- | --- |
+| `SENTRY_DSN` | Optional. A Sentry DSN of the form `https://<key>@<host>/<project>`. Leave it unset until a Sentry project exists; the code then sends nothing. Set it in the Vercel project environment, not in the repo. |
+
+Without a DSN, each server error still writes one JSON line to the Vercel runtime logs: `{"kind":"server-error", ...}`. Search for `server-error` there.
+
+What is sent (to the Sentry envelope endpoint, with a 2 second timeout, never blocking the response):
+
+- Error name, message (500 characters at most), stack (8 KB at most).
+- The route pattern from Next, for example `/app/[username]`, never the real URL.
+- Request method, router kind, route type, Next error digest.
+- Environment (`VERCEL_ENV`, else `NODE_ENV`) and release (`VERCEL_GIT_COMMIT_SHA`).
+
+What is never sent: request headers, cookies, query strings, bodies, IP addresses, the user agent, or the real path. Email addresses, bearer tokens, JWTs and URL query strings found inside the message or stack are replaced before anything leaves the process. At most one report per error name and route is sent every 60 seconds per server instance; every error is still logged.
+
+Browser errors are not reported. Add a client SDK later only if the owner wants it, and not to the landing or public profile bundles.
+
+### Uptime monitors to create by hand
+
+Use any free uptime service with a 5 minute interval (UptimeRobot and Better Stack both have free tiers). Create these:
+
+| Monitor | URL | Alert when |
+| --- | --- | --- |
+| Landing | `https://flought.com/` | Status is not 200, or two checks in a row fail |
+| Pricing | `https://flought.com/pricing` | Status is not 200, or two checks in a row fail |
+| Liveness | `https://flought.com/api/health` | Status is not 200 |
+| A real profile | The URL of one published profile, for example `https://flought.com/<handle>` | Status is not 200 |
+| Readiness | `https://flought.com/api/health/ready` with the header `Authorization: Bearer <HEALTH_READINESS_SECRET>` | Status is not 200, or the body does not contain `"status":"ready"` |
+
+Set the bearer header with the monitor's custom-header feature. The readiness secret must be a different value from `BILLING_RECONCILE_SECRET` and `MAIL_JOB_SECRET`. Send alerts to the owner's email and phone. Also watch the mail job: the `flought-jobs` Worker posts to `/api/jobs/mail` every 5 minutes, so a Cloudflare Worker error alert covers it.
+
+## Funnel counters
+
+First-party counters of how far visitors get, with no visitor identity. A counter is a row per UTC day, step and audience holding a number. There is no cookie, no IP address, no user id and no per-visitor record, so a counter cannot say who did anything. The table is `private.funnel_daily`; it is private to the database and only the service role can call the two functions below.
+
+Steps: `landing_view`, `audience_view`, `studio_open`, `first_link`, `publish_click`, `signup_done`, `published`, `shared`, `upgrade_view`, `checkout_started`, `paid`, `waitlist_joined`. Audiences: `influencers`, `musicians`, `visual-makers`, `general` (no audience counts as `general`).
+
+Who writes them:
+
+- Browser, through `POST /api/funnel` (same origin, rate limited, one report per step per page load): `studio_open`, `publish_click`, `upgrade_view` are wired today. `landing_view`, `audience_view`, `first_link` and `shared` are accepted by the route but nothing reports them yet.
+- Server only (the route rejects these from a browser): `checkout_started` when a new checkout is created, and `paid` when a reconcile run moves a checkout to paid. `signup_done`, `published` and `waitlist_joined` are accepted by the database but not wired yet.
+- Counters are written only on the Supabase backend. On sqlite the calls do nothing.
+
+Reading them: the admin page has a "Funnel (30 days)" panel (`GET /api/admin/funnel?days=30`, admin allowlist only). From a terminal with the service role:
+
+```sql
+-- Last 30 days, one row per step and audience
+select * from jsonb_to_recordset(public.funnel_summary(30)) as t(day date, step text, audience text, events integer);
+
+-- Totals per step
+select step, sum(events) as events
+from jsonb_to_recordset(public.funnel_summary(30)) as t(day date, step text, audience text, events integer)
+group by step order by events desc;
+```
+
+`funnel_summary(p_days)` accepts 1 to 90. There is no retention job; the table grows by at most 12 steps times 4 audiences rows a day.
 
 ## What is running
 

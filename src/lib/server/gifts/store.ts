@@ -41,7 +41,7 @@ function rows<T>(value: unknown, map: (item: Record<string, unknown>) => T): T[]
 }
 
 function grantOf(value: unknown): PlanGrantLabel {
-  return value === 'paid' || value === 'gift' ? value : 'free';
+  return value === 'paid' || value === 'trial' || value === 'gift' ? value : 'free';
 }
 
 export function parseOverview(value: unknown): GiftOverview {
@@ -54,7 +54,7 @@ export function parseOverview(value: unknown): GiftOverview {
       accounts: count(counts.accounts), leads: count(counts.leads), assets: count(counts.assets), views7: count(counts.views7), clicks7: count(counts.clicks7),
       mailWaiting: count(counts.mailWaiting), checkouts: count(counts.checkouts), founderClaimed: count(counts.founderClaimed), domains: count(counts.domains),
     },
-    operations: { billingEnvironment: optionalText(operations.billingEnvironment) || 'unset', quotaEnforcement: operations.quotaEnforcement === true, analyticsEnabled: operations.analyticsEnabled === true } satisfies AdminOperations,
+    operations: { billingEnvironment: optionalText(operations.billingEnvironment) || 'unset', quotaEnforcement: operations.quotaEnforcement === true, analyticsEnabled: operations.analyticsEnabled === true, trialsEnabled: operations.trialsEnabled === true } satisfies AdminOperations,
     accounts: rows(value.accounts, (item): AdminAccountRow => ({ email: text(item.email, 'an account'), confirmed: item.confirmed === true, createdAt: text(item.createdAt, 'a date'), lastSignInAt: optionalText(item.lastSignInAt), pages: count(item.pages) })),
     codes: rows(value.codes, (item): GiftCodeRow => {
       if (!Array.isArray(item.redeemedBy)) throw new HttpError(503, 'The admin summary could not be read.');

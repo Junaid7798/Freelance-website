@@ -19,3 +19,14 @@ test('prepare checkout migration reuses pending account product within sixty min
   assert.match(sql, /interval '60 minutes'/);
   assert.match(sql, /security definer[\s\S]*set search_path = ''/);
 });
+
+test('the derived checkout key is per profile, so a second profile of one account can buy', () => {
+  const { deriveCheckoutRequestKey, checkoutRequestKey } = loadTs('src/lib/server/billing/idempotency.ts');
+  const account = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const profileA = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  const profileB = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  assert.notEqual(deriveCheckoutRequestKey(account, 'proAnnual', profileA), deriveCheckoutRequestKey(account, 'proAnnual', profileB));
+  assert.notEqual(deriveCheckoutRequestKey(account, 'proAnnual', profileA), deriveCheckoutRequestKey(account, 'proAnnual'));
+  assert.equal(deriveCheckoutRequestKey(account, 'proAnnual', profileA), deriveCheckoutRequestKey(account, 'proAnnual', profileA));
+  assert.equal(checkoutRequestKey(account, 'proMonthly', null, null, profileA), deriveCheckoutRequestKey(account, 'proMonthly', profileA));
+});

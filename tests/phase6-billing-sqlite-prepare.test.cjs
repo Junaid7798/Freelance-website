@@ -8,7 +8,7 @@ const profileA = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const profileB = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
 function loadPrepare() {
-  return loadTs('src/lib/server/billing/sqliteBillingPrepare.ts');
+  return loadTs('tests/fixtures/billing/sqliteBillingPrepare.ts');
 }
 
 function isCheckoutConflict(error, fragment) {
@@ -47,23 +47,23 @@ test('sqlite prepare returns existing profile product checkout before inserting 
   assert.equal(second.checkoutId, first.checkoutId);
 });
 
-test('sqlite prepare returns the checkout tied to an existing founder slot', () => {
+test('sqlite prepare returns the checkout tied to an existing early-customer slot', () => {
   const { sqlitePrepareCheckout } = loadPrepare();
   const db = new DatabaseSync(':memory:');
-  const held = sqlitePrepareCheckout(db, { accountId: account, profileId: profileA, product: 'founderLifetime' });
-  const again = sqlitePrepareCheckout(db, { accountId: account, profileId: profileA, product: 'founderLifetime' });
+  const held = sqlitePrepareCheckout(db, { accountId: account, profileId: profileA, product: 'proAnnualEarly' });
+  const again = sqlitePrepareCheckout(db, { accountId: account, profileId: profileA, product: 'proAnnualEarly' });
   assert.equal(again.create, false);
   assert.equal(again.checkoutId, held.checkoutId);
   assert.equal(db.prepare('SELECT COUNT(*) AS total FROM billing_checkouts').get().total, 1);
 });
 
-test('sqlite prepare rejects founder reuse on a different profile when a slot is held', () => {
+test('sqlite prepare rejects early-customer reuse on a different profile when a slot is held', () => {
   const { sqlitePrepareCheckout } = loadPrepare();
   const db = new DatabaseSync(':memory:');
-  const held = sqlitePrepareCheckout(db, { accountId: account, profileId: profileA, product: 'founderLifetime', requestKey: 'k1' });
+  const held = sqlitePrepareCheckout(db, { accountId: account, profileId: profileA, product: 'proAnnualEarly', requestKey: 'k1' });
   db.prepare(`UPDATE billing_checkouts SET status = 'paid' WHERE id = ?`).run(held.checkoutId);
   assert.throws(
-    () => sqlitePrepareCheckout(db, { accountId: account, profileId: profileB, product: 'founderLifetime', requestKey: 'k2' }),
-    (error) => isCheckoutConflict(error, 'founder allocation'),
+    () => sqlitePrepareCheckout(db, { accountId: account, profileId: profileB, product: 'proAnnualEarly', requestKey: 'k2' }),
+    (error) => isCheckoutConflict(error, 'early-customer price belongs to another profile'),
   );
 });

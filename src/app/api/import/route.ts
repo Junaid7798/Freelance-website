@@ -6,7 +6,6 @@ import { assertRateLimit } from '@/lib/server/limits';
 import { ImportError, scrapeLinktree } from './scrape';
 
 const ARCHETYPES: ArchetypeId[] = ['bento', 'editorial', 'sonic', 'local'];
-const TRIAL_LENGTH_MS = 14 * 24 * 60 * 60 * 1000;
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
@@ -29,11 +28,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const profile: CreatorProfile = {
       id: `imported-${handle}-${Date.now()}`, username: handle,
       displayName: scraped.displayName, bio: scraped.bio, avatarUrl: scraped.avatarUrl,
-      archetypeId: archetype as ArchetypeId, planStatus: 'trial',
-      trialEndsAt: new Date(Date.now() + TRIAL_LENGTH_MS).toISOString(),
+      archetypeId: archetype as ArchetypeId, planStatus: 'free',
+      trialEndsAt: '',
       isVerified: false, importedFrom: `https://linktr.ee/${handle}`,
       socials: [], blocks: scraped.blocks,
-      themeConfig: { accentColor: '#0ea5e9', badgeEnabled: false },
+      themeConfig: { accentColor: '#0ea5e9' },
     };
     return NextResponse.json({ success: true, profile });
   } catch (error: unknown) {

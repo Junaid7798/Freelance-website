@@ -1,0 +1,27 @@
+.profile-content-item{min-width:0}
+.profile-media-poster{display:block;width:100%;height:auto;max-height:320px;object-fit:cover;border-radius:inherit;margin-top:16px}
+.profile-section-copy>p{margin:8px 0 0;font-size:15px;line-height:1.65;color:var(--profile-muted);white-space:pre-line;overflow-wrap:anywhere}
+:where(.profile-page[data-content-layout=grid]) .profile-blocks{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+:where(.profile-page[data-content-layout=grid]) .profile-content-item>.profile-card,:where(.profile-page[data-content-layout=grid]) .profile-edit-region,:where(.profile-page[data-content-layout=grid]) .profile-edit-visual>.profile-card{height:100%}
+:where(.profile-page[data-content-layout=grid]) .profile-content-item[data-block-type=bento_card] .profile-card-row{flex-wrap:wrap;align-items:flex-start}
+:where(.profile-page[data-content-layout=grid]) .profile-content-item[data-block-type=bento_card]:not([data-featured]) .profile-thumb{width:100%;height:auto;aspect-ratio:4/3;border-radius:inherit;object-fit:cover}
+:where(.profile-page[data-content-layout=grid]) .profile-content-item[data-block-type=bento_card] .profile-card-copy{flex-basis:70%}
+:where(.profile-page[data-content-layout=editorial]) .profile-blocks{gap:0}
+:where(.profile-page[data-content-layout=editorial]) .profile-content-item{padding-block:12px;border-bottom:1px solid var(--profile-line)}
+:where(.profile-page[data-content-layout=editorial]) .profile-content-item[data-block-type=header_text]{border:0;padding-top:18px;padding-bottom:0}
+:where(.profile-page[data-content-layout=editorial]) .profile-card-title{font-size:20px;line-height:1.35}
+:where(.profile-page[data-content-layout=directory]) .profile-blocks{gap:0}
+:where(.profile-page[data-content-layout=directory]) .profile-content-item{border-bottom:1px solid var(--profile-line)}
+:where(.profile-page[data-content-layout=directory]) .profile-card{padding:14px 8px;min-height:52px}
+:where(.profile-page[data-content-layout=directory]) .profile-card-title{font-size:16px;line-height:1.5}
+:where(.profile-page[data-content-layout=directory]) .profile-card-subtitle{font-size:14px}
+:where(.profile-page[data-content-layout=directory]) .profile-section-copy{padding-block:8px 18px}
+:where(.profile-page[data-content-layout=agenda]) .profile-blocks{gap:18px}
+:where(.profile-page[data-content-layout=agenda]) .profile-content-item{position:relative;padding-left:20px;border-left:2px solid var(--profile-line)}
+:where(.profile-page[data-content-layout=agenda]) .profile-content-item:before{content:'';position:absolute;top:23px;left:-5px;width:8px;height:8px;border-radius:50%;background:var(--profile-accent)}
+:where(.profile-page[data-content-layout=agenda]) .profile-content-item[data-block-type=header_text]{border:0;padding-left:0}
+:where(.profile-page[data-content-layout=agenda]) .profile-content-item[data-block-type=header_text]:before{display:none}
+@container(min-width:360px){
+  :where(.profile-page[data-content-layout=grid]) .profile-blocks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :where(.profile-page[data-content-layout=grid]) .profile-content-item:is([data-featured],[data-block-type=header_text],[data-block-type=lead_capture],[data-block-type=audio_track],[data-block-type=media_embed],[data-block-type=store_hours],[data-block-type=map_location],[data-block-type=tour_date],[data-block-type=social_strip]){grid-column:1/-1}
+}

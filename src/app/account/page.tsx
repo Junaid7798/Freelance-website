@@ -2,6 +2,7 @@
 
 import { useState, type ReactElement } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { FloughtLoading } from '@/components/FloughtLoading';
@@ -28,8 +29,14 @@ export default function AccountPage(): ReactElement {
   return <div className="account-page">
     <Navbar />
     <main id="main-content" tabIndex={-1} className="account-main">
-      <h1>A home for your pages.</h1>
-      <p className="account-intro">Save your work to an account and pick it up on another device.</p>
+      <header className="account-introduction">
+        <h1>Your pages,<br />wherever you are.</h1>
+        <p className="account-intro">Save privately, make it yours, and publish when you are ready. Your account keeps your pages together across devices.</p>
+        {!state.user && <div className="account-template-strip" aria-label="Illustrative Flought templates">
+          {['canvas', 'journal', 'sound'].map(id => <Image key={id} src={`/templates/${id}.webp`} alt={`${id} example template`} width={156} height={260} loading="lazy" unoptimized />)}
+        </div>}
+      </header>
+      <div className="account-workspace">
       {state.loading ? <FloughtLoading label="Opening your account…" compact /> : <section className="account-panel" aria-labelledby="account-heading">
         <h2 id="account-heading">{state.user ? 'Your account' : mode === 'sign-up' ? 'Create account' : mode === 'forgot-password' ? 'Reset password' : 'Sign in'}</h2>
         {state.user ? <>
@@ -69,6 +76,7 @@ export default function AccountPage(): ReactElement {
       </section>}
       {notice && <p role="status" aria-live="polite" className="account-notice">{notice}</p>}
       <Link className="account-studio" href="/studio">Return to Studio ↗</Link>
+      </div>
     </main>
     <Footer />
   </div>;

@@ -4,6 +4,8 @@ import { getButtonInlineStyle } from '@/lib/themePresets';
 import { isSafeUrl } from '@/lib/urlSafety';
 import { ProfileLink } from './ProfileLink';
 import { ProfileProps } from './types';
+import { SafeImage } from '@/components/SafeImage';
+import { getPresentation } from './presentation';
 
 function embedSource(block: ProfileBlock): string | undefined {
   const id = block.metadata?.embedId;
@@ -18,10 +20,10 @@ function embedSource(block: ProfileBlock): string | undefined {
 
 export function MediaEmbed({ profile, block, preview, interactivePreview }: ProfileProps & { block: ProfileBlock }): ReactElement {
   const source = embedSource(block);
-  return <section className="profile-card profile-media" style={getButtonInlineStyle(profile.themeConfig)}>
+  return <section className="profile-card profile-media" style={getButtonInlineStyle(profile.themeConfig)} data-embed-type={getPresentation(profile.themeConfig.presentation) ? block.metadata?.embedType : undefined}>
     <h2 className="profile-card-title">{block.title}</h2>
     {block.subtitle && <p className="profile-card-subtitle">{block.subtitle}</p>}
-    {preview && !interactivePreview ? <p className="profile-form-note">Turn on Test interactions to load embedded media.</p> : source ? <iframe src={source} title={block.title} loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture"
+    {preview && !interactivePreview ? <>{block.thumbnailUrl && <SafeImage src={block.thumbnailUrl} alt="" className="profile-media-poster" width={700} height={500} />}<p className="profile-form-note">Playback is disabled in this preview.</p></> : source ? <iframe src={source} title={block.title} loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture"
       sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="strict-origin-when-cross-origin" /> : <p className="profile-form-note">Embedded preview is unavailable.</p>}
     {block.destinationUrl && <ProfileLink profile={profile} preview={preview} interactivePreview={interactivePreview} destination={block.destinationUrl} linkId={block.id} className="profile-inline-link">Open media</ProfileLink>}
   </section>;

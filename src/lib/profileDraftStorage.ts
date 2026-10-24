@@ -33,6 +33,23 @@ export function saveProfile(profile: CreatorProfile, scope: RecoveryScope | null
   }
 }
 
+export function removeProfile(username: string, scope: RecoveryScope | null = 'legacy', profileId?: string): SaveResult {
+  if (typeof window === 'undefined') return { success: false, error: 'Draft recovery is available in your browser.' };
+  const handle = normalizeHandle(username);
+  if (!handle) return { success: false, error: 'Choose a valid handle.' };
+  try {
+    const current = readRawProfiles(scope);
+    const record = current[handle];
+    if (record === undefined) return { success: true };
+    if (profileId && isRecord(record) && typeof record.id === 'string' && record.id !== profileId) return { success: true };
+    delete current[handle];
+    localStorage.setItem(scopedStorageKey(STORAGE_KEY, scope), JSON.stringify(current));
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : 'Could not remove the old browser draft.' };
+  }
+}
+
 export function getActiveUsername(scope: RecoveryScope | null = 'legacy'): string {
   if (typeof window === 'undefined' || scope === null) return '';
   try { return normalizeHandle(localStorage.getItem(scopedStorageKey(ACTIVE_KEY, scope))) || ''; }

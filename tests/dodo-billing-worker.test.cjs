@@ -2,20 +2,31 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('./helpers.cjs');
 const id = '11111111-1111-4111-8111-111111111111';
-const checkout = { id, product_key: 'lifetime', provider_product_id: 'prod_life', amount_cents: 19900, environment: 'test_mode', status: 'ready', checkout_url: null, provider_session_id: 'cks_1', provider_subscription_id: null };
-const receipt = { payment_id: 'pay_1', checkout_session_id: 'cks_1', subscription_id: null, status: 'succeeded', total_amount: 19900, currency: 'USD', metadata: { flought_checkout_id: id }, customer: { customer_id: 'cus_1' }, refunds: [], disputes: [], product_cart: [{ product_id: 'prod_life', quantity: 1 }] };
-function fakeStore(hint = { payment: 'pay_1', checkout: id, subscription: null, session: 'cks_1', type: 'payment.succeeded' }) {
+const checkout = { id, product_key: 'proAnnualEarly', provider_product_id: 'prod_early', amount_cents: 3600, environment: 'test_mode', status: 'ready', checkout_url: null, provider_session_id: 'cks_1', provider_session_history: ['cks_1'], provider_subscription_id: null };
+const subscription = { subscription_id: 'sub_1', product_id: 'prod_early', status: 'active', customer: { customer_id: 'cus_1' }, metadata: { flought_checkout_id: id } };
+const receipt = { payment_id: 'pay_1', checkout_session_id: 'cks_1', subscription_id: 'sub_1', status: 'succeeded', total_amount: 3600, currency: 'USD', metadata: { flought_checkout_id: id }, customer: { customer_id: 'cus_1' }, refunds: [], disputes: [],
+  service_periods: [{ subscription_id: 'sub_1', starts_at: '2026-10-01T00:00:00Z', ends_at: '2027-10-01T00:00:00Z' }] };
+function fakeStore(hint = { payment: 'pay_1', checkout: id, subscription: null, session: 'cks_1', type: 'payment.succeeded' }, row = checkout) {
   const calls = [];
   const store = { call: async (name, args) => {
     calls.push({ name, args });
     if (name === 'billing_claim_event') return { event_id: 'evt_one', hint };
-    if (name === 'billing_find_checkout' || name === 'billing_lock_checkout') return checkout;
+    if (name === 'billing_find_checkout') {
+      const matches = args.p_id === row.id || args.p_session === row.provider_session_id || (row.provider_session_history || []).includes(args.p_session);
+      return matches ? row : null;
+    }
+    if (name === 'billing_lock_checkout') return row;
     if (name === 'billing_apply_snapshot' || name === 'billing_finish_event') return { applied: true };
     throw new Error('Unexpected RPC: ' + name);
   } };
   return { calls, store };
 }
-function providerFor(payment) { return { retrieve: async (kind) => kind === 'checkouts' ? { id: 'cks_1', payment_id: 'pay_1' } : payment }; }
+function providerFor(payment, session = 'cks_1') {
+  return {
+    retrieve: async (kind) => kind === 'checkouts' ? { id: session, payment_id: payment.payment_id } : kind === 'subscriptions' ? subscription : payment,
+    request: async () => ({ items: [] }),
+  };
+}
 
 test('worker locks before authoritative re-fetch and commits entitlement plus event using one fencing token', async () => {
   const { processInboxEvent } = loadTs('src/lib/server/billing/reconcile.ts');
@@ -68,4 +79,34 @@ test('unrelated signed event is durably completed without billing changes', asyn
   assert.equal(await processInboxEvent(store, {}, 'test_mode'), 'processed');
   assert.equal(calls.some((call) => call.name === 'billing_apply_snapshot'), false);
   assert.equal(calls.at(-1).name, 'billing_finish_event');
+});
+
+test('payment on an earlier session of a revived checkout still reaches billing_apply_snapshot', async () => {
+  const { processInboxEvent } = loadTs('src/lib/server/billing/reconcile.ts');
+  const revived = { ...checkout, provider_session_id: 'cks_new', provider_session_history: ['cks_old', 'cks_new'] };
+  // The webhook names only the payment; the worker learns the old session from the payment itself and finds the checkout in its history.
+  const { calls, store } = fakeStore({ payment: 'pay_1', checkout: null, subscription: null, session: null, type: 'payment.succeeded' }, revived);
+  const onOldSession = { ...receipt, checkout_session_id: 'cks_old' };
+  const provider = { ...providerFor(onOldSession, 'cks_new'), retrieve: async (kind) => kind === 'checkouts' ? { id: 'cks_new' } : kind === 'subscriptions' ? subscription : onOldSession };
+  assert.equal(await processInboxEvent(store, provider, 'test_mode'), 'processed');
+  const find = calls.find((call) => call.name === 'billing_find_checkout');
+  assert.equal(find.args.p_session, 'cks_old');
+  const commit = calls.find((call) => call.name === 'billing_apply_snapshot');
+  assert.ok(commit, 'the old-session payment must be applied, not dead-lettered');
+  assert.equal(commit.args.p_snapshot.payments[0].paymentId, 'pay_1');
+  assert.equal(commit.args.p_snapshot.payments[0].paid, true);
+  assert.equal(commit.args.p_snapshot.payments[0].session, 'cks_old');
+  assert.equal(commit.args.p_snapshot.session, 'cks_new');
+  assert.equal(calls.some((call) => call.name === 'billing_finish_event'), false);
+});
+
+test('payment on a session the checkout never had is not applied', async () => {
+  const { processInboxEvent } = loadTs('src/lib/server/billing/reconcile.ts');
+  const revived = { ...checkout, provider_session_id: 'cks_new', provider_session_history: ['cks_old', 'cks_new'] };
+  const { calls, store } = fakeStore({ payment: 'pay_1', checkout: id, subscription: null, session: null, type: 'payment.succeeded' }, revived);
+  const stranger = { ...receipt, checkout_session_id: 'cks_stranger' };
+  const provider = { retrieve: async (kind) => kind === 'checkouts' ? { id: 'cks_new' } : kind === 'subscriptions' ? subscription : stranger, request: async () => ({ items: [] }) };
+  assert.equal(await processInboxEvent(store, provider, 'test_mode'), 'retry');
+  assert.equal(calls.some((call) => call.name === 'billing_apply_snapshot'), false);
+  assert.equal(calls.find((call) => call.name === 'billing_finish_event').args.p_error, 'reconciliation_failed');
 });

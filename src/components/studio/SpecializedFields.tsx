@@ -7,6 +7,10 @@ interface Props { block: ProfileBlock; onChange: (updates: Partial<ProfileBlock>
 export function SpecializedFields({ block, onChange }: Props): ReactElement | null {
   const metadata = block.metadata || {};
   const update = (patch: Partial<BlockMetadata>): void => onChange({ metadata: { ...metadata, ...patch } });
+  if (block.type === 'bento_card') return <div className="studio-field-grid">
+    <Field label="Price" value={metadata.price || ''} maxLength={300} onChange={price => update({ price })} hint="Optional. Shown as entered, such as $24 or Free." />
+    <Field label="Label" value={metadata.badgeText || ''} maxLength={300} onChange={badgeText => update({ badgeText })} hint="Optional, such as New or Limited edition." />
+  </div>;
   if (block.type === 'audio_track') return <div className="studio-field-grid">
     <Field label="Audio file URL" type="url" value={metadata.audioUrl || ''} placeholder="https://…/track.mp3" onChange={audioUrl => update({ audioUrl })} hint="Use a direct MP3, WAV or OGG file URL." />
     <Field label="Duration" value={metadata.duration || ''} placeholder="3:42" onChange={duration => update({ duration })} />

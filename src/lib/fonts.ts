@@ -70,5 +70,3 @@ export const creatorFontVariables = [
   jetbrains.variable,
 ].join(' ');
 
-/** @deprecated use creatorFontVariables */
-export const atelierFontVariables = creatorFontVariables;

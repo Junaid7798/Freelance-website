@@ -1,5 +1,5 @@
 import { getDatabase } from '../database';
-import { sqliteProfileIsPro } from '../entitlements';
+import { mailEligible } from '../entitlements';
 
 export interface MailMessage { to: string; idempotencyKey: string }
 export type MailSender = (message: MailMessage) => Promise<string>;
@@ -13,7 +13,7 @@ export async function deliverPendingMail(send: MailSender): Promise<{ sent: numb
   let failed = 0;
   for (const job of jobs) {
     const id = String(job.id);
-    if (!sqliteProfileIsPro(String(job.username))) {
+    if (!mailEligible(String(job.username))) {
       db.prepare(`UPDATE mail_outbox SET status = 'skipped', last_error = 'Pro notice is not active.' WHERE id = ? AND status = 'pending'`).run(id);
       continue;
     }

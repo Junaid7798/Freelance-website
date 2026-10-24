@@ -14,6 +14,7 @@ export interface Database {
       account_save_editor_profile: Rpc<SaveArgs & { p_user_id: string }>;
       legacy_save_editor_profile: Rpc<SaveArgs & { p_owner_hash: string }>;
       capture_profile_lead: Rpc<{ p_handle: string; p_email: string }>;
+      capture_waitlist: Rpc<{ p_email: string; p_audience: string; p_handle: string | null; p_source: string | null }>;
       account_read_subscribers: Rpc<{ p_handle: string }>;
       legacy_read_subscribers: Rpc<{ p_owner_hash: string; p_handle: string }>;
       account_register_asset: Rpc<AssetArgs & { p_user_id: string }>;

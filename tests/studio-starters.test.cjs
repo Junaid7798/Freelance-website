@@ -28,7 +28,7 @@ test('stack and story starters set archetype, empty identity, and safe suggested
     const next = applyStarter(key, draft);
     assert.equal(next.displayName, '');
     assert.equal(next.archetypeId, example.archetypeId);
-    assert.equal(next.themeConfig.themePresetId, FLOUGHT_LIGHT_PRESET_ID);
+    assert.equal(next.themeConfig.themePresetId, key === 'stack' ? 'template-canvas' : 'template-frame');
     assert.equal(next.avatarUrl, '');
     assert.equal(next.bio, '');
     assert.doesNotMatch(serialized(next), /example\.com/i);
@@ -79,5 +79,7 @@ test('starter previews use starter labels instead of showcase names', () => {
   const preview = buildStarterPreview('stack', 'Stack');
   assert.equal(preview.displayName, 'Stack');
   assert.doesNotMatch(serialized(preview), /Ari Lane/);
-  assert.equal(applyStarter('shop', createBlankProfile('')).blocks.some(block => block.type === 'store_hours' && block.isActive), true);
+  const hours = applyStarter('shop', createBlankProfile('')).blocks.find(block => block.type === 'store_hours');
+  assert.equal(hours.isActive, false);
+  assert.equal(hours.metadata?.operatingHours, undefined);
 });

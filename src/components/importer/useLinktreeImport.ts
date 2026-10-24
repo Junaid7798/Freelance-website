@@ -32,9 +32,13 @@ export function useLinktreeImport(onImported?: (profile: CreatorProfile) => void
   const [sample, setSample] = useState<boolean>(false);
 
   const persist = async (profile: CreatorProfile, isSample: boolean): Promise<void> => {
-    const scope = await resolveRecoveryScope();
-    const result = saveProfile(profile, scope);
-    if (!result.success) throw new Error(result.error || 'This browser could not save your draft. Please try again.');
+    // Signed-out visitors have no account scope to save under; the session handoff
+    // carries the starter draft through sign-in instead.
+    const scope = await resolveRecoveryScope().catch((): null => null);
+    if (scope) {
+      const result = saveProfile(profile, scope);
+      if (!result.success) throw new Error(result.error || 'This browser could not save your draft. Please try again.');
+    }
     markStarterDraft(profile);
     setSample(isSample);
     setClaimedProfile(profile);

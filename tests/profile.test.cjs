@@ -159,16 +159,6 @@ test('public client renders the authoritative profile without reading browser dr
   assert.match(render(ProfileClientView, props), /Shared publication/);
 });
 
-test('schedule timers target the next active transition and skip inactive/invalid dates', () => {
-  const { getNextScheduleTransition } = loadTs('src/lib/schedule.ts');
-  const now = Date.parse('2026-10-19T00:00:00Z');
-  const future = '2026-10-20T10:00:00Z';
-  assert.equal(getNextScheduleTransition([{ ...block('1', 'link'), scheduleStart: future },
-    { ...block('2', 'link'), isActive: false, scheduleStart: '2026-10-19T01:00:00Z' },
-    { ...block('3', 'link'), scheduleStart: 'invalid' }], now), Date.parse(future));
-  assert.equal(getNextScheduleTransition([], now), undefined);
-});
-
 test('Test interactions enables outbound links, media, newsletter and share without persisting data', () => {
   let options;
   const { ProfileLink } = loadTs('src/components/profile/ProfileLink.tsx', { '@/lib/deepLinks': {

@@ -6,12 +6,6 @@ import { ProfileBlock } from './types';
 const MAX_TIMEOUT = 2_147_483_647;
 const NO_BLOCKS: ProfileBlock[] = [];
 
-export function getNextScheduleTransition(blocks: ProfileBlock[], now: number): number | undefined {
-  const transitions = blocks.filter((block) => block.isActive).flatMap((block) => [block.scheduleStart, block.scheduleEnd])
-    .filter((value): value is string => Boolean(value)).map(Date.parse).filter((value) => Number.isFinite(value) && value > now);
-  return transitions.length ? Math.min(...transitions) : undefined;
-}
-
 export function useScheduleNow(blocks: ProfileBlock[] = NO_BLOCKS): number | undefined {
   const [now, setNow] = useState<number>();
   const scheduleKey = blocks.filter((block) => block.isActive && (block.scheduleStart || block.scheduleEnd))

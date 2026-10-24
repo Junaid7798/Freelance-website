@@ -22,12 +22,6 @@ export function getStoredProfiles(scope: RecoveryScope | null = 'legacy'): Recor
   return profiles;
 }
 
-export function getProfileByUsername(username: string, scope: RecoveryScope | null = 'legacy'): CreatorProfile | null {
-  const handle = normalizeHandle(username);
-  if (!handle) return null;
-  return Object.values(getStoredProfiles(scope)).find((profile) => profile.username === handle) ?? null;
-}
-
 export { saveProfile, getActiveUsername, setActiveUsername } from './profileDraftStorage';
 export type { SaveResult } from './profileDraftStorage';
 export { exportLeadsToCsv, getStoredLeads, saveLead } from './leads';

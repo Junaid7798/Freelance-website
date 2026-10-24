@@ -7,7 +7,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/studio', '/account', '/analytics'],
+        // Exact and nested forms only: a bare '/studio' would also hide handles such as /studio-co.
+        disallow: ['/api/', '/studio$', '/studio/', '/account$', '/account/', '/analytics$', '/analytics/'],
       },
     ],
     sitemap: `${publicSiteOrigin()}/sitemap.xml`,

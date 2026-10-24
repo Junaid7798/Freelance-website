@@ -12,6 +12,8 @@ import { BLOCK_TYPES, createBlock, duplicateBlock, orderBlocks, reorder } from '
 import { getScheduleStatus } from '@/lib/types';
 import { useScheduleNow } from '@/lib/schedule';
 import { SocialEditor } from '@/components/SocialEditor';
+import type { PreviewEditRequest } from '@/lib/studio/previewEditing';
+import { useContentEditRequest } from './useContentEditRequest';
 import { Field, Section, TextArea } from './Fields';
 import { ImageUpload } from './ImageUpload';
 import { BlockEditor } from './BlockEditor';
@@ -21,14 +23,18 @@ export interface DeletedBlockState { block: ProfileBlock; index: number; profile
 interface Props {
   profile: CreatorProfile; onChange: (profile: CreatorProfile) => void;
   onDelete: (block: ProfileBlock, index: number) => void; socialsRevision: number;
+  editRequest?: PreviewEditRequest | null; onMissingTarget?: (notice: string) => void;
+  selectedBlockId?: string | null; onSelectBlock?: (blockId: string | null) => void;
 }
 
 const MAX_BLOCKS = 60;
 
-export function ContentPanel({ profile, onChange, onDelete, socialsRevision }: Props): ReactElement {
-  const [selected, setSelected] = useState<string | null>(null);
+export function ContentPanel({ profile, onChange, onDelete, socialsRevision, editRequest, onMissingTarget = () => {}, selectedBlockId, onSelectBlock }: Props): ReactElement {
+  const [localSelected, setLocalSelected] = useState<string | null>(null);
+  const selected = selectedBlockId === undefined ? localSelected : selectedBlockId;
+  const setSelected = (id: string | null): void => onSelectBlock ? onSelectBlock(id) : setLocalSelected(id);
+  const { identityOpen, setIdentityOpen, headingRef, nameRef, bioRef, avatarRef, socialsRef, blockRef } = useContentEditRequest(profile, selected, editRequest, onMissingTarget);
   const [adding, setAdding] = useState(false);
-  const [identityOpen, setIdentityOpen] = useState(!profile.displayName);
   const blocks = profile.blocks;
   const now = useScheduleNow(blocks);
   const changeBlocks = (next: ProfileBlock[]): void => onChange({ ...profile, blocks: orderBlocks(next) });
@@ -37,13 +43,14 @@ export function ContentPanel({ profile, onChange, onDelete, socialsRevision }: P
     return patch.isSpotlight ? { ...block, isSpotlight: false } : block;
   }));
   return <>
+    <h2 ref={headingRef} tabIndex={-1} className="studio-sr-only">Content editor</h2>
     <Section title="Your introduction" description="A familiar face, a clear name, and a few words about you.">
       <details className="studio-identity" open={identityOpen} onToggle={event => setIdentityOpen(event.currentTarget.open)}><summary>
         <span>{profile.displayName || 'Add your name and photo'}</span><CaretDown size={16} />
       </summary><div className="studio-identity-fields">
-        <ImageUpload label="Profile photo" crop value={profile.avatarUrl} onChange={avatarUrl => onChange({ ...profile, avatarUrl })} />
-        <Field label="Display name" value={profile.displayName} maxLength={100} onChange={displayName => onChange({ ...profile, displayName })} />
-        <TextArea label="Bio" value={profile.bio} maxLength={500} onChange={bio => onChange({ ...profile, bio })} />
+        <div ref={avatarRef}><ImageUpload label="Profile photo" crop value={profile.avatarUrl} onChange={avatarUrl => onChange({ ...profile, avatarUrl })} /></div>
+        <div ref={nameRef}><Field label="Display name" value={profile.displayName} maxLength={100} onChange={displayName => onChange({ ...profile, displayName })} /></div>
+        <div ref={bioRef}><TextArea label="Bio" value={profile.bio} maxLength={500} onChange={bio => onChange({ ...profile, bio })} /></div>
       </div></details>
     </Section>
     <Section title="Content" description="Put your most useful destination first." action={<button type="button" className="studio-primary" disabled={blocks.length >= MAX_BLOCKS} aria-expanded={adding} onClick={() => setAdding(!adding)}><Plus size={17} />Add content</button>}>
@@ -66,9 +73,9 @@ export function ContentPanel({ profile, onChange, onDelete, socialsRevision }: P
           <button type="button" disabled={blocks.length >= MAX_BLOCKS} aria-label={`Duplicate ${block.title}`} onClick={() => changeBlocks(duplicateBlock(blocks, block.id))}><Copy size={16} /></button>
           <button type="button" aria-label={`Delete ${block.title}`} onClick={() => onDelete(block, index)}><Trash size={16} /></button>
         </div></div>
-        {selected === block.id && <BlockEditor block={block} timezone={profile.timezone || 'UTC'} onChange={patch => changeBlock(block.id, patch)} />}
+        {selected === block.id && <div ref={blockRef}><BlockEditor block={block} timezone={profile.timezone || 'UTC'} onChange={patch => changeBlock(block.id, patch)} /></div>}
       </li>)}</ol>
     </Section>
-    <Section title="Social icons" description="Your networks and shops, in the order you choose."><SocialEditor socials={profile.socials} profileId={profile.id} socialsRevision={socialsRevision} onChange={socials => onChange({ ...profile, socials })} /></Section>
+    <Section title="Social icons" description="Your networks and shops, in the order you choose."><div ref={socialsRef}><SocialEditor socials={profile.socials} profileId={profile.id} socialsRevision={socialsRevision} onChange={socials => onChange({ ...profile, socials })} /></div></Section>
   </>;
 }

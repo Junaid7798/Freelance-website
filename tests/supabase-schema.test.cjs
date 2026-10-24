@@ -162,3 +162,12 @@ test('claim previews and failed-upload cleanup remain server-only and preserve r
   assert.match(discard, /private\.profile_asset_ids\(p\.draft\)/);
   assert.match(discard, /returning a\.id into removed_id[\s\S]*return removed_id is not null/);
 });
+
+test('the live trial migration switches the free cap and leaves the historical 25-subscriber body in place', () => {
+  assert.match(body('public.capture_profile_lead'), />= 25/);
+  const live = fs.readFileSync(path.join(directory, '20261023000100_trial_entitlements.sql'), 'utf8');
+  const capture = live.slice(live.indexOf('function public.capture_profile_lead'));
+  assert.match(capture, /subscriber_cap := case when \(select trials_enabled from private.runtime_config where id\) then 5 else 25 end/);
+  assert.ok(capture.indexOf('l.email = email_address') < capture.indexOf('>= subscriber_cap'));
+  assert.match(capture, /planGrant' not in \('paid', 'trial'\)/);
+});

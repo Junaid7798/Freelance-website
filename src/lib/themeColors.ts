@@ -1,5 +1,3 @@
-import { ThemeConfig } from './types';
-
 function parseHex(hex: string): [number, number, number] | null {
   let h = hex.trim().replace('#', '');
   if (/^[0-9a-fA-F]{3,4}$/.test(h)) h = [...h.slice(0, 3)].map((digit) => digit + digit).join('');
@@ -44,60 +42,6 @@ export function contrastInk(color: string, background = '#09090b'): string {
   return darkContrast >= lightContrast ? '#18181b' : '#ffffff';
 }
 
-function mixHex(base: string, toward: string, amount: number): string {
-  const a = parseHex(base) || [11, 13, 16];
-  const b = parseHex(toward) || [11, 13, 16];
-  const w = Math.min(1, Math.max(0, amount));
-  const mixed = a.map((channel, index) => Math.round(channel * (1 - w) + b[index] * w));
-  return `#${mixed.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
-}
-
 export function relativeLuminance(hex: string): number {
   return luminance(colorChannels(hex, '#09090b'));
-}
-
-export function inkFor(hex: string): { titleColor: string; bioColor: string } {
-  const titleColor = contrastInk(hex);
-  const brightness = relativeLuminance(hex);
-  return { titleColor, bioColor: brightness > 0.45 ? '#3f3f46' : brightness < 0.1 ? '#d4d4d8' : titleColor };
-}
-
-export function brandLogo(accent: string): Partial<ThemeConfig> {
-  return {
-    ...brandFill(accent),
-    bgFromBrand: 'logo',
-  };
-}
-
-export function brandFill(accent: string): Partial<ThemeConfig> {
-  return {
-    bgStyle: 'solid',
-    bgColor: accent,
-    bgFromBrand: 'fill',
-    ...inkFor(accent),
-  };
-}
-
-export function brandWash(accent: string): Partial<ThemeConfig> {
-  const light = relativeLuminance(accent) > 0.45;
-  const from = light ? mixHex(accent, '#ffffff', 0.72) : mixHex(accent, '#0b0d10', 0.78);
-  return {
-    bgStyle: 'gradient',
-    bgColor: from,
-    bgGradient: `linear-gradient(165deg, ${from} 0%, ${accent} 100%)`,
-    bgFromBrand: 'wash',
-    ...inkFor(from),
-  };
-}
-
-export function brandPhoto(accent: string, imageUrl?: string): Partial<ThemeConfig> {
-  return {
-    bgStyle: 'image',
-    bgFromBrand: 'photo',
-    bgImageUrl: imageUrl,
-    bgColor: mixHex(accent, '#0b0d10', 0.72),
-    bgOverlayOpacity: 0.42,
-    titleColor: '#f4f4f2',
-    bioColor: '#e4e4e7',
-  };
 }

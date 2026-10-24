@@ -12,14 +12,14 @@ import { LandingHero } from '@/components/landing/LandingHero';
 import { StyleGallery } from '@/components/landing/StyleGallery';
 import { PublishingStory } from '@/components/landing/PublishingStory';
 import { StartSection } from '@/components/landing/StartSection';
-import { LandingMotion } from '@/components/landing/LandingMotion';
+import { CustomizationShowcase } from '@/components/landing/CustomizationShowcase';
+import { PlansAndQuestions } from '@/components/landing/PlansAndQuestions';
 import '@/components/landing/landing.css';
 import '@/components/landing/artwork.css';
-import '@/components/landing/motion.css';
 
 export const metadata = pageMetadata({
   title: 'Your world, well linked',
-  description: 'A thoughtful home for everything you do. Explore four personal page styles, make one yours, and share your world with Flought.',
+  description: 'Bring your links, work, music, videos and contact details together. Choose a template for what you do, make your personal page yours, and publish when you are ready.',
   shareTitle: 'Flought — Your world, well linked',
   shareDescription: 'Your links, your work, your little corner of the internet.',
 });
@@ -44,10 +44,11 @@ async function HomeContent(): Promise<ReactElement> {
       <LandingHero />
       <StyleGallery />
       <PublishingStory />
+      <CustomizationShowcase />
+      <PlansAndQuestions />
       <StartSection />
     </main>
     <Footer />
-    <LandingMotion />
   </div>;
 }
 

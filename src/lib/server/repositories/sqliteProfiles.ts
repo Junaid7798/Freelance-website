@@ -3,7 +3,7 @@ import { FLAGSHIP_PROFILES } from '../../mockData';
 import { normalizeHandle } from '../../handles';
 import { validateProfile } from '../../validation/profile';
 import { getDatabase } from '../database';
-import { assertFreeProfileChange, assertSingleFreePublication, presentPlan, retainFreePaidFields, sqliteProfileIsPro } from '../entitlements';
+import { assertFreeProfileChange, assertSingleFreePublication, grantFirstPublishTrial, presentPlan, retainFreePaidFields, sqliteProfileIsPro } from '../entitlements';
 import { HttpError } from '../http';
 import { publicProfileDocument } from '../publicProjection';
 import { syncPublishedAssets } from '../publishedAssets';
@@ -59,7 +59,7 @@ async function getEditorProfile(handle: string | undefined, owner: string): Prom
 }
 
 async function saveEditorProfile(profile: CreatorProfile, owner: string, publish: boolean, revision: number): Promise<EditorProfile> {
-  let clean = { ...validateProfile(profile), planStatus: 'free' as const, isVerified: false };
+  let clean = { ...validateProfile(profile), planStatus: 'free' as const, planGrant: undefined, trialEndsAt: '', isVerified: false };
   const db = getDatabase();
   db.exec('BEGIN IMMEDIATE');
   try {
@@ -88,8 +88,10 @@ async function saveEditorProfile(profile: CreatorProfile, owner: string, publish
       .run(clean.username, owner, serialized, published, nextRevision, new Date().toISOString());
     if (previous && previous.username !== clean.username) {
       db.prepare('UPDATE leads SET username = ? WHERE username = ?').run(clean.username, String(previous.username));
+      db.prepare('UPDATE entitlements SET username = ? WHERE username = ?').run(clean.username, String(previous.username));
       db.prepare('DELETE FROM profiles WHERE username = ? AND owner = ?').run(String(previous.username), owner);
     }
+    if (publish && !previous?.published) grantFirstPublishTrial(clean.username);
     syncPublishedAssets(clean.username, published ? JSON.parse(published) : null);
     if (previous && previous.username !== clean.username) syncPublishedAssets(String(previous.username), null);
     db.exec('COMMIT');

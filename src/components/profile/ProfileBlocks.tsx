@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { isBlockActive } from '@/lib/types';
+import { isBlockActive, type ProfileBlock } from '@/lib/types';
 import { useScheduleNow } from '@/lib/schedule';
 import { ProfileProps } from './types';
 import { AudioTrack } from './AudioTrack';
@@ -8,19 +8,34 @@ import { LeadCapture } from './LeadCapture';
 import { LinkCard } from './LinkCard';
 import { MediaEmbed } from './MediaEmbed';
 import { SocialLinks } from './SocialLinks';
+import { PreviewEditRegion } from './PreviewEditRegion';
+import { fullWidthGridCards, getPresentation, isGridCard, isVisualLink } from './presentation';
 
-export function ProfileBlocks(props: ProfileProps): ReactElement {
+function BlockContent({ block, primary, ...props }: ProfileProps & { block: ProfileBlock; primary?: boolean }): ReactElement {
+  switch (block.type) {
+    case 'header_text': return <section className="profile-section-copy"><h2 className="profile-section-title">{block.title}</h2>{block.subtitle && <p>{block.subtitle}</p>}</section>;
+    case 'lead_capture': return <LeadCapture {...props} block={block} />;
+    case 'audio_track': return <AudioTrack {...props} block={block} />;
+    case 'store_hours': return <BusinessHours {...props} block={block} />;
+    case 'media_embed': return <MediaEmbed {...props} block={block} />;
+    case 'social_strip': return <section aria-label={block.title}><SocialLinks {...props} /></section>;
+    default: return <LinkCard {...props} block={block} primary={primary} />;
+  }
+}
+
+export function ProfileBlocks({ editing, ...props }: ProfileProps): ReactElement {
   const now = useScheduleNow(props.profile.blocks);
-  const blocks = props.profile.blocks.filter((block) => isBlockActive(block, now)).sort((a, b) => a.sortOrder - b.sortOrder);
-  return <div className="profile-blocks">{blocks.map((block) => {
-    switch (block.type) {
-      case 'header_text': return <h2 key={block.id} className="profile-section-title">{block.title}</h2>;
-      case 'lead_capture': return <LeadCapture key={block.id} {...props} block={block} />;
-      case 'audio_track': return <AudioTrack key={block.id} {...props} block={block} />;
-      case 'store_hours': return <BusinessHours key={block.id} {...props} block={block} />;
-      case 'media_embed': return <MediaEmbed key={block.id} {...props} block={block} />;
-      case 'social_strip': return <section key={block.id} aria-label={block.title}><SocialLinks {...props} /></section>;
-      default: return <LinkCard key={block.id} {...props} block={block} />;
-    }
-  })}</div>;
+  const blocks = props.profile.blocks.filter(block => isBlockActive(block, now)).sort((a, b) => a.sortOrder - b.sortOrder);
+  const presentation = getPresentation(props.profile.themeConfig.presentation);
+  const gridCards = blocks.filter(isGridCard);
+  const fullWidth = fullWidthGridCards(blocks, props.profile.themeConfig.contentLayout === 'grid' ? presentation : undefined);
+  const firstVisual = blocks.find(isVisualLink)?.id;
+  const primary = blocks.find(block => block.isSpotlight)?.id || gridCards[0]?.id;
+  return <div className="profile-blocks">{blocks.map(block => <div key={block.id} className="profile-content-item"
+    data-block-type={block.type} data-featured={block.metadata?.colSpan === 2 || block.isSpotlight || undefined}
+    data-first-visual={presentation && block.id === firstVisual || undefined} data-full-width={fullWidth.has(block.id) || undefined}>
+    <PreviewEditRegion editing={editing} target={{ kind: 'block', blockId: block.id }} label={`Edit ${block.title || 'content block'}`}>
+      <BlockContent {...props} block={block} primary={presentation && block.id === primary || undefined} />
+    </PreviewEditRegion>
+  </div>)}</div>;
 }

@@ -5,7 +5,7 @@ import { Navbar } from '@/components/Navbar';
 
 export const metadata = pageMetadata({
   title: 'Terms of use',
-  description: 'Draft terms describing how Flought handles accounts, published profiles, analytics, and planned billing.',
+  description: 'Draft terms describing how Flought handles accounts, published profiles, analytics, plans and billing.',
 });
 import { Footer } from '@/components/Footer';
 import '@/components/account/account.css';
@@ -21,7 +21,8 @@ export default function TermsPage(): ReactElement {
         <p className="account-intro">These draft terms describe how Flought works today based on the product code. They are not legal advice.</p>
         <section className="account-panel legal-section">
           <h2>Service</h2>
-          <p>Flought lets creators build and publish a customizable public profile with links, media, and optional newsletter capture. Free pages can be published now. Paid checkout charges a card through Dodo Payments.</p>
+          <p>Flought lets creators build and publish a customizable public profile with links, media, and optional newsletter capture. Pro is a paid plan, billed monthly or yearly by card through Dodo Payments. Current prices are on the <Link href="/pricing">Plans page</Link>.</p>
+          <p>Your first publish starts a 14-day Pro trial with no card. If you do not subscribe, your page stays public with a Flought badge. You can still edit your text, swap your photo and keep a small set of links. Premium design controls, analytics, scheduling, a custom domain, the subscriber list and extra links need Pro. Content you already saved is not deleted when a trial ends.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Accounts and access</h2>
@@ -33,7 +34,7 @@ export default function TermsPage(): ReactElement {
         </section>
         <section className="account-panel legal-section">
           <h2>Newsletter and audience data</h2>
-          <p>Lead capture stores subscriber emails for the profile owner. On the Free plan, each page keeps up to 25 stored subscribers; new sign-ups beyond that limit are not accepted. Creators can review stored subscribers in Audience. Exporting the subscriber list to CSV from Audience or Studio Settings is a Pro feature.</p>
+          <p>Lead capture stores subscriber emails for the profile owner. Creators can review stored subscribers in Audience and export them to CSV on every plan, including after a trial. Stored subscribers are kept when a trial ends.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Analytics</h2>
@@ -46,7 +47,8 @@ export default function TermsPage(): ReactElement {
         <section className="account-panel legal-section">
           <h2>Payments and email</h2>
           <p>Dodo Payments processes checkout and charges the card. Product email is sent through Resend from notices@mail.flought.com. Password-reset email is sent through the account provider.</p>
-          <p>The founder lifetime price applies to the first 100 founder purchases. An unpaid founder checkout releases its reserved slot after 60 minutes. If payment completes after all 100 slots are taken, you keep lifetime access at the price paid but without a numbered founder slot.</p>
+          <p>The first 100 annual customers pay a lower early price. It stays the same for as long as that annual subscription continues. After the first 100, the standard annual price applies.</p>
+          <p>You can ask for a refund within 30 days of any payment, including a renewal. If Flought ever closes, we will give at least 90 days&apos; notice, and you can export your subscribers at any time.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Contact</h2>

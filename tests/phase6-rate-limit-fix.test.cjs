@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const { loadTs } = require('./helpers.cjs');
 
 const sql = fs.readFileSync('supabase/migrations/20261021140400_rate_limit_windows.sql', 'utf8');
+const rateLimitCache = new Map();
 
 test('rate_limit_consume is one SQL statement with no PL/pgSQL variables', () => {
   const fix = fs.readFileSync('supabase/migrations/20261021160100_rate_limit_sql.sql', 'utf8');
@@ -13,7 +14,7 @@ test('rate_limit_consume is one SQL statement with no PL/pgSQL variables', () =>
 });
 
 test('a failed shared counter leaves the decision to the local counter', () => {
-  const { allowSharedOrLocal } = loadTs('src/lib/server/rateLimitWindow.ts');
+  const { allowSharedOrLocal } = loadTs('src/lib/server/rateLimitWindow.ts', {}, rateLimitCache);
   assert.equal(allowSharedOrLocal({ allowed: true, error: false }, false), true);
   assert.equal(allowSharedOrLocal({ allowed: false, error: false }, true), false);
   assert.equal(allowSharedOrLocal({ allowed: false, error: true }, true), true);
@@ -54,7 +55,7 @@ test('a real shared denial still stops sign-in', async () => {
 });
 
 test('fixed-window arithmetic matches in-memory increment semantics', () => {
-  const { fixedWindowConsume } = loadTs('src/lib/server/rateLimitWindow.ts');
+  const { fixedWindowConsume } = loadTs('tests/fixtures/rateLimit.ts', {}, rateLimitCache);
   for (const [existing, limit, count, allowed] of [[undefined, 2, 1, true], [1, 2, 2, true], [2, 2, 3, false]]) {
     const result = fixedWindowConsume(existing, limit);
     assert.equal(result.count, count);

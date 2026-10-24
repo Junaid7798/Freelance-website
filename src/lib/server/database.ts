@@ -21,6 +21,13 @@ export function dataDirectory(): string {
   return configured || path.join(process.cwd(), '.data');
 }
 
+function ensureEntitlementColumns(database: DatabaseSync): void {
+  const columns = database.prepare('PRAGMA table_info(entitlements)').all() as { name?: string }[];
+  const names = new Set(columns.map((column) => column.name));
+  if (!names.has('source')) database.exec(`ALTER TABLE entitlements ADD COLUMN source TEXT NOT NULL DEFAULT 'manual'`);
+  if (!names.has('ends_at')) database.exec('ALTER TABLE entitlements ADD COLUMN ends_at TEXT');
+}
+
 export function getDatabase(): DatabaseSync {
   if (database) return database;
   assertProductionStorage();
@@ -40,6 +47,10 @@ export function getDatabase(): DatabaseSync {
       id TEXT PRIMARY KEY, username TEXT NOT NULL REFERENCES profiles(username),
       email TEXT NOT NULL, captured_at TEXT NOT NULL, UNIQUE(username, email)
     );
+    CREATE TABLE IF NOT EXISTS waitlist (
+      id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, audience TEXT NOT NULL,
+      handle_reservation TEXT UNIQUE, source TEXT, created_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS assets (
       id TEXT PRIMARY KEY, owner TEXT NOT NULL, mime TEXT NOT NULL,
       created_at TEXT NOT NULL
@@ -50,7 +61,8 @@ export function getDatabase(): DatabaseSync {
       PRIMARY KEY (username, asset_id)
     );
     CREATE TABLE IF NOT EXISTS entitlements (
-      username TEXT PRIMARY KEY, tier TEXT NOT NULL, status TEXT NOT NULL, notify_email TEXT
+      username TEXT PRIMARY KEY, tier TEXT NOT NULL, status TEXT NOT NULL, notify_email TEXT,
+      source TEXT NOT NULL DEFAULT 'manual', ends_at TEXT
     );
     CREATE TABLE IF NOT EXISTS mail_outbox (
       id TEXT PRIMARY KEY, username TEXT NOT NULL, lead_id TEXT NOT NULL UNIQUE,
@@ -73,6 +85,7 @@ export function getDatabase(): DatabaseSync {
       PRIMARY KEY (username, day, block_id)
     );
   `);
+  ensureEntitlementColumns(next);
   backfillPublishedAssets(next);
   database = next;
   return next;

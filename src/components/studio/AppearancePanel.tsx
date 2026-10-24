@@ -1,58 +1,42 @@
-import { ReactElement, useState } from 'react';
-import { CreatorProfile, ThemeConfig } from '@/lib/types';
-import { applyThemePreset, THEME_PRESETS } from '@/lib/themePresets';
-import { LAYOUTS } from '@/lib/studio/model';
-import { createBrandTheme } from '@/lib/brandTheme';
-import { resetThemeSection } from '@/lib/studio/themeReset';
+import type { ReactElement } from 'react';
+import type { CreatorProfile, ThemeConfig } from '@/lib/types';
+import type { AppearanceSnapshot } from '@/lib/studio/themeHistory';
+import type { AppearanceEntry } from '@/lib/studio/studioTypes';
+import type { PreviewEditRequest } from '@/lib/studio/previewEditing';
+import type { TemplateId } from '@/lib/templates/catalog';
 import { themeContrastWarnings } from '@/lib/studio/contrast';
-import { validateTheme } from '@/lib/validation/theme';
 import { Section } from './Fields';
-import { BackgroundControls } from './BackgroundControls';
-import { HeaderControls, LinkControls, SocialControls, SpacingControls, TypographyControls } from './ThemeControls';
+import { TemplateRestylePanel } from './TemplateRestylePanel';
+import { QuickStylePanel } from './QuickStylePanel';
+import { MoreAppearanceOptions } from './MoreAppearanceOptions';
+import './appearance.css';
 
-type Group = 'Layout' | 'Themes' | 'Header' | 'Background' | 'Typography' | 'Links' | 'Social icons' | 'Spacing & effects';
-const GROUPS: Group[] = ['Layout', 'Themes', 'Header', 'Background', 'Typography', 'Links', 'Social icons', 'Spacing & effects'];
-const GROUP_KEYS: Partial<Record<Group, (keyof ThemeConfig)[]>> = {
-  Header: ['headerLayout', 'profileLayout', 'avatarShape', 'avatarSize', 'avatarBorderColor', 'logoUrl', 'showTitle', 'showBio', 'showVerifiedBadge'],
-  Background: ['bgStyle', 'bgColor', 'bgGradient', 'bgImageUrl', 'bgFromBrand', 'bgBlur', 'bgOverlayOpacity', 'bgPosition'],
-  Typography: ['fontFamily', 'titleFontFamily', 'titleColor', 'bioColor', 'textSize'],
-  Links: ['buttonStyle', 'buttonShape', 'buttonColor', 'buttonTextColor', 'buttonBorderColor', 'accentColor'],
-  'Social icons': ['socialIconStyle', 'socialIconColor', 'socialPosition'],
-  'Spacing & effects': ['density', 'contentWidth', 'visualEffect', 'animateEntrance', 'badgeEnabled'],
-};
+const ENTRIES: readonly { id: AppearanceEntry; label: string }[] = [
+  { id: 'templates', label: 'Templates' }, { id: 'quick-style', label: 'Quick style' }, { id: 'more-options', label: 'More options' },
+];
+interface AppearancePanelProps {
+  profile: CreatorProfile; applyTheme: (next: ThemeConfig) => void; applyAppearance: (next: AppearanceSnapshot) => void;
+  canUndoTheme: boolean; undoTheme: () => void; entry: AppearanceEntry; onEntryChange: (entry: AppearanceEntry) => void;
+  tryingTemplateId: TemplateId | null; onTryTemplate: (id: TemplateId, trigger?: HTMLButtonElement) => void;
+  appearanceLocked: boolean; disabled?: boolean; editRequest?: PreviewEditRequest | null;
+  beginAppearanceEdit: () => void; endAppearanceEdit: () => void;
+}
 
-export function AppearancePanel({ profile, onChange, applyTheme, canUndoTheme, undoTheme }: {
-  profile: CreatorProfile; onChange: (profile: CreatorProfile) => void;
-  applyTheme: (next: ThemeConfig) => void; canUndoTheme: boolean; undoTheme: () => void;
-}): ReactElement {
-  const [group, setGroup] = useState<Group>('Layout');
+export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, entry, onEntryChange, tryingTemplateId, onTryTemplate, appearanceLocked, disabled = false, editRequest, beginAppearanceEdit, endAppearanceEdit }: AppearancePanelProps): ReactElement {
   const theme = profile.themeConfig;
-  const change = (patch: Partial<ThemeConfig>): void => applyTheme({ ...theme, ...patch });
-  const preset = THEME_PRESETS.find(item => item.id === theme.themePresetId);
-  const presetConfig = preset ? validateTheme(preset.config) : {};
-  const customized = !preset || Object.entries(theme).some(([key, value]) => key !== 'themePresetId' && value !== presetConfig[key as keyof ThemeConfig]);
-  const reset = (): void => {
-    const keys = GROUP_KEYS[group];
-    if (!keys) return;
-    applyTheme(resetThemeSection(theme, keys));
-  };
   const warnings = themeContrastWarnings(theme);
-  const controls = { theme, onChange: change };
-  return <>
-    <Section title="Appearance" description="Find a direction. Then make it your own." action={canUndoTheme && <button type="button" onClick={undoTheme}>Undo change</button>}>
-      <nav className="studio-group-nav" aria-label="Appearance sections">{GROUPS.map(item => <button key={item} type="button" aria-pressed={group === item} onClick={() => setGroup(item)}>{item}</button>)}</nav>
-      <div className="studio-focused-panel"><div className="studio-section-heading"><h3>{group}</h3>{GROUP_KEYS[group] && <button type="button" onClick={reset}>Reset section</button>}</div>
-        {group === 'Layout' && <div className="studio-layout-grid">{LAYOUTS.map(layout => <button type="button" key={layout.id} aria-pressed={profile.archetypeId === layout.id} onClick={() => onChange({ ...profile, archetypeId: layout.id })}><span className={`studio-layout-drawing layout-${layout.id}`} aria-hidden="true"><i /><i /><i /></span><strong>{layout.label}</strong><span>{layout.description}</span></button>)}</div>}
-        {group === 'Themes' && <><p className="studio-hint">{customized ? `Customized${preset ? ` from ${preset.name}` : ' · your colors, type and styles'}` : `Current theme: ${preset?.name}`}</p><div className="studio-theme-grid">{THEME_PRESETS.map(item => <button type="button" key={item.id} aria-pressed={theme.themePresetId === item.id} onClick={() => applyTheme(applyThemePreset(theme, item))}><span className="studio-theme-swatch" style={{ background: item.preview.bg, color: item.preview.text }}><span style={{ background: item.preview.accent }} /><i /><i /></span><strong>{item.name}</strong></button>)}</div><button type="button" onClick={() => applyTheme(createBrandTheme())}>Reset entire theme</button></>}
-        {group === 'Header' && <HeaderControls {...controls} />}
-        {group === 'Background' && <BackgroundControls {...controls} />}
-        {group === 'Typography' && <TypographyControls {...controls} />}
-        {group === 'Links' && <LinkControls {...controls} />}
-        {group === 'Social icons' && <SocialControls {...controls} />}
-        {group === 'Spacing & effects' && <SpacingControls {...controls} planStatus={profile.planStatus} planGrant={profile.planGrant} />}
+  const controlsLocked = appearanceLocked || disabled;
+  return <Section title="Appearance" description="A starting point, a few choices, your own style." action={canUndoTheme && <button type="button" disabled={controlsLocked} onClick={undoTheme}>Undo change</button>}>
+    <div className="studio-appearance-panel"><nav className="studio-appearance-entries" aria-label="Appearance sections">{ENTRIES.map(item => <button key={item.id} type="button" aria-pressed={entry === item.id} disabled={controlsLocked && item.id !== 'templates'} onClick={() => onEntryChange(item.id)}>{item.label}</button>)}</nav>
+      {appearanceLocked && <p className="studio-trial-lock" role="status">A template is being tried in the preview. Apply it or cancel before changing other appearance settings.</p>}
+      {entry === 'templates' && <TemplateRestylePanel profile={profile} tryingTemplateId={tryingTemplateId} onTryTemplate={onTryTemplate} disabled={disabled} />}
+      {entry !== 'templates' && <fieldset className="studio-appearance-fields" disabled={controlsLocked}>
+        {entry === 'quick-style' && <QuickStylePanel theme={theme} onChange={patch => applyTheme({ ...theme, ...patch })} />}
+        {entry === 'more-options' && <MoreAppearanceOptions profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} />}
+      </fieldset>}
+      <div className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good for the current colors.</p>}
+        {['image', 'blur', 'gradient'].includes(theme.bgStyle || '') && <p>Check text against every part of your background. An image overlay can improve readability.</p>}
       </div>
-      {warnings.length > 0 && <div role="status" className="studio-warning">{warnings.map(warning => <p key={warning}>{warning}</p>)}</div>}
-      {(theme.bgStyle === 'image' || theme.bgStyle === 'blur' || theme.bgStyle === 'gradient') && !warnings.some(item => item.includes('Check readability')) && <p className="studio-hint">Check text against every part of your background. An image overlay can improve readability.</p>}
-    </Section>
-  </>;
+    </div>
+  </Section>;
 }

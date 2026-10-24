@@ -10,6 +10,7 @@ export * from './themeColors';
 
 export function applyThemePreset(theme: ThemeConfig, preset: ThemePreset): ThemeConfig {
   const next = { ...theme };
+  delete next.presentation;
   delete next.bgFromBrand;
   delete next.bgImageUrl;
   delete next.bgGradient;

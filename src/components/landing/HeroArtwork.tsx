@@ -1,30 +1,22 @@
 import Image from 'next/image';
-import { ArrowRight } from '@phosphor-icons/react/dist/ssr/ArrowRight';
-import { ArrowUpRight } from '@phosphor-icons/react/dist/ssr/ArrowUpRight';
-import { Play } from '@phosphor-icons/react/dist/ssr/Play';
 import type { ReactElement } from 'react';
-import { LANDING_EXAMPLES } from '@/lib/landing/catalog';
+import { getTemplateMetadata } from '@/lib/templates/catalog';
+
+const HERO_TEMPLATES = ['frame', 'persona', 'sound'] as const;
 
 export function HeroArtwork(): ReactElement {
-  return <div className="hero-collection" data-motion-scene="collection">
-    <div className="collection-orbit" aria-hidden="true" />
-    <div className="collection-track">
-      {LANDING_EXAMPLES.map((example, index) => <figure className={`hero-poster poster-${example.key}`} key={example.key}>
-        <div className="poster-page" aria-hidden="true">
-          <div className="poster-masthead"><span>flought.</span><ArrowUpRight size={14} /></div>
-          <div className="poster-person">
-            <Image src={example.avatar} width={72} height={72} alt="" sizes="72px" priority={index === 0} fetchPriority={index === 0 ? 'high' : undefined} />
-            <div><strong>{example.name}</strong><span>{example.key === 'shop' ? 'Coffee. Company. Community.' : example.key === 'player' ? 'Music for the in-between.' : example.key === 'story' ? 'Finding a different perspective.' : 'Making good things, thoughtfully.'}</span></div>
-          </div>
-          <div className="poster-work">
-            <Image src={example.artwork} width={360} height={260} alt="" sizes="(max-width: 768px) 42vw, 180px" />
-            {example.key === 'player' && <span className="poster-play"><Play size={20} weight="fill" /></span>}
-          </div>
-          <div className="poster-destination"><span>{example.key === 'player' ? 'The latest release' : example.key === 'shop' ? 'Something good is brewing' : example.key === 'story' ? 'A moment, captured' : 'Selected work'}</span><ArrowUpRight size={15} /></div>
-          <div className="poster-small-link"><span>{example.key === 'shop' ? 'Come say hello' : 'A little more about me'}</span><ArrowRight size={14} /></div>
-        </div>
-        <figcaption><strong>{example.label}</strong><span>{example.name} · Example page</span></figcaption>
-      </figure>)}
-    </div>
+  return <div className="hero-collection" aria-label="Three illustrative pages made with Flought">
+    <div className="collection-halo" aria-hidden="true" />
+    <div className="collection-track">{HERO_TEMPLATES.map((id, index) => {
+      const template = getTemplateMetadata(id);
+      if (!template) return null;
+      return <figure className={`hero-poster poster-${id}`} key={id}>
+        <a href={`/?template=${id}#templates`} aria-label={`Explore the ${template.name} template`}>
+          <div className="poster-browser" aria-hidden="true"><i /><i /><i /><span>flought / {template.id}</span></div>
+          <Image src={template.thumbnail} alt={`${template.name}, an illustrative ${template.purpose.toLowerCase()} page`} width={390} height={650} unoptimized preload={index === 1} sizes="(max-width: 759px) 42vw, 240px" />
+        </a><figcaption><strong>{template.name}</strong><span>{template.purpose}</span></figcaption>
+      </figure>;
+    })}</div>
+    <span className="collection-note"><span aria-hidden="true">✳</span> A little more you.<br /><small>Illustrative creator pages</small></span>
   </div>;
 }

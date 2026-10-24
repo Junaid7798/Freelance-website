@@ -11,8 +11,8 @@ import { GiftCodeField } from './GiftCodeField';
 import { PlanCheckout } from './PlanCheckout';
 import Link from 'next/link';
 
-export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSaveHandle, onHandleAvailabilityChange, requestedCheckout = null }: {
-  profile: CreatorProfile; onChange: (profile: CreatorProfile) => void; savedUsername: string; disabled: boolean;
+export function SettingsPanel({ profile, onChange, savedUsername, published = false, disabled, onSaveHandle, onHandleAvailabilityChange, requestedCheckout = null }: {
+  profile: CreatorProfile; onChange: (profile: CreatorProfile) => void; savedUsername: string; published?: boolean; disabled: boolean;
   onSaveHandle: () => Promise<boolean>; onHandleAvailabilityChange?: (state: { availability: HandleAvailability; validationError: string | null }) => void;
   requestedCheckout?: string | null;
 }): ReactElement {
@@ -38,14 +38,14 @@ export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSa
     <PlanCheckout profileId={profile.id} requested={requestedCheckout} disabled={disabled} />
     <GiftCodeField savedUsername={savedUsername} disabled={disabled} />
     <Section title="Profile address" description="Choose the link you will share everywhere.">
-      <HandleField username={profile.username} profileId={profile.id} savedUsername={savedUsername} disabled={disabled}
-        onChange={username => onChange({ ...profile, username })} onBlurSave={onSaveHandle} onAvailabilityChange={onHandleAvailabilityChange} />
-      <p className="studio-hint">Saving your draft applies a handle change to your live /address immediately, including subscribers. Other draft edits stay private until you publish.</p>
+      <HandleField username={profile.username} profileId={profile.id} savedUsername={savedUsername} disabled={disabled} published={published}
+        onChange={username => onChange({ ...profile, username })} onSaveHandle={onSaveHandle} onAvailabilityChange={onHandleAvailabilityChange} />
+      <p className="studio-hint">Changing your address moves your live page right away. Other draft edits stay private until you publish.</p>
       <Field label="Timezone" value={timezone} maxLength={80} list="studio-timezones" onChange={value => onChange({ ...profile, timezone: value })} hint="Used for opening hours and scheduled content." />
       <datalist id="studio-timezones">{['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney'].map(value => <option key={value} value={value} />)}</datalist>
       {!isTimezone(timezone) && <p className="studio-error" role="alert">Enter an IANA timezone such as Asia/Kolkata or Europe/London.</p>}
     </Section>
-    <Section title="Search & sharing" description="Custom search text, a share image, and tracking IDs are part of Pro. A Free page still saves and publishes without those changes.">
+    <Section title="Search & sharing" description="Custom search text, a share image, and tracking IDs are part of Pro. Without Pro, your page still saves and publishes without those changes.">
       <Field label="Search title" value={seo.metaTitle || ''} maxLength={60} placeholder={`${profile.displayName || 'Your name'} — Flought`} onChange={metaTitle => updateSeo({ metaTitle })} />
       <TextArea label="Search description" value={seo.metaDescription || ''} maxLength={155} onChange={metaDescription => updateSeo({ metaDescription })} />
       <ImageUpload label="Share image" value={seo.ogImageUrl || ''} onChange={ogImageUrl => updateSeo({ ogImageUrl })} />
@@ -53,7 +53,7 @@ export function SettingsPanel({ profile, onChange, savedUsername, disabled, onSa
       <Toggle label="Add campaign tags to outbound links" checked={seo.appendUtmParams !== false} onChange={appendUtmParams => updateSeo({ appendUtmParams })} />
       <p className="studio-hint">Adds utm_source=flought, utm_medium=bio and your handle as the campaign.</p>
     </Section>
-    <Section title="Audience" description="Subscribers collected through your newsletter blocks.">
+    <Section title="Audience" description="Subscribers collected through your newsletter blocks. CSV export works on every plan.">
       <button type="button" disabled={exporting || !handle} onClick={() => void exportLeads()}><DownloadSimple size={17} />{exporting ? 'Exporting…' : 'Export subscribers as CSV'}</button>
       {exportState && <p role="status" className="studio-hint">{exportState}</p>}
     </Section>

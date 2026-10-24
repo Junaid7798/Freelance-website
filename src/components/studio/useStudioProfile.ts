@@ -8,15 +8,15 @@ import { createBlankProfile } from '@/lib/studio/model';
 import { writeRecovery } from '@/lib/studio/recovery';
 import { resolveRecoveryScope } from '@/lib/studio/accountScope';
 import { openStudioDraft } from '@/lib/studio/openDraft';
-import { useStudioProfileSave } from '@/lib/studio/useStudioProfileSave';
+import { useStudioProfileSave, type SaveOptions } from '@/lib/studio/useStudioProfileSave';
 import { INITIAL_EDITOR as INITIAL, errorText, type EditorState } from '@/lib/studio/editorState';
 import type { RecoveryScope } from '@/lib/browserRecoveryScope';
 
 export type { SaveStatus } from '@/lib/studio/editorState';
 const RECOVERY_DELAY = 600;
 
-export function useStudioProfile(requestedHandle: string | null, layout?: ArchetypeId, fresh = false): {
-  state: EditorState; update: (profile: CreatorProfile) => void; save: (publish: boolean) => Promise<boolean>;
+export function useStudioProfile(requestedHandle: string | null, layout?: ArchetypeId, fresh = false, onRenamed?: (handle: string) => void): {
+  state: EditorState; update: (profile: CreatorProfile) => void; save: (publish: boolean, options?: SaveOptions) => Promise<boolean>;
   recover: () => void; createNew: (source?: CreatorProfile, prefillHandle?: string) => void; reload: () => void; reloadLatest: () => Promise<void>;
 } {
   const [state, setState] = useState<EditorState>(INITIAL);
@@ -29,11 +29,14 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
   const generation = useRef(0);
   const scopeRef = useRef<RecoveryScope | null>(null);
   const revisionRef = useRef(0);
+  const savedUsernameRef = useRef('');
+  const renamedRef = useRef(onRenamed);
   const memory = useRef(new Map<string, EditorState>());
   const prefillHandle = fresh ? normalizeHandle(requestedHandle) : null;
   const loadHandle = fresh ? null : requestedHandle;
 
   useEffect(() => { revisionRef.current = state.revision; }, [state.revision]);
+  useEffect(() => { renamedRef.current = onRenamed; }, [onRenamed]);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,7 +56,8 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
         recoveryKey.current = opened.key;
         latest.current = opened.state.profile;
         revisionRef.current = opened.state.revision;
-        const savedUsername = normalizeHandle(opened.state.profile?.username) || '';
+        const savedUsername = normalizeHandle(opened.state.savedUsername) || normalizeHandle(opened.state.profile?.username) || '';
+        savedUsernameRef.current = savedUsername;
         setState({ ...opened.state, savedUsername, saveConflict: false, lastSaveAttempt: null });
       } catch (error) {
         if (cancelled || currentGeneration !== generation.current) return;
@@ -98,7 +102,7 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
     return () => window.removeEventListener('beforeunload', warn);
   }, [state.status]);
 
-  const runtime = { latest, saving, pendingDraftSave, editVersion, recoveryKey, generation, scopeRef, revisionRef, memory, state, setState };
+  const runtime = { latest, saving, pendingDraftSave, editVersion, recoveryKey, generation, scopeRef, revisionRef, savedUsernameRef, onRenamed: (handle: string): void => renamedRef.current?.(handle), memory, state, setState };
   const { save, reloadLatest } = useStudioProfileSave(runtime);
   const update = useCallback((profile: CreatorProfile): void => {
     latest.current = profile;
@@ -116,7 +120,7 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
     const profile = source ? { ...structuredClone(source), id: blank.id, username: blank.username, isVerified: false } : blank;
     const scope = scopeRef.current;
     if (scope) memory.current.delete(`${scope}:new`);
-    generation.current++; recoveryKey.current = 'new'; latest.current = profile; editVersion.current++; revisionRef.current = 0;
+    generation.current++; recoveryKey.current = 'new'; latest.current = profile; editVersion.current++; revisionRef.current = 0; savedUsernameRef.current = normalizeHandle(profile.username) || '';
     setState({ ...INITIAL, profile, recoveryScope: scope, canEdit: scope !== null, savedUsername: normalizeHandle(profile.username) || '' });
   };
   return { state, update, save, recover, createNew, reload: () => setLoadVersion(version => version + 1), reloadLatest };

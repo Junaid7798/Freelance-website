@@ -37,7 +37,7 @@
 .profile-cover img, .profile-cover > div { width: 100%; height: 100%; object-fit: cover; object-position: var(--profile-cover-position, center); }
 .profile-header-hero .profile-cover { height: 290px; }
 .profile-header-banner .profile-avatar { margin-top: -66px; position: relative; background: var(--profile-surface); }
-.profile-header-hero h1 { font-size: clamp(32px, 9cqi, 48px); font-weight: 500; }
+.profile-header-hero :is(h1, .profile-title) { font-size: clamp(32px, 9cqi, 48px); font-weight: 500; }
 .profile-socials-wrap { width: 100%; }
 .profile-socials { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
 .profile-alignment-left-aligned .profile-socials { justify-content: flex-start; }

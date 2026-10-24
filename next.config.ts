@@ -71,6 +71,7 @@ export function appSecurityHeaders(options: { nodeEnv?: string; supabaseUrl?: st
 }
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   async headers() {

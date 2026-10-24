@@ -59,7 +59,7 @@ export function safeImageUrl(url?: string | null): string | null {
 }
 
 export function isShowcaseImage(source: string): boolean {
-  return /^\/showcase\/[a-z0-9_-]+\.(webp|avif|jpg|png)$/.test(source);
+  return /^\/showcase\/(?:premium\/)?[a-z0-9_-]+\.(webp|avif|jpg|png)$/.test(source);
 }
 
 export function safeCssImageUrl(url?: string | null): string | null {

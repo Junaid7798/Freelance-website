@@ -6,6 +6,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { FloughtLoading } from '@/components/FloughtLoading';
 import { AdminCodes } from '@/components/admin/AdminCodes';
+import { AdminFunnel } from '@/components/admin/AdminFunnel';
 import { AdminPages } from '@/components/admin/AdminPages';
 import { AdminRecords } from '@/components/admin/AdminRecords';
 import { AdminSummary } from '@/components/admin/AdminSummary';
@@ -72,6 +73,7 @@ export default function AdminPage(): ReactElement {
       <p className="account-intro">Accounts, pages, gift codes, subscribers, traffic, mail, and checkout.</p>
       {loading ? <FloughtLoading label="Opening admin…" compact /> : overview ? <>
         <AdminSummary overview={overview} />
+        <AdminFunnel />
         <AdminPages pages={overview.pages} busy={busy} confirmEnd={confirmEnd} onConfirm={setConfirmEnd} onEnd={(id) => void mutate('/api/admin/plans', { profileId: id })} />
         <AdminCodes codes={overview.codes} busy={busy} label={label} count={count} uses={uses} fresh={fresh} notice={notice} onLabel={setLabel} onCount={setCount} onUses={setUses} onCreate={(event) => void createCodes(event)} onCopy={(code) => void navigator.clipboard.writeText(code).then(() => setNotice(`Copied ${code}`)).catch(() => setNotice(code))} onRevoke={(id) => void mutate('/api/admin/gifts/revoke', { id })} />
         <AdminRecords overview={overview} />

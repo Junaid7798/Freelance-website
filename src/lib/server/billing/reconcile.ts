@@ -1,6 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { HttpError } from '../http';
+import { recordFunnel } from '../funnel';
 import { toJson } from '../supabase/databaseTypes';
 import { decodeCheckout, type BillingStore, type StoredCheckout } from './store';
 import type { DodoProvider } from './provider';
@@ -10,7 +11,7 @@ import { object, optionalString, string, type DataObject } from './values';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 type Result = 'idle' | 'processed' | 'retry';
 
-export { billingAttentionRequired, parseBillingQueueHealth } from './queueHealth';
+export { billingAttentionRequired, parseBillingQueueHealth, parseReleaseResult } from './queueHealth';
 export type { BillingQueueHealth } from './databaseTypes';
 
 async function findCheckout(store: BillingStore, provider: DodoProvider, hint: DataObject): Promise<StoredCheckout | null> {
@@ -36,6 +37,8 @@ export async function reconcileCheckout(store: BillingStore, provider: DodoProvi
   if (checkout.environment !== environment) throw new HttpError(409, 'Provider billing environment does not match.');
   const snapshot = await authoritativeSnapshot(checkout, provider, payment);
   await store.call('billing_apply_snapshot', { p_id: id, p_token: token, p_event_id: eventId, p_snapshot: toJson(snapshot) });
+  // Counted once, when this run moves the checkout to paid: it was not paid before, a receipt is paid, and the subscription is not already ended.
+  if (checkout.status !== 'paid' && snapshot.payments.some((payment) => payment.paid) && !['cancelled', 'expired'].includes(snapshot.subscriptionStatus ?? '')) recordFunnel('paid');
 }
 
 export async function processInboxEvent(store: BillingStore, provider: DodoProvider, environment: string, id?: string): Promise<Result> {

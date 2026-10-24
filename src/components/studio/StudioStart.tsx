@@ -3,8 +3,9 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { ACCOUNT_CREATE_STEPS, ACCOUNT_PASSWORD_HINT } from '@/lib/auth/copy';
 import { isRecord } from '@/lib/handles';
+import { safeAuthReturn } from '@/lib/auth/redirects';
 
-export function StudioStart(): ReactElement {
+export function StudioStart({ returnTo = '/studio?new=1' }: { returnTo?: string }): ReactElement {
   const [mode, setMode] = useState<'create' | 'return'>('create');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,11 +21,11 @@ export function StudioStart(): ReactElement {
       const response = await fetch(mode === 'create' ? '/api/auth/sign-up' : '/api/auth/sign-in', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, returnTo: safeAuthReturn(returnTo) }),
       });
       const data: unknown = await response.json();
       if (!response.ok || !isRecord(data)) throw new Error(isRecord(data) && typeof data.error === 'string' ? data.error : 'Could not open your page. Please try again.');
-      window.location.assign(mode === 'create' ? '/studio?new=1' : '/studio');
+      window.location.assign(safeAuthReturn(returnTo));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not open your page. Please try again.');
       setBusy(false);

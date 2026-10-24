@@ -67,16 +67,18 @@ function studioHookHarness(scope, storageMap, apiBehavior = {}) {
     './accountScope': accounts,
     '@/lib/profileApi': api,
     '../profileApi': api,
-    '@/lib/profileDraftStorage': { saveProfile: () => ({ success: true }), getActiveUsername: () => 'hook-handle' },
+    '@/lib/profileDraftStorage': apiBehavior.realDraftStorage
+      ? loadTs('src/lib/profileDraftStorage.ts', { __globals: { window, localStorage: storage, crypto, structuredClone } })
+      : { saveProfile: () => ({ success: true }), getActiveUsername: () => 'hook-handle', removeProfile: () => ({ success: true }) },
     '@/lib/studio/recovery': { writeRecovery() {}, clearRecovery() {} },
     __globals: { window, localStorage: storage, sessionStorage: storage, crypto, structuredClone, document: { addEventListener() {}, removeEventListener() {}, visibilityState: 'visible' } },
   };
   const cache = new Map();
   loadTs('src/lib/studio/useStudioProfileSave.ts', sharedMocks, cache);
   const { useStudioProfile } = loadTs('src/components/studio/useStudioProfile.ts', sharedMocks, cache);
-  const render = () => { stateIndex = refIndex = effectIndex = 0; return useStudioProfile('hook-handle'); };
+  const render = () => { stateIndex = refIndex = effectIndex = 0; return useStudioProfile('hook-handle', undefined, false, apiBehavior.onRenamed); };
   const settle = async () => { let current; for (let step = 0; step < 5; step++) { current = render(); await new Promise(setImmediate); } return current; };
-  return { render, settle, get saves() { return saves; }, setScope: value => { scopeValue = value; }, failScope: error => { scopeFailure = error; } };
+  return { render, settle, values, get saves() { return saves; }, setScope: value => { scopeValue = value; }, failScope: error => { scopeFailure = error; } };
 }
 
 test('opening a draft loads editor state and edits mark unsaved changes', async () => {
@@ -140,4 +142,60 @@ test('profile switch resets editor state for the new account scope', async () =>
   studio = await view.settle();
   assert.equal(studio.state.profile.displayName, 'Account B');
   assert.equal(studio.state.saveConflict, false);
+});
+
+const serverProfile = (handle, name = 'Live page') => ({ ...profile(name, handle), id: 'server-profile' });
+const savedOnServer = handle => async () => ({ profile: serverProfile(handle), revision: 3, published: false, isPublishedVersion: false, canEdit: true, recoveryScope: ACCOUNT });
+
+test('draft saves keep the saved handle until the handle change is explicit', async () => {
+  const sent = [];
+  const view = studioHookHarness(ACCOUNT, [], {
+    loadEditorProfile: savedOnServer('hook-handle'),
+    saveRemoteProfile: async (draft, options) => { sent.push(draft.username); return { profile: draft, revision: options.revision + 1, published: false, isPublishedVersion: false, canEdit: true, recoveryScope: ACCOUNT }; },
+  });
+  let studio = await view.settle();
+  studio.update({ ...studio.state.profile, username: 'renamed', bio: 'Still editing' });
+  studio = await view.settle();
+  assert.equal(await studio.save(false), true);
+  studio = await view.settle();
+  assert.deepEqual(sent, ['hook-handle']);
+  assert.equal(studio.state.profile.username, 'renamed', 'the typed handle stays in the field');
+  assert.equal(studio.state.savedUsername, 'hook-handle');
+  assert.equal(studio.state.status, 'Unsaved changes');
+  assert.equal(await studio.save(false, { renameHandle: true }), true);
+  studio = await view.settle();
+  assert.deepEqual(sent, ['hook-handle', 'renamed']);
+  assert.equal(studio.state.savedUsername, 'renamed');
+  assert.equal(studio.state.status, 'Draft saved');
+});
+
+test('a successful rename removes the old browser draft and reports the new address', async () => {
+  const renamed = [];
+  const view = studioHookHarness(ACCOUNT, [[`flought_profiles:${ACCOUNT}`, JSON.stringify({ 'hook-handle': serverProfile('hook-handle') })]], {
+    realDraftStorage: true,
+    onRenamed: handle => renamed.push(handle),
+    loadEditorProfile: savedOnServer('hook-handle'),
+    saveRemoteProfile: async (draft, options) => ({ profile: draft, revision: options.revision + 1, published: false, isPublishedVersion: false, canEdit: true, recoveryScope: ACCOUNT }),
+  });
+  let studio = await view.settle();
+  studio.update({ ...studio.state.profile, username: 'renamed' });
+  studio = await view.settle();
+  assert.equal(await studio.save(false, { renameHandle: true }), true);
+  const drafts = JSON.parse(view.values.get(`flought_profiles:${ACCOUNT}`));
+  assert.deepEqual(Object.keys(drafts), ['renamed']);
+  assert.equal(view.values.get(`flought_active_username:${ACCOUNT}`), 'renamed');
+  assert.deepEqual(renamed, ['renamed']);
+});
+
+test('Reload latest asks for the saved handle, not the one being typed', async () => {
+  const asked = [];
+  const view = studioHookHarness(ACCOUNT, [], {
+    loadEditorProfile: async handle => { asked.push(handle); return { profile: serverProfile('hook-handle'), revision: 3, published: false, isPublishedVersion: false, canEdit: true, recoveryScope: ACCOUNT }; },
+  });
+  let studio = await view.settle();
+  studio.update({ ...studio.state.profile, username: 'typed-only' });
+  studio = await view.settle();
+  asked.length = 0;
+  await studio.reloadLatest();
+  assert.deepEqual(asked, ['hook-handle']);
 });

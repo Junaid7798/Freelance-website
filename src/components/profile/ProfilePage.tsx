@@ -9,7 +9,13 @@ import { ProfileHeader } from './ProfileHeader';
 import { showsFloughtBadge } from '@/lib/planGrant';
 import { ProfileProps } from './types';
 import { SocialLinks } from './SocialLinks';
+import { getPresentation } from './presentation';
 import './profile.css';
+import './compositions.css';
+import './preview-editing.css';
+import './presentation.css';
+import './presentation-headers.css';
+import './presentation-cards.css';
 
 const DEFAULTS: Record<ArchetypeId, ThemeConfig> = {
   bento: { accentColor: '#c4a574', fontFamily: 'geist', bgColor: '#121418' },
@@ -18,12 +24,13 @@ const DEFAULTS: Record<ArchetypeId, ThemeConfig> = {
   local: { accentColor: '#34d399', fontFamily: 'outfit', bgColor: '#101613' },
 };
 
-export function ProfilePage({ profile, layout, preview = false, interactivePreview = false }: ProfileProps & { layout: ArchetypeId }): ReactElement {
+export function ProfilePage({ profile, layout, preview = false, interactivePreview = false, editing }: ProfileProps & { layout: ArchetypeId }): ReactElement {
   const theme: ThemeConfig = { bgStyle: 'solid', ...DEFAULTS[layout], ...profile.themeConfig };
   if (!theme.buttonStyle && theme.glassmorphism === false) theme.buttonStyle = 'fill';
   const light = isLightTheme(theme);
   const effectiveProfile = { ...profile, archetypeId: layout, themeConfig: theme };
   const image = theme.bgStyle === 'image' || theme.bgStyle === 'blur';
+  const editor = preview && !interactivePreview ? editing : undefined;
   const style = {
     '--profile-accent': theme.accentColor,
     '--profile-ink': theme.titleColor || (light ? '#18181b' : '#f4f4f2'),
@@ -39,15 +46,15 @@ export function ProfilePage({ profile, layout, preview = false, interactivePrevi
   return (
     <div className={`creator-font-scope profile-container${preview ? ' profile-preview' : ''} ${creatorFontVariables}`}>
       <article className={`profile-page profile-layout-${layout} profile-density-${theme.density || 'comfortable'} profile-width-${theme.contentWidth || 'comfortable'} profile-text-${theme.textSize || 'medium'} profile-effect-${theme.visualEffect || 'none'} ${theme.animateEntrance ? 'profile-entrance' : ''}`}
-        style={style} data-preview={preview || undefined}>
+        style={style} data-preview={preview || undefined} data-content-layout={theme.contentLayout} data-presentation={getPresentation(theme.presentation)} data-editing={Boolean(editor) || undefined}>
         <div className="profile-background" aria-hidden style={{ ...getBackgroundStyle(theme), filter: theme.bgStyle === 'blur' || theme.bgBlur ? `blur(${theme.bgBlur ?? 12}px)` : undefined }} />
         {image && <div className="profile-overlay" aria-hidden style={{ backgroundColor: theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000', opacity: theme.bgOverlayOpacity ?? 0.42 }} />}
         <div className="profile-content">
-          <ProfileHeader profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} />
-          <ProfileBlocks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} />
-          {theme.socialPosition === 'below' && <div className="profile-bottom-socials"><SocialLinks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} /></div>}
-          {showsFloughtBadge(profile, theme.badgeEnabled) && <footer className="profile-footer">
-            <a href={preview && !interactivePreview ? '#' : `/?ref=${encodeURIComponent(profile.username)}&archetype=${layout}`} aria-disabled={preview && !interactivePreview || undefined} onClick={(event) => { if (preview && !interactivePreview) event.preventDefault(); }}>Made with Flought</a>
+          <ProfileHeader profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} editing={editor} />
+          <ProfileBlocks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} editing={editor} />
+          {theme.socialPosition === 'below' && <div className="profile-bottom-socials"><SocialLinks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} editing={editor} /></div>}
+          {showsFloughtBadge(profile, theme.badgeEnabled) && <footer className="profile-footer" inert={editor ? true : undefined}>
+            <a href={preview && !interactivePreview ? '#' : `/?ref=${encodeURIComponent(profile.username)}&archetype=${layout}`} aria-disabled={preview && !interactivePreview || undefined} tabIndex={preview && !interactivePreview ? -1 : undefined} onClick={(event) => { if (preview && !interactivePreview) event.preventDefault(); }}>Made with Flought</a>
           </footer>}
         </div>
       </article>

@@ -2,8 +2,9 @@ import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 import { listPublishedHandles } from '@/lib/server/profiles';
 import { publicSiteOrigin } from '@/lib/urlSafety';
+import { AUDIENCE_SLUGS, audiencePath } from '@/lib/audiences';
 
-const MARKETING_ROUTES = ['/', '/pricing', '/audit', '/terms', '/privacy'] as const;
+const MARKETING_ROUTES = ['/', '/pricing', '/audit', '/terms', '/privacy', ...AUDIENCE_SLUGS.map(audiencePath)] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();

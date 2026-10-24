@@ -22,7 +22,7 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ success: true, persisted: true, sample: false, ...receipt }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
     }
     if (process.env.FLOUGHT_ANALYTICS_ENABLED !== 'true') throw new HttpError(503, 'Traffic collection is not enabled.');
-    const store = analyticsStore();
+    const store = analyticsStore(true);
     const receipt = await acceptTraffic(input, {
       published: (handle) => store.call('get_published_profile', { p_handle: handle }),
       ingest: async (event) => {

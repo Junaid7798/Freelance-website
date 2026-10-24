@@ -18,6 +18,6 @@ export async function GET(request: Request): Promise<Response> {
     try { checkoutAvailable = checkoutConfig().environment === state.billingEnvironment; }
     catch (error) { if (!(error instanceof HttpError) || error.status !== 503) throw error; }
     return privateJson({ profileId: state.profileId, plan: state.plan, validUntil: state.validUntil, checkoutStatus: state.checkoutStatus,
-      checkoutAvailable, liveCheckout: liveCheckoutOpen(), founderRemaining: state.founderRemaining }, request);
+      checkoutAvailable, liveCheckout: liveCheckoutOpen(), earlyRemaining: state.earlyRemaining }, request);
   } catch (error) { return apiError(error); }
 }

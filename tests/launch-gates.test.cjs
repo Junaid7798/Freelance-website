@@ -55,14 +55,18 @@ test('free limits keep existing pages and stop new additions', async () => {
   try {
     const profiles = loadTs('src/lib/server/profiles.ts', {}, cache);
     const subscribers = loadTs('src/lib/server/subscribers.ts', {}, cache);
-    const entitlements = loadTs('src/lib/server/entitlements.ts', {}, cache);
+    const entitlements = {
+      ...loadTs('src/lib/server/entitlements.ts', {}, cache),
+      ...loadTs('tests/fixtures/entitlements.ts', {}, cache),
+    };
     const fixture = asFreeProfile({ ...loadTs('src/lib/mockData.ts', {}, cache).FLAGSHIP_PROFILES.alex, username: 'free-creator' });
     const saved = await profiles.saveEditorProfile(fixture, 'owner-a', true, 0);
     const extraLinks = fixture.blocks.concat(Array.from({ length: 16 }, (_, index) => ({
       id: 'extra-' + index, type: 'link', title: 'Extra ' + index, destinationUrl: 'https://example.com/' + index, isActive: true, sortOrder: 20 + index,
     })));
     await assert.rejects(profiles.saveEditorProfile({ ...saved.profile, blocks: extraLinks }, 'owner-a', true, saved.revision), /15 destination links/);
-    await assert.rejects(profiles.saveEditorProfile({ ...saved.profile, importedFrom: 'https://linktr.ee/free-creator' }, 'owner-a', false, saved.revision), /import/i);
+    const imported = await profiles.saveEditorProfile({ ...saved.profile, importedFrom: 'https://linktr.ee/free-creator' }, 'owner-a', false, saved.revision);
+    assert.equal(imported.profile.importedFrom, 'https://linktr.ee/free-creator');
     const second = asFreeProfile({ ...fixture, id: 'second-page', username: 'second-page' });
     await assert.rejects(profiles.saveEditorProfile(second, 'owner-a', true, 0), /already has a published/);
     for (let index = 0; index < 25; index += 1) await subscribers.captureSubscriber('free-creator', 'person' + index + '@example.com');
@@ -90,7 +94,10 @@ test('a custom hostname routes only after it is active for that page', async () 
   const { cache, restore } = isolated('flought-host-');
   try {
     const profiles = loadTs('src/lib/server/profiles.ts', {}, cache);
-    const entitlements = loadTs('src/lib/server/entitlements.ts', {}, cache);
+    const entitlements = {
+      ...loadTs('src/lib/server/entitlements.ts', {}, cache),
+      ...loadTs('tests/fixtures/entitlements.ts', {}, cache),
+    };
     const domains = loadTs('src/lib/server/domains.ts', {}, cache);
     const fixture = asFreeProfile({ ...loadTs('src/lib/mockData.ts', {}, cache).FLAGSHIP_PROFILES.alex, username: 'hosted-creator' });
     await profiles.saveEditorProfile(fixture, 'owner-a', true, 0);
@@ -159,6 +166,28 @@ test('lifetime entitlements unlock subscriber export on sqlite', async () => {
   } finally { restore(); }
 });
 
+test('a Free plan can save a brand-new imported profile', async () => {
+  const { cache, restore } = isolated('flought-import-free-');
+  try {
+    const profiles = loadTs('src/lib/server/profiles.ts', {}, cache);
+    const fixture = asFreeProfile({ ...loadTs('src/lib/mockData.ts', {}, cache).FLAGSHIP_PROFILES.alex, id: 'fresh-import-id', username: 'fresh-import' });
+    const saved = await profiles.saveEditorProfile({ ...fixture, importedFrom: 'https://linktr.ee/x' }, 'owner-import', false, 0);
+    assert.equal(saved.profile.importedFrom, 'https://linktr.ee/x');
+  } finally { restore(); }
+});
+
+test('no migration still rejects Linktree import on the Free plan', () => {
+  const dir = path.join(__dirname, '..', 'supabase', 'migrations');
+  const latest = fs.readdirSync(dir).sort().map((name) => fs.readFileSync(path.join(dir, name), 'utf8'))
+    .filter((sql) => /function private\.check_paid_fields/.test(sql)).pop();
+  const start = latest.indexOf('function private.check_paid_fields');
+  const body = latest.slice(start, latest.indexOf('$$;', latest.indexOf('as $$', start) + 5));
+  assert.doesNotMatch(body, /Linktree import is included/);
+  assert.doesNotMatch(body, /importedFrom/);
+  assert.match(body, /Upgrade this profile to change tracking pixels/);
+  assert.match(body, /scheduled visibility/);
+});
+
 test('a Free save keeps the last saved search and tracking fields', () => {
   const fs = require('node:fs');
   const path = require('node:path');
@@ -173,11 +202,14 @@ test('a Free save keeps the last saved search and tracking fields', () => {
   assert.equal(retainFreePaidFields(previous, next, true).seoConfig.metaTitle, 'Custom title');
 });
 
-test('checkout stays unavailable until Pro is ready and the founder cap is 100', () => {
+test('checkout stays unavailable until Pro is ready and the early-customer cap is 100', () => {
   const { checkoutConfig } = loadTs('src/lib/server/billing/catalog.ts');
-  const { FOUNDER_CAP, PRICE_CENTS } = loadTs('src/lib/pricing/catalog.ts');
-  assert.equal(FOUNDER_CAP, 100);
-  assert.equal(PRICE_CENTS.founderLifetime, 9900);
-  assert.equal(PRICE_CENTS.lifetime, 19900);
+  const { EARLY_CUSTOMER_CAP, PRICE_CENTS } = loadTs('src/lib/pricing/catalog.ts');
+  assert.equal(EARLY_CUSTOMER_CAP, 100);
+  assert.equal(PRICE_CENTS.proMonthly, 600);
+  assert.equal(PRICE_CENTS.proAnnual, 4800);
+  assert.equal(PRICE_CENTS.proAnnualEarly, 3600);
+  assert.equal(PRICE_CENTS.founderLifetime, undefined);
+  assert.equal(PRICE_CENTS.lifetime, undefined);
   assert.throws(() => checkoutConfig({ DODO_ENVIRONMENT: 'test_mode', DODO_API_KEY: 'test', DODO_WEBHOOK_SECRET: 'secret', DODO_CHECKOUT_ENABLED: 'true', BILLING_RECONCILE_SECRET: 'a'.repeat(40) }), /unavailable/i);
 });

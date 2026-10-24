@@ -41,23 +41,10 @@ test('PSI errors and oversized responses never produce a success report', async 
   await assert.rejects(measurePageSpeed('https://linktr.ee/alice', 'mobile', 'key', async () => new Response('x', { headers: { 'content-length': '9000000' } })), /large/i);
 });
 
-test('audit response cache evicts expired entries and caps total size', () => {
-  const { writeAuditResponse, readAuditResponse, auditResponseCacheSize } = loadTs('src/lib/server/audit/responseCache.ts');
+test('audit response cache caps total size and keeps the newest entries', () => {
+  const { writeAuditResponse, readAuditResponse } = loadTs('src/lib/server/audit/responseCache.ts');
   for (let index = 0; index < 205; index += 1) writeAuditResponse('key-' + index, { index });
-  assert.equal(auditResponseCacheSize(), 200);
-  assert.equal(readAuditResponse('key-0'), null);
+  assert.equal(readAuditResponse('key-4'), null);
+  assert.deepEqual(readAuditResponse('key-5'), { index: 5 });
   assert.deepEqual(readAuditResponse('key-204'), { index: 204 });
-});
-
-test('job reserves durable quota before provider and marks failure without recycling old report', async () => {
-  const { runLabAudit } = loadTs('src/lib/server/audit/jobs.ts');
-  const calls = [];
-  const store = { reserve: async () => { calls.push('reserve'); return { id: 'run-id', report: null }; },
-    finish: async (id, report) => calls.push(report ? 'done' : 'failed') };
-  await assert.rejects(runLabAudit('https://linktr.ee/a', 'mobile', store, async () => { calls.push('provider'); throw new Error('Provider unavailable'); }));
-  assert.deepEqual(calls, ['reserve', 'provider', 'failed']);
-  let fetched = false;
-  const cached = await runLabAudit('https://linktr.ee/a', 'mobile', { ...store, reserve: async () => ({ id: 'cached-id', report: { source: 'pagespeed-lab' } }) }, async () => { fetched = true; });
-  assert.equal(cached.cached, true);
-  assert.equal(fetched, false);
 });

@@ -14,9 +14,9 @@ const json = value => JSON.parse(JSON.stringify(value));
 test('new blank profiles use the validated named Flought Light brand theme', () => {
   const profile = model.createBlankProfile();
   assert.equal(profile.themeConfig.themePresetId, 'flought-light');
-  assert.equal(profile.themeConfig.bgColor, '#FAFAF6');
-  assert.equal(profile.themeConfig.titleColor, '#20251F');
-  assert.equal(profile.themeConfig.accentColor, '#E6B64A');
+  assert.equal(profile.themeConfig.bgColor, '#FCFCF9');
+  assert.equal(profile.themeConfig.titleColor, '#171B24');
+  assert.equal(profile.themeConfig.accentColor, '#3155E7');
   assert.deepEqual(json(validateTheme(profile.themeConfig)), json(profile.themeConfig));
   assert.equal(THEME_PRESETS.find(item => item.id === brand.FLOUGHT_LIGHT_PRESET_ID).name, 'Flought Light');
 });
@@ -25,8 +25,8 @@ test('each new profile and full theme reset receives independent brand defaults'
   const first = model.createBlankProfile();
   const second = model.createBlankProfile();
   first.themeConfig.bgColor = '#000000';
-  assert.equal(second.themeConfig.bgColor, '#FAFAF6');
-  assert.equal(brand.FLOUGHT_LIGHT_THEME.bgColor, '#FAFAF6');
+  assert.equal(second.themeConfig.bgColor, '#FCFCF9');
+  assert.equal(brand.FLOUGHT_LIGHT_THEME.bgColor, '#FCFCF9');
   const reset = brand.createBrandTheme();
   reset.buttonColor = '#123456';
   assert.equal(brand.createBrandTheme().buttonColor, '#FFFFFF');
@@ -43,7 +43,7 @@ test('section resets restore the selected preset and retain unrelated customizat
   assert.equal(next.themePresetId, 'midnight-pro');
   assert.equal(theme.bgColor, '#123456');
   const fallback = resetThemeSection({ bgColor: '#123456', titleColor: '#abcdef' }, ['bgStyle', 'bgColor']);
-  assert.equal(fallback.bgColor, '#FAFAF6');
+  assert.equal(fallback.bgColor, '#FCFCF9');
   assert.equal(fallback.titleColor, '#abcdef');
 });
 

@@ -1,5 +1,4 @@
 import { HttpError } from '../http';
-import type { AuditStrategy } from '../../analytics/lab';
 
 const PUBLIC_HOSTS = ['flought.com', 'www.flought.com', 'linktr.ee', 'www.linktr.ee', 'beacons.ai', 'www.beacons.ai'];
 
@@ -17,12 +16,6 @@ export function auditTarget(value: unknown): string {
   url.search = '';
   url.hash = '';
   return url.toString();
-}
-
-export function auditStrategy(value: unknown): AuditStrategy {
-  if (value === undefined || value === 'mobile') return 'mobile';
-  if (value === 'desktop') return value;
-  throw new HttpError(400, 'Choose mobile or desktop.');
 }
 
 export function pageSpeedKey(): string {

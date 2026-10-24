@@ -14,6 +14,7 @@ const { themeHistoryOnProfileChange } = loadTs('src/lib/studio/themeHistoryReset
 const { studioStatusChip } = loadTs('src/lib/studio/statusChip.ts');
 const { safeFreshPrefillHandle } = loadTs('src/lib/studio/freshDraftHandle.ts');
 const { createBlankProfile } = loadTs('src/lib/studio/model.ts');
+const { studioHookHarness, studioElements } = require('./studio-hook-harness.cjs');
 
 test('handle validation explains reserved and invalid handles', () => {
   assert.equal(describeHandleInput('').error, 'Add a handle before publishing.');
@@ -232,4 +233,51 @@ test('handle availability respects owner profile id on sqlite', async () => {
   assert.equal(await sqliteProfiles.isUsernameAvailable('fresh-handle', owner, 'profile-a'), true);
   if (previous == null) delete process.env.FLOUGHT_DATA_DIR;
   else process.env.FLOUGHT_DATA_DIR = previous;
+});
+
+function handleFieldHarness({ confirmResult = true } = {}) {
+  const hooks = studioHookHarness();
+  const confirms = [];
+  const window = { setTimeout: fn => { fn(); return 1; }, clearTimeout() {}, confirm: message => { confirms.push(message); return confirmResult; } };
+  const { HandleField } = loadTs('src/components/studio/HandleField.tsx', {
+    react: hooks.react, '@/lib/profileApi': { checkHandleAvailability: async () => 'available' }, './Fields': { Field: () => null }, __globals: { window },
+  });
+  const saves = [];
+  const onSave = async () => { saves.push('save'); return true; };
+  const render = published => hooks.render(() => HandleField({ username: 'ale', profileId: 'p1', savedUsername: 'alexis', disabled: false, published,
+    onChange() {}, onBlurSave: onSave, onSaveHandle: onSave }));
+  const settle = async published => { let tree; for (let step = 0; step < 4; step++) { tree = render(published); await new Promise(setImmediate); } return tree; };
+  return { saves, confirms, settle };
+}
+
+test('typing or leaving the handle field never renames the live address by itself', async () => {
+  const view = handleFieldHarness();
+  const tree = await view.settle(true);
+  const [field] = studioElements(tree, element => typeof element.props?.onChange === 'function');
+  field.props.onBlur?.();
+  await new Promise(setImmediate);
+  assert.equal(view.saves.length, 0);
+});
+
+test('an explicit Change address action saves the handle and names the old and new address on a live page', async () => {
+  const view = handleFieldHarness();
+  const tree = await view.settle(true);
+  const [button] = studioElements(tree, element => element.type === 'button');
+  assert.ok(button, 'an available changed handle offers Change address');
+  button.props.onClick();
+  await new Promise(setImmediate);
+  assert.equal(view.saves.length, 1);
+  assert.match(view.confirms[0], /\/alexis/);
+  assert.match(view.confirms[0], /\/ale(?![a-z])/);
+  const declined = handleFieldHarness({ confirmResult: false });
+  const [no] = studioElements(await declined.settle(true), element => element.type === 'button');
+  no.props.onClick();
+  await new Promise(setImmediate);
+  assert.equal(declined.saves.length, 0);
+  const draft = handleFieldHarness();
+  const [yes] = studioElements(await draft.settle(false), element => element.type === 'button');
+  yes.props.onClick();
+  await new Promise(setImmediate);
+  assert.equal(draft.confirms.length, 0);
+  assert.equal(draft.saves.length, 1);
 });

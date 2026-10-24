@@ -1,0 +1,554 @@
+
+> flought@0.1.0 test
+> node --test tests/*.test.cjs
+
+✔ a first save without a prior GET retains the same browser owner in its cookie (1489.5003ms)
+✔ account change between preflight and save is rejected before database mutation (367.73ms)
+✔ legacy claim binds both verified identity and the actual owner cookie, never input hashes (87.9452ms)
+✔ private media is not shared-cacheable (90.7145ms)
+✔ accounts isolate cached profiles, active handles and unsaved recovery without removing legacy work (409.5609ms)
+✔ unverified recovery scopes cannot read browser drafts or write anonymous replacements (261.0822ms)
+✔ only the explicitly selected starter crosses from a local handoff into an account (711.5026ms)
+✔ server account identity is verified before enabling account recovery (706.3571ms)
+✔ profile saves bind the request to its verified recovery scope and retain returned scope (427.6712ms)
+✔ Studio verifies identity before any cache read and never opens legacy or another account drafts (1011.4985ms)
+✔ expired identity blocks writes and keeps dirty memory available only after the same account verifies (781.4745ms)
+✔ account-mode profile network failures do not reveal cached content (643.8095ms)
+✔ Studio sends the verified account scope on each save and keeps account recovery separate (592.2156ms)
+✔ shared account copy matches instant sign-up expectations (140.9271ms)
+✔ account page supports sign-in and sign-up modes with page-level error alert (1.6148ms)
+✔ FloughtLoading exposes status semantics without a main landmark (1.0167ms)
+✔ public routes with Navbar expose a skip-link target (8.41ms)
+✔ mobile drawer lists primary navigation before account actions (1.4542ms)
+✔ account reset page exposes password autofill and alert semantics in rendered markup (168.9299ms)
+✔ profile not-found prefills Studio handle query when available (97.4392ms)
+✔ profile not-found omits handle query for invalid or reserved handles (107.0694ms)
+✔ partitionTrafficBreakdown orders by count, then label in binary order (179.4296ms)
+✔ sqlite breakdown runs one grouped query with label tie-breaks (394.5495ms)
+✔ sqlite breakdown caps each dimension at 12 rows like the Supabase read (242.8448ms)
+✔ lifetime entitlements read sqlite traffic and free profiles are refused (136.8168ms)
+✔ every limited union branch in the grouped migration is parenthesised (1.2985ms)
+✔ grouped migration is self-contained and gates on every paid plan (0.4572ms)
+✔ supabase projects lifetime purchases to the pro tier that profile_document reports (2.4721ms)
+✔ traffic input accepts only bounded delivery metadata (218.3223ms)
+✔ ingestion resolves a visible published block before durable delivery (218.6887ms)
+✔ page beacon only emits on exact public path and keeps destination data out (59.0102ms)
+✔ aggregate decoding defines CTR from accepted events, including zero views (50.5816ms)
+✔ HTTP APIs publish across clients and protect private subscribers (1640.9143ms)
+✔ local recovery rejects malformed data and reports unavailable storage (231.4929ms)
+✔ profile and lead APIs wait for asynchronous repository failures (883.8868ms)
+✔ CSV escapes content and first-time subscribers are never fabricated (37.5213ms)
+✔ each template recommends three color palettes and font pairs that preserve unrelated appearance (7.5909ms)
+✔ current template remains identifiable after customization and preserves private image choices (1.224ms)
+✔ Quick style opens only the selected chooser and fonts emit a two-key patch (633.364ms)
+✔ Appearance keeps three entrypoints, allows trial switching, and disables other edits during a trial (906.9137ms)
+✔ More options starts closed and a cover edit request opens only Header (654.9732ms)
+✔ cover removal explicitly clears the cover and never removes the page background (336.0144ms)
+✔ color and range controls expose begin/end hooks for continuous edits (724.0089ms)
+✔ image uploads validate formats and serve immutable raster data (1573.6229ms)
+✔ backfills published asset references for legacy sqlite databases (659.9514ms)
+✔ draft uploads stay private until publish and only the owner can read them (797.7669ms)
+✔ lab targets reject credentials, private addresses, ports, protocols and lookalike hosts (291.7485ms)
+✔ PSI adapter calls only fixed provider endpoint and returns actual nullable lab measurements (130.6466ms)
+✔ PSI errors and oversized responses never produce a success report (79.2381ms)
+✔ audit response cache caps total size and keeps the newest entries (62.7569ms)
+✔ auth return paths only retain approved internal surfaces and valid handles (230.5164ms)
+✔ password sign-in accepts a normal email and password and hides whether an account exists (38.8702ms)
+✔ public auth configuration is optional, requires a pair, and refuses unsafe origins (8.2762ms)
+✔ production backend configuration cannot silently fall back or expose server secrets (108.4976ms)
+✔ production sqlite requires an explicit persistent volume flag (66.2581ms)
+✔ auth routes reject cross-site POSTs (1277.7357ms)
+✔ sign-in validates credentials and maps auth failures (161.0726ms)
+✔ sign-in rate limits repeated attempts (316.2128ms)
+✔ sign-up creates and signs in on supabase backend (115.9994ms)
+✔ auth routes stay disabled on sqlite backend (893.0671ms)
+✔ sign-out clears recovery proof and succeeds on sqlite without calling supabase (28.136ms)
+✔ password reset status on sqlite reports disabled without ready state (88.0307ms)
+✔ password reset request returns 429 when the sign-in limit is reached (60.1765ms)
+✔ password reset email bucket rate limits valid and malformed input equally (98.7897ms)
+✔ password reset request rate limits by IP and returns429 (75.7189ms)
+✔ password reset request returns identical success for known, unknown, invalid and upstream errors (160.2563ms)
+✔ password reset confirm enforces recovery proof and revokes other sessions (242.4949ms)
+✔ password reset confirm rejects session without proof and mismatched proof user (285.2382ms)
+✔ recovery proof tokens bind user, reject tampering, expiry and legacy formats (62.4143ms)
+✔ auth callback only redirects to approved internal paths and sets recovery proof for recovery exchanges (174.8178ms)
+✔ new blank profiles use the validated named Flought Light brand theme (73.016ms)
+✔ each new profile and full theme reset receives independent brand defaults (1.0679ms)
+✔ section resets restore the selected preset and retain unrelated customizations (0.7198ms)
+✔ browser recovery keeps existing saved dark and imported themes unchanged (198.3295ms)
+✔ compact and wide cards use distinct image layouts in every profile layout (1351.75ms)
+✔ checkout fails closed unless explicit environment, readiness, and all products are configured (335.6959ms)
+✔ catalog accepts only advertised products and never client prices or IDs (146.4682ms)
+✔ Standard Webhooks verification binds exact raw bytes, event ID and five minute timestamp (76.9742ms)
+✔ checkout REST uses server fields, one card-only cart, and never retries writes (172.5956ms)
+✔ provider rejects redirects and unsafe hosted checkout URLs (148.4506ms)
+✔ reconciliation rejects absent scheduler credentials before any database work (365.2734ms)
+✔ reconciliation repairs one missed-webhook checkout and exposes dead-letter attention via503 (77.5981ms)
+✔ reconciliation exposes founder-unassigned attention via503 (78.2721ms)
+✔ test mode refuses checkout before a founder slot or provider call (560.7294ms)
+✔ unconfigured checkout returns503 before provider or database access (200.5036ms)
+✔ wrong owner and unconfirmed sessions fail before any provider or checkout write (606.122ms)
+✔ portal resolves stored owned customer and ignores forged customer IDs (187.6945ms)
+✔ checkout binds verified account and stored product; duplicate requests reuse one session (185.4772ms)
+✔ checkout resolves the editor page id to the saved billing id (199.0221ms)
+✔ existing uncertain create returns202pending without another provider write (194.1067ms)
+✔ cross-origin requests fail before checkout and status responses hide customer identifiers (373.47ms)
+✔ authoritative repair discovers a missed renewal through the first payment page and paid service periods (344.6504ms)
+✔ a truncated payment list stops reconciliation without silently granting from partial history (73.0215ms)
+✔ billing tables are service-only, durable, bounded and unique (10.0301ms)
+✔ founder allocation serializes globally and TTL release is added in phase six migration (58.7804ms)
+✔ inbox has durable leases, bounded retry/dead-letter state, and payload conflict detection (1.6578ms)
+✔ snapshot application fences late workers and updates payment, entitlement and event in one transaction (1.8967ms)
+✔ subscription grants exactly the confirmed paid service period, never the next billing estimate (322.7503ms)
+✔ renewal failure does not erase previously paid service and cancel-at-period-end preserves its bound (65.6141ms)
+✔ refund or unresolved dispute revokes; won/cancelled disputes reinstate from fresh provider state (51.6171ms)
+✔ lifetime requires paid allowlisted product, amount and persisted session binding (66.6087ms)
+✔ configured provider products must match advertised fixed USD pricing without trials or localized prices (54.6901ms)
+✔ webhook rejects unsigned or oversized raw input before durable storage (364.6992ms)
+✔ webhook acknowledges only after inbox commit, stores minimal hints and never grants in redirect/receipt handler (290.1075ms)
+✔ worker locks before authoritative re-fetch and commits entitlement plus event using one fencing token (545.8575ms)
+✔ out-of-order success event re-fetches current refunded state and revokes instead of granting again (203.7679ms)
+✔ provider failure records retry and never commits an entitlement snapshot (252.3353ms)
+✔ payment hint without checkout stays unresolved and schedules retry (173.64ms)
+✔ unrelated signed event is durably completed without billing changes (170.7675ms)
+✔ cloudflare status mapping and fake provider stay offline (204.0613ms)
+✔ cloudflare config is disabled without env (10.1634ms)
+✔ syncCloudflareHostname skips create when providerId is set (813.4384ms)
+✔ assertConnectHostname rejects the platform site host (195.0316ms)
+✔ domain poll limit rejects the second call inside 30 seconds (432.6237ms)
+✔ gallery exposes creator semantics without adding inactive visitor controls to keyboard navigation (77.0942ms)
+✔ only inactive previews suppress link activation and remove supplied keyboard tab stops (25.5085ms)
+✔ every illustrative example validates in each selected theme without altering its content (53.7884ms)
+✔ an example draft keeps the displayed design but has independent identities and no owner claims (1.5464ms)
+✔ only a successful local save produces a Studio destination (0.9359ms)
+✔ bundled artwork is accepted only in image fields with an exact safe path (63.0361ms)
+✔ gift codes are one-year Pro grants and are not callable by visitors (7.0246ms)
+✔ a gift keeps the Flought name and a paid plan can hide it (140.7501ms)
+✔ codes use the public form and only an allowlisted email opens admin (146.514ms)
+✔ public liveness returns no operational details (150.5323ms)
+✔ readiness requires HEALTH_READINESS_SECRET and reports checks without secrets (163.1618ms)
+✔ homepage script budget allows growth up to five percent (1.5431ms)
+✔ homepage script budget rejects missing measurements (0.2875ms)
+✔ clientAddress ignores forwarded headers unless the proxy is trusted (214.7743ms)
+✔ same-origin checks require a matching Origin or Sec-Fetch-Site (42.5805ms)
+✔ track beacons accept same-origin fetch metadata or referer without Origin (27.4827ms)
+✔ track route accepts beacon-like POSTs and rejects explicit cross-site delivery (541.4442ms)
+✔ next.config security headers include CSP, frame, and pixel or embed hosts (10.4082ms)
+✔ auth routes rate-limit repeated IP and email attempts (123.7835ms)
+✔ Linktree input supports trimmed handles and advertised URL forms (161.9498ms)
+✔ scraping keeps real avatars, sibling links, and safe destinations (98.4869ms)
+✔ import errors stay errors and all layouts preserve scraped avatars (1211.9052ms)
+✔ import deadline covers stalled bodies and refuses oversized pages (70.5674ms)
+✔ smart hrefs tag web destinations by default and retain explicit campaigns (97.1757ms)
+✔ native links preserve content and leave unsupported routes on the web (30.8723ms)
+✔ modified clicks keep anchor navigation and web fallbacks use the tagged href (121.0084ms)
+✔ interactive preview navigation works without sending click telemetry (89.5716ms)
+✔ sample drafts get independent identities and never mutate flagship data (84.8386ms)
+✔ pixel initialization and page views deduplicate equal settings per visit (42.7256ms)
+✔ sample telemetry uses inbound source, keeps page separate and logs no payload (426.282ms)
+✔ import saves drafts into the active recovery scope (483.0188ms)
+✔ import without an account keeps the legacy recovery scope (396.3234ms)
+✔ import storage failure stays retryable and never claims an imported profile (350.5512ms)
+✔ audit response parsing distinguishes sample scores from lab measurements (306.086ms)
+✔ audit failure removes the previous report and shows the server error (172.8879ms)
+✔ launch-check rejects missing or insecure production site origins (475.2987ms)
+✔ launch-check rejects production sqlite without a persistent volume flag (314.2616ms)
+✔ the editor cookie is secure only on HTTPS, including Cloudflare (236.8174ms)
+✔ a stored row owns the handle, and corrupt JSON is not found (832.594ms)
+✔ free limits keep existing pages and stop new additions (620.4793ms)
+✔ a custom hostname routes only after it is active for that page (634.9789ms)
+✔ sqlite public profiles strip free-tier pixels and custom SEO but keep schedules (667.4887ms)
+✔ lifetime entitlements unlock subscriber export on sqlite (738.3071ms)
+✔ a Free save keeps the last saved search and tracking fields (126.6327ms)
+✔ checkout stays unavailable until Pro is ready and the founder cap is 100 (56.4243ms)
+✔ Linktree import rejects invalid URLs before network (514.5685ms)
+✔ Linktree import surfaces network failures (208.3572ms)
+✔ Linktree import succeeds for valid handles (316.4213ms)
+✔ Linktree import maps abort/timeouts to retryable errors (249.6649ms)
+✔ media creation and an omitted legacy provider both use the displayed YouTube default (618.0862ms)
+✔ existing supported providers normalize pasted URLs without a fetch (2.0397ms)
+✔ unsafe, unsupported and provider lookalike URLs never become embeds (1.3349ms)
+✔ importManifest skips draft writes for claimed profiles (64.7494ms)
+✔ importManifest upserts unclaimed legacy profiles (1.6186ms)
+✔ export builds manifest counts and digests from readonly sqlite (68.9464ms)
+✔ export rejects account-prefixed owners (40.9851ms)
+✔ rejects checkpoint paths inside the data directory (2.6858ms)
+✔ Telegram semantic query context stays on the original web destination (239.7275ms)
+✔ mobile navigation focuses links, restores focus on Escape, and cleans up listeners (214.7263ms)
+✔ mobile navigation closes for outside interaction and desktop resize (35.6221ms)
+✔ mobile navigation locks document scroll while open (18.1451ms)
+✔ mobile navigation traps Tab and Shift+Tab within panel focusables (20.9573ms)
+✔ navbar exposes skip link, desktop Plans, mobile Studio, and aria-current for pricing (107.5871ms)
+✔ skip link assigns tabindex and focuses main when missing (15.8365ms)
+✔ navbar routes render a focusable main landmark (394.6553ms)
+✔ home page uses a non-landmark Suspense fallback and one main on the landing branch (2.0047ms)
+✔ ProfileClientView exposes one main for public pages and none in preview (192.9816ms)
+✔ run-jobs dry-run never calls the network or requires secrets (180.929ms)
+✔ run-jobs exits 2 when scheduler secret is missing (164.7423ms)
+✔ run-jobs rejects insecure non-local base URLs (149.5909ms)
+✔ run-jobs exits non-zero when reconcile reports attentionRequired (238.4533ms)
+✔ check-readiness exits zero only when ready (230.592ms)
+✔ asset repository parity: SQLite vs Supabase fake (1867.1561ms)
+✔ profile repository parity: SQLite vs Supabase fake (1733.8755ms)
+✔ Supabase profile adapter rejects mismatched account owners (by design vs legacy hash) (954.9307ms)
+✔ shared publication, ownership, revisions and lead delivery (1207.3706ms)
+✔ every shipped profile validates without modifying its schedules (179.8998ms)
+✔ shared profile validation rejects reserved names and invalid schedules (226.7067ms)
+✔ sqlite late payment reclaims the original founder slot when it is still free (402.1066ms)
+✔ founder TTL migration is definer-only with empty search_path and service_role grant (2.0255ms)
+✔ sqlite founder release clears stale reservations and counts remaining slots lazily (175.4276ms)
+✔ checkout idempotency key is stable per account and product (222.4645ms)
+✔ prepare checkout migration reuses pending account product within sixty minutes (2.0919ms)
+✔ sqlite founder claim runs for a later paid receipt in one snapshot batch (408.8241ms)
+✔ billing_queue_health counts paid founder checkouts without a founder_slots row (1.5026ms)
+✔ billingAttentionRequired is true when founderUnassigned is positive (140.6864ms)
+✔ sqlite founder unassigned mirrors postgres queue-health predicate (30.8819ms)
+✔ sqlite checkout revives after TTL release with the same derived request key (397.5047ms)
+✔ sqlite prepare rejects request-key reuse with a different profile or product (370.5637ms)
+✔ sqlite prepare rejects pending checkout on another profile for the same product (85.3654ms)
+✔ sqlite prepare returns existing profile product checkout before inserting another (109.2032ms)
+✔ sqlite prepare returns the checkout tied to an existing founder slot (91.8636ms)
+✔ sqlite prepare rejects founder reuse on a different profile when a slot is held (118.8625ms)
+✔ unresolved billing events stay in retry with backoff and surface in queue health (1.0848ms)
+✔ sqlite ingest caps mirror production limits and return 429 (238.0357ms)
+{"scope":"rate-limit","shared":"unavailable"}
+✔ rate_limit_consume is one SQL statement with no PL/pgSQL variables (36.1046ms)
+✔ a failed shared counter leaves the decision to the local counter (146.3351ms)
+✔ rate_limit_consume upsert uses qualified private.rate_limit_windows.count (0.3417ms)
+✔ a broken shared counter still allows the first sign-in and limits the next on this server (128.0759ms)
+✔ a real shared denial still stops sign-in (87.6502ms)
+✔ fixed-window arithmetic matches in-memory increment semantics (11.5304ms)
+✔ rate limit storage keys keep readable prefixes and hash the logical key (155.0738ms)
+✔ rate limit windows table is private, RLS enabled, and service-role only (4.152ms)
+✔ rate_limit_consume is security definer with empty search_path and service_role execute only (0.3408ms)
+✔ 20261021140100_billing_founder_lifecycle.sql parse-checks definer, search_path, grants and balanced parens (22.3808ms)
+✔ 20261021140200_billing_apply_snapshot.sql parse-checks definer, search_path, grants and balanced parens (2.2844ms)
+✔ 20261021140300_billing_unresolved_events.sql parse-checks definer, search_path, grants and balanced parens (2.503ms)
+✔ 20261021140400_rate_limit_windows.sql parse-checks definer, search_path, grants and balanced parens (1.6894ms)
+✔ billing_prepare_checkout keeps the original seven-arg signature (1.729ms)
+✔ billing_apply_snapshot resets reclaimed each receipt iteration (1.4731ms)
+✔ premium showcase images allow one exact asset directory through image validation and public rendering (236.7999ms)
+✔ local image allowance rejects traversal, arbitrary directories, active formats and URL suffixes (30.837ms)
+✔ homepage serves eight visible templates and selection-preserving Studio links before JavaScript (168.6153ms)
+✔ profession filters search the whole catalog and opening a preview only writes the shareable URL (96.1443ms)
+✔ shareable selection is allowlisted and does not mount the full renderer (204.4479ms)
+✔ Browse all reveals the library and combined style/search filters have an explicit empty state (83.0357ms)
+✔ native modal dialog opens, closes and restores the original keyboard focus (69.622ms)
+✔ the on-demand renderer exposes one semantic preview with third-party actions disabled (14.7417ms)
+✔ publishing demonstration is controllable and explicitly keeps changes private (42.2354ms)
+✔ the initial gallery graph excludes full fixtures and motion has static mobile and reduced-motion alternatives (39.7042ms)
+✔ homepage plan teaser uses catalog prices and keeps unavailable checkout closed (98.2375ms)
+✔ presentation is explicit, validated and backward compatible (88.5197ms)
+✔ legacy covers retain avatar fallback and explicit clearing while new covers never upscale the avatar (36.0394ms)
+✔ new explicit covers and page background fallback are independent, with cleared covers compact (1.513ms)
+✔ minimal new pages omit empty avatar decoration while retaining the editor target (6.8872ms)
+✔ new compositions mark the first visual and full-width grid item without changing order or data (15.7662ms)
+✔ grid rows span unpaired cards around full-width content while keeping visual pairs and reading order (1.5382ms)
+✔ portfolio text destinations stay full-width without flattening paired image projects (0.429ms)
+✔ hospitality prices become menu rows while legacy prices keep their badge treatment (10.6354ms)
+✔ portrait destinations remain compact thumbnail actions even for wide creator cards (8.0054ms)
+✔ every presentation preserves visitor semantics and controlled editing behavior (127.9897ms)
+✔ whole theme replacements clear presentation and section resets retain it (0.9935ms)
+✔ appearance section resets restore each authored template while retaining other changes (1006.3071ms)
+✔ auth returns carry only approved template creation fields (62.679ms)
+✔ Studio sign-up and sign-in preserve the sanitized creation return (164.9818ms)
+✔ appearance undo restores layout and theme together and keeps content edits (87.4914ms)
+✔ template choices delegate trials to the main preview without changing the current draft (483.0638ms)
+✔ template preselection saves privately, retains details after failure and supports retry (383.7688ms)
+✔ changing templates ignores invalid destinations belonging to the previous choice (339.5191ms)
+✔ every template opts into its authored family without adding demonstration content to starters (47.9488ms)
+✔ all fixtures assign distinct avatar, cover and content images explicitly (4.2158ms)
+✔ every template has three distinct coordinated palettes and font pairings with isolated patches (13.785ms)
+✔ Motion setup accepts video URLs and keeps unsupported destinations as ordinary links (2.7964ms)
+✔ a legacy template remains a previous design until an explicit restyle (496.9228ms)
+✔ trial comparison, Apply and Undo preserve current content, cleared covers and previous designs together (418.3912ms)
+✔ all presentation families survive persistence and section resets, with full-preset Undo restoring them (292.6594ms)
+✔ new presentation editing keeps forms, players and destinations inactive while Test links retains native controls (217.2257ms)
+✔ presentation newsletter test submissions never capture a lead while public submissions use the creator handle (1442.5279ms)
+✔ shared catalog stores canonical USD minor units and one Pro feature set (37.0412ms)
+✔ pricing page shows live prices and keeps card checkout closed (160.5505ms)
+✔ open checkout links each paid plan to its Studio product (80.964ms)
+✔ billing preview toggle selects canonical monthly and annual amounts (110.8005ms)
+✔ draft writes retain unrelated raw legacy records and never seed demo profiles (411.9028ms)
+✔ malformed outer draft data is refused without replacing existing browser data (681.4396ms)
+✔ validation and quota errors stay explicit and preserve previous drafts (123.615ms)
+✔ active handles normalize valid input and reject reserved or unavailable storage (427.02ms)
+✔ active-handle write failure does not claim success after preserving the saved draft (127.5341ms)
+✔ all layouts preserve every supported block and repeated contact/location blocks (2484.0711ms)
+✔ theme controls affect every layout and hidden title/bio remain hidden (423.9006ms)
+✔ button defaults keep light surfaces and transparent outlines readable (45.3424ms)
+✔ business timezone and overnight hours use the opening day across week boundaries (15.933ms)
+✔ failed lead submission retains the email and retry succeeds only after persistence (49.8318ms)
+✔ preview prevents links, collection, sharing and third-party embeds (328.7854ms)
+✔ preset changes remove incompatible brand-photo fields and image URLs accept ordinary punctuation (55.3628ms)
+✔ clipboard rejection provides a selectable URL without claiming copy success (65.0015ms)
+✔ public client renders the authoritative profile without reading browser draft storage (65.4211ms)
+✔ Test interactions enables outbound links, media, newsletter and share without persisting data (258.2379ms)
+✔ interactive share copy in preview shows preview-only feedback without clipboard writes (49.1634ms)
+✔ publicSiteOrigin requires NEXT_PUBLIC_SITE_URL in production (167.3296ms)
+✔ publicSiteOrigin rejects non-local http origins in production (31.3841ms)
+✔ publicSiteOrigin defaults to localhost in development (28.1938ms)
+✔ the controlled Studio demonstration selects one real capture and announces its explanation (231.1745ms)
+✔ Next step cycles back to Choose without publishing or moving focus (58.7024ms)
+✔ cover controls show legacy avatar fallback and allow explicit clearing without changing background (520.9683ms)
+✔ product and menu card prices remain editable and clearing preserves other metadata (37.9045ms)
+✔ new presentation cover controls omit avatar fallback and retain explicit and background covers (204.6289ms)
+✔ optional compositions preserve legacy absence, reject unknown layouts and round-trip cleared covers (4.1535ms)
+✔ explicit cover clearing omits imagery while legacy cover and page background remain independent (58.6264ms)
+✔ compositions retain content order and render section descriptions in preview and publication (52.0855ms)
+✔ edit regions expose named sibling buttons and leave visitor content inert (18.6701ms)
+✔ Studio editing suppresses media and public rendering ignores editor requests (22.781ms)
+▶ async repository contract preserves SQLite profile, lead and image behavior
+  ✔ all reads and saves return promises and ignore client paid privileges (85.0122ms)
+  ✔ owners, identity collisions and stale revisions remain protected (9.6563ms)
+  ✔ unpublished changes stay private across handle changes and leads move once (15.9221ms)
+  ✔ competing revisions and rejected renames leave publication and leads intact (10.4724ms)
+  ✔ fixture fallback, invalid handles and image bytes retain their contracts (24.3809ms)
+✔ async repository contract preserves SQLite profile, lead and image behavior (1299.4348ms)
+✔ backend selection defaults to SQLite and rejects unavailable backends (500.9778ms)
+✔ unknown backends reject all facades before local asset writes (468.9494ms)
+✔ rls gate skips without credentials (2.5498ms)
+✔ rls assertion helpers distinguish allow vs deny (0.2301ms)
+✔ schedule hook leaves unscheduled and inactive profiles idle (183.3296ms)
+✔ schedule hook targets real transitions, ignores invalid dates and cleans up (27.2863ms)
+✔ public image helpers upgrade http, absoluteize assets, and drop unsafe values (194.6985ms)
+✔ sitemap lists marketing routes from the configured origin (66.1314ms)
+✔ route metadata helpers always include the default open graph image (270.3781ms)
+✔ opengraph-image exports brand dimensions and png content type (24.0643ms)
+✔ robots allows public pages and blocks private app routes (37.7662ms)
+✔ listPublishedHandles returns sqlite publications and excludes flagship fixtures (1247.0893ms)
+✔ sitemap appends published profile urls with lastModified (19.5108ms)
+✔ template trial uses one staged look with latest content; compare and Cancel never write (492.5532ms)
+✔ Apply commits once, while tab changes, template switching and content targeting preserve the trial (408.4895ms)
+✔ profile/account/ownership changes and reload clear staged state; saving blocks trial entry (287.9713ms)
+✔ Studio renders a single preview instance and disables visitor test mode during a trial (37.3707ms)
+✔ Save and Publish both remain disabled with an explanation during template preview (36.5682ms)
+✔ continuous appearance gestures create one undo entry and retain content changed during editing (113.7596ms)
+✔ no-op gestures do not evict history and repeated gesture ends do not duplicate entries (50.6619ms)
+✔ transactions cannot cross profile changes or reload resets (58.2396ms)
+✔ explicit cleared covers survive validation, transaction history and undo (142.7426ms)
+✔ Undo during an active transaction restores its appearance baseline once (35.219ms)
+✔ account scope changes reset history even when a profile id is retained (44.7253ms)
+✔ content requests open the correct disclosure and focus once after commit (26.0853ms)
+✔ opening a draft loads editor state and edits mark unsaved changes (892.5143ms)
+✔ save draft success and publish failure expose lastSaveAttempt (951.0274ms)
+✔ 409 conflicts set saveConflict while keeping local edits (336.1047ms)
+✔ profile switch resets editor state for the new account scope (353.783ms)
+✔ blank starter stays Flought Light with no blocks (39.1543ms)
+✔ stack and story starters set archetype, empty identity, and safe suggested blocks (7.1272ms)
+✔ suggested link blocks start inactive until URLs are supplied (5.5693ms)
+✔ invalid suggested URLs stay inactive (1.4073ms)
+✔ starter preview block ids are stable (2.3074ms)
+✔ applyStarter refuses profiles that already have identity or content (1.5402ms)
+✔ starter previews use starter labels instead of showcase names (1.2694ms)
+✔ handle validation explains reserved and invalid handles (3.0947ms)
+✔ publish stays blocked until the handle is saved and available (0.8675ms)
+✔ publish allows republish without Settings when the saved handle is unchanged (0.3346ms)
+✔ theme undo history clears when the profile identity changes (0.3249ms)
+✔ studio status chip maps save states to one label (0.6238ms)
+✔ creator font variables use expected css tokens (6.2241ms)
+✔ studio editor panels remount when profile id changes (2.2571ms)
+✔ social row focus moves after delete (9.1217ms)
+✔ social editor rejects empty add URLs (268.3235ms)
+✔ fresh drafts reject flagship prefills (61.9279ms)
+✔ profile switcher omits demo flagship pages from stored drafts (286.2249ms)
+✔ fresh studio drafts prefill handle query without loading remote handle (257.4088ms)
+✔ two theme undos restore the original theme (0.5346ms)
+✔ brand-new draft headers hide empty handles (199.2204ms)
+✔ interactive preview newsletter stays local with preview-only feedback (67.6013ms)
+✔ colour pickers normalize short hex and rgb values for swatches (0.7893ms)
+✔ theme history keeps five undo steps (0.3034ms)
+✔ contrast assistant checks photo backgrounds against overlay blends (0.7505ms)
+✔ handle availability respects owner profile id on sqlite (212.4674ms)
+✔ new pages start with a unique identity and no unrelated creator content (44.7904ms)
+✔ reordering preserves entries and rejects invalid positions without corrupting content (0.4325ms)
+✔ duplication keeps specialized metadata independent and preserves one featured action (0.7106ms)
+✔ schedule editing round trips fractional offsets and date boundaries in UTC (6.8797ms)
+✔ nonexistent daylight-saving times, invalid zones and invalid dates cannot silently shift a schedule (4.5507ms)
+✔ browser recovery retains incomplete identity while validating every other profile field (3.6518ms)
+✔ browser recovery reports storage failures and does not clear a previous usable draft (232.4462ms)
+✔ square avatar crops match zoom and focal points for both landscape and portrait images (1.7352ms)
+✔ contrast assistance flags unreadable custom colors and permits readable combinations (1.0678ms)
+✔ failed image upload never removes bytes after concurrent publication retains metadata (510.0209ms)
+✔ failed upload removes bytes only after its unreferenced metadata is atomically discarded (231.7334ms)
+✔ invalid image bytes fail before account or storage access (199.9912ms)
+✔ Supabase account operations verify identity and preserve the editor contract (596.9741ms)
+✔ Supabase legacy access uses server-only RPCs and mismatched account identity fails closed (520.7987ms)
+✔ Supabase validation distinguishes missing publication, revision conflict and unavailable database (545.3691ms)
+✔ schema migrations are ordered, focused files with explicit definer permissions (5.1101ms)
+✔ private records have RLS, stable keys and no direct client mutations (1.1778ms)
+✔ account reads use the session while validated mutations and legacy RPCs are service only (1.8633ms)
+✔ profile writes enforce revisions, immutable payload identity, owner and paid privilege boundaries (0.4711ms)
+✔ quota rollout defaults off and atomically preserves existing excess and duplicate leads (0.4457ms)
+✔ media remains private until an exact published asset reference exists (0.4651ms)
+✔ Free policy guards paid edits and projects public pixels and custom SEO without dropping schedules (0.5097ms)
+✔ legacy claims transfer stable ownership once and deny later legacy access (0.4377ms)
+✔ ingest traffic restores capacity checks, per-profile locks and scheduled retention only (42.4283ms)
+✔ claim previews and failed-upload cleanup remain server-only and preserve referenced media (1.6891ms)
+✔ the live trial migration switches the free cap and leaves the historical 25-subscriber body in place (6.9351ms)
+✔ profession, visual style and search filter independently and combine without mutating the catalog (2.6876ms)
+✔ event essentials configure user date and venue but never manufacture dates or schedules (44.9012ms)
+✔ products and menu prices are owner-entered and structural headings appear only with configured content (3.3423ms)
+✔ podcast URL setup embeds supported media and leaves other providers as ordinary safe links (4.0399ms)
+✔ only declared targets enter a starter, never ids, flags, arbitrary metadata, or account configuration (1.6096ms)
+✔ declarative setup maps stable field keys and ignores fields from previously chosen templates (0.5362ms)
+✔ all templates accept their essentials as user content and keep the complete scaffold inside Free limits (14.2587ms)
+✔ restyling preserves separate covers, empty cover choices and content ordering (1.4338ms)
+✔ the shared normalizer returns a new block and reports readiness without mutating visibility (0.6577ms)
+✔ the two setup steps expose identity first and only the selected purpose essentials next (478.7169ms)
+✔ Finish later saves identity and a private scaffold without malformed inputs or demo data (270.5766ms)
+✔ invalid essentials show an actionable error and preserve the form for correction (240.1565ms)
+✔ Launch supports email updates as the primary action without a project URL (169.5023ms)
+✔ the lightweight catalog allowlists all purpose templates and eight featured starting points (6.5487ms)
+✔ every authored definition has stable keys, useful setup fields, and its own normalized theme (5.2163ms)
+✔ all template previews validate, use real local assets, and have stable isolated block ids (57.5334ms)
+✔ every saved starter strips all preview identity and operational data and uses fresh UUIDs (23.642ms)
+✔ setup uses stable keys, validates user content, and preserves account settings and prefilled handles (1.7041ms)
+✔ configuration URLs cannot activate unconfigured audio, dates, hours, embeds, or phone blocks (9.6186ms)
+✔ starter application refuses existing identity and content (1.0288ms)
+✔ restyling preserves every content and account field, uploaded images, and badge preferences (6.3447ms)
+✔ the trial migration grants one first publish and leaves provider trials out (13.2664ms)
+✔ verifyProduct still rejects a Dodo trial period (233.2645ms)
+✔ a first publish starts one 14-day trial, and day 15 keeps the designed page (813.9283ms)
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+{"kind":"vitals","name":"CLS","value":0.01,"route":"/pricing","device":"desktop"}
+✔ vitals route normalization buckets profile paths and strips queries (1.9303ms)
+✔ vitals body validation rejects unknown metrics and negative values (1.1668ms)
+✔ vitals sampling honors VITALS_SAMPLE_RATE deterministically (0.5161ms)
+✔ custom domain root path buckets as profile route (0.8504ms)
+✔ vitals route accepts referer-only same-origin beacons (74.4847ms)
+✔ vitals route rejects cross-site posts (80.5218ms)
+✔ vitals route rate limits repeated delivery (210.8759ms)
+ℹ tests 413
+ℹ suites 0
+ℹ pass 413
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9249.371
+
+Final delivered-tree verification after landing hero spacing correction, 2026-10-23
+Full suite: npm.cmd test, exit 0; 413/413 pass; 0 skipped. Local loopback permitted for child-process operations tests.
+Full typecheck: npm.cmd run typecheck, exit 0; no diagnostics.
+Full lint: npm.cmd run lint, exit 0; no diagnostics.
+Production build: npm.cmd run build, exit 0; compilation, TypeScript and all47 generated pages passed.
+Homepage JavaScript: 203993 gzip bytes <= 209647 cap; 5654 bytes headroom.

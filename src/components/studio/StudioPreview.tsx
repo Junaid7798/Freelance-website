@@ -1,0 +1,31 @@
+'use client';
+
+import type { ReactElement } from 'react';
+import { ArchetypeView } from '@/components/ArchetypeView';
+import type { CreatorProfile } from '@/lib/types';
+import { getTemplateMetadata, type TemplateId } from '@/lib/templates/catalog';
+import type { PreviewEditing } from '@/lib/studio/previewEditing';
+import type { PreviewMode } from '@/lib/studio/studioTypes';
+
+interface Props {
+  profile: CreatorProfile; templateId: TemplateId | null; compareCurrent: boolean; mode: PreviewMode;
+  editing?: PreviewEditing; canUndo: boolean; saving: boolean; canEdit: boolean;
+  onModeChange: (mode: PreviewMode) => void; onCompare: (compare: boolean) => void;
+  onApply: () => void; onCancel: () => void; onUndo: () => void;
+}
+
+export function StudioPreview({ profile, templateId, compareCurrent, mode, editing, canUndo, saving, canEdit, onModeChange, onCompare, onApply, onCancel, onUndo }: Props): ReactElement {
+  const template = getTemplateMetadata(templateId);
+  return <aside className="studio-preview-column studio-unified-preview" aria-label={template ? 'Template preview' : 'Draft preview'}>
+    <div className="studio-preview-heading"><div><h2 id="studio-preview-title" tabIndex={-1}>{template ? `Trying ${template.name}` : 'Your page preview'}</h2><span>{template ? 'Your draft stays unchanged until Apply.' : 'Select anything on your page to edit it.'}</span></div></div>
+    <div className="studio-preview-mode" role="group" aria-label="Preview interaction mode"><button type="button" aria-pressed={mode === 'edit'} onClick={() => onModeChange('edit')}>Select to edit</button><button type="button" aria-pressed={mode === 'test'} disabled={Boolean(template)} onClick={() => onModeChange('test')}>Test links</button></div>
+    {template && <div className="studio-trial-actions">
+      <p role="status">{compareCurrent ? 'Showing your current design.' : `Previewing ${template.name} with your latest content.`}</p>
+      <label className="studio-toggle"><input type="checkbox" checked={compareCurrent} onChange={event => onCompare(event.target.checked)} /><span>Show current design</span></label>
+      <div><button type="button" onClick={onCancel}>Cancel</button><button type="button" className="studio-primary" disabled={saving || !canEdit} onClick={onApply}>Apply {template.name}</button></div>
+    </div>}
+    <div className="studio-responsive-frame"><div className="studio-preview-viewport"><ArchetypeView profile={profile} preview interactivePreview={mode === 'test' && !template} editing={mode === 'edit' ? editing : undefined} /></div></div>
+    {!template && canUndo && <button type="button" className="studio-preview-undo" disabled={saving || !canEdit} onClick={onUndo}>Undo appearance change</button>}
+    <p className="studio-preview-note">{mode === 'test' ? 'Links and media can open here. Forms stay in preview mode; audience events are not sent.' : 'Selection mode: links, media and forms stay inactive.'}</p>
+  </aside>;
+}

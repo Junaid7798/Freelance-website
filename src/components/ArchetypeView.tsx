@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import type { ReactElement } from 'react';
 import { ArchetypeId, CreatorProfile } from '@/lib/types';
+import type { PreviewEditing } from '@/lib/studio/previewEditing';
 
 const BentoArchetype = dynamic(() =>
   import('./archetypes/BentoArchetype').then((mod) => mod.BentoArchetype)
@@ -25,6 +26,7 @@ const VIEWS = {
 } as const;
 
 interface ArchetypeViewProps {
+  editing?: PreviewEditing;
   profile: CreatorProfile;
   archetypeId?: ArchetypeId;
   isFreezeMode?: boolean;
@@ -32,8 +34,8 @@ interface ArchetypeViewProps {
   interactivePreview?: boolean;
 }
 
-export function ArchetypeView({ profile, archetypeId, isFreezeMode = false, preview = false, interactivePreview = false }: ArchetypeViewProps): ReactElement {
+export function ArchetypeView({ profile, archetypeId, isFreezeMode = false, preview = false, interactivePreview = false, editing }: ArchetypeViewProps): ReactElement {
   const id = archetypeId || profile.archetypeId || 'bento';
   const View = VIEWS[id] ?? VIEWS.bento;
-  return <View profile={profile} isFreezeMode={isFreezeMode} preview={preview} interactivePreview={interactivePreview} />;
+  return <View profile={profile} isFreezeMode={isFreezeMode} preview={preview} interactivePreview={interactivePreview} editing={preview && !interactivePreview ? editing : undefined} />;
 }

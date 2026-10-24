@@ -7,7 +7,7 @@
 .importer-url::placeholder{color:var(--text-secondary,#62665E);opacity:1}
 .linktree-importer button{min-height:44px;font:inherit;cursor:pointer;transition:background .18s,border-color .18s}
 .linktree-importer button:disabled{opacity:.5;cursor:not-allowed}
-.linktree-importer .importer-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border:1px solid var(--accent-amber,#E6B64A);border-radius:9px;background:var(--accent-amber,#E6B64A);color:#20251F;font-size:13px;font-weight:650;white-space:nowrap}
+.linktree-importer .importer-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border:1px solid var(--accent-amber,#E6B64A);border-radius:9px;background:var(--accent-amber,#E6B64A);color:#ffffff;font-size:13px;font-weight:650;white-space:nowrap}
 .importer-primary:hover{background:#D7A83C;border-color:#D7A83C}
 .importer-status,.importer-error{margin:12px 0;font-size:13px;line-height:1.6}
 .importer-status{color:var(--text-secondary,#62665E)}
