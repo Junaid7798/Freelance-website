@@ -54,7 +54,7 @@ export function trialsOpen(): boolean {
 }
 
 export function freeLinkFloor(): number {
-  return trialsOpen() ? 7 : 15;
+  return trialsOpen() ? 5 : 15;
 }
 
 export function freeSubscriberCap(): number {

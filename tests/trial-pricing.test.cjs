@@ -148,7 +148,7 @@ test('a first publish starts one 14-day trial, and day 15 keeps the designed pag
     const turnOn = withLiveCheckout(true);
     try {
       assert.equal(entitlements.trialsOpen(), true);
-      assert.equal(entitlements.freeLinkFloor(), 7);
+      assert.equal(entitlements.freeLinkFloor(), 5);
       assert.equal(entitlements.freeSubscriberCap(), 5);
       const republished = await profiles.saveEditorProfile(closed.profile, owner, true, closed.revision);
       assert.equal(db.prepare('SELECT username FROM entitlements WHERE username = ?').get('closed-page'), undefined);
@@ -211,25 +211,25 @@ test('a first publish starts one 14-day trial, and day 15 keeps the designed pag
       assert.equal(editor.profile.seoConfig.metaTitle, 'Kept title');
       await assert.rejects(profiles.saveEditorProfile({
         ...editor.profile, blocks: editor.profile.blocks.concat([extraLink(99)]),
-      }, trialOwner, true, editor.revision), /7 destination links/);
+      }, trialOwner, true, editor.revision), /5 destination links/);
       const kept = editor.profile.blocks.filter((block) => block.type !== 'link' && block.type !== 'bento_card');
-      const six = destinations(editor.profile.blocks).slice(0, 6);
-      const reduced = await profiles.saveEditorProfile({ ...editor.profile, blocks: kept.concat(six) }, trialOwner, true, editor.revision);
-      const seven = await profiles.saveEditorProfile({
-        ...reduced.profile, blocks: reduced.profile.blocks.concat([extraLink(7)]),
+      const four = destinations(editor.profile.blocks).slice(0, 4);
+      const reduced = await profiles.saveEditorProfile({ ...editor.profile, blocks: kept.concat(four) }, trialOwner, true, editor.revision);
+      const five = await profiles.saveEditorProfile({
+        ...reduced.profile, blocks: reduced.profile.blocks.concat([extraLink(5)]),
       }, trialOwner, true, reduced.revision);
-      assert.equal(destinations(seven.profile.blocks).length, 7);
+      assert.equal(destinations(five.profile.blocks).length, 5);
       await assert.rejects(profiles.saveEditorProfile({
-        ...seven.profile, blocks: seven.profile.blocks.concat([extraLink(8)]),
-      }, trialOwner, true, seven.revision), /7 destination links/);
+        ...five.profile, blocks: five.profile.blocks.concat([extraLink(6)]),
+      }, trialOwner, true, five.revision), /5 destination links/);
       await assert.rejects(subscribers.captureSubscriber('trial-page', 'overflow@example.com'), /not collecting more addresses/);
       assert.equal((await subscribers.readSubscribers('trial-page', trialOwner)).length, 6);
       assert.throws(() => analytics.readLocalTraffic('trial-page', 7, trialOwner), /included with Pro/);
       const afterTrial = await leads.GET(new Request('http://localhost/api/leads?username=trial-page&export=1', { headers: { cookie: trialCookie } }));
       assert.equal(afterTrial.status, 200);
       const reimported = await profiles.saveEditorProfile({
-        ...seven.profile, importedFrom: 'https://linktr.ee/someone-else',
-      }, trialOwner, false, seven.revision);
+        ...five.profile, importedFrom: 'https://linktr.ee/someone-else',
+      }, trialOwner, false, five.revision);
       assert.equal(reimported.profile.importedFrom, 'https://linktr.ee/someone-else');
 
       for (let index = 0; index < 5; index += 1) await subscribers.captureSubscriber('closed-page', 'person' + index + '@example.com');
@@ -251,4 +251,13 @@ test('a first publish starts one 14-day trial, and day 15 keeps the designed pag
     restoreEnv();
     restore();
   }
+});
+
+test('the post-trial migration stops new links at 5 and keeps the legacy floor before trials', () => {
+  const next = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261024000500_post_trial_five_links.sql'), 'utf8');
+  assert.match(next, /link_floor integer := case when \(select trials_enabled from private.runtime_config where id\) then 5 else 15 end/);
+  assert.match(next, /Free profiles support up to 5 destination links/);
+  assert.match(next, /greatest\(link_floor, previous_links\)/);
+  assert.match(next, /revoke all on function private.check_profile_quota/);
+  assert.doesNotMatch(next, /\b7\b/);
 });

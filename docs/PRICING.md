@@ -104,7 +104,7 @@ Join email and the notification run for an active paid plan or an unexpired tria
 
 These limits predate the decisions and are being changed separately. Until they are, the code enforces:
 
-- After the trial: new destination links stop at 7 (or the current count when higher), not at 5
+- After the trial: new destination links stop at 5 (or the current count when higher); migration `20261024000500_post_trial_five_links.sql`
 - Before the trial switch is on: 15 links and 25 subscribers
 - After the trial: new subscriber sign-ups stop at 5 stored addresses, with "This page is not collecting more addresses."
 
