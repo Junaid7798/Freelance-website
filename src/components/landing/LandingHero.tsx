@@ -1,20 +1,20 @@
 import type { ReactElement } from 'react';
-import { getTemplateMetadata } from '@/lib/templates/catalog';
-import { HeroStage, type HeroStagePage } from './HeroStage';
-import './hero-stage.css';
-
-const STAGES = [
-  { id: 'persona', stage: '#A5472B' },
-  { id: 'frame', stage: '#15191F' },
-  { id: 'sound', stage: '#27226B' },
-  { id: 'table', stage: '#3E4A2C' },
-  { id: 'gather', stage: '#5A2A63' },
-] as const;
+import { HeroArtwork } from './HeroArtwork';
+import { LandingIcon } from './LandingIcon';
 
 export function LandingHero(): ReactElement {
-  const pages = STAGES.flatMap(({ id, stage }): HeroStagePage[] => {
-    const template = getTemplateMetadata(id);
-    return template ? [{ id, stage, name: template.name, purpose: template.purpose, thumbnail: template.thumbnail }] : [];
-  });
-  return <section className="landing-hero" aria-labelledby="landing-title"><HeroStage pages={pages} /></section>;
+  return <section className="landing-hero" aria-labelledby="landing-title">
+    <div className="hero-introduction landing-container">
+      <div className="hero-copy"><p className="landing-eyebrow"><span aria-hidden="true" /> Your world, well linked</p>
+        <h1 id="landing-title">All the things<br />you are.<br /><span>One place.</span></h1>
+      <div className="hero-invitation">
+        <p>Your links, work, media and contact details. Beautifully together in a personal page that feels like you.</p>
+        <div className="landing-actions"><a className="landing-button" href="#templates">Choose your template <LandingIcon /></a>
+          <a className="landing-text-link" href="#how-it-works">See how it works <LandingIcon kind="right" /></a></div>
+        <p className="hero-smallprint">Start free. Make it yours. Publish when you&apos;re ready.</p>
+      </div></div>
+      <HeroArtwork />
+    </div>
+    <div className="hero-footnote landing-container"><span>One page. Every side of you.</span><div><span>Creators</span><span>Independent businesses</span><span>People with a point of view</span></div></div>
+  </section>;
 }
