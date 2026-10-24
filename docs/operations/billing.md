@@ -32,6 +32,8 @@ Merchant country/payout eligibility, business/product acceptance, account approv
 - Checkout returns `{status:'ready',url}` only after the session relation is stored. A duplicate uncertain creation returns HTTP 202 `{status:'pending'}`; settled/revoked checkouts have explicit states. A provider/network/storage failure returns 503, never a simulated success.
 - `POST /api/billing/portal` accepts `{profileId}` and resolves the stored owned customer. Portal creation explicitly sets `send_email=false` and exposes only the hosted URL.
 - `POST /api/webhooks/dodo` verifies the exact raw body, rejects bodies over 64 KiB and timestamps outside five minutes, and stores a durable deduplicated inbox entry before returning 200. Only minimal object IDs/type hints and a body digest are retained; card and customer payloads are omitted.
+- `GET /api/billing/subscriptions` lists the signed-in account's paid subscriptions (profile, handle, plan, amount, status, `cancelAtPeriodEnd`, `validUntil`) plus `cancelAvailable`. It never returns provider ids. The account page's Billing panel reads it.
+- `POST /api/billing/cancel` accepts `{profileId, confirm: true}` and cancels that page's subscription at the end of the paid period. It is the second click of the two-click cancel: the panel's first click only opens a confirm step that shows the end date. Same-origin, verified account, ownership, `confirm === true` and a rate limit (6 per 15 minutes per account) are checked before any provider call. The server resolves the subscription from its own records, re-fetches it from Dodo, requires the customer to match and the status to be `active`, then sends `PATCH /subscriptions/{id}` with `{cancel_at_next_billing_date: true}` and requires the response to confirm the flag. A subscription Dodo already marks for cancellation is not patched again, so a repeat is harmless. It then reconciles the checkout so `cancel_at_period_end` is stored; if that fails the cancellation still stands and the next webhook or sweep repairs the stored copy. Pro continues until `validUntil` (the paid service period) because the subscription stays `active` at Dodo; when Dodo ends it, the normal `subscription.cancelled` path revokes the checkout and the entitlement read enforces the expiry.
 - Browser return navigation has no granting endpoint. Rights come only from reconciliation of authoritative provider receipts.
 
 ## Worker, replay and monitoring
@@ -47,6 +49,16 @@ The worker returns counts of `deadEvents`, `overdueEvents` and `uncertainCheckou
 Cancellation, renewal failure and delayed/out-of-order notifications always use fresh provider state. A subscription can grant only its confirmed successful payment's service period, including its start and end. A next-billing estimate never extends rights. Past-due/failed renewal state preserves already paid time with no added grace. Paused/on-hold/cancelled/expired state suspends service. Cancel-at-period-end preserves the paid period while the provider remains active. Expiry is enforced by entitlement reads even if the worker is delayed.
 
 Any settled partial/full refund or unresolved/lost/accepted/expired dispute suspends that receipt's rights. A fresh won/cancelled dispute state can reinstate an otherwise valid receipt. Existing designs and subscriber data are retained. These conservative reversal defaults require review against the merchant's published policy before enabling purchases.
+
+## Renewal reminders
+
+Migration `20261025000200_renewal_reminders_and_cancel.sql` adds `billing_checkouts.cancel_at_period_end` and `next_billing_at` (written from Dodo's `cancel_at_next_billing_date` and `next_billing_date` by reconciliation, under the checkout lease, before the snapshot is applied; they never extend rights) and lets `private.mail_outbox` hold rows of kind `renewal_reminder`.
+
+The mail job (`POST /api/jobs/mail`, `MAIL_JOB_SECRET`) now also calls `queue_renewal_reminders(7)` and sends what `claim_renewal_reminders()` returns. Only annual subscriptions (`proAnnual`, `proAnnualEarly`) that are `active`, not set to cancel and renew within the next 7 days are queued, once per renewal date (a unique index plus a two-day tolerance for a shifting date), to the confirmed account email. Monthly plans get no reminder, as promised ("7 days before any annual renewal"). A pending reminder is skipped, not sent, if the customer cancelled or the renewal date moved on before delivery. Delivery reuses `complete_mail_notice` (five attempts, rising delay); a claim older than 15 minutes (a crashed worker) can be claimed again, and the Resend idempotency key is the outbox row id, so a retry cannot send a second copy. The job response reports `renewalReminders: {queued, sent, failed}`.
+
+The reminder is only as timely as the job schedule (every 1-5 minutes is fine; a daily run also works because the window is 7 days) and as `next_billing_at`, which is refreshed whenever the subscription is reconciled (webhook or sweep).
+
+Unverified against the live provider: `PATCH /subscriptions/{id}` with `cancel_at_next_billing_date` is taken from Dodo's official TypeScript SDK contract (`SubscriptionUpdateParams`); run one cancel against a Dodo `test_mode` subscription before relying on it, including that the subscription later becomes `cancelled` on its billing date.
 
 ## Early-customer reservations and uncertain creation
 
@@ -75,5 +87,6 @@ Before release, apply every migration to isolated staging and test 120 simultane
 - [Official generated checkout REST contract](https://github.com/dodopayments/dodopayments-typescript/blob/main/src/resources/checkout-sessions.ts)
 - [Official payment and paid service-period contract](https://github.com/dodopayments/dodopayments-typescript/blob/main/src/resources/payments.ts)
 - [Official product contract](https://github.com/dodopayments/dodopayments-typescript/blob/main/src/resources/products/products.ts)
+- [Official subscriptions REST contract (update, cancel at next billing date)](https://github.com/dodopayments/dodopayments-typescript/blob/main/src/resources/subscriptions.ts)
 - [Official customer portal REST contract](https://github.com/dodopayments/dodopayments-typescript/blob/main/src/resources/customers/customer-portal.ts)
 - [Official page-number pagination contract](https://github.com/dodopayments/dodopayments-typescript/blob/main/src/core/pagination.ts)

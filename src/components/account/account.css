@@ -21,6 +21,15 @@
 .account-panel ul { display: grid; gap: 8px; padding: 0; list-style: none; }
 .account-panel li { overflow-wrap: anywhere; padding: 12px 0; border-bottom: 1px solid var(--surface-border); }
 .account-panel li span { display: block; color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+.account-billing li > strong { display: block; }
+.account-billing li > button { margin-top: 4px; }
+.account-billing-confirm { margin-top: 12px; padding: 16px; border: 1px solid var(--surface-border); border-radius: 12px; background: var(--background); }
+.account-billing-confirm p { margin: 0 0 10px; }
+.account-billing-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-billing-actions button { flex: 1 1 180px; text-align: center; }
+.account-panel .account-billing-danger { background: #9B2F25; border-color: #9B2F25; color: #fff; }
+.account-panel .account-billing-danger:hover:not(:disabled) { background: #7F241C; }
+.account-billing-confirm:focus-visible, .account-notice:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
 .account-hint { color: var(--text-secondary); font-size: 14px; }
 .account-error, .account-notice { padding: 16px; border-radius: 8px; margin-top: 20px; line-height: 1.6; }
 .account-page-error { margin-top: 20px; }

@@ -8,8 +8,12 @@ export async function POST(request: Request): Promise<Response> {
   try {
     requireJobAuthorization(request, 'MAIL_JOB_SECRET');
     if (dataBackend() === 'supabase') {
-      const { deliverSupabaseMail } = await import('@/lib/server/mail/supabaseOutbox');
-      return Response.json({ success: true, ...(await deliverSupabaseMail()) }, { headers: { 'Cache-Control': 'no-store' } });
+      const { deliverRenewalReminders, deliverSupabaseMail } = await import('@/lib/server/mail/supabaseOutbox');
+      // Renewal reminders run in the same job so one scheduler entry covers both. A fault in one never starves the other.
+      const [notices, renewals] = await Promise.allSettled([deliverSupabaseMail(), deliverRenewalReminders()]);
+      if (notices.status === 'rejected') throw notices.reason;
+      if (renewals.status === 'rejected') throw renewals.reason;
+      return Response.json({ success: true, ...notices.value, renewalReminders: renewals.value }, { headers: { 'Cache-Control': 'no-store' } });
     }
     const result = await deliverPendingMail(sendResend);
     return Response.json({ success: true, ...result }, { headers: { 'Cache-Control': 'no-store' } });

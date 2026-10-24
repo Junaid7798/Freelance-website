@@ -1,7 +1,7 @@
 import { getDatabase } from '../database';
 import { mailEligible } from '../entitlements';
 
-export interface MailMessage { to: string; idempotencyKey: string }
+export interface MailMessage { to: string; idempotencyKey: string; subject?: string; text?: string }
 export type MailSender = (message: MailMessage) => Promise<string>;
 
 export async function deliverPendingMail(send: MailSender): Promise<{ sent: number; failed: number }> {

@@ -37,7 +37,7 @@ export default async function PricingPage(): Promise<JSX.Element> {
             </div>
           )}
         />
-        <p className="max-w-3xl text-sm text-[var(--text-secondary)] leading-relaxed">Refunds are available within 30 days of any payment, including renewals. Subscriber export works on every plan.</p>
+        <p className="max-w-3xl text-sm text-[var(--text-secondary)] leading-relaxed">Refunds are available within 30 days of any payment, including renewals. Subscriber export works on every plan. We email you about 7 days before an annual plan renews, and you can cancel from your account page in two clicks: you keep Pro until the end of the period you have paid for.</p>
       </main>
       <Footer />
     </div>
