@@ -12,8 +12,8 @@ const load = () => import(pathToFileURL(script).href);
 test('the dump arguments cover the app schemas, drop owners and keep the connection last', async () => {
   const { buildDumpArgs, SCHEMAS, backupFileName } = await load();
   assert.deepEqual(SCHEMAS, ['public', 'private', 'auth']);
-  const args = buildDumpArgs('postgresql://user:secret@host:5432/postgres', '/tmp/x.dump');
-  assert.equal(args.at(-1), 'postgresql://user:secret@host:5432/postgres');
+  const args = buildDumpArgs('postgresql://example.invalid:5432/postgres', '/tmp/x.dump');
+  assert.equal(args.at(-1), 'postgresql://example.invalid:5432/postgres');
   assert.ok(args.includes('--no-owner') && args.includes('--format=custom'));
   assert.deepEqual(args.filter((_, index) => args[index - 1] === '--schema'), SCHEMAS);
   assert.match(backupFileName(new Date('2026-10-24T07:08:09.123Z')), /^flought-2026-10-24T07-08-09-123Z\.dump$/);
