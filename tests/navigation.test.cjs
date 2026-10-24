@@ -207,7 +207,7 @@ test('skip link assigns tabindex and focuses main when missing', () => {
   assert.equal(focused, true);
 });
 
-test('navbar routes render a focusable main landmark', () => {
+test('navbar routes render a focusable main landmark', async () => {
   const link = ({ href, children, ...props }) => React.createElement('a', { href, ...props }, children);
   const shell = {
     react: React,
@@ -237,6 +237,7 @@ test('navbar routes render a focusable main landmark', () => {
       },
     }],
     ['src/app/pricing/page.tsx', {
+      '@/lib/server/billing/earlyPlacesCache': { cachedEarlyPlacesLeft: async () => 12 },
       './PricingPlanCards': { FreePlanCard: () => null, LifetimePlanCard: () => null },
       './PricingPlansClient': {
         PricingBillingProvider: ({ children }) => React.createElement(React.Fragment, null, children),
@@ -259,7 +260,9 @@ test('navbar routes render a focusable main landmark', () => {
   ];
   for (const [file, extra] of pages) {
     const Page = loadTs(file, { ...shell, ...extra }).default;
-    const markup = renderToStaticMarkup(React.createElement(Page));
+    // The pricing page is an async server component: call it and render the element it returns.
+    const element = Page.constructor.name === 'AsyncFunction' ? await Page() : React.createElement(Page);
+    const markup = renderToStaticMarkup(element);
     assert.match(markup, /id="main-content"/, `${file} should expose #main-content`);
     assert.match(markup, /tabindex="-1"/, `${file} main should be programmatically focusable`);
   }

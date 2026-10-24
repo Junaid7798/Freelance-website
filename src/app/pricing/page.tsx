@@ -2,19 +2,19 @@ import type { JSX } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { liveCheckoutOpen } from '@/lib/billing/liveCheckout';
+import { cachedEarlyPlacesLeft } from '@/lib/server/billing/earlyPlacesCache';
 import { EARLY_CUSTOMER_CAP, PRICE_CENTS, PRICING_CATALOG, formatUsdCents } from '@/lib/pricing/catalog';
 import { AfterTrialCard } from './PricingPlanCards';
 import { PricingBillingProvider, PricingBillingToggle } from './PricingPlansClient';
 import './pricing.css';
 
-export default function PricingPage(): JSX.Element {
+export default async function PricingPage(): Promise<JSX.Element> {
   const proMonthlyPrice = formatUsdCents(PRICE_CENTS.proMonthly);
   const proAnnualPrice = formatUsdCents(PRICE_CENTS.proAnnual);
   const earlyAnnualPrice = formatUsdCents(PRICE_CENTS.proAnnualEarly);
   const checkoutOpen = liveCheckoutOpen();
-  // The remaining count lives behind the signed-in billing status route. This public page has no
-  // source for it yet, so it passes null and never shows a number it cannot read.
-  const earlyRemaining: number | null = null;
+  // A public, cached count from the database. It is null when unavailable, and the page then shows no number.
+  const earlyRemaining = await cachedEarlyPlacesLeft();
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] flex flex-col font-sans">

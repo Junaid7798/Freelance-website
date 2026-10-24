@@ -21,6 +21,7 @@ export type BillingFunctions = {
   billing_queue_health: Rpc<Record<string, never>>;
   billing_apply_snapshot: Rpc<{ p_id: string; p_token: string; p_snapshot: Json; p_event_id?: string }>;
   billing_release_founder_reservations: Rpc<Record<string, never>>;
+  billing_early_places_left: Rpc<Record<string, never>>;
   rate_limit_windows_cleanup: Rpc<Record<string, never>>;
 }
 export interface BillingDatabase { public: {
