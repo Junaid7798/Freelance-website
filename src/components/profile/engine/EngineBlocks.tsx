@@ -12,8 +12,9 @@ import { SocialLinks } from '../SocialLinks';
 import { fullWidthGridCards } from '../presentation';
 import type { ProfileProps } from '../types';
 import { EngineLinkCard, type EngineLinkProps } from './EngineLinkCard';
-import { type FlagshipId, isStage3Template } from './theme';
+import { type FlagshipId, isStage4Template, usesOwnedImagery } from './theme';
 import { marketGridSpans } from './stage3Layout';
+import { blockPlan } from './stage4Layout';
 import { useEngineImage } from './useEngineImage';
 
 function isLink(block: ProfileBlock): boolean {
@@ -24,7 +25,11 @@ function BlockContent(props: EngineLinkProps): ReactElement {
   const { block, template, firstVisual } = props;
   const image = useEngineImage(block.thumbnailUrl);
   switch (block.type) {
-    case 'header_text': return <section className="engine-section-copy"><h2>{block.title}</h2>{block.subtitle && <p>{block.subtitle}</p>}</section>;
+    case 'header_text': return <section className="engine-section-copy" data-heading-index={isStage4Template(template) ? props.plan?.headingIndex : undefined}
+      data-copy={isStage4Template(template) && (block.subtitle?.length ?? 0) > 120 ? 'long' : undefined}>
+      <h2>{block.title}</h2>{block.subtitle && <p>{block.subtitle}</p>}
+      {template === 'index' && Boolean(props.plan?.groupCount) && <span className="engine-section-count">{String(props.plan?.groupCount).padStart(2, '0')}</span>}
+    </section>;
     case 'lead_capture': return <LeadCapture {...props} />;
     case 'store_hours': return <BusinessHours {...props} />;
     case 'media_embed': return <MediaEmbed {...props} />;
@@ -33,7 +38,7 @@ function BlockContent(props: EngineLinkProps): ReactElement {
       const profile = { ...props.profile, themeConfig: { ...props.profile.themeConfig, presentation: undefined } };
       return <div className="engine-audio-block">
         {template === 'sound' && firstVisual && image.source && <SafeImage src={image.source} alt="" className="engine-release-artwork" width={900} height={900} onError={image.onError} imageRef={image.imageRef} />}
-        {isStage3Template(template) && image.source && <SafeImage src={image.source} alt="" className="engine-owned-audio-artwork" width={900} height={900} onError={image.onError} imageRef={image.imageRef} />}
+        {usesOwnedImagery(template) && image.source && <SafeImage src={image.source} alt="" className="engine-owned-audio-artwork" width={900} height={900} onError={image.onError} imageRef={image.imageRef} />}
         <AudioTrack {...props} profile={profile} />
       </div>;
     }
@@ -49,13 +54,15 @@ export function EngineBlocks({ template, ...props }: ProfileProps & { template: 
   const firstLink = blocks.find(isLink)?.id;
   const fullWidth = template === 'market' ? marketGridSpans(blocks) : fullWidthGridCards(blocks, props.profile.themeConfig.contentLayout === 'grid' ? 'portfolio' : undefined);
   const ordinals = new Map(blocks.filter(isLink).map((block, index) => [block.id, index + 1]));
+  const plan = blockPlan(template, blocks);
   return <div className="engine-blocks">{blocks.map(block => {
     return <div key={block.id} className="engine-content-item" data-block-id={block.id} data-block-type={block.type}
       data-featured={block.isSpotlight || block.metadata?.colSpan === 2 || undefined} data-first-visual={block.id === firstVisual || undefined}
       data-link={isLink(block) || undefined} data-first-link={block.id === firstLink || undefined}
-      data-visual={Boolean(safeImageUrl(block.thumbnailUrl)) && isLink(block) || undefined} data-full-width={fullWidth.has(block.id) || undefined}>
+      data-visual={Boolean(safeImageUrl(block.thumbnailUrl)) && isLink(block) || undefined} data-full-width={fullWidth.has(block.id) || undefined}
+      data-span={plan.get(block.id)?.span}>
       <PreviewEditRegion editing={props.editing} target={{ kind: 'block', blockId: block.id }} label={`Edit ${block.title || 'content block'}`}>
-        <BlockContent {...props} template={template} block={block} firstVisual={block.id === firstVisual} firstRelease={block.id === firstRelease} ordinal={ordinals.get(block.id) || 0} />
+        <BlockContent {...props} template={template} block={block} firstVisual={block.id === firstVisual} firstRelease={block.id === firstRelease} ordinal={ordinals.get(block.id) || 0} plan={plan.get(block.id)} />
       </PreviewEditRegion>
     </div>;
   })}</div>;

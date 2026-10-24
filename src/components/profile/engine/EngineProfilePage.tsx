@@ -23,6 +23,11 @@ import './persona.css';
 import './market.css';
 import './gather.css';
 import './resume.css';
+import './canvas.css';
+import './learn.css';
+import './index.css';
+import './press.css';
+import './motion.css';
 
 export function EngineProfilePage({ profile, layout, preview = false, interactivePreview = false, editing }: ProfileProps & { layout: ArchetypeId }): ReactElement {
   const composition = resolveComposition(profile.themeConfig.composition);

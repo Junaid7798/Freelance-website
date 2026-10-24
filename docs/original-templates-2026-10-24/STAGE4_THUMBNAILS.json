@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "source": "Actual renders of buildTemplatePreview(id) through the shared engine (dev-only visual-check harness, finished state).",
+  "capture": {
+    "viewport": "390x650 CSS px",
+    "deviceScaleFactor": 2,
+    "browser": "Google Chrome via Playwright, --hide-scrollbars"
+  },
+  "encoding": {
+    "tool": "Sharp",
+    "format": "WebP",
+    "quality": 80,
+    "effort": 6,
+    "size": "780x1300"
+  },
+  "thumbnails": {
+    "canvas": {
+      "url": "/templates/canvas.webp",
+      "bytes": 38844,
+      "width": 780,
+      "height": 1300,
+      "sourceSha256": "35c8f08b7449f777b609b6b95d69d0c59b3db1b51639f19c56acb635386cf5ff",
+      "outputSha256": "9316620f89ef1b2b87e1d31c2b0b904784a260d1a45bcf0b4222adb67233f11c"
+    },
+    "learn": {
+      "url": "/templates/learn.webp",
+      "bytes": 61944,
+      "width": 780,
+      "height": 1300,
+      "sourceSha256": "0a154bd35456e49bb8cd7f323bad8a63c69a7ce0e44994c02afcc716babe567e",
+      "outputSha256": "3f288dcd4151427c82c398fc952ec61a1db30077ed540e6e4f4579cb7660ad6f"
+    },
+    "index": {
+      "url": "/templates/index.webp",
+      "bytes": 35660,
+      "width": 780,
+      "height": 1300,
+      "sourceSha256": "c703841c5c547a774fee3ccd3b9573f9570e39acfff3d86d4b72a30074c389f0",
+      "outputSha256": "f4f8dc075781c19ee26777856c3b1fb7cd4ef11caf9ce69a7cddfb16e6da2333"
+    },
+    "press": {
+      "url": "/templates/press.webp",
+      "bytes": 39266,
+      "width": 780,
+      "height": 1300,
+      "sourceSha256": "62b12e3b07873245fd21f829973d42d69c6d0e57f012abae87a02c8440d28e2d",
+      "outputSha256": "bb801589cc4599ad5086d679490781a79443c14e1ad4fbd7329acaa795e42f5d"
+    },
+    "motion": {
+      "url": "/templates/motion.webp",
+      "bytes": 54424,
+      "width": 780,
+      "height": 1300,
+      "sourceSha256": "437bba7b4fdd7511c237cd7bd3d95b8eca2cd73569b331ae9753fbb225ba7a7b",
+      "outputSha256": "573be833a242bd29a405943b04ac23ac4767483de76a023b7d6228cd8b31213b"
+    }
+  }
+}

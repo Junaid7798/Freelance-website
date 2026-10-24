@@ -99,3 +99,35 @@ export const FONT_RECIPES: Record<TemplateId, readonly [FontRecipe, FontRecipe]>
   resume: [['Professional clarity', 'space-grotesk', 'inter'], ['Personal statement', 'dm-serif', 'geist']],
   launch: [['Bold introduction', 'space-grotesk', 'inter'], ['Independent launch', 'dm-serif', 'geist']],
 };
+
+/** Curated choices for the opt-in compositions. Legacy pages keep the recipes above. */
+export const COMPOSITION_PALETTE_RECIPES: Partial<Record<TemplateId, readonly [PaletteRecipe, PaletteRecipe]>> = {
+  canvas: [
+    ['Gallery white', '#FFFFFF', '#111111', '#555555', '#C93A14', '#111111', '#FFFFFF'],
+    ['Night studio', '#111318', '#F2EFE6', '#B7B5AC', '#F2C230', '#F2C230', '#111318'],
+  ],
+  learn: [
+    ['Warm lamplight', '#F5EFE0', '#33261A', '#6A5846', '#2F6B4F', '#33261A', '#F5EFE0'],
+    ['Evening class', '#1B2B3A', '#EEF3F7', '#B2C2CF', '#F0B35A', '#F0B35A', '#1B2B3A'],
+  ],
+  index: [
+    ['Field notes', '#EEF1EC', '#14201A', '#4F5F55', '#0F7A4A', '#14201A', '#EEF1EC'],
+    ['Dark reference', '#14161A', '#ECEEF2', '#A5ABB6', '#9FB4FF', '#9FB4FF', '#14161A'],
+  ],
+  press: [
+    ['Wire blue', '#E7ECF3', '#0F1A2E', '#4C5A70', '#1F4FBF', '#0F1A2E', '#E7ECF3'],
+    ['Black & white', '#FFFFFF', '#0A0A0A', '#555555', '#C0111F', '#0A0A0A', '#FFFFFF'],
+  ],
+  motion: [
+    ['Silver screen', '#E6E8E4', '#1B2220', '#56615C', '#2E6B5B', '#1B2220', '#E6E8E4'],
+    ['Red curtain', '#1A0F12', '#F6E9E4', '#C4AAA3', '#E4574A', '#E4574A', '#1A0F12'],
+  ],
+};
+
+export const COMPOSITION_FONT_RECIPES: Partial<Record<TemplateId, readonly [FontRecipe, FontRecipe]>> = {
+  canvas: [['Plain grotesk', 'outfit', 'geist'], ['Editorial display', 'playfair', 'inter']],
+  learn: [['Open notebook', 'dm-serif', 'outfit'], ['Clear lessons', 'space-grotesk', 'inter']],
+  index: [['Modern reference', 'space-grotesk', 'geist'], ['Quiet serif', 'crimson', 'inter']],
+  press: [['Culture desk', 'dm-serif', 'inter'], ['Modern magazine', 'space-grotesk', 'crimson']],
+  motion: [['Art-house', 'instrument-serif', 'geist'], ['Opening titles', 'space-grotesk', 'inter']],
+};

@@ -19,7 +19,7 @@ test('the second batch registers four explicit new families without silently upg
     assert.equal(currentTemplate(LEGACY_TEMPLATE_THEMES[id]).previousDesign, true);
     assert.equal(currentTemplate(getTemplateDefinition(id).themeConfig).previousDesign, false);
   }
-  assert.equal(resolveComposition('canvas:v2'), undefined);
+  assert.equal(resolveComposition('unknown:v2'), undefined);
 });
 
 test('new defaults and three curated choices are readable and isolated from creator imagery/layout', () => {

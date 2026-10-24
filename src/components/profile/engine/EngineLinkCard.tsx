@@ -8,6 +8,8 @@ import { getButtonInlineStyle } from '@/lib/themePresets';
 import { ProfileLink } from '../ProfileLink';
 import type { ProfileProps } from '../types';
 import { renderStage3Card } from './EngineStage3Card';
+import { renderStage4Card } from './EngineStage4Card';
+import type { BlockPlan } from './stage4Layout';
 import type { FlagshipId } from './theme';
 import { useEngineImage } from './useEngineImage';
 
@@ -17,6 +19,7 @@ export interface EngineLinkProps extends ProfileProps {
   firstVisual: boolean;
   ordinal: number;
   firstRelease?: boolean;
+  plan?: BlockPlan;
 }
 
 interface CardProps extends EngineLinkProps {
@@ -38,7 +41,7 @@ function CardCopy({ block, soldOut, agenda }: { block: ProfileBlock; soldOut: bo
   </div>;
 }
 
-function CardContent({ profile, block, template, firstVisual, firstRelease, ordinal, image, onImageError, imageRef }: CardProps): ReactElement {
+function CardContent({ profile, block, template, firstVisual, firstRelease, ordinal, plan, image, onImageError, imageRef }: CardProps): ReactElement {
   const soldOut = block.type === 'tour_date' && block.metadata?.ticketStatus === 'sold_out';
   const arrangement = profile.themeConfig.contentLayout;
   const compact = arrangement === 'directory' || arrangement === 'agenda';
@@ -47,6 +50,8 @@ function CardContent({ profile, block, template, firstVisual, firstRelease, ordi
   const arrow = soldOut ? null : <ArrowUpRight size={21} className="engine-card-arrow" aria-hidden />;
   const stage3 = renderStage3Card({ template, block, copy, price, arrow, compact, firstRelease, firstVisual, ordinal, image, onImageError, imageRef });
   if (stage3) return stage3;
+  const stage4 = renderStage4Card({ template, block, copy, price, arrow, compact, firstRelease, firstVisual, ordinal, plan, image, onImageError, imageRef });
+  if (stage4) return stage4;
   if (template === 'frame' && image && !compact) return <figure className="engine-project">
     <SafeImage src={image} alt="" width={1200} height={900} className="engine-project-image" onError={onImageError} imageRef={imageRef} />
     <figcaption>{copy}{price}{arrow}</figcaption>

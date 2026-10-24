@@ -1,0 +1,50 @@
+[
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1427,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "weak": [],
+  "fonts": "loaded",
+  "images": 3,
+  "key": "canvas-finished-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 1996,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "weak": [],
+  "fonts": "loaded",
+  "images": 3,
+  "key": "canvas-finished-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 900,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "weak": [],
+  "fonts": "loaded",
+  "images": 0,
+  "key": "canvas-minimum-375"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 2217,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "weak": [],
+  "fonts": "loaded",
+  "images": 3,
+  "key": "canvas-creator-375"
+ }
+]
