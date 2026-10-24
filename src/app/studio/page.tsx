@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactElement, Suspense, useCallback, useState } from 'react';
+import { ReactElement, Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Plus } from '@phosphor-icons/react/dist/csr/Plus';
 import { ArrowSquareOut } from '@phosphor-icons/react/dist/csr/ArrowSquareOut';
@@ -22,6 +22,7 @@ import { getSwitcherProfiles } from '@/lib/switcherProfiles';
 import { useStudioThemeHistory } from '@/lib/studio/useStudioThemeHistory';
 import { useStudioToolbarHeight } from '@/lib/studio/useStudioToolbarHeight';
 import { normalizeHandle } from '@/lib/handles';
+import { reportFunnel } from '@/lib/funnelClient';
 import { getTemplateMetadata } from '@/lib/templates/catalog';
 import { safeAuthReturn } from '@/lib/auth/redirects';
 import { FLOUGHT_LIGHT_PRESET_ID } from '@/lib/brandTheme';
@@ -47,6 +48,7 @@ function StudioContent(): ReactElement {
   const preview = useStudioPreviewController({ profile: state.profile, scope: state.recoveryScope, canEdit: state.canEdit, saving, initialSettings: Boolean(params.get('checkout')), applyAppearance, endAppearanceEdit });
   const { tab, mobileView } = preview;
   const toolbarRef = useStudioToolbarHeight();
+  useEffect(() => { reportFunnel('studio_open'); }, []);
   const reloadLatestFromServer = async (): Promise<void> => {
     preview.resetPreview();
     await reloadLatest();
@@ -145,7 +147,7 @@ function StudioContent(): ReactElement {
     <StudioToolbar toolbarRef={toolbarRef} state={state} dirty={dirty} saving={saving} publishReason={publishReason} trialActive={preview.trialActive}
       profiles={profiles} currentKnown={currentKnown} profileUsername={profile.username}
       profileLabel={`${profile.displayName || 'New page'}${profile.username ? ` · @${profile.username}` : ''}`}
-      onSwitch={switchProfile} onSaveDraft={() => void saveDraft(false)} onPublish={() => void saveDraft(true)} />
+      onSwitch={switchProfile} onSaveDraft={() => void saveDraft(false)} onPublish={() => { reportFunnel('publish_click'); void saveDraft(true); }} />
     {preview.notice && <p className="studio-notice studio-controller-notice" role="status">{preview.notice}</p>}
     <div className="studio-workspace">
       <div className="studio-edit-column">

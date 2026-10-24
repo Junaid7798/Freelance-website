@@ -1,6 +1,7 @@
 import 'server-only';
 import type { AccountUser } from '../../auth/server';
 import { siteOrigin } from '../config';
+import { recordFunnel } from '../funnel';
 import { HttpError } from '../http';
 import type { PriceKey } from '../../pricing/catalog';
 import { productFor, type BillingProduct, type CheckoutInput, type DodoConfig } from './catalog';
@@ -53,6 +54,7 @@ export async function createOwnedCheckout(input: CheckoutInput, user: AccountUse
   try {
     const session = await provider.createCheckout({ id: checkout.id, email: user.email, providerProduct: product.providerId, returnOrigin: siteOrigin() });
     await store.call('billing_attach_checkout', { p_id: checkout.id, p_session: session.id, p_url: session.url });
+    recordFunnel('checkout_started');
     return { status: 'ready', url: session.url };
   } catch {
     throw new HttpError(503, 'Checkout creation is awaiting reconciliation. Retry this request to check its state.');

@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import Link from 'next/link';
 import { EARLY_CUSTOMER_CAP, PRICE_CENTS, formatUsdCents, isSelectablePriceKey, type SelectablePriceKey } from '@/lib/pricing/catalog';
+import { reportFunnel } from '@/lib/funnelClient';
 import { Section } from './Fields';
 
 function paymentUrl(value: unknown): string | null {
@@ -30,6 +31,7 @@ export function PlanCheckout({ profileId, requested, disabled }: {
         const body = await response.json() as { liveCheckout?: boolean; earlyRemaining?: number; error?: string };
         if (cancelled) return;
         if (!response.ok) { setLive(false); setMessage(body.error || 'Checkout status could not be checked.'); return; }
+        reportFunnel('upgrade_view');
         setLive(body.liveCheckout === true);
         setEarlyRemaining(typeof body.earlyRemaining === 'number' && body.earlyRemaining > 0 ? Math.floor(body.earlyRemaining) : 0);
       })
