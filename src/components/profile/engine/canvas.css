@@ -33,7 +33,7 @@
 [data-engine="2"][data-template="canvas"] .engine-section-copy h2 { display: flex; align-items: center; gap: 12px; font-size: 36px; line-height: 1.05; letter-spacing: -.02em; }
 [data-engine="2"][data-template="canvas"] .engine-section-copy h2::before { content: ''; flex: 0 0 12px; height: 12px; background: var(--profile-accent); }
 [data-engine="2"][data-template="canvas"] .engine-section-copy p { max-width: 50ch; }
-[data-engine="2"][data-template="canvas"] .profile-card { border-top: 2px solid var(--profile-ink) !important; border-bottom: 0 !important; }
+[data-engine="2"][data-template="canvas"] .profile-card { --engine-card-border-top: 2px solid var(--profile-ink); --engine-card-border-bottom: 0; }
 [data-engine="2"][data-template="canvas"] .profile-card-title { font-size: 30px; letter-spacing: -.015em; }
 [data-engine="2"][data-template="canvas"][data-content-layout="editorial"] .engine-content-item[data-link="true"] { padding: 0; border: 0; }
 [data-engine="2"][data-template="canvas"][data-content-layout="editorial"] .engine-content-item[data-first-link="true"] .engine-card-title { font-size: clamp(26px, 5.6cqi, 34px); }

@@ -41,7 +41,7 @@ function CardCopy({ block, soldOut, agenda }: { block: ProfileBlock; soldOut: bo
   </div>;
 }
 
-function CardContent({ profile, block, template, firstVisual, firstRelease, ordinal, plan, image, onImageError, imageRef }: CardProps): ReactElement {
+function CardContent({ profile, block, template, firstVisual, firstRelease, ordinal, plan, image, onImageError, imageRef }: Readonly<CardProps>): ReactElement {
   const soldOut = block.type === 'tour_date' && block.metadata?.ticketStatus === 'sold_out';
   const arrangement = profile.themeConfig.contentLayout;
   const compact = arrangement === 'directory' || arrangement === 'agenda';

@@ -37,7 +37,7 @@
 [data-engine="2"][data-template="press"] a.engine-link-card:hover .engine-clipping .engine-card-title { text-decoration-color: var(--profile-accent); }
 [data-engine="2"][data-template="press"] .engine-link-row { padding-block: 20px; gap: 18px; }
 [data-engine="2"][data-template="press"] .engine-link-row .engine-card-title { font: 700 22px/1.2 var(--engine-display-font); }
-[data-engine="2"][data-template="press"] .profile-card { border-top: 1px solid var(--profile-ink) !important; border-bottom: 0 !important; }
+[data-engine="2"][data-template="press"] .profile-card { --engine-card-border-top: 1px solid var(--profile-ink); --engine-card-border-bottom: 0; }
 [data-engine="2"][data-template="press"] .profile-card-title { font-size: 26px; font-weight: 700; letter-spacing: -.015em; }
 [data-engine="2"][data-template="press"][data-content-layout="editorial"] .engine-content-item[data-link="true"] { padding: 0; border: 0; }
 [data-engine="2"][data-template="press"][data-content-layout="editorial"] .engine-content-item[data-first-link="true"] .engine-card-title { font-size: clamp(22px, 4.8cqi, 28px); }

@@ -31,14 +31,13 @@
 [data-engine="2"][data-template="practice"] .engine-service .engine-card-title { font: 400 clamp(26px, 6cqi, 32px)/1.1 var(--engine-display-font); letter-spacing: -.015em; }
 [data-engine="2"][data-template="practice"] .engine-service .engine-card-description { font-size: 16px; line-height: 1.6; }
 [data-engine="2"][data-template="practice"] .engine-service .engine-card-copy { grid-column: 1; grid-row: 1; }
-[data-engine="2"][data-template="practice"] .engine-service-action { grid-column: 2; grid-row: 1; }
+[data-engine="2"][data-template="practice"] .engine-service-action { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 10px; padding-top: 4px; }
 [data-engine="2"][data-template="practice"] .engine-service-image { grid-row: 2; grid-column: 1 / -1; display: block; width: 100%; height: auto; aspect-ratio: 1.8; border-radius: 4px; object-fit: cover; }
-[data-engine="2"][data-template="practice"] .engine-service-action { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
 [data-engine="2"][data-template="practice"] .engine-service-action .engine-card-arrow { color: var(--profile-accent); }
 [data-engine="2"][data-template="practice"] a.engine-link-card:hover .engine-service .engine-card-title { text-decoration: none; color: var(--profile-accent); }
 [data-engine="2"][data-template="practice"] .engine-link-row { gap: 14px; padding-block: 22px; border-bottom: 0; border-top: 1px solid color-mix(in srgb, var(--profile-ink) 70%, transparent); }
 [data-engine="2"][data-template="practice"] .engine-link-row .engine-card-title { font: 400 26px/1.1 var(--engine-display-font); }
-[data-engine="2"][data-template="practice"] .profile-card { border-top: 1px solid color-mix(in srgb, var(--profile-ink) 70%, transparent) !important; border-bottom: 0 !important; padding-block: 26px !important; }
+[data-engine="2"][data-template="practice"] .engine-content-item .profile-card { --engine-card-border-top: 1px solid color-mix(in srgb, var(--profile-ink) 70%, transparent); --engine-card-border-bottom: 0; padding-block: 26px; }
 [data-engine="2"][data-template="practice"] .profile-card-title { font: 400 28px/1.12 var(--engine-display-font); letter-spacing: -.015em; }
 [data-engine="2"][data-template="practice"] .engine-owned-audio-artwork { display: block; width: 100%; max-height: 480px; object-fit: contain; margin-top: 16px; }
 [data-engine="2"][data-template="practice"][data-content-layout="editorial"] .engine-content-item[data-link="true"] { padding: 0; border: 0; }

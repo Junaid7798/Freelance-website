@@ -37,7 +37,7 @@
 [data-engine="2"][data-template="launch"] a.engine-link-card:hover .engine-launch-feature { background: color-mix(in srgb, var(--profile-accent) 7%, transparent); }
 [data-engine="2"][data-template="launch"] .engine-link-row { gap: 14px; padding-block: 18px; }
 [data-engine="2"][data-template="launch"] .engine-link-row .engine-card-title { font: 650 19px/1.2 var(--engine-display-font); letter-spacing: -.02em; }
-[data-engine="2"][data-template="launch"] .profile-newsletter { margin-block: 16px 12px; padding: 30px 26px !important; border: 0 !important; border-radius: 28px !important; background: color-mix(in srgb, var(--profile-accent) 10%, transparent) !important; text-align: center; }
+[data-engine="2"][data-template="launch"] .profile-newsletter.profile-card { margin-block: 16px 12px; padding: 30px 26px; --engine-card-border: 0; --engine-card-radius: 28px; --engine-card-background: color-mix(in srgb, var(--profile-accent) 10%, transparent); text-align: center; }
 [data-engine="2"][data-template="launch"] .profile-newsletter .profile-card-title { justify-content: center; font: 650 clamp(24px, 6cqi, 30px)/1.15 var(--engine-display-font); letter-spacing: -.035em; }
 [data-engine="2"][data-template="launch"] .profile-newsletter .profile-card-title svg { display: none; }
 [data-engine="2"][data-template="launch"] .profile-newsletter .profile-form-row input { border-radius: 14px; background: var(--profile-field-bg); }

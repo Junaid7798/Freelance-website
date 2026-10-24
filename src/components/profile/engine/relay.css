@@ -19,7 +19,7 @@
 [data-engine="2"][data-template="relay"] .engine-section-copy p { margin-top: 8px; font-size: 15.5px; }
 [data-engine="2"][data-template="relay"] .engine-episode { display: grid; overflow: hidden; margin-bottom: 8px; border-radius: 26px; background: color-mix(in srgb, var(--profile-accent) 16%, var(--profile-field-bg)); }
 [data-engine="2"][data-template="relay"] .engine-episode-art { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-[data-engine="2"][data-template="relay"] .engine-episode .profile-media.profile-card { padding: 22px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; align-content: center; }
+[data-engine="2"][data-template="relay"] .engine-episode .profile-media.profile-card { padding: 22px; --engine-card-border: 0; --engine-card-radius: 0; --engine-card-background: transparent; align-content: center; }
 [data-engine="2"][data-template="relay"] .engine-episode .profile-media-poster { display: none; }
 [data-engine="2"][data-template="relay"] .engine-episode .profile-card-title { font: 700 clamp(26px, 6.6cqi, 36px)/1.06 var(--engine-display-font); letter-spacing: -.04em; }
 [data-engine="2"][data-template="relay"] .engine-episode .profile-card-subtitle { margin-top: 10px; font-size: 16px; }
@@ -42,7 +42,7 @@
 [data-engine="2"][data-template="relay"] .engine-link-card[data-primary="true"] .engine-relay-tile .engine-card-arrow { color: inherit; }
 [data-engine="2"][data-template="relay"] .engine-link-row { padding-block: 18px; }
 [data-engine="2"][data-template="relay"] .engine-link-row .engine-card-title { font: 700 20px/1.2 var(--engine-display-font); letter-spacing: -.025em; }
-[data-engine="2"][data-template="relay"] .profile-card:not(.profile-media) { margin-top: 14px; padding: 22px !important; border: 0 !important; border-radius: 22px !important; background: color-mix(in srgb, var(--profile-accent) 11%, transparent) !important; }
+[data-engine="2"][data-template="relay"] .profile-card:not(.profile-media) { margin-top: 14px; padding: 22px; --engine-card-border: 0; --engine-card-radius: 22px; --engine-card-background: color-mix(in srgb, var(--profile-accent) 11%, transparent); }
 [data-engine="2"][data-template="relay"] .profile-card-title { font-size: 24px; font-weight: 700; letter-spacing: -.03em; }
 [data-engine="2"][data-template="relay"] .engine-owned-audio-artwork { display: block; width: 100%; max-height: 480px; object-fit: contain; margin-top: 16px; border-radius: 18px; }
 [data-engine="2"][data-template="relay"][data-content-layout="editorial"] .engine-content-item[data-link="true"] { padding: 0; border: 0; }
@@ -62,7 +62,7 @@
   [data-engine="2"][data-template="relay"] .engine-avatar-large { width: 168px; height: 168px; }
   [data-engine="2"][data-template="relay"] .engine-episode:has(.engine-episode-art) { grid-template-columns: 250px minmax(0, 1fr); }
   [data-engine="2"][data-template="relay"] .engine-episode-art { height: 100%; }
-  [data-engine="2"][data-template="relay"] .engine-episode .profile-media.profile-card { padding: 28px 30px !important; }
+  [data-engine="2"][data-template="relay"] .engine-episode .profile-media.profile-card { padding: 28px 30px; }
   [data-engine="2"][data-template="relay"] .engine-episode-row { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 22px; }
   [data-engine="2"][data-template="relay"] .engine-episode-thumb { width: 96px; height: 96px; }
   [data-engine="2"][data-template="relay"][data-content-layout="grid"] .engine-content-item:has(.engine-episode-row) { flex: 1 1 calc(50% - 7px); }

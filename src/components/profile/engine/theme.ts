@@ -26,7 +26,7 @@ const DEFAULTS: Record<FlagshipId, ThemeConfig> = {
   practice: { bgColor: '#F3EEF2', titleColor: '#2B2230', bioColor: '#5F5368', accentColor: '#7A3E83', fontFamily: 'inter', titleFontFamily: 'instrument-serif', profileLayout: 'left-aligned' },
 };
 
-const ORIGINAL_FOUR: readonly FlagshipId[] = ['frame', 'journal', 'sound', 'table'];
+const ORIGINAL_FOUR: ReadonlySet<FlagshipId> = new Set(['frame', 'journal', 'sound', 'table']);
 
 export function isFlagship(value: string): value is FlagshipId {
   return Object.hasOwn(DEFAULTS, value);
@@ -36,15 +36,15 @@ export function isStage3Template(value: FlagshipId): boolean {
   return value === 'persona' || value === 'market' || value === 'gather' || value === 'resume';
 }
 
-const STAGE4: readonly FlagshipId[] = ['canvas', 'learn', 'index', 'press', 'motion', 'relay', 'corner', 'launch', 'club', 'practice'];
+const STAGE4: ReadonlySet<FlagshipId> = new Set(['canvas', 'learn', 'index', 'press', 'motion', 'relay', 'corner', 'launch', 'club', 'practice']);
 
 export function isStage4Template(value: FlagshipId): boolean {
-  return STAGE4.includes(value);
+  return STAGE4.has(value);
 }
 
 /** Compositions after the approved four show owner artwork beside audio and use scoped owned-image roles. */
 export function usesOwnedImagery(value: FlagshipId): boolean {
-  return !ORIGINAL_FOUR.includes(value);
+  return !ORIGINAL_FOUR.has(value);
 }
 
 export function engineTheme(template: FlagshipId, theme: ThemeConfig): ThemeConfig {

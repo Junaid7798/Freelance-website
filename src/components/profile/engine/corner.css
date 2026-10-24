@@ -30,7 +30,7 @@
 [data-engine="2"][data-template="corner"] .engine-section-copy { padding: 22px 0 14px; text-align: center; }
 [data-engine="2"][data-template="corner"] .engine-section-copy h2 { font-size: 34px; font-weight: 600; letter-spacing: -.03em; }
 [data-engine="2"][data-template="corner"] .engine-section-copy p { max-width: 44ch; margin-inline: auto; }
-[data-engine="2"][data-template="corner"] .profile-card { margin: 0 0 18px; padding: 24px !important; border: 1px solid color-mix(in srgb, var(--profile-accent) 22%, transparent) !important; border-radius: 26px !important; background: color-mix(in srgb, var(--profile-accent) 8%, transparent) !important; }
+[data-engine="2"][data-template="corner"] .engine-content-item .profile-card { margin: 0 0 18px; padding: 24px; --engine-card-border: 1px solid color-mix(in srgb, var(--profile-accent) 22%, transparent); --engine-card-radius: 26px; --engine-card-background: color-mix(in srgb, var(--profile-accent) 8%, transparent); }
 [data-engine="2"][data-template="corner"] .profile-card-title { font-size: 26px; font-weight: 600; letter-spacing: -.025em; }
 [data-engine="2"][data-template="corner"] .profile-hours { max-width: 360px; }
 [data-engine="2"][data-template="corner"] .engine-owned-audio-artwork { display: block; width: 100%; max-height: 480px; object-fit: contain; margin-top: 16px; border-radius: 18px; }

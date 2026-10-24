@@ -29,7 +29,7 @@
 [data-engine="2"][data-template="index"] .engine-link-card[data-primary="true"] .engine-index-ref { color: inherit; }
 [data-engine="2"][data-template="index"] .engine-link-card[data-primary="true"] .engine-card-arrow { color: inherit; }
 [data-engine="2"][data-template="index"] .engine-card-status { font: 500 11px/1.4 var(--font-jetbrains), monospace; letter-spacing: .06em; text-transform: uppercase; }
-[data-engine="2"][data-template="index"] .profile-card { border-top: 2px solid var(--profile-ink) !important; border-bottom: 0 !important; }
+[data-engine="2"][data-template="index"] .profile-card { --engine-card-border-top: 2px solid var(--profile-ink); --engine-card-border-bottom: 0; }
 [data-engine="2"][data-template="index"] .profile-card-title { font: 500 15px/1.4 var(--font-jetbrains), monospace; letter-spacing: -.01em; }
 [data-engine="2"][data-template="index"][data-content-layout="editorial"] .engine-content-item[data-link="true"] { padding: 0; border: 0; }
 [data-engine="2"][data-template="index"][data-content-layout="editorial"] .engine-content-item[data-first-link="true"] .engine-card-title { font-size: 17px; }

@@ -15,10 +15,15 @@ export interface BlockPlan {
   groupCount?: number;
 }
 
-const DESTINATIONS = ['link', 'bento_card', 'whatsapp_chat', 'map_location', 'tour_date'];
+const DESTINATIONS: ReadonlySet<ProfileBlock['type']> = new Set(['link', 'bento_card', 'whatsapp_chat', 'map_location', 'tour_date']);
+const PLATES: ReadonlySet<ProfileBlock['type']> = new Set(['link', 'bento_card']);
+
+export function isStage4Destination(block: ProfileBlock): boolean {
+  return DESTINATIONS.has(block.type);
+}
 
 function isPlate(block: ProfileBlock): boolean {
-  return ['link', 'bento_card'].includes(block.type) && Boolean(safeImageUrl(block.thumbnailUrl));
+  return PLATES.has(block.type) && Boolean(safeImageUrl(block.thumbnailUrl));
 }
 
 function canvasSpans(blocks: readonly ProfileBlock[]): ReadonlyMap<string, PlateSpan> {
@@ -57,10 +62,10 @@ export function blockPlan(template: string, blocks: readonly ProfileBlock[]): Re
       entry.headingIndex = headingIndex;
       entry.groupCount = 0;
       heading = entry;
-    } else if (DESTINATIONS.includes(block.type) && heading) {
+    } else if (isStage4Destination(block) && heading) {
       heading.groupCount = (heading.groupCount ?? 0) + 1;
     }
-    if (['link', 'bento_card'].includes(block.type) && !block.isSpotlight) {
+    if (PLATES.has(block.type) && !block.isSpotlight) {
       sequence += 1;
       entry.sequence = sequence;
     }

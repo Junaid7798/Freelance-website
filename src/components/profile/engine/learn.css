@@ -34,10 +34,10 @@
 [data-engine="2"][data-template="learn"] a.engine-link-card:hover .engine-lesson-node { background: var(--profile-accent); color: var(--profile-field-bg); }
 [data-engine="2"][data-template="learn"] .engine-link-row { gap: 16px; padding-block: 20px; }
 [data-engine="2"][data-template="learn"] .engine-link-row .engine-card-title { font: 600 24px/1.15 var(--engine-display-font); }
-[data-engine="2"][data-template="learn"] .profile-media { margin-block: 12px 6px; padding: 18px !important; border: 1px solid var(--profile-line) !important; border-radius: 14px !important; background: color-mix(in srgb, var(--profile-ink) 4%, transparent) !important; }
+[data-engine="2"][data-template="learn"] .profile-media.profile-card { margin-block: 12px 6px; padding: 18px; --engine-card-border: 1px solid var(--profile-line); --engine-card-radius: 14px; --engine-card-background: color-mix(in srgb, var(--profile-ink) 4%, transparent); }
 [data-engine="2"][data-template="learn"] .profile-card-title { font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
 [data-engine="2"][data-template="learn"] .profile-media-poster { aspect-ratio: 16 / 9; width: 100%; max-height: none; border-radius: 8px; margin-top: 16px; }
-[data-engine="2"][data-template="learn"] .profile-newsletter { margin-top: 22px; padding: 22px !important; border: 0 !important; border-radius: 14px !important; background: color-mix(in srgb, var(--profile-accent) 10%, transparent) !important; }
+[data-engine="2"][data-template="learn"] .profile-newsletter.profile-card { margin-top: 22px; padding: 22px; --engine-card-border: 0; --engine-card-radius: 14px; --engine-card-background: color-mix(in srgb, var(--profile-accent) 10%, transparent); }
 [data-engine="2"][data-template="learn"][data-content-layout="editorial"] .engine-content-item[data-link="true"] { padding: 0; border: 0; }
 [data-engine="2"][data-template="learn"][data-content-layout="editorial"] .engine-content-item[data-first-link="true"] .engine-card-title { font-size: clamp(22px, 4.8cqi, 28px); }
 @container (min-width: 620px) {

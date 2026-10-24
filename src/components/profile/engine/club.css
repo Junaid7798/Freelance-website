@@ -36,7 +36,7 @@
 [data-engine="2"][data-template="club"] .engine-section-copy { padding: 14px 0 8px; }
 [data-engine="2"][data-template="club"] .engine-section-copy h2 { font: 800 34px/1.05 var(--engine-display-font); letter-spacing: -.04em; }
 [data-engine="2"][data-template="club"] .engine-section-copy p { color: var(--profile-ink); font-weight: 500; }
-[data-engine="2"][data-template="club"] .profile-card { margin: 0 6px 0 0; padding: 22px !important; border: 3px solid var(--profile-ink) !important; border-radius: 26px !important; background: var(--profile-field-bg) !important; box-shadow: 6px 6px 0 var(--profile-ink) !important; }
+[data-engine="2"][data-template="club"] .engine-content-item .profile-card { margin: 0 6px 0 0; padding: 22px; --engine-card-border: 3px solid var(--profile-ink); --engine-card-radius: 26px; --engine-card-background: var(--profile-field-bg); --engine-card-shadow: 6px 6px 0 var(--profile-ink); }
 [data-engine="2"][data-template="club"] .profile-card-title { font: 800 24px/1.15 var(--engine-display-font); letter-spacing: -.03em; }
 [data-engine="2"][data-template="club"] .engine-owned-audio-artwork { display: block; width: 100%; max-height: 480px; object-fit: contain; margin-top: 16px; border-radius: 16px; }
 [data-engine="2"][data-template="club"][data-content-layout="editorial"] .engine-content-item[data-link="true"] { padding: 0; border: 0; }
