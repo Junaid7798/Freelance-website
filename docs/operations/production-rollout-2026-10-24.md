@@ -2,7 +2,7 @@
 
 Status: proposal. Nothing in this plan has been run against production. Each step that changes production needs the owner's explicit OK, and each migration's SQL is shown first (the files are in `supabase/migrations/`; the owner can read them there).
 
-Production Supabase project `Flought` (`mvtrkjbrpouciqwrxost`) has migrations up to `20261021220000_enable_analytics` applied (checked 24 October 2026). The branch `fix/lock-public-rpcs` adds nine more.
+Production Supabase project `Flought` (`mvtrkjbrpouciqwrxost`) has migrations up to `20261021220000_enable_analytics` applied (checked 24 October 2026). The branch `fix/lock-public-rpcs` adds ten more.
 
 ## Before anything
 
@@ -30,6 +30,7 @@ Production Supabase project `Flought` (`mvtrkjbrpouciqwrxost`) has migrations up
 | 7 | `…24000600_early_places_and_cleanup` | Public early-places count; drops `billing_product_cents` | Re-create the dropped function from the snapshot |
 | 8 | `…24000700_waitlist` | Waitlist table and server-only capture function | Drop the new objects |
 | 9 | `…24000800_funnel_counters` | Funnel counters | Drop the new objects |
+| 10 | `…24000900_waitlist_handle_hold` | A profile cannot take a handle held on the waitlist unless its confirmed account email is the holder's (trigger on `public.profiles`) | Drop the trigger and function |
 
    Production's `billing_prepare_checkout` has the same argument names and types as the repo (checked), so `create or replace` will not fail on a signature difference and no old overload stays behind.
 4. **Re-run the Supabase advisors.** Expected: no `capture_profile_lead`, `ingest_traffic_event`, `rls_auto_enable` or `billing_product_cents` findings. The signed-in-callable account functions remain on purpose. Leaked-password protection remains until the Pro plan.
