@@ -1,0 +1,42 @@
+[data-engine="2"][data-template="table"] .engine-table-mark { display: flex; justify-content: center; align-items: center; gap: 18px; margin-bottom: 25px; }
+[data-engine="2"][data-template="table"] .engine-table-mark:empty { display: none; }
+[data-engine="2"][data-template="table"] .engine-table-mark .engine-brand { margin: 0; }
+[data-engine="2"][data-template="table"] .engine-table-masthead { text-align: center; padding-bottom: 26px; border-bottom: 1px solid var(--profile-line); }
+[data-engine="2"][data-template="table"] .engine-name { font-size: clamp(45px, 11cqi, 84px); line-height: 1.06; letter-spacing: -.05em; }
+[data-engine="2"][data-template="table"] .engine-handle { margin-top: 15px; }
+[data-engine="2"][data-template="table"] .engine-header-copy { padding-top: 22px; text-align: center; justify-items: center; }
+[data-engine="2"][data-template="table"] .engine-bio { font-size: max(var(--engine-body-size), 19px); line-height: 1.55; max-width: 34ch; }
+[data-engine="2"][data-template="table"] .engine-cover { margin-top: 26px; height: 180px; }
+[data-engine="2"][data-template="table"].engine-header-hero .engine-cover { height: auto; aspect-ratio: 1.2; }
+[data-engine="2"][data-template="table"] .engine-link-card[data-primary="true"] { margin-bottom: 18px; }
+[data-engine="2"][data-template="table"] .engine-link-card[data-primary="true"] .engine-link-row { border: 0; padding: 0; }
+[data-engine="2"][data-template="table"] .engine-link-card[data-primary="true"] .engine-card-description { color: inherit; }
+[data-engine="2"][data-template="table"] .engine-link-card[data-primary="true"] .engine-card-title { font-family: var(--engine-display-font); font-size: 25px; font-weight: 400; }
+[data-engine="2"][data-template="table"] .engine-menu-entry { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-block: 17px; }
+[data-engine="2"][data-template="table"] .engine-menu-entry:has(.engine-link-thumb) { gap: 14px; }
+[data-engine="2"][data-template="table"] .engine-menu-entry .engine-link-thumb { align-self: flex-start; width: 56px; height: 56px; margin-top: 2px; }
+[data-engine="2"][data-template="table"] .engine-menu-entry .engine-card-title { font-size: 23px; font-weight: 500; line-height: 1.2; }
+[data-engine="2"][data-template="table"] .engine-menu-entry .engine-card-description { font-size: 17px; line-height: 1.5; margin-top: 6px; }
+[data-engine="2"][data-template="table"] .engine-menu-entry .engine-price { font-size: 21px; color: var(--profile-accent); }
+[data-engine="2"][data-template="table"] .engine-section-copy { border-top: 1px solid var(--profile-line); padding: 30px 0 12px; margin-top: 22px; }
+[data-engine="2"][data-template="table"] .engine-section-copy h2 { font-size: 34px; color: var(--profile-accent); }
+[data-engine="2"][data-template="table"] .engine-section-copy p { font-size: 18px; margin-top: 10px; }
+[data-engine="2"][data-template="table"] .engine-address { font-style: normal; }
+[data-engine="2"][data-template="table"] .engine-link-row .engine-card-title { font-size: 22px; font-weight: 500; }
+[data-engine="2"][data-template="table"] .engine-link-row .engine-card-description { font-size: 17px; }
+[data-engine="2"][data-template="table"] .profile-card-title { font-size: 30px; color: var(--profile-accent); }
+[data-engine="2"][data-template="table"] .profile-socials { justify-content: center; }
+[data-engine="2"][data-template="table"].engine-alignment-left-aligned .engine-table-masthead { text-align: start; }
+[data-engine="2"][data-template="table"].engine-alignment-left-aligned .engine-header-copy { text-align: start; justify-items: start; }
+[data-engine="2"][data-template="table"].engine-alignment-left-aligned .engine-table-mark { justify-content: flex-start; }
+[data-engine="2"][data-template="table"].engine-alignment-left-aligned .profile-socials { justify-content: flex-start; }
+[data-engine="2"][data-template="table"].engine-density-compact .engine-menu-entry { padding-block: 12px; }
+@container (min-width: 620px) {
+  [data-engine="2"][data-template="table"] .engine-content { padding-inline: 60px; }
+  [data-engine="2"][data-template="table"] .engine-cover { height: 240px; }
+  [data-engine="2"][data-template="table"].engine-header-hero .engine-cover { aspect-ratio: 1.6; }
+}
+@container (max-width: 340px) {
+  [data-engine="2"][data-template="table"] .engine-menu-entry:has(.engine-link-thumb) { gap: 10px; }
+  [data-engine="2"][data-template="table"] .engine-menu-entry .engine-link-thumb { width: 44px; height: 44px; }
+}

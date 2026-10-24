@@ -1,7 +1,7 @@
 import type { ProfileBlock } from '../types';
 import { parseMediaUrl } from '../mediaUrl';
 import { isSafeUrl } from '../urlSafety';
-import { text } from '../validation/values';
+import { imageUrl, text } from '../validation/values';
 import type { TemplateBlockInput } from './types';
 
 const MAX_URL_LENGTH = 2048;
@@ -36,6 +36,7 @@ export function normalizeBlockInput(block: ProfileBlock, input: TemplateBlockInp
   if (input.title !== undefined) next.title = text(input.title, 150);
   if (input.subtitle !== undefined) next.subtitle = text(input.subtitle, 300);
   if (input.url !== undefined) next.destinationUrl = destination(input.url);
+  if (input.thumbnailUrl !== undefined) next.thumbnailUrl = imageUrl(input.thumbnailUrl) || undefined;
   const metadata = { ...next.metadata };
   for (const key of ['venue', 'city', 'address', 'price'] as const) {
     if (input[key] !== undefined) metadata[key] = text(input[key], 300) || undefined;

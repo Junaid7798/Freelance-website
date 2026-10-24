@@ -1,0 +1,24 @@
+[data-engine="2"][data-template="frame"] .engine-cover { margin: -32px -20px 32px; height: 270px; }
+[data-engine="2"][data-template="frame"].engine-header-hero .engine-cover { height: auto; aspect-ratio: 1.12; }
+[data-engine="2"][data-template="frame"] .engine-frame-intro { display: grid; gap: 24px; padding-bottom: 32px; border-bottom: 1px solid var(--profile-line); }
+[data-engine="2"][data-template="frame"] .engine-identity { display: grid; justify-items: start; gap: 14px; }
+[data-engine="2"][data-template="frame"] .engine-name { font-size: clamp(48px, 12cqi, 100px); }
+[data-engine="2"][data-template="frame"] .engine-header-copy { align-content: end; }
+[data-engine="2"][data-template="frame"] .engine-project { padding-bottom: 36px; }
+[data-engine="2"][data-template="frame"] .engine-project-image { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+[data-engine="2"][data-template="frame"] .engine-project figcaption { display: flex; align-items: start; gap: 16px; padding-top: 16px; }
+[data-engine="2"][data-template="frame"] .engine-project .engine-card-title { font-size: 23px; font-weight: 400; }
+[data-engine="2"][data-template="frame"] .engine-project .engine-card-description { font-size: 15px; }
+[data-engine="2"][data-template="frame"] .engine-project .engine-card-arrow { margin-top: 3px; }
+[data-engine="2"][data-template="frame"] .engine-link-row { padding-block: 24px; }
+[data-engine="2"][data-template="frame"] .engine-link-row .engine-card-title { font-size: 18px; }
+[data-engine="2"][data-template="frame"] .engine-work-number { align-self: start; flex: 0 0 22px; padding-top: 4px; color: var(--profile-accent); font: 400 12px/1.4 var(--font-inter), sans-serif; }
+[data-engine="2"][data-template="frame"].engine-alignment-centered .engine-identity { justify-items: center; }
+[data-engine="2"][data-template="frame"].engine-density-compact .engine-project { padding-bottom: 24px; }
+@container (min-width: 620px) {
+  [data-engine="2"][data-template="frame"] .engine-cover { margin: -56px -40px 40px; height: 360px; }
+  [data-engine="2"][data-template="frame"].engine-header-hero .engine-cover { aspect-ratio: 1.8; height: auto; }
+  [data-engine="2"][data-template="frame"] .engine-frame-intro { grid-template-columns: 1.15fr 1fr; gap: 42px; padding-bottom: 44px; }
+  [data-engine="2"][data-template="frame"] .engine-content-item[data-first-visual="true"] .engine-project-image { aspect-ratio: 1.55; }
+  [data-engine="2"][data-template="frame"].engine-alignment-centered .engine-frame-intro { grid-template-columns: 1fr; }
+}

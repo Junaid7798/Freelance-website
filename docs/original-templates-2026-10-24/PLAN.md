@@ -12,8 +12,8 @@ Deliver eighteen original designs in eight families, preserving all template IDs
 - [x] Move the stale HeroStage/hero-stage.css prototype aside intact; do not use it as the new hero.
 - [x] Freeze all eighteen original preview profiles and normalized themes before any definition edits. Point the golden corpus at frozen profiles, retaining the existing recorded hashes.
 - [x] Fresh baseline production build and resource measurement.
-- [ ] Implement an opt-in composition registry and rendering branch, plus version-aware defaults and user-image setup.
-- [ ] Complete Frame, Sound, Journal and Table with authored finished/minimal/creator-content states.
+- [x] Implement an opt-in composition registry and rendering branch, plus version-aware defaults and user-image setup.
+- [x] Complete Frame, Sound, Journal and Table with authored finished/minimal/creator-content states.
 - [ ] Verify source contracts, legacy hashes, tests, typecheck, lint, production build and measured resources.
 - [ ] Capture the four flagships at mobile/desktop, make a correction pass and commit the stage.
 - [ ] STOP for the owner's visual review. Do not start the remaining fourteen or replace the hero until that review is received.

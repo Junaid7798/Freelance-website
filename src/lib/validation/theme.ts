@@ -1,10 +1,13 @@
 import type { ThemeConfig } from '../types';
 import { PRESENTATIONS } from '../themeTypes';
 import { choice, imageUrl, optionalRecord, text } from './values';
+import { resolveComposition } from '../templates/composition';
 
 export function validateTheme(value: unknown): ThemeConfig {
   const record = optionalRecord(value);
   const result: ThemeConfig = {};
+  const composition = resolveComposition(record.composition);
+  if (composition) result.composition = composition.id;
   const presentation = PRESENTATIONS.find(item => item === record.presentation);
   if (presentation) result.presentation = presentation;
   const colors = ['accentColor', 'bgColor', 'buttonColor', 'buttonTextColor', 'buttonBorderColor', 'titleColor', 'bioColor', 'avatarBorderColor', 'socialIconColor'] as const;
@@ -24,7 +27,7 @@ export function validateTheme(value: unknown): ThemeConfig {
     if (!/^(linear|radial)-gradient\([#\w\s.,%()-]+\)$/.test(gradient)) throw new Error('Choose a valid gradient.');
     result.bgGradient = gradient;
   }
-  const fonts = ['geist', 'inter', 'playfair', 'space-grotesk', 'dm-serif', 'jetbrains', 'outfit', 'crimson'] as const;
+  const fonts = ['geist', 'inter', 'playfair', 'space-grotesk', 'dm-serif', 'jetbrains', 'outfit', 'crimson', 'instrument-serif', 'fraunces', 'big-shoulders'] as const;
   result.fontFamily = choice(record.fontFamily, fonts, 'geist');
   result.titleFontFamily = choice(record.titleFontFamily, fonts, result.fontFamily);
   result.bgStyle = choice(record.bgStyle, ['solid', 'gradient', 'image', 'blur'], 'solid');

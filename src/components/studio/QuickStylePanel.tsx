@@ -13,8 +13,8 @@ const CHOICES: readonly { id: QuickChoice; name: string; sample: string }[] = [
 export function QuickStylePanel({ theme, onChange }: { theme: ThemeConfig; onChange: (patch: Partial<ThemeConfig>) => void }): ReactElement {
   const [choice, setChoice] = useState<QuickChoice | null>(null);
   const templateId = currentTemplate(theme).id ?? 'canvas';
-  const palettes = recommendedPalettes(templateId);
-  const fontPairs = recommendedFontPairs(templateId);
+  const palettes = recommendedPalettes(templateId, theme);
+  const fontPairs = recommendedFontPairs(templateId, theme);
   return <div className="studio-quick-style"><p className="studio-hint">Small changes, your own direction. Pick one detail to work on.</p>
     <div className="studio-quick-grid">{CHOICES.map(item => <button key={item.id} type="button" aria-expanded={choice === item.id} aria-controls="quick-style-chooser" onClick={() => setChoice(choice === item.id ? null : item.id)}>
       <span className={`quick-choice-sample quick-sample-${item.sample}`} aria-hidden="true">{item.sample === 'palette' ? <><i style={{ background: theme.bgColor }} /><i style={{ background: theme.accentColor }} /><i style={{ background: theme.titleColor }} /></> : item.sample === 'layout' ? <><i /><i /><i /></> : item.sample === 'button' ? <i style={getButtonInlineStyle(theme)}>Your link</i> : item.sample}</span><strong>{item.name}</strong></button>)}</div>

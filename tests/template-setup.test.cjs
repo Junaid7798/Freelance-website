@@ -22,16 +22,32 @@ test('the two setup steps expose identity first and only the selected purpose es
   assert.equal(view.profile.blocks[0].metadata.venue, 'My own venue');
 });
 
-test('Finish later saves identity and a private scaffold without malformed inputs or demo data', async () => {
+test('Finish later keeps malformed inputs visible until the owner fixes or clears them', async () => {
   const view = pickerHarness('relay');
   view.details(); view.click('Continue to essentials');
   view.find('Your latest episode link').props.onChange('javascript:alert(1)');
+  view.click('Finish later'); await settle();
+  assert.equal(view.saves, 0);
+  assert.match(text(view.render()), /Fix or clear/);
+  assert.equal(view.find('Your latest episode link').props.value, 'javascript:alert(1)');
+  view.find('Your latest episode link').props.onChange('');
   view.click('Finish later'); await settle();
   assert.equal(view.saves, 1);
   assert.equal(view.profile.displayName, 'My own page');
   assert.equal(view.profile.blocks[0].isActive, false);
   assert.equal(view.profile.blocks[0].metadata?.embedId, undefined);
   assert.doesNotMatch(JSON.stringify(view.profile), /javascript|example\.com|\/showcase\/|Small Hours/);
+});
+
+test('Finish later retains valid partial essentials while unfinished sections remain inactive', async () => {
+  const view = pickerHarness('gather');
+  view.details(); view.click('Continue to essentials');
+  view.find('Your RSVP or ticket link').props.onChange('https://event.test/my-event');
+  view.click('Finish later'); await settle();
+  assert.equal(view.saves, 1);
+  assert.equal(view.profile.blocks[0].destinationUrl, 'https://event.test/my-event');
+  assert.equal(view.profile.blocks[0].metadata?.date, undefined);
+  assert.equal(view.profile.blocks[0].isActive, false);
 });
 
 test('invalid essentials show an actionable error and preserve the form for correction', async () => {

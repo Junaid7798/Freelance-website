@@ -16,6 +16,7 @@ export interface TemplateBlockInput {
   phone?: string;
   price?: string;
   mediaUrl?: string;
+  thumbnailUrl?: string;
 }
 
 interface SetupFieldLabel {
@@ -33,6 +34,7 @@ export type TemplateSetupField = SetupFieldLabel & (
   | { type: 'media'; property: 'mediaUrl' }
   | { type: 'price'; property: 'price' }
   | { type: 'address'; property: 'address' }
+  | { type: 'image'; property: 'thumbnailUrl'; aspect?: number }
 );
 
 export interface TemplateDefinition {
@@ -41,6 +43,7 @@ export interface TemplateDefinition {
   themeConfig: ThemeConfig;
   starterBlocks: TemplateStarterBlock[];
   quickStartFields: TemplateSetupField[];
+  coverImageField?: { label: string; hint?: string; aspect?: number };
 }
 
 export interface TemplateStarterInput {
@@ -48,6 +51,7 @@ export interface TemplateStarterInput {
   username?: string;
   bio?: string;
   avatarUrl?: string;
+  coverImageUrl?: string;
   linkUrls?: Record<string, string>;
   blockValues?: Record<string, TemplateBlockInput>;
 }
