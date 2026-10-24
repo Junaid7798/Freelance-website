@@ -33,3 +33,11 @@ Approved by the owner this session: rollout steps 1 to 5 and DNS proposals A and
 - `waitlist_joined` counts submissions, including repeats; the waitlist table is the unique count.
 - A held handle can be taken only by an account whose confirmed email equals the holder's address; a waitlist holder who signs up with another address cannot take it.
 - Production rules unchanged: no secrets, no production change without showing it, no Free tier, lifetime or pre-sale, real renderer output only, never kill processes by image name.
+
+## 6. Addendum (later in session 4)
+
+- Pull request #2 (`feat/audience-funnel-wiring`) is open and NOT merged. The merge was refused by the auto-mode classifier because SonarCloud's gate fails ("Security Rating on New Code is B"). The issue is not visible without the SonarCloud login; PR #1's SonarCloud analysis also failed and was merged. Open the PR's SonarCloud link, name the issue, fix or mark safe, then merge.
+- A mistaken `git commit -a` briefly added the hero prototype and the generated `src/app/globals.css` to the branch; it was reverted in the next commit. The hero prototype edit to `LandingHero.tsx` is recoverable from commit `e44f8dd` if wanted; `HeroStage.tsx` and `hero-stage.css` are still untracked on disk.
+- The live waitlist forms on `/for/*` report "unavailable" until migration `…000700` is applied (the RPC does not exist yet).
+- Production `private.runtime_config` is `billing_environment = live_mode`, `quota_enforcement = true`, `analytics_enabled = true`. Billing refuses a Dodo environment that does not match, so production uses live-mode Dodo only.
+- New: `scripts/backup-db.mjs` and `docs/operations/backups.md`; `docs/operations/cursor-owner-tasks-prompt.md` is now the full runbook (migrations, advisors, smoke tests, DNS A and B, Vercel env, Dodo live, Vercel Pro, backups, refund process, go-live gate). The owner will run it with Cursor.
