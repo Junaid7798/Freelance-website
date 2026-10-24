@@ -6,6 +6,7 @@ import { getPublishedProfile } from '@/lib/server/profiles';
 import { resolvePublicHost } from '@/lib/server/domains';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { FunnelBeacon } from '@/components/FunnelBeacon';
 import { FloughtLoading } from '@/components/FloughtLoading';
 import { BrandedStatusPage } from '@/components/BrandedStatusPage';
 import { LandingHero } from '@/components/landing/LandingHero';
@@ -39,6 +40,7 @@ async function HomeContent(): Promise<ReactElement> {
     return <ProfileClientView username={resolved.username} flagship={profile} />;
   }
   return <div className="landing-page">
+    <FunnelBeacon step="landing_view" />
     <Navbar />
     <main id="main-content" tabIndex={-1} className="flought-main-content">
       <LandingHero />

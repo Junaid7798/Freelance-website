@@ -73,6 +73,8 @@ components:
 
 Porcelain, deep ink and cobalt frame expressive creator pages. Generous typography introduces Flought in a clear product-led hero, then leads into eighteen authored templates and a guided view of choosing, personalizing and publishing. Eight curated choices introduce the collection; profession, visual-style and search filters help visitors explore the full set. Native scrolling carries the sequence.
 
+Three launch audiences are tested side by side: influencers, musicians and DJs, and visual makers. Each has its own landing page at `/for/<slug>`, waitlist tag and templates (owner decisions of 24 October 2026, `docs/DECISIONS_2026-10-24.md`). Influencer templates join the first wave. The public address is `flought.com/{handle}`.
+
 This system governs Flought marketing and application chrome. Creator pages keep their own saved colors, fonts and effects; the brand palette is a starting preset, not a migration of existing profiles.
 
 **Key Characteristics:**
@@ -96,6 +98,8 @@ Creator themes remain distinct from Flought's chrome. Sound is intentionally dar
 
 Geist is the shared display and UI family, loaded through Next's font setup. Creator font choices remain Geist, Inter, Outfit, Space Grotesk, Playfair Display, DM Serif Display, Crimson Pro and JetBrains Mono. Pair expressive headings with readable body text; use monospace selectively, such as Index's resource directory. New presentation body text generally starts at 15px, with smaller metadata kept secondary. No font family was added for the redesign.
 
+**Approved on 24 October 2026, not yet implemented.** Instrument Serif is the approved accent face. Three creator fonts are added: Instrument Serif, Fraunces and Big Shoulders. Until they ship, the paragraph above describes the implemented system.
+
 Use the frontmatter's roles as reference points, not a new modular scale. The landing display reaches its largest size on wide screens; below 360px it becomes `3rem`. Supporting landing copy generally uses `15–17px` with `1.6–1.8` line height and short measures around `35–37ch`. Gallery detail headings use `28–38px`; Studio section titles use `20px`, weight `600`, with `1.3` line height. Small captions and metadata recede from the main reading hierarchy.
 
 ## Layout
@@ -113,6 +117,8 @@ Studio uses a mobile Edit/Preview switch and a sticky toolbar. Fields become two
 App surfaces rely on tonal separation and thin borders. Shadows primarily belong to the floating hero previews, Studio capture frame, importer form and mobile Studio switch. Pale ambient color supports the hero collection. Slight rotation and overlap give the page previews depth without obscuring their content.
 
 Desktop hero motion starts at 1024px with no reduced-motion preference: one `550ms` CSS entrance using `cubic-bezier(.16,1,.3,1)`, with `40ms` and `80ms` offsets for the second and third previews. Gallery selection, button feedback and capture changes use approximately `180–200ms` transitions. The Choose / Personalize / Publish demonstration advances only through its labeled controls. No scene pins the document, loops decoratively or replaces native scrolling; essential copy and actions are available immediately.
+
+**Approved motion rules (24 October 2026, not yet implemented).** A template's signature interaction may autoplay once it is in view, and it must offer a Pause control. Ambient motion stops within 5 seconds or shows a Pause control. No scene pins the document or hijacks scrolling. These rules extend the paragraph above and do not relax reduced-motion handling.
 
 Mobile retains static compositions in normal page flow. Reduced motion suppresses these scene animations, transitions and hover translation; the gallery also disables its local animation and smooth scrolling. Interactive states remain visible without movement.
 
@@ -165,6 +171,6 @@ Final verification passed: 413/413 tests with none skipped, clean typecheck/lint
 - Do edit shared CSS in `src/styles/globals.css`; `src/app/globals.css` is generated.
 - Don't apply global brand styles inside saved creator previews or published pages.
 - Don't turn sample names, photographs or illustrative UI into customer claims, testimonials or measured performance proof.
-- Don't add pinned scenes, perpetual animation or new typefaces as incidental polish.
+- Don't add pinned scenes, perpetual animation or new typefaces as incidental polish. The typefaces and motion rules approved on 24 October 2026 are deliberate, listed exceptions.
 
 Updated from implemented source and recorded visual review on 23 October 2026. Exact generated-image prompts and source/output records are in [raster provenance](docs/PREMIUM_GENERATED_ASSETS_2026-10-22.json) and [native-mark provenance](docs/PREMIUM_NATIVE_MARKS_2026-10-23.json). See [the delivery record](docs/PREMIUM_VISUAL_DELIVERY_2026-10-23.md) for final verification status and limitations. [Earlier photo provenance](docs/LIGHT_BRAND_ASSETS_2026-10-19.md) remains historical context.
