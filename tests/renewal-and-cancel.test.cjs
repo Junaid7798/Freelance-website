@@ -18,7 +18,9 @@ const providerSubscription = (patch = {}) => ({ subscription_id: 'sub_1', status
 function cancelRoute({ rows = [row()], user = { id: 'acct', email: 'a@example.test', confirmed: true }, provider, reconcile = async () => {} } = {}) {
   const limits = [];
   const reconciles = [];
-  const store = { billingProfileId: async (_account, id) => id, call: async (name) => { assert.equal(name, 'billing_account_subscriptions'); return rows; } };
+  const marks = [];
+  const store = { billingProfileId: async () => { throw new Error('the payer list decides; profile ownership is not consulted'); },
+    call: async (name, args) => { if (name === 'billing_mark_cancel_requested') { marks.push(args); return null; } assert.equal(name, 'billing_account_subscriptions'); return rows; } };
   const mocks = {
     '@/lib/auth/server': { accountClient: async () => ({}), verifiedAccount: async () => user },
     '@/lib/server/limits': { assertRateLimit: async (...args) => { limits.push(args); } },
@@ -26,7 +28,7 @@ function cancelRoute({ rows = [row()], user = { id: 'acct', email: 'a@example.te
     '@/lib/server/billing/provider': { DodoProvider: class { constructor() { return provider; } } },
     './reconcile': { reconcileCheckout: async (...args) => { reconciles.push(args); return reconcile(...args); } },
   };
-  return { ...loadTs('src/app/api/billing/cancel/route.ts', mocks), limits, reconciles };
+  return { ...loadTs('src/app/api/billing/cancel/route.ts', mocks), limits, reconciles, marks };
 }
 function post(body, headers = {}) {
   return new Request('https://flought.test/api/billing/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://flought.test', ...headers }, body: JSON.stringify(body) });
@@ -38,7 +40,7 @@ test('cancel patches the owned subscription once at period end and reports the e
     retrieve: async (kind, id) => { calls.push(['retrieve', kind, id]); return providerSubscription(); },
     cancelAtPeriodEnd: async (id) => { calls.push(['cancel', id]); return providerSubscription({ cancel_at_next_billing_date: true }); },
   };
-  const { POST, limits, reconciles } = cancelRoute({ provider });
+  const { POST, limits, reconciles, marks } = cancelRoute({ provider });
   const response = await POST(post({ profileId: profile, confirm: true, subscriptionId: 'sub_victim', customerId: 'cus_victim' }));
   assert.equal(response.status, 200);
   const body = await response.json();
@@ -46,6 +48,7 @@ test('cancel patches the owned subscription once at period end and reports the e
   assert.deepEqual(calls, [['retrieve', 'subscriptions', 'sub_1'], ['cancel', 'sub_1']], 'forged ids are ignored; the stored subscription is cancelled');
   assert.equal(JSON.stringify(body).includes('sub_1'), false, 'provider ids never reach the browser');
   assert.equal(limits[0][0], 'billing-cancel:acct');
+  assert.deepEqual(marks.map((mark) => ({ ...mark })), [{ p_checkout: checkoutId, p_account_id: 'acct' }], 'the cancel flag is stored before any reminder can be sent');
   assert.equal(reconciles.length, 1, 'new terms are stored straight away');
   assert.equal(reconciles[0][3], checkoutId);
 }));
@@ -60,9 +63,10 @@ test('cancel needs the explicit confirmation of the second click', () => withEnv
 test('cancel is idempotent: a subscription already set to end is not patched again', () => withEnvironment(async () => {
   let patched = 0;
   const provider = { retrieve: async () => providerSubscription({ cancel_at_next_billing_date: true }), cancelAtPeriodEnd: async () => { patched += 1; return {}; } };
-  const { POST } = cancelRoute({ provider });
+  const { POST, marks } = cancelRoute({ provider });
   assert.equal((await POST(post({ profileId: profile, confirm: true }))).status, 200);
   assert.equal(patched, 0);
+  assert.equal(marks.length, 1, 'a repeat still makes sure the flag is stored');
 }));
 
 test('cancel refuses cross-site posts, signed-out users, other pages and mismatched provider customers', () => withEnvironment(async () => {
@@ -141,6 +145,12 @@ test('reconcile records the subscription terms only when there is a subscription
   const terms = calls.find((call) => call.name === 'billing_record_subscription_terms');
   assert.deepEqual({ ...terms.args }, { p_id: checkoutId, p_token: 'token-1', p_cancel_at_period_end: true, p_next_billing_at: validUntil });
   calls.length = 0;
+  current = { ...snapshot, nextBillingDate: null };
+  await reconcileCheckout(store, {}, 'live_mode', checkoutId, 'token-3');
+  const withoutDate = calls.find((call) => call.name === 'billing_record_subscription_terms');
+  assert.equal(withoutDate.args.p_next_billing_at, null, 'a missing provider date is sent as null, not dropped from the call');
+  assert.equal(Object.hasOwn(withoutDate.args, 'p_next_billing_at'), true);
+  calls.length = 0;
   current = { payments: [], subscription: null, subscriptionStatus: null };
   await reconcileCheckout(store, {}, 'live_mode', checkoutId, 'token-2');
   assert.equal(calls.some((call) => call.name === 'billing_record_subscription_terms'), false);
@@ -172,8 +182,8 @@ test('renewal reminders: queue, send once with the row id as idempotency key, an
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, 'ada@example.test');
   assert.equal(sent[0].idempotencyKey, 'row-1');
-  assert.match(sent[0].subject, /renews on November 2, 2026/);
-  assert.match(sent[0].text, /charged \$48 then/);
+  assert.match(sent[0].subject, /renews around November 2, 2026/);
+  assert.match(sent[0].text, /charged \$48 plus any applicable tax then/);
   assert.match(sent[0].text, /https:\/\/flought\.test\/account/);
   assert.match(sent[0].text, /Cancel subscription/);
   assert.deepEqual(log.map((call) => call.name), ['queue_renewal_reminders', 'claim_renewal_reminders', 'complete_mail_notice']);

@@ -108,12 +108,42 @@ begin
   perform dbtest.assert((select count(*) from private.mail_outbox where kind = 'renewal_reminder' and status = 'skipped') = 2, 'both are recorded as skipped');
 end $$;
 
+-- (iv-b) a missing provider date is storable; the payer, not the profile owner, manages the subscription -----------------
+select dbtest.reset();
+delete from private.mail_outbox where kind = 'renewal_reminder';
+do $$
+declare r record; token uuid := gen_random_uuid(); heir uuid; l jsonb;
+begin
+  select * into r from dbtest.paid('t1', 'proAnnual', false, interval '4 days');
+  perform public.billing_lock_checkout(r.cid, token);
+  perform public.billing_record_subscription_terms(r.cid, token, false);
+  perform dbtest.assert((select next_billing_at is null and not cancel_at_period_end from public.billing_checkouts where id = r.cid), 'terms accept a missing next billing date');
+  perform public.billing_record_subscription_terms(r.cid, token, false, null);
+  update public.billing_checkouts set next_billing_at = now() + interval '4 days' where id = r.cid;
+  perform public.billing_apply_snapshot(r.cid, token, dbtest.snapshot('sess_t1', 'pay_t1'));
+  -- The page changes hands: only the payer lists, and can cancel, the subscription; reminders go to the same payer.
+  heir := dbtest.mkuser('t1-heir');
+  update public.profiles set owner_user_id = heir where id = r.pid;
+  perform dbtest.assert(jsonb_array_length(public.billing_account_subscriptions(r.uid)) = 1, 'the payer still manages the subscription');
+  perform dbtest.assert(public.billing_account_subscriptions(heir) = '[]'::jsonb, 'the new page owner cannot see or cancel it');
+  perform dbtest.assert((public.queue_renewal_reminders()->>'queued')::int = 1, 'a reminder is queued');
+  perform dbtest.assert((select recipient from private.mail_outbox where checkout_id = r.cid) = 't1@dbtest.invalid', 'and goes to the payer');
+  -- The cancel path flags the checkout directly; a pending reminder is then skipped.
+  perform dbtest.assert(dbtest.fails('select public.billing_mark_cancel_requested(' || quote_literal(r.cid) || '::uuid, ' || quote_literal(heir) || '::uuid)') like 'PT409|%',
+    'another account cannot flag the checkout');
+  perform public.billing_mark_cancel_requested(r.cid, r.uid);
+  perform dbtest.assert((select cancel_at_period_end from public.billing_checkouts where id = r.cid), 'the cancel flag is set at once');
+  perform dbtest.assert(jsonb_array_length(public.claim_renewal_reminders()) = 0, 'no reminder goes out after a cancel');
+  perform dbtest.assert((select status from private.mail_outbox where checkout_id = r.cid) = 'skipped', 'the pending reminder is skipped');
+  perform dbtest.assert(public.billing_account_state(heir, r.pid)->>'plan' = 'pro', 'Pro continues for the page');
+end $$;
+
 -- (v) privileges -------------------------------------------------------------------------------------------------------------
 do $$
 declare f text;
 begin
   foreach f in array array['public.billing_record_subscription_terms(uuid,uuid,boolean,timestamptz)', 'public.billing_account_subscriptions(uuid)',
-    'public.queue_renewal_reminders(integer)', 'public.claim_renewal_reminders()', 'public.claim_mail_notices()'] loop
+    'public.billing_mark_cancel_requested(uuid,uuid)', 'public.queue_renewal_reminders(integer)', 'public.claim_renewal_reminders()', 'public.claim_mail_notices()'] loop
     perform dbtest.assert(not has_function_privilege('anon', f, 'execute') and not has_function_privilege('authenticated', f, 'execute'), f || ' is not public');
     perform dbtest.assert(has_function_privilege('service_role', f, 'execute'), f || ' is service-only');
   end loop;

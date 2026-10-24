@@ -21,7 +21,8 @@ export async function POST(request: Request): Promise<Response> {
     const input = object(await readJson(request));
     if (input.confirm !== true) throw new HttpError(400, 'Confirm the cancellation to continue.');
     const store = new BillingStore();
-    const profileId = await store.billingProfileId(user.id, uuid(input.profileId, 'profile'));
+    // The payer's own subscription list decides what can be cancelled; nothing else is reachable.
+    const profileId = uuid(input.profileId, 'profile');
     return privateJson({ subscription: await cancelAtPeriodEnd(store, new DodoProvider(config), config.environment, user.id, profileId) }, request);
   } catch (error) { return apiError(error); }
 }

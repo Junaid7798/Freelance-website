@@ -53,6 +53,9 @@ export async function cancelAtPeriodEnd(store: BillingStore, provider: DodoProvi
     current = await provider.cancelAtPeriodEnd(row.subscriptionId);
     if (current.subscription_id !== row.subscriptionId || current.cancel_at_next_billing_date !== true) throw new HttpError(502, 'The payment provider did not confirm the cancellation. Check your billing state and try again.');
   }
+  // Flag it at once so no reminder goes out while the reconcile below waits for the checkout lease.
+  try { await store.call('billing_mark_cancel_requested', { p_checkout: row.checkoutId, p_account_id: account }); }
+  catch { console.error(JSON.stringify({ scope: 'billing-cancel', flag: 'deferred' })); }
   // Store the new terms now; the provider's webhook repairs this if it fails, so a storage fault never hides a cancellation that happened.
   try { await reconcileCheckout(store, provider, environment, row.checkoutId); }
   catch { console.error(JSON.stringify({ scope: 'billing-cancel', reconcile: 'deferred' })); }

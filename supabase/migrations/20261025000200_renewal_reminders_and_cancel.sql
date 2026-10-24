@@ -43,7 +43,7 @@ $$;
 
 -- Written by the reconcile worker while it holds the checkout lease, before billing_apply_snapshot.
 create function public.billing_record_subscription_terms(p_id uuid, p_token uuid, p_cancel_at_period_end boolean,
-  p_next_billing_at timestamptz) returns void
+  p_next_billing_at timestamptz default null) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   update public.billing_checkouts
@@ -54,6 +54,8 @@ end;
 $$;
 
 -- The paid subscriptions of one confirmed account, one row per profile (the checkout that grants Pro now).
+-- Scoped to the payer (billing_checkouts.user_id), the same account the reminders go to, so a profile that
+-- changed owner never lets the new owner cancel the payer's subscription.
 create function public.billing_account_subscriptions(p_account_id uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -71,13 +73,24 @@ begin
         c.customer_id, c.product_key, c.amount_cents, c.subscription_status, c.cancel_at_period_end, c.next_billing_at,
         (select max(bp.ends_at) from public.billing_payments bp where bp.checkout_id = c.id and bp.paid) as valid_until
       from public.billing_checkouts c
-      join public.profiles p on p.id = c.profile_id and p.owner_user_id = p_account_id
-      where c.status = 'paid' and c.provider_subscription_id is not null
+      join public.profiles p on p.id = c.profile_id
+      where c.user_id = p_account_id and c.status = 'paid' and c.provider_subscription_id is not null
         and c.environment = (select billing_environment from private.runtime_config where id)
         and c.subscription_status in ('active','past_due','failed')
         and exists (select 1 from public.billing_payments bp where bp.checkout_id = c.id and bp.paid and bp.ends_at > now())
       order by c.profile_id, (select max(bp.ends_at) from public.billing_payments bp where bp.checkout_id = c.id and bp.paid) desc nulls last
     ) s), '[]'::jsonb);
+end;
+$$;
+
+-- Called by the cancel route right after the provider confirms, so a reminder cannot go out while the
+-- reconcile that would store the flag is still waiting for the checkout lease.
+create function public.billing_mark_cancel_requested(p_checkout uuid, p_account_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.billing_checkouts set cancel_at_period_end = true
+    where id = p_checkout and user_id = p_account_id and status = 'paid';
+  if not found then raise sqlstate 'PT409' using message = 'This subscription is not active.'; end if;
 end;
 $$;
 
@@ -139,10 +152,12 @@ $$;
 revoke all on function public.claim_mail_notices() from public, anon, authenticated;
 revoke all on function public.billing_record_subscription_terms(uuid,uuid,boolean,timestamptz) from public, anon, authenticated;
 revoke all on function public.billing_account_subscriptions(uuid) from public, anon, authenticated;
+revoke all on function public.billing_mark_cancel_requested(uuid,uuid) from public, anon, authenticated;
 revoke all on function public.queue_renewal_reminders(integer) from public, anon, authenticated;
 revoke all on function public.claim_renewal_reminders() from public, anon, authenticated;
 grant execute on function public.claim_mail_notices() to service_role;
 grant execute on function public.billing_record_subscription_terms(uuid,uuid,boolean,timestamptz) to service_role;
 grant execute on function public.billing_account_subscriptions(uuid) to service_role;
+grant execute on function public.billing_mark_cancel_requested(uuid,uuid) to service_role;
 grant execute on function public.queue_renewal_reminders(integer) to service_role;
 grant execute on function public.claim_renewal_reminders() to service_role;

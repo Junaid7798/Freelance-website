@@ -23,9 +23,9 @@ export function renewalReminderMessage(reminder: RenewalReminder, siteOrigin: st
     to: reminder.recipient,
     // The outbox row id: the provider will not send the same reminder twice if a retry follows a crash.
     idempotencyKey: reminder.id,
-    subject: `Your Flought Pro plan renews on ${date}`,
+    subject: `Your Flought Pro plan renews around ${date}`,
     text: [
-      `Your Flought Pro annual plan renews on ${date}. The card on file will be charged ${amount} then.`,
+      `Your Flought Pro annual plan renews around ${date}. The card on file will be charged ${amount} plus any applicable tax then.`,
       '',
       `To cancel before then, open ${siteOrigin}/account, choose Cancel subscription and confirm. You keep Pro until the end of the period you have paid for, and your page stays live.`,
       '',

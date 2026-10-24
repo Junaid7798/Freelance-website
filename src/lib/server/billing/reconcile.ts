@@ -38,7 +38,7 @@ export async function reconcileCheckout(store: BillingStore, provider: DodoProvi
   const snapshot = await authoritativeSnapshot(checkout, provider, payment);
   if (snapshot.subscription) {
     await store.call('billing_record_subscription_terms', { p_id: id, p_token: token, p_cancel_at_period_end: snapshot.cancelAtPeriodEnd === true,
-      p_next_billing_at: snapshot.nextBillingDate ?? undefined });
+      p_next_billing_at: snapshot.nextBillingDate ?? null });
   }
   await store.call('billing_apply_snapshot', { p_id: id, p_token: token, p_event_id: eventId, p_snapshot: toJson(snapshot) });
   // Counted once, when this run moves the checkout to paid: it was not paid before, a receipt is paid, and the subscription is not already ended.

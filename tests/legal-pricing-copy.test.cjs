@@ -25,6 +25,8 @@ test('the renewal reminder and two-click cancel promises are stated only where t
   for (const text of [terms, pricing]) {
     assert.match(text, /7 days before an annual plan renews/);
     assert.match(text, /two clicks/);
+    assert.match(text, /While your subscription is active/);
+    assert.match(text, /contact us and we will cancel it/);
     assert.match(text, /until the end of the period you have paid for/);
   }
   assert.doesNotMatch(terms + pricing, /monthly[^.]*remind|remind[^.]*monthly/i, 'reminders are annual only');
