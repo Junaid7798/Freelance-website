@@ -206,8 +206,8 @@ Superseded and retired (kept for the record): the Free tier with 15 links and 25
 
 **Refund and billing policy.** This is designed against the category's top complaint, and it is published word for word on the pricing page.
 1. **30-day refund, no questions, on every charge**, including annual renewals. Each refund costs $1 plus the revenue; this policy is the cheapest trust we can buy.
-2. **Renewal reminder 7 days before every annual renewal**, with a one-click cancel link. The existing Resend mail job can send it. **Planned, not built yet; do not state it as shipped.**
-3. **Cancel in Studio in two clicks.** No retention maze. **Planned, not built yet; do not state it as shipped.**
+2. **Renewal reminder 7 days before every annual renewal**, with a one-click cancel link. The existing Resend mail job sends it (annual plans; built on `feat/renewal-and-cancel`, shipped once its migration is applied and the mail job is scheduled). The email links to the account page rather than cancelling in one click, because cancelling needs a signed-in session.
+3. **Cancel in two clicks** from the Billing panel on the account page. No retention maze. Built on `feat/renewal-and-cancel`; ships with its migration.
 4. **Price lock:** "Your price never goes up while your subscription is active." If prices rise for new customers, existing subscribers keep theirs.
 5. **After the trial, or on cancel or downgrade**, the page stays live with its design intact and the "Made with Flought" badge (this matches `PRICING.md`). Nothing is deleted.
 6. **Export any time**, on every plan: page JSON, a static HTML zip and the subscriber CSV. Export of a creator's own subscribers works after the trial too, because the data is theirs; analytics stay Pro.
@@ -978,8 +978,8 @@ The landing is a hero plus seven scenes, about 7.5 viewport heights at 1440px. C
   - **The promises ledger** (each line links to its policy):
     - "Your price never goes up while you're subscribed."
     - "30-day refund on every charge, renewals too."
-    - "We email you 7 days before any annual renewal." (Planned, not built yet: do not publish until it exists.)
-    - "Cancel in two clicks." (Planned, not built yet: do not publish until it exists.)
+    - "We email you 7 days before any annual renewal." (Built; publish with the migration and mail job schedule.)
+    - "Cancel in two clicks." (Built on the account page; publish with the migration.)
     - "Export your page and subscribers any time, on every plan."
     - "Your page stays live after the trial and keeps its design."
   - Then the FAQ as native `<details>`.

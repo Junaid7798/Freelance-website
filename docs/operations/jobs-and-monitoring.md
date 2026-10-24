@@ -7,7 +7,7 @@ Host-agnostic workers call authenticated HTTP routes on the deployed Flought ori
 | Job | Route | Secret env | Suggested cadence |
 | --- | --- | --- | --- |
 | Billing reconcile | `POST /api/billing/reconcile` | `BILLING_RECONCILE_SECRET` | Every **5 minutes** (minimum every minute if inbox backlog grows) |
-| Mail delivery | `POST /api/jobs/mail` | `MAIL_JOB_SECRET` | Every **1–5 minutes** while transactional mail is enabled |
+| Mail delivery | `POST /api/jobs/mail` | `MAIL_JOB_SECRET` | Every **1–5 minutes** while transactional mail is enabled. Also queues and sends the 7-day annual renewal reminders (`renewalReminders` in the response), so this job must be scheduled before the renewal-reminder promise on the Terms and pricing pages is true. |
 
 Both routes expect `Authorization: Bearer <secret>` with at least 32 characters. Reconcile may run up to **120 seconds** per invocation; size scheduler timeouts accordingly.
 

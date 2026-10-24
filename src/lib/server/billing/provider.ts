@@ -48,6 +48,11 @@ export class DodoProvider {
     return this.request(`/${kind}/${encodeURIComponent(id)}`);
   }
 
+  /** PATCH /subscriptions/{id} with cancel_at_next_billing_date: the subscription stays active and unbilled-after until the paid period ends. */
+  cancelAtPeriodEnd(subscription: string): Promise<DataObject> {
+    return this.request(`/subscriptions/${encodeURIComponent(subscription)}`, 'PATCH', { cancel_at_next_billing_date: true });
+  }
+
   async portal(customer: string): Promise<string> {
     const data = await this.request(`/customers/${encodeURIComponent(customer)}/customer-portal/session?send_email=false`, 'POST');
     return hostedUrl(data.link);

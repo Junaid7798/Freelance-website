@@ -39,6 +39,8 @@ export interface Database {
         p_verification: Json;
       }>;
       claim_mail_notices: Rpc<Record<string, never>>;
+      queue_renewal_reminders: Rpc<{ p_lead_days?: number }>;
+      claim_renewal_reminders: Rpc<Record<string, never>>;
       complete_mail_notice: Rpc<{ p_id: string; p_provider_id: string | null; p_error: string | null }>;
     };
     Enums: Record<never, never>;
