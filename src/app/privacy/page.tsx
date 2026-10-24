@@ -5,7 +5,7 @@ import { Navbar } from '@/components/Navbar';
 
 export const metadata = pageMetadata({
   title: 'Privacy notice',
-  description: 'Draft privacy notice covering account data, newsletter subscribers, traffic analytics, and creator pixels.',
+  description: 'Draft privacy notice covering account data, newsletter subscribers, the waitlist, traffic analytics, and creator pixels.',
 });
 import { Footer } from '@/components/Footer';
 import '@/components/account/account.css';
@@ -34,6 +34,10 @@ export default function PrivacyPage(): ReactElement {
         <section className="account-panel legal-section">
           <h2>Newsletter subscribers</h2>
           <p>When visitors submit a lead form on a published profile, Flought stores their email address for the profile owner. Creators can review stored subscribers in Audience and export them to CSV on every plan, including after a trial. A join email is sent to the creator during a paid plan or an active trial.</p>
+        </section>
+        <section className="account-panel legal-section">
+          <h2>Waitlist and product counts</h2>
+          <p>If you join the waitlist on a Flought page, Flought stores your email address, the audience page you joined from and, if you chose one, the handle you asked to hold. It is used only to write to you about Flought. Write to the contact below to have it removed. Flought also keeps daily counts of steps such as opening Studio or viewing plans. Those counts hold no cookie, address or account identity.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Traffic analytics</h2>

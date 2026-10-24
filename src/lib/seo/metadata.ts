@@ -25,6 +25,7 @@ type PageMetadataInput = {
   shareTitle?: string;
   shareDescription?: string;
   index?: boolean;
+  canonicalPath?: string;
 };
 
 function shareLabel(title: string): string {
@@ -38,6 +39,7 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
     title: input.title,
     description: input.description,
     ...(input.index === false ? { robots: { index: false, follow: false } } : {}),
+    ...(input.canonicalPath ? { alternates: { canonical: input.canonicalPath } } : {}),
     openGraph: {
       title: shareTitle,
       description: shareDescription,

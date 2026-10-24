@@ -9,9 +9,9 @@ const LazyPreview = lazy(() => import('./GalleryPreview').then((module) => ({ de
   default: function PreviewUnavailable(): ReactElement { return <p className="preview-message" role="alert">The full preview could not load. You can still use this template in Studio.</p>; },
 })));
 
-interface TemplatePreviewDialogProps { templateId: TemplateId; onClose: () => void }
+interface TemplatePreviewDialogProps { templateId: TemplateId; onClose: () => void; studioHref?: string }
 
-export function TemplatePreviewDialog({ templateId, onClose }: TemplatePreviewDialogProps): ReactElement | null {
+export function TemplatePreviewDialog({ templateId, onClose, studioHref }: TemplatePreviewDialogProps): ReactElement | null {
   const dialog = useRef<HTMLDialogElement>(null);
   const template = getTemplateMetadata(templateId);
   useEffect(() => {
@@ -25,6 +25,6 @@ export function TemplatePreviewDialog({ templateId, onClose }: TemplatePreviewDi
       <button type="button" className="preview-close" onClick={() => dialog.current?.close()} aria-label="Close template preview" autoFocus><LandingIcon kind="close" /></button></div>
     <p className="preview-description">{template.description} Example links, media and forms are inactive.</p>
     <Suspense fallback={<p className="preview-message" role="status">Opening your preview…</p>}><LazyPreview templateId={templateId} /></Suspense>
-    <div className="preview-footer"><span>Your details. Your colors. Your own page.</span><Link href={templateStudioHref(templateId)} prefetch={false} className="landing-button">Use {template.name} <LandingIcon /></Link></div>
+    <div className="preview-footer"><span>Your details. Your colors. Your own page.</span><Link href={studioHref ?? templateStudioHref(templateId)} prefetch={false} className="landing-button">Use {template.name} <LandingIcon /></Link></div>
   </dialog>;
 }

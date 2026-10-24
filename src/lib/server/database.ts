@@ -47,6 +47,10 @@ export function getDatabase(): DatabaseSync {
       id TEXT PRIMARY KEY, username TEXT NOT NULL REFERENCES profiles(username),
       email TEXT NOT NULL, captured_at TEXT NOT NULL, UNIQUE(username, email)
     );
+    CREATE TABLE IF NOT EXISTS waitlist (
+      id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, audience TEXT NOT NULL,
+      handle_reservation TEXT UNIQUE, source TEXT, created_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS assets (
       id TEXT PRIMARY KEY, owner TEXT NOT NULL, mime TEXT NOT NULL,
       created_at TEXT NOT NULL

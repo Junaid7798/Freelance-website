@@ -1,4 +1,5 @@
 import type { CreatorProfile } from '../../types';
+import type { WaitlistInput } from '../../waitlist';
 
 export interface EditorProfile {
   profile: CreatorProfile | null;
@@ -39,6 +40,10 @@ export interface SubscriberRepository {
   readSubscribers(handle: string, owner: string): Promise<Subscriber[]>;
 }
 
+export interface WaitlistRepository {
+  captureWaitlist(input: WaitlistInput): Promise<void>;
+}
+
 export interface AssetRepository {
   storeImage(bytes: Uint8Array, owner: string): Promise<string>;
   readImage(id: string, requesterOwner?: string): Promise<StoredImage>;
@@ -48,4 +53,5 @@ export interface Repositories {
   profiles: ProfileRepository;
   subscribers: SubscriberRepository;
   assets: AssetRepository;
+  waitlist: WaitlistRepository;
 }
