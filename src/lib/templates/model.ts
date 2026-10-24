@@ -13,6 +13,7 @@ import { PROFESSIONAL_DEFINITIONS } from './professionalDefinitions';
 import { configureStarterBlocks } from './starterConfiguration';
 import { TEMPLATE_PREVIEWS } from './previewContent';
 import { flagshipDefinition } from './flagshipDefinitions';
+import { secondBatchDefinition } from './secondBatchDefinitions';
 import { LEGACY_TEMPLATE_THEMES } from './legacyThemes';
 import { configureStarterTheme } from './starterTheme';
 import { flagshipPreviewBlock } from './flagshipPreviewOverrides';
@@ -31,7 +32,7 @@ export function getTemplateDefinition(id: TemplateId, version: 'legacy' | 'curre
   if (!definition) throw new Error('Choose one of the available templates.');
   const copy = structuredClone(definition);
   copy.starterBlocks = copy.starterBlocks.map((block, index) => ({ ...block, sortOrder: index }));
-  return version === 'legacy' ? { ...copy, themeConfig: structuredClone(LEGACY_TEMPLATE_THEMES[id]) } : flagshipDefinition(copy);
+  return version === 'legacy' ? { ...copy, themeConfig: structuredClone(LEGACY_TEMPLATE_THEMES[id]) } : secondBatchDefinition(flagshipDefinition(copy));
 }
 
 function assertFreshDraft(profile: CreatorProfile): void {

@@ -12,7 +12,8 @@ import { SocialLinks } from '../SocialLinks';
 import { fullWidthGridCards } from '../presentation';
 import type { ProfileProps } from '../types';
 import { EngineLinkCard, type EngineLinkProps } from './EngineLinkCard';
-import type { FlagshipId } from './theme';
+import { type FlagshipId, isStage3Template } from './theme';
+import { marketGridSpans } from './stage3Layout';
 import { useEngineImage } from './useEngineImage';
 
 function isLink(block: ProfileBlock): boolean {
@@ -32,6 +33,7 @@ function BlockContent(props: EngineLinkProps): ReactElement {
       const profile = { ...props.profile, themeConfig: { ...props.profile.themeConfig, presentation: undefined } };
       return <div className="engine-audio-block">
         {template === 'sound' && firstVisual && image.source && <SafeImage src={image.source} alt="" className="engine-release-artwork" width={900} height={900} onError={image.onError} imageRef={image.imageRef} />}
+        {isStage3Template(template) && image.source && <SafeImage src={image.source} alt="" className="engine-owned-audio-artwork" width={900} height={900} onError={image.onError} imageRef={image.imageRef} />}
         <AudioTrack {...props} profile={profile} />
       </div>;
     }
@@ -45,7 +47,7 @@ export function EngineBlocks({ template, ...props }: ProfileProps & { template: 
   const firstVisual = blocks.find(block => safeImageUrl(block.thumbnailUrl) && (isLink(block) || block.type === 'audio_track'))?.id;
   const firstRelease = blocks.find(block => block.type === 'bento_card' || block.type === 'link')?.id;
   const firstLink = blocks.find(isLink)?.id;
-  const fullWidth = fullWidthGridCards(blocks, props.profile.themeConfig.contentLayout === 'grid' ? 'portfolio' : undefined);
+  const fullWidth = template === 'market' ? marketGridSpans(blocks) : fullWidthGridCards(blocks, props.profile.themeConfig.contentLayout === 'grid' ? 'portfolio' : undefined);
   const ordinals = new Map(blocks.filter(isLink).map((block, index) => [block.id, index + 1]));
   return <div className="engine-blocks">{blocks.map(block => {
     return <div key={block.id} className="engine-content-item" data-block-id={block.id} data-block-type={block.type}

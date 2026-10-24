@@ -2,17 +2,25 @@ import type { CSSProperties } from 'react';
 import type { ThemeConfig } from '@/lib/types';
 import { contrastInk, getButtonInlineStyle, getFontFamily, isLightTheme } from '@/lib/themePresets';
 
-export type FlagshipId = 'frame' | 'journal' | 'sound' | 'table';
+export type FlagshipId = 'frame' | 'journal' | 'sound' | 'table' | 'persona' | 'market' | 'gather' | 'resume';
 
 const DEFAULTS: Record<FlagshipId, ThemeConfig> = {
   frame: { bgColor: '#171C1D', accentColor: '#D2C4A8', fontFamily: 'inter', titleFontFamily: 'dm-serif', contentWidth: 'wide', profileLayout: 'left-aligned' },
   journal: { bgColor: '#F5EEDC', accentColor: '#773E36', fontFamily: 'crimson', titleFontFamily: 'instrument-serif', profileLayout: 'left-aligned' },
   sound: { bgColor: '#111313', accentColor: '#D7F34B', fontFamily: 'inter', titleFontFamily: 'big-shoulders', profileLayout: 'left-aligned' },
   table: { bgColor: '#431D27', accentColor: '#EDC878', fontFamily: 'crimson', titleFontFamily: 'fraunces', profileLayout: 'centered' },
+  persona: { bgColor: '#F5F1E8', titleColor: '#312A23', bioColor: '#6B6258', accentColor: '#8A3F2D', fontFamily: 'outfit', titleFontFamily: 'instrument-serif', profileLayout: 'left-aligned' },
+  market: { bgColor: '#F7F3E9', titleColor: '#232823', bioColor: '#5F655A', accentColor: '#A83C24', fontFamily: 'inter', titleFontFamily: 'space-grotesk', profileLayout: 'left-aligned' },
+  gather: { bgColor: '#E9E7DC', titleColor: '#173A38', bioColor: '#4E6158', accentColor: '#9B3A2A', fontFamily: 'inter', titleFontFamily: 'big-shoulders', profileLayout: 'left-aligned' },
+  resume: { bgColor: '#F3F1E9', titleColor: '#203A32', bioColor: '#5C6A60', accentColor: '#79602F', fontFamily: 'inter', titleFontFamily: 'fraunces', profileLayout: 'left-aligned' },
 };
 
 export function isFlagship(value: string): value is FlagshipId {
-  return value === 'frame' || value === 'journal' || value === 'sound' || value === 'table';
+  return Object.hasOwn(DEFAULTS, value);
+}
+
+export function isStage3Template(value: FlagshipId): boolean {
+  return value === 'persona' || value === 'market' || value === 'gather' || value === 'resume';
 }
 
 export function engineTheme(template: FlagshipId, theme: ThemeConfig): ThemeConfig {

@@ -3,7 +3,7 @@ import type { TemplatePreviewContent } from './types';
 export const FLAGSHIP_PREVIEWS: Record<'persona' | 'frame' | 'sound' | 'table', TemplatePreviewContent> = {
   persona: {
     displayName: 'Mika Park', bio: 'A curious life, collected. Travel, small rituals & things worth sharing.',
-    avatarUrl: '/showcase/premium/persona-avatar.webp', coverImageUrl: '/showcase/premium/persona-cover.webp',
+    avatarUrl: '', coverImageUrl: '/showcase/original-v2/persona-portrait-v2.webp',
     blocks: {
       'latest-project': { title: 'The art of taking it slow', subtitle: 'A field guide to my favorite kind of weekend.', thumbnailUrl: '/showcase/premium/persona-work-1.webp' },
       recommendations: { title: 'My considered collection', subtitle: 'Good things, found along the way.' },

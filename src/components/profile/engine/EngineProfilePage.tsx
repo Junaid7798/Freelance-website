@@ -19,6 +19,10 @@ import './journal.css';
 import './sound.css';
 import './table.css';
 import './arrangements.css';
+import './persona.css';
+import './market.css';
+import './gather.css';
+import './resume.css';
 
 export function EngineProfilePage({ profile, layout, preview = false, interactivePreview = false, editing }: ProfileProps & { layout: ArchetypeId }): ReactElement {
   const composition = resolveComposition(profile.themeConfig.composition);

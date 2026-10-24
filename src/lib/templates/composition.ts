@@ -13,6 +13,10 @@ export const COMPOSITIONS: readonly TemplateComposition[] = [
   { id: 'sound:v2', templateId: 'sound', presentation: 'media' },
   { id: 'journal:v2', templateId: 'journal', presentation: 'publication' },
   { id: 'table:v2', templateId: 'table', presentation: 'hospitality' },
+  { id: 'persona:v2', templateId: 'persona', presentation: 'portrait' },
+  { id: 'market:v2', templateId: 'market', presentation: 'commerce' },
+  { id: 'gather:v2', templateId: 'gather', presentation: 'poster' },
+  { id: 'resume:v2', templateId: 'resume', presentation: 'professional' },
 ];
 
 export function resolveComposition(value: unknown): TemplateComposition | undefined {
