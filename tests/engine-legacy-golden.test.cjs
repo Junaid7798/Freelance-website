@@ -11,6 +11,7 @@ const path = require('node:path');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { loadTs } = require('./helpers.cjs');
+const legacyTemplateProfiles = require('./fixtures/engine-legacy-profiles.json');
 
 const root = path.resolve(__dirname, '..');
 const goldenFile = path.join(__dirname, 'fixtures', 'engine-golden.json');
@@ -26,8 +27,6 @@ const mocks = { '@/components/SafeImage': imageMocks, '@/lib/schedule': { useSch
 const { ProfilePage } = loadTs('src/components/profile/ProfilePage.tsx', mocks);
 const { validateProfile } = loadTs('src/lib/validation/profile.ts');
 const { validateTheme } = loadTs('src/lib/validation/theme.ts');
-const { TEMPLATES } = loadTs('src/lib/templates/catalog.ts');
-const { buildTemplatePreview } = loadTs('src/lib/templates/model.ts', mocks);
 const { THEME_PRESETS } = loadTs('src/lib/themePresetCatalog.ts');
 const { PRESENTATIONS } = loadTs('src/lib/themeTypes.ts');
 const { createBlankProfile } = loadTs('src/lib/studio/model.ts');
@@ -42,6 +41,8 @@ const normalized = (text) => text.replace(/\r\n/g, '\n');
 const LAYOUTS = ['bento', 'editorial', 'sonic', 'local'];
 const MODES = { published: {}, preview: { preview: true }, interactive: { preview: true, interactivePreview: true },
   editing: { preview: true, editing: { onEdit: () => {}, selectedTarget: { kind: 'name' } } } };
+const LEGACY_TEMPLATE_IDS = ['canvas', 'persona', 'journal', 'frame', 'sound', 'motion', 'corner', 'practice',
+  'market', 'relay', 'gather', 'learn', 'index', 'press', 'table', 'club', 'resume', 'launch'];
 
 function sampleProfile(theme) {
   return { ...createBlankProfile('golden'), id: 'golden-sample', timezone: 'UTC', displayName: 'Golden Sample', bio: 'A page used to prove old pages do not change.', avatarUrl: 'https://example.com/avatar.webp',
@@ -56,7 +57,7 @@ function corpus() {
   const cases = [];
   const add = (name, profile, layout) => cases.push({ name, profile, layout: layout || profile.archetypeId || 'bento' });
   for (const [name, value] of Object.entries({ alex, bloom, kavinsky, sarah })) add(`fixture:${name}`, value);
-  for (const template of TEMPLATES) add(`template:${template.id}`, buildTemplatePreview(template.id));
+  for (const [id, profile] of Object.entries(legacyTemplateProfiles)) add(`template:${id}`, profile);
   for (const preset of THEME_PRESETS) {
     add(`preset:${preset.id}`, sampleProfile(validateTheme(preset.config)), 'bento');
     for (const presentation of PRESENTATIONS) add(`preset:${preset.id}+${presentation}`, sampleProfile({ ...validateTheme(preset.config), presentation }), 'bento');
@@ -104,7 +105,17 @@ test('the corpus is large enough to mean something', () => {
   const names = Object.keys(golden.cases);
   assert.ok(names.length >= 100, `only ${names.length} cases`);
   for (const group of ['fixture:', 'template:', 'preset:', 'cover:', 'contentLayout:', 'layout:']) assert.ok(names.some((name) => name.startsWith(group)), group);
-  assert.equal(names.filter((name) => name.startsWith('template:')).length, TEMPLATES.length, 'every template is in the corpus');
+  assert.equal(names.filter((name) => name.startsWith('template:')).length, LEGACY_TEMPLATE_IDS.length, 'every legacy template is in the corpus');
+});
+
+test('frozen profiles cover the original 18 templates and retain their validated hashes', () => {
+  const ids = [...LEGACY_TEMPLATE_IDS].sort();
+  assert.deepEqual(Object.keys(legacyTemplateProfiles).sort(), ids);
+  assert.deepEqual(Object.keys(golden.cases).filter(name => name.startsWith('template:')).sort(), ids.map(id => `template:${id}`));
+  for (const [id, profile] of Object.entries(legacyTemplateProfiles)) {
+    assert.equal(profile.id, `template-preview-${id}`);
+    assert.equal(sha(JSON.stringify(validateProfile(profile))), golden.cases[`template:${id}`].profile, id);
+  }
 });
 
 test('validated data and rendered markup of old pages are unchanged in every mode', () => {
