@@ -167,3 +167,10 @@
 - Local production preview remains at http://localhost:3098/ with an isolated persistent verification data directory and Supabase/checkout disabled for that process. The temporary visual-check route was archived and removed before build. Persistent data and previous public assets were preserved; no migration, dependency, deployment or payment activation was added.
 - Remaining: mandatory owner visual review before the other fourteen templates, gallery thumbnails and original hero. Human/device/screen-reader checks, forced reduced-motion emulation and manual file upload were not run; automated crop/upload lifecycle tests pass. No new known product bug is left open in this batch.
 - Handoff: docs/original-templates-2026-10-24/HANDOFF.md and VERIFICATION.md include captures, resource inventories, provenance, reproduction commands and the explicit stop gate.
+
+## 2026-10-25 - Original templates, Stage 3 (Persona, Market, Gather, Resume)
+
+- Implemented on codex/original-template-flagships: four new opt-in compositions, template-scoped CSS, shared family card/header components, secondBatchDefinitions, fictional WebP demonstrations with provenance, and a Stage 2 approved-output regression fixture. No dependency, migration, block-type, payment or deployment change.
+- Verified: 577 tests, typecheck, ESLint (excluding the other agent's .claude worktree), production build (53 pages), preservation script. Homepage JS 205,497 gzip bytes (cap 209,647), CSS 15,117, zero homepage creator fonts.
+- Visual review of 44 headless-Chrome captures (320 to 1440px, finished/minimum/different-creator/failed-image) corrected Gather date/agenda/long-name layout and a Market image mat; recorded in docs/original-templates-2026-10-24/VERIFICATION.md.
+- Remaining: owner visual review, device/screen-reader/reduced-motion/manual-upload checks, thumbnails/picker imagery/hero for the new designs. Harness route archived as visual-check-page-stage3.tsx.txt and removed.
