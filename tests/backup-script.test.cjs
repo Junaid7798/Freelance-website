@@ -45,3 +45,25 @@ test('without the connection variable the script stops with a clear message and 
   assert.equal(bad.status, 1);
   assert.doesNotMatch(bad.stderr, /not-a-url/);
 });
+
+test('pg_dump is only found in fixed install folders, never through PATH', async () => {
+  const { findPgDump } = await load();
+  const present = (...files) => (file) => files.includes(file);
+  const noDirs = () => [];
+  assert.equal(findPgDump({ PATH: '/tmp/evil' }, 'linux', present('/tmp/evil/pg_dump'), noDirs), null);
+  assert.equal(findPgDump({}, 'linux', present(path.join('/usr/bin', 'pg_dump')), noDirs), path.join('/usr/bin', 'pg_dump'));
+  const versions = (dir) => (dir === '/usr/lib/postgresql' ? ['9.6', '17', '16'] : []);
+  const newest = path.join('/usr/lib/postgresql', '17', 'bin', 'pg_dump');
+  assert.equal(findPgDump({}, 'linux', present(newest), versions), newest);
+  const winDirs = (dir) => (dir.endsWith('PostgreSQL') ? ['16', '17'] : []);
+  const winDump = path.join('D:\\PF', 'PostgreSQL', '17', 'bin', 'pg_dump.exe');
+  assert.equal(findPgDump({ ProgramFiles: 'D:\\PF' }, 'win32', present(winDump), winDirs), winDump);
+});
+
+test('the pg_dump override must be an existing absolute path', async () => {
+  const { findPgDump } = await load();
+  const abs = path.resolve('pg_dump-test');
+  assert.equal(findPgDump({ FLOUGHT_PG_DUMP: abs }, 'linux', () => true, () => []), abs);
+  assert.equal(findPgDump({ FLOUGHT_PG_DUMP: 'pg_dump' }, 'linux', () => true, () => []), null);
+  assert.equal(findPgDump({ FLOUGHT_PG_DUMP: abs }, 'linux', () => false, () => []), null);
+});
