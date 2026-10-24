@@ -6,7 +6,9 @@ Approved 24 October 2026. Branch: `codex/original-template-flagships`, based on 
 
 Deliver eighteen original designs in eight families, preserving all template IDs and existing content behavior. Inspiration comes from exhibitions, publications, record sleeves, menus, posters and portfolios. Keep Flought chrome porcelain #FCFCF9, ink #171B24 and cobalt #3155E7. Add Instrument Serif (400 only), Fraunces and Big Shoulders through next/font; no new package dependencies. Creator fonts load only when used. The future landing accent is scoped through its layout and its CSS/font bytes reported separately.
 
-### Current authorized batch: stages 0, 1 and 2 only
+### Stages 0–2 completed; Stage 3 authorized after review
+
+The owner approved the four directions on 24 October 2026 and requested a more polished, premium next batch. The Stage 2 gate below is satisfied. Persona, Market, Gather and Resume proceed under `STAGE3_PLAN.md`; the hero remains a later stage.
 
 - [x] Create a task branch without committing unrelated work.
 - [x] Move the stale HeroStage/hero-stage.css prototype aside intact; do not use it as the new hero.
