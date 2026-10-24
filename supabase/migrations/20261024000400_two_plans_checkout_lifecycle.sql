@@ -103,27 +103,43 @@ begin
       select * into newer from public.billing_checkouts where profile_id = entry.profile_id
         and product_key = entry.product_key and status in ('creating','ready','paid') and id <> entry.id limit 1;
       if newer.id is not null then return jsonb_build_object('checkout',to_jsonb(newer),'create',false); end if;
-      -- The session history is kept so a payment on the old session is still matched to this checkout.
-      update public.billing_checkouts set status = 'creating', provider_session_id = null, checkout_url = null,
-        customer_id = null, reconcile_token = null, reconcile_until = null, reconciled_at = null, created_at = now()
-        where id = entry.id returning * into entry;
-      if p_product = 'proAnnualEarly' then
-        slot_number := entry.founder_slot;
-        if slot_number is not null then
-          perform 1 from public.founder_slots where slot = slot_number and user_id is null for update;
-          if not found then slot_number := null; end if;
+      if entry.provider_subscription_id is null then
+        -- Never subscribed: reopen the row. The session history is kept so a payment on an old session is still
+        -- matched to this checkout. The provider product and amount are refreshed because the Dodo products or
+        -- the prices may have changed since the row was created.
+        update public.billing_checkouts set status = 'creating', provider_session_id = null, checkout_url = null,
+          customer_id = null, reconcile_token = null, reconcile_until = null, reconciled_at = null, created_at = now(),
+          provider_product_id = p_provider_product, amount_cents = p_amount
+          where id = entry.id returning * into entry;
+        if p_product = 'proAnnualEarly' then
+          if exists (select 1 from public.founder_slots where user_id = p_account_id
+              and (claimed_at is not null or checkout_id is distinct from entry.id)) then
+            raise sqlstate 'PT409' using message = case when exists (select 1 from public.founder_slots
+              where user_id = p_account_id and claimed_at is null) then 'The early-customer price belongs to another profile of your account.'
+              else 'The early-customer price is sold out.' end;
+          end if;
+          slot_number := entry.founder_slot;
+          if slot_number is not null then
+            perform 1 from public.founder_slots where slot = slot_number and user_id is null for update;
+            if not found then slot_number := null; end if;
+          end if;
+          if slot_number is null then
+            select fs.slot into slot_number from public.founder_slots fs where fs.user_id is null order by fs.slot limit 1 for update;
+          end if;
+          if slot_number is null then raise sqlstate 'PT409' using message = 'The early-customer price is sold out.'; end if;
+          update public.founder_slots set user_id = p_account_id, profile_id = p_profile_id, checkout_id = entry.id,
+            reserved_at = now() where slot = slot_number;
+          update public.billing_checkouts set founder_slot = slot_number where id = entry.id returning * into entry;
         end if;
-        if slot_number is null then
-          select fs.slot into slot_number from public.founder_slots fs where fs.user_id is null order by fs.slot limit 1 for update;
-        end if;
-        if slot_number is null then raise sqlstate 'PT409' using message = 'The early-customer price is sold out.'; end if;
-        update public.founder_slots set user_id = p_account_id, profile_id = p_profile_id, checkout_id = entry.id,
-          reserved_at = now() where slot = slot_number;
-        update public.billing_checkouts set founder_slot = slot_number where id = entry.id returning * into entry;
+        return jsonb_build_object('checkout',to_jsonb(entry),'create',true);
       end if;
-      return jsonb_build_object('checkout',to_jsonb(entry),'create',true);
+      -- It had a subscription that has since ended. Reviving it would point the new payment at the old
+      -- subscription, so retire it (it keeps its subscription and sessions for late provider events), free the
+      -- request key, and fall through to a fresh checkout row below.
+      update public.billing_checkouts set request_key = gen_random_uuid() where id = entry.id;
+    else
+      return jsonb_build_object('checkout',to_jsonb(entry),'create',false);
     end if;
-    return jsonb_build_object('checkout',to_jsonb(entry),'create',false);
   end if;
   select * into entry from public.billing_checkouts where user_id = p_account_id and product_key = p_product
     and environment = p_environment and status in ('creating','ready')
@@ -145,6 +161,10 @@ begin
     if existing_slot.checkout_id is not null then
       if existing_slot.profile_id <> p_profile_id then
         raise sqlstate 'PT409' using message = 'The early-customer price belongs to another profile of your account.';
+      end if;
+      -- A claimed slot whose subscription has ended: the early price lasts only while the customer stays subscribed.
+      if existing_slot.claimed_at is not null then
+        raise sqlstate 'PT409' using message = 'The early-customer price is sold out.';
       end if;
       select * into entry from public.billing_checkouts where id = existing_slot.checkout_id;
       return jsonb_build_object('checkout',to_jsonb(entry),'create',false);
@@ -214,6 +234,8 @@ language plpgsql security definer set search_path = '' as $$
 declare entry public.billing_checkouts%rowtype; receipt jsonb; existing_checkout uuid; chosen_id uuid;
   chosen public.billing_checkouts%rowtype; valid_until timestamptz; slot_number integer; reclaimed boolean;
 begin
+  -- Same lock and order as billing_prepare_checkout, so the checkout and slot rows are never locked in opposite orders.
+  perform pg_advisory_xact_lock(hashtextextended('flought.billing.checkout', 0));
   select * into entry from public.billing_checkouts where id = p_id
     and reconcile_token = p_token and reconcile_until > now() for update;
   if entry.id is null then raise sqlstate 'PT409' using message = 'Stale billing reconciliation.'; end if;

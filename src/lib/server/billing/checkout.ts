@@ -37,7 +37,7 @@ export async function createOwnedCheckout(input: CheckoutInput, user: AccountUse
   let chosen: { product: BillingProduct; prepared: DataObject } | null = null;
   if (input.product === 'proAnnual') {
     try {
-      chosen = await prepareCheckout(store, provider, user, input, config, 'proAnnualEarly', deriveCheckoutRequestKey(user.id, 'proAnnualEarly'));
+      chosen = await prepareCheckout(store, provider, user, input, config, 'proAnnualEarly', deriveCheckoutRequestKey(user.id, 'proAnnualEarly', input.profileId));
     } catch (error) {
       if (!earlySoldOut(error)) throw error;
     }

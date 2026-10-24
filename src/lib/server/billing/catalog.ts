@@ -48,9 +48,10 @@ export function parseCheckoutInput(value: unknown, options: { accountId: string;
   const input = value as Record<string, unknown>;
   if (typeof input.product !== 'string' || !isSelectablePriceKey(input.product)) throw new HttpError(400, 'Choose a valid billing product.');
   const product = input.product;
+  const profileId = assertUuid(input.profileId, 'profile');
   return {
-    profileId: assertUuid(input.profileId, 'profile'),
-    requestKey: checkoutRequestKey(options.accountId, product, options.idempotencyHeader, input.requestKey),
+    profileId,
+    requestKey: checkoutRequestKey(options.accountId, product, options.idempotencyHeader, input.requestKey, profileId),
     product,
   };
 }
