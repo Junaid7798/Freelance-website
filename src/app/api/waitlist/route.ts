@@ -3,6 +3,7 @@ import { apiError, assertSameOrigin, clientAddress, HttpError, readJson } from '
 import { assertRateLimit } from '@/lib/server/limits';
 import { assertWritesEnabled } from '@/lib/server/config';
 import { captureWaitlist } from '@/lib/server/waitlist';
+import { recordFunnel } from '@/lib/server/funnel';
 import { audienceRedirectPath, type WaitlistProblem } from '@/lib/waitlistRedirect';
 import { isWaitlistAudience, parseWaitlistInput } from '@/lib/waitlist';
 
@@ -40,6 +41,7 @@ async function handleForm(request: Request): Promise<Response> {
     const parsed = parseWaitlistInput({ email: field(data, 'email'), audience, handle: field(data, 'handle'), source: field(data, 'source') });
     if (!parsed.ok) return redirect(audience, parsed.field);
     await captureWaitlist(parsed.value);
+    recordFunnel('waitlist_joined', parsed.value.audience);
     return redirect(parsed.value.audience);
   } catch (error) {
     if (error instanceof HttpError) return redirect(audience, error.status === 409 ? 'taken' : error.status === 429 ? 'busy' : 'unavailable');
@@ -55,6 +57,7 @@ async function handleJson(request: Request): Promise<Response> {
   const parsed = parseWaitlistInput(body);
   if (!parsed.ok) throw new HttpError(400, parsed.message);
   await captureWaitlist(parsed.value);
+  recordFunnel('waitlist_joined', parsed.value.audience);
   // The same answer for a new address and a repeated one.
   return Response.json({ success: true }, { headers: { 'Cache-Control': 'no-store' } });
 }

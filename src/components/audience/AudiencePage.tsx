@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { FunnelBeacon } from '@/components/FunnelBeacon';
 import { LandingIcon } from '@/components/landing/LandingIcon';
 import { TemplatePreviewButton } from './TemplatePreviewButton';
 import { WaitlistForm } from './WaitlistForm';
@@ -59,6 +60,7 @@ export function AudiencePage({ content }: { content: AudiencePageContent }): Rea
   const others = AUDIENCE_SLUGS.filter((other) => other !== slug);
 
   return <div className="landing-page audience-page" data-audience={slug}>
+    <FunnelBeacon step="audience_view" audience={slug} />
     <Navbar />
     <main id="main-content" tabIndex={-1} className="flought-main-content">
       <section className="aud-hero landing-container" aria-labelledby="aud-title">

@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactElement, Suspense, useCallback, useEffect, useState } from 'react';
+import { ReactElement, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Plus } from '@phosphor-icons/react/dist/csr/Plus';
 import { ArrowSquareOut } from '@phosphor-icons/react/dist/csr/ArrowSquareOut';
@@ -23,6 +23,7 @@ import { useStudioThemeHistory } from '@/lib/studio/useStudioThemeHistory';
 import { useStudioToolbarHeight } from '@/lib/studio/useStudioToolbarHeight';
 import { normalizeHandle } from '@/lib/handles';
 import { reportFunnel } from '@/lib/funnelClient';
+import { audienceFromParam, countLinkBlocks, firstLinkAdded } from '@/lib/studio/funnelSignals';
 import { getTemplateMetadata } from '@/lib/templates/catalog';
 import { safeAuthReturn } from '@/lib/auth/redirects';
 import { FLOUGHT_LIGHT_PRESET_ID } from '@/lib/brandTheme';
@@ -48,7 +49,8 @@ function StudioContent(): ReactElement {
   const preview = useStudioPreviewController({ profile: state.profile, scope: state.recoveryScope, canEdit: state.canEdit, saving, initialSettings: Boolean(params.get('checkout')), applyAppearance, endAppearanceEdit });
   const { tab, mobileView } = preview;
   const toolbarRef = useStudioToolbarHeight();
-  useEffect(() => { reportFunnel('studio_open'); }, []);
+  const audience = audienceFromParam(params.get('audience'));
+  useEffect(() => { reportFunnel('studio_open', audience); }, [audience]);
   const reloadLatestFromServer = async (): Promise<void> => {
     preview.resetPreview();
     await reloadLatest();
@@ -69,6 +71,14 @@ function StudioContent(): ReactElement {
   const publishReason = publishHandleReason(profile?.username || '', state.savedUsername, handleGate.availability);
   const onHandleAvailabilityChange = useCallback((next: { availability: HandleAvailability; validationError: string | null }) => setHandleGate(next), []);
   const activeDeletedBlock = deletedBlock?.profileId === profileId ? deletedBlock : null;
+  const linkTotal = profile ? countLinkBlocks(profile.blocks) : null;
+  const linkSeen = useRef<{ id: string; count: number } | null>(null);
+  useEffect(() => {
+    if (!profileId || linkTotal === null) return;
+    const before = linkSeen.current;
+    linkSeen.current = { id: profileId, count: linkTotal };
+    if (before?.id === profileId && firstLinkAdded(before.count, linkTotal)) reportFunnel('first_link', audience);
+  }, [profileId, linkTotal, audience]);
 
   if (profileId !== pickerProfileId) {
     setPickerProfileId(profileId);
@@ -109,6 +119,7 @@ function StudioContent(): ReactElement {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/${state.liveHandle}`);
       setCopiedHandle(state.liveHandle); setShareError('');
+      reportFunnel('shared', audience);
     } catch { setShareError('Could not copy. Open View live and copy the address from your browser.'); }
   };
   const deleteBlock = (block: DeletedBlockState['block'], index: number): void => {
@@ -137,7 +148,7 @@ function StudioContent(): ReactElement {
     <header className="studio-toolbar"><div className="studio-toolbar-brand"><Link href="/" aria-label="Flought home">flought<span>.</span></Link><span>Studio</span></div></header>
     <TemplatePicker profile={profile} savedUsername={state.savedUsername} skipCards={skipStarterCards} initialTemplate={selectedTemplate} saving={saving} saveError={state.error}
       onSave={() => save(false)} onApply={(next, nextTab) => { setStarterInProgress(true); update(next); resetThemeHistory(); preview.setTab(nextTab); }}
-      onStarterSaved={username => { setStarterComplete(true); setStarterInProgress(false); router.replace(`/studio?handle=${encodeURIComponent(username)}`); }} />
+      onStarterSaved={username => { setStarterComplete(true); setStarterInProgress(false); router.replace(`/studio?handle=${encodeURIComponent(username)}${audience ? `&audience=${audience}` : ''}`); }} />
   </main>;
   const handle = normalizeHandle(profile.username);
   const profiles = getSwitcherProfiles(state.recoveryScope);
@@ -147,7 +158,7 @@ function StudioContent(): ReactElement {
     <StudioToolbar toolbarRef={toolbarRef} state={state} dirty={dirty} saving={saving} publishReason={publishReason} trialActive={preview.trialActive}
       profiles={profiles} currentKnown={currentKnown} profileUsername={profile.username}
       profileLabel={`${profile.displayName || 'New page'}${profile.username ? ` · @${profile.username}` : ''}`}
-      onSwitch={switchProfile} onSaveDraft={() => void saveDraft(false)} onPublish={() => { reportFunnel('publish_click'); void saveDraft(true); }} />
+      onSwitch={switchProfile} onSaveDraft={() => void saveDraft(false)} onPublish={() => { reportFunnel('publish_click', audience); void saveDraft(true); }} />
     {preview.notice && <p className="studio-notice studio-controller-notice" role="status">{preview.notice}</p>}
     <div className="studio-workspace">
       <div className="studio-edit-column">

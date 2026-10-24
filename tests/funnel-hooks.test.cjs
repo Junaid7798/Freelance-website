@@ -82,3 +82,43 @@ test('a failed snapshot write counts nothing', async () => {
   await assert.rejects(() => reconcileCheckout(store, {}, 'live_mode', checkoutRow('ready').id));
   assert.equal(recorded.length, 0);
 });
+
+test('the audience tag is read from the Studio address and nothing else passes', () => {
+  const { audienceFromParam, countLinkBlocks, firstLinkAdded } = loadTs('src/lib/studio/funnelSignals.ts');
+  for (const slug of ['influencers', 'musicians', 'visual-makers']) assert.equal(audienceFromParam(slug), slug);
+  for (const value of [null, '', 'plumbers', 'MUSICIANS', 'musicians ', '<script>']) assert.equal(audienceFromParam(value), undefined, String(value));
+  assert.equal(countLinkBlocks([{ type: 'link' }, { type: 'bento_card' }, { type: 'lead_capture' }, { type: 'heading' }]), 2);
+  assert.equal(firstLinkAdded(0, 1), true);
+  assert.equal(firstLinkAdded(0, 0), false);
+  assert.equal(firstLinkAdded(2, 3), false, 'a page that already had links never counts');
+  assert.equal(firstLinkAdded(null, 3), false, 'the first reading of a page never counts');
+});
+
+test('the waitlist route counts a joined step with the audience, after the entry is stored', async () => {
+  const recorded = [];
+  const order = [];
+  const mocks = {
+    '@/lib/server/funnel': { recordFunnel: (...args) => { order.push('count'); recorded.push(args); } },
+    '@/lib/server/waitlist': { captureWaitlist: async () => { order.push('store'); } },
+    '@/lib/server/limits': { assertRateLimit: async () => {} },
+    '@/lib/server/config': { assertWritesEnabled: () => {} },
+    '@/lib/server/http': { apiError: (error) => { throw error; }, assertSameOrigin: () => {}, clientAddress: () => '203.0.113.9', HttpError: class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }, readJson: async (request) => request.json() },
+  };
+  const route = loadTs('src/app/api/waitlist/route.ts', mocks);
+  const post = (body) => route.POST(new Request('http://localhost/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
+  await post({ email: 'maker@example.test', audience: 'musicians' });
+  assert.deepEqual(JSON.parse(JSON.stringify(recorded)), [['waitlist_joined', 'musicians']]);
+  assert.deepEqual(order, ['store', 'count']);
+  await assert.rejects(() => post({ email: 'not-an-email', audience: 'musicians' }));
+  assert.equal(recorded.length, 1, 'a rejected entry is not counted');
+});
+
+test('the landing, audience and Studio pages report their funnel steps', () => {
+  const fs = require('node:fs');
+  const read = (file) => fs.readFileSync(file, 'utf8');
+  assert.match(read('src/app/page.tsx'), /<FunnelBeacon step="landing_view" \/>/);
+  assert.match(read('src/components/audience/AudiencePage.tsx'), /<FunnelBeacon step="audience_view" audience=\{slug\} \/>/);
+  const studio = read('src/app/studio/page.tsx');
+  for (const step of ['studio_open', 'first_link', 'publish_click', 'shared']) assert.ok(studio.includes(`reportFunnel('${step}', audience)`), step);
+  assert.match(studio, /&audience=\$\{audience\}/, 'the tag survives the move from the starter picker to the editor');
+});
