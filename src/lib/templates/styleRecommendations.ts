@@ -122,6 +122,26 @@ export const COMPOSITION_PALETTE_RECIPES: Partial<Record<TemplateId, readonly [P
     ['Silver screen', '#E6E8E4', '#1B2220', '#56615C', '#2E6B5B', '#1B2220', '#E6E8E4'],
     ['Red curtain', '#1A0F12', '#F6E9E4', '#C4AAA3', '#E4574A', '#E4574A', '#1A0F12'],
   ],
+  relay: [
+    ['Studio daylight', '#F3EDE0', '#1B2566', '#4D5488', '#C0391F', '#1B2566', '#F3EDE0'],
+    ['After dark', '#17141F', '#F4EEF8', '#BDB3CC', '#7FE3C2', '#7FE3C2', '#17141F'],
+  ],
+  corner: [
+    ['Morning oat', '#F5EBDA', '#4A3322', '#7A6049', '#8A4A2A', '#4A3322', '#F5EBDA'],
+    ['Blue hour', '#E3ECF1', '#1F3A4D', '#4A6579', '#2E6A8F', '#1F3A4D', '#E3ECF1'],
+  ],
+  launch: [
+    ['Apricot idea', '#FFF1DF', '#3A2412', '#7A5A3F', '#B04C0C', '#3A2412', '#FFF1DF'],
+    ['Night launch', '#0E1220', '#EEF1FA', '#A9B2CC', '#8FA8FF', '#8FA8FF', '#0E1220'],
+  ],
+  club: [
+    ['Sunny day', '#FBEFB5', '#2B2410', '#665A25', '#B8400C', '#B8400C', '#FFFFFF'],
+    ['Berry social', '#F7DDEB', '#3B1530', '#744463', '#A21E6A', '#A21E6A', '#FFFFFF'],
+  ],
+  practice: [
+    ['Sandstone', '#F2ECDD', '#3A3322', '#6C6249', '#8A5A1E', '#3A3322', '#F2ECDD'],
+    ['Evening consult', '#1F1B27', '#F1ECF7', '#BDB4CB', '#D2A8F0', '#D2A8F0', '#1F1B27'],
+  ],
 };
 
 export const COMPOSITION_FONT_RECIPES: Partial<Record<TemplateId, readonly [FontRecipe, FontRecipe]>> = {
@@ -130,4 +150,9 @@ export const COMPOSITION_FONT_RECIPES: Partial<Record<TemplateId, readonly [Font
   index: [['Modern reference', 'space-grotesk', 'geist'], ['Quiet serif', 'crimson', 'inter']],
   press: [['Culture desk', 'dm-serif', 'inter'], ['Modern magazine', 'space-grotesk', 'crimson']],
   motion: [['Art-house', 'instrument-serif', 'geist'], ['Opening titles', 'space-grotesk', 'inter']],
+  relay: [['Soft broadcast', 'fraunces', 'inter'], ['Late-night radio', 'big-shoulders', 'geist']],
+  corner: [['Chalkboard', 'dm-serif', 'outfit'], ['Plain welcome', 'outfit', 'inter']],
+  launch: [['Editorial launch', 'instrument-serif', 'inter'], ['Product label', 'space-grotesk', 'geist']],
+  club: [['Playbill', 'big-shoulders', 'outfit'], ['Community news', 'fraunces', 'outfit']],
+  practice: [['Quiet authority', 'fraunces', 'inter'], ['Direct advice', 'space-grotesk', 'geist']],
 };

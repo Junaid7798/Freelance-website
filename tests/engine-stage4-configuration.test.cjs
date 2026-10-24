@@ -9,9 +9,9 @@ const { resetThemeSection } = loadTs('src/lib/studio/themeReset.ts');
 const { themeContrastWarnings } = loadTs('src/lib/studio/contrast.ts');
 const { LEGACY_TEMPLATE_THEMES } = loadTs('src/lib/templates/legacyThemes.ts');
 const { PALETTE_RECIPES } = loadTs('src/lib/templates/styleRecommendations.ts');
-const IDS = ['canvas', 'learn', 'index', 'press', 'motion'];
-const FAMILIES = { canvas: 'portfolio', learn: 'publication', index: 'publication', press: 'publication', motion: 'media' };
-const FONTS = { canvas: 'dm-serif', learn: 'crimson', index: 'jetbrains', press: 'playfair', motion: 'outfit' };
+const IDS = ['canvas', 'learn', 'index', 'press', 'motion', 'relay', 'corner', 'launch', 'club', 'practice'];
+const FAMILIES = { canvas: 'portfolio', learn: 'publication', index: 'publication', press: 'publication', motion: 'media', relay: 'media', corner: 'hospitality', launch: 'commerce', club: 'poster', practice: 'professional' };
+const FONTS = { canvas: 'dm-serif', learn: 'crimson', index: 'jetbrains', press: 'playfair', motion: 'outfit', relay: 'space-grotesk', corner: 'fraunces', launch: 'geist', club: 'outfit', practice: 'instrument-serif' };
 
 test('the third batch registers explicit compositions without silently upgrading old pages', () => {
   for (const id of IDS) {
@@ -74,7 +74,7 @@ test('starters accept only each template’s declared optional images and never 
     assert.equal(starter.themeConfig.composition, `${id}:v2`);
     assert.ok(starter.blocks.some(block => block.thumbnailUrl === input.blockValues[key].thumbnailUrl && !block.isActive), `${id} image alone does not activate a destination`);
     assert.equal(starter.themeConfig.coverImageUrl, definition.coverImageField ? input.coverImageUrl : undefined);
-    assert.doesNotMatch(JSON.stringify(starter), /\/showcase\/|Ari Lane|Field Notes|Useful Index|Alex Vale|June Rivers|Example Lane|unlisted\.test/);
+    assert.doesNotMatch(JSON.stringify(starter), /\/showcase\/|Ari Lane|Field Notes|Useful Index|Alex Vale|June Rivers|Small Hours|Sunday Studio|A Little Better|Sunday Club|Jules Hart|Example Lane|unlisted\.test/);
     const clear = applyTemplateStarter(id, createBlankProfile(), { coverImageUrl: '' });
     assert.equal(clear.themeConfig.coverImageUrl, definition.coverImageField ? '' : undefined);
     assert.equal(starter.displayName, 'My own name');

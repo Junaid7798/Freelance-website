@@ -54,6 +54,9 @@
   [data-engine="2"][data-template="index"][data-content-layout="grid"] .engine-index-row { padding-inline: 14px; border: 1px solid var(--profile-line); margin-bottom: 14px; align-items: flex-start; }
 }
 @container (max-width: 340px) {
+  [data-engine="2"][data-template="index"] .engine-index-row { flex-wrap: wrap; row-gap: 8px; }
+  [data-engine="2"][data-template="index"] .engine-index-row .engine-card-copy { flex: 1 1 calc(100% - 44px); }
+  [data-engine="2"][data-template="index"] .engine-index-thumb, [data-engine="2"][data-template="index"] .engine-index-row .engine-price { margin-left: 36px; }
   [data-engine="2"][data-template="index"] .engine-name { font-size: 28px; }
   [data-engine="2"][data-template="index"] .engine-index-ref { flex-basis: 22px; }
   [data-engine="2"][data-template="index"] .engine-index-thumb { width: 40px; height: 40px; }

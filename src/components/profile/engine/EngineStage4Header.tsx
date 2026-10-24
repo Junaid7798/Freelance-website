@@ -68,3 +68,59 @@ export function MotionHeader(props: ProfileProps): ReactElement {
     </div>
   </header>;
 }
+
+export function RelayHeader(props: ProfileProps): ReactElement {
+  return <header className="engine-header engine-relay-header" data-name-length={nameLength(props.profile.displayName)}>
+    <div className="engine-relay-topline"><EngineBrand {...props} /><EngineHandle {...props} /></div>
+    <div className="engine-relay-intro"><EngineAvatar {...props} /><div className="engine-identity"><EngineName {...props} /></div></div>
+    <div className="engine-header-copy"><EngineBio {...props} /><EngineSocials {...props} /></div>
+    <EngineCover {...props} />
+  </header>;
+}
+
+export function CornerHeader(props: ProfileProps): ReactElement {
+  return <header className="engine-header engine-corner-header" data-name-length={nameLength(props.profile.displayName)}>
+    <div className="engine-corner-awning" aria-hidden />
+    <EngineCover {...props} />
+    <div className="engine-corner-sign">
+      <EngineAvatar {...props} /><EngineBrand {...props} /><EngineHandle {...props} />
+      <div className="engine-identity"><EngineName {...props} /></div>
+      <div className="engine-header-copy"><EngineBio {...props} /><EngineSocials {...props} /></div>
+    </div>
+  </header>;
+}
+
+export function LaunchHeader(props: ProfileProps): ReactElement {
+  return <header className="engine-header engine-launch-header" data-name-length={nameLength(props.profile.displayName)}>
+    <div className="engine-launch-bar">
+      <EngineBrand {...props} /><EngineAvatar {...props} />
+      <div className="engine-launch-id"><div className="engine-identity"><EngineName {...props} /></div></div>
+      <EngineHandle {...props} />
+    </div>
+    <div className="engine-launch-tagline"><EngineBio {...props} /></div>
+    <EngineCover {...props} />
+    <div className="engine-header-copy"><EngineSocials {...props} /></div>
+  </header>;
+}
+
+export function ClubHeader(props: ProfileProps): ReactElement {
+  return <header className="engine-header engine-club-header" data-name-length={nameLength(props.profile.displayName)}>
+    <EngineCover {...props} />
+    <div className="engine-club-sticker">
+      <div className="engine-club-topline"><EngineAvatar {...props} /><EngineBrand {...props} /><EngineHandle {...props} /></div>
+      <div className="engine-identity"><EngineName {...props} /></div>
+      <div className="engine-header-copy"><EngineBio {...props} /><EngineSocials {...props} /></div>
+    </div>
+  </header>;
+}
+
+export function PracticeHeader(props: ProfileProps): ReactElement {
+  return <header className="engine-header engine-practice-header" data-name-length={nameLength(props.profile.displayName)} data-bio-length={bioLength(props.profile.bio)}>
+    <div className="engine-practice-topline"><EngineBrand {...props} /><EngineHandle {...props} /></div>
+    <div className="engine-practice-intro">
+      <div className="engine-practice-copy"><div className="engine-identity"><EngineName {...props} /></div><EngineBio {...props} /><EngineSocials {...props} /></div>
+      <EngineAvatar {...props} />
+    </div>
+    <EngineCover {...props} />
+  </header>;
+}

@@ -3,7 +3,7 @@ import type { ThemeConfig } from '@/lib/types';
 import { contrastInk, getButtonInlineStyle, getFontFamily, isLightTheme } from '@/lib/themePresets';
 
 export type FlagshipId = 'frame' | 'journal' | 'sound' | 'table' | 'persona' | 'market' | 'gather' | 'resume'
-  | 'canvas' | 'learn' | 'index' | 'press' | 'motion';
+  | 'canvas' | 'learn' | 'index' | 'press' | 'motion' | 'relay' | 'corner' | 'launch' | 'club' | 'practice';
 
 const DEFAULTS: Record<FlagshipId, ThemeConfig> = {
   frame: { bgColor: '#171C1D', accentColor: '#D2C4A8', fontFamily: 'inter', titleFontFamily: 'dm-serif', contentWidth: 'wide', profileLayout: 'left-aligned' },
@@ -19,6 +19,11 @@ const DEFAULTS: Record<FlagshipId, ThemeConfig> = {
   index: { bgColor: '#F3F3EF', titleColor: '#15171B', bioColor: '#565A62', accentColor: '#4533C9', fontFamily: 'inter', titleFontFamily: 'jetbrains', profileLayout: 'left-aligned' },
   press: { bgColor: '#F1EDE4', titleColor: '#111214', bioColor: '#5A5750', accentColor: '#B3261E', fontFamily: 'inter', titleFontFamily: 'playfair', profileLayout: 'left-aligned' },
   motion: { bgColor: '#0F1114', titleColor: '#F3EEE4', bioColor: '#B4B0A6', accentColor: '#E2A34B', fontFamily: 'geist', titleFontFamily: 'outfit', profileLayout: 'centered' },
+  relay: { bgColor: '#1B2566', titleColor: '#F4EFE4', bioColor: '#C3C8E6', accentColor: '#FF9A7A', fontFamily: 'inter', titleFontFamily: 'space-grotesk', profileLayout: 'left-aligned' },
+  corner: { bgColor: '#E9ECD9', titleColor: '#2E3A24', bioColor: '#55634A', accentColor: '#A44624', fontFamily: 'outfit', titleFontFamily: 'fraunces', profileLayout: 'centered' },
+  launch: { bgColor: '#F1F4E8', titleColor: '#0F2A1F', bioColor: '#4B5E52', accentColor: '#17794A', fontFamily: 'inter', titleFontFamily: 'geist', profileLayout: 'centered' },
+  club: { bgColor: '#FBE3D2', titleColor: '#2B1B12', bioColor: '#6B4A38', accentColor: '#2F6B57', fontFamily: 'outfit', titleFontFamily: 'outfit', profileLayout: 'left-aligned' },
+  practice: { bgColor: '#F3EEF2', titleColor: '#2B2230', bioColor: '#5F5368', accentColor: '#7A3E83', fontFamily: 'inter', titleFontFamily: 'instrument-serif', profileLayout: 'left-aligned' },
 };
 
 const ORIGINAL_FOUR: readonly FlagshipId[] = ['frame', 'journal', 'sound', 'table'];
@@ -31,7 +36,7 @@ export function isStage3Template(value: FlagshipId): boolean {
   return value === 'persona' || value === 'market' || value === 'gather' || value === 'resume';
 }
 
-const STAGE4: readonly FlagshipId[] = ['canvas', 'learn', 'index', 'press', 'motion'];
+const STAGE4: readonly FlagshipId[] = ['canvas', 'learn', 'index', 'press', 'motion', 'relay', 'corner', 'launch', 'club', 'practice'];
 
 export function isStage4Template(value: FlagshipId): boolean {
   return STAGE4.includes(value);

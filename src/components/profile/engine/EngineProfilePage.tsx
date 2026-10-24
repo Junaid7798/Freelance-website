@@ -28,6 +28,11 @@ import './learn.css';
 import './index.css';
 import './press.css';
 import './motion.css';
+import './relay.css';
+import './corner.css';
+import './launch.css';
+import './club.css';
+import './practice.css';
 
 export function EngineProfilePage({ profile, layout, preview = false, interactivePreview = false, editing }: ProfileProps & { layout: ArchetypeId }): ReactElement {
   const composition = resolveComposition(profile.themeConfig.composition);

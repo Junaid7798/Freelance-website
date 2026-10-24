@@ -13,7 +13,7 @@ const mocks = { '@/components/SafeImage': imageMocks, '@/lib/schedule': { useSch
 const { EngineProfilePage } = loadTs('src/components/profile/engine/EngineProfilePage.tsx', mocks);
 const { blockPlan } = loadTs('src/components/profile/engine/stage4Layout.ts');
 const { createBlankProfile } = loadTs('src/lib/studio/model.ts');
-const TEMPLATES = ['canvas', 'learn', 'index', 'press', 'motion'];
+const TEMPLATES = ['canvas', 'learn', 'index', 'press', 'motion', 'relay', 'corner', 'launch', 'club', 'practice'];
 const block = (id, type = 'link', extra = {}) => ({ id, type, title: id, destinationUrl: `https://example.com/${id}`, sortOrder: 0, isActive: true, ...extra });
 function profile(template, theme = {}) {
   return { ...createBlankProfile('own-page'), displayName: 'An Actual Person', bio: 'A statement in the creator’s own words.', avatarUrl: '',
@@ -24,7 +24,8 @@ function render(own, props = {}) {
 }
 
 test('each third-batch composition has its own header and card anatomy driven by actual content', () => {
-  const anatomy = { canvas: 'engine-plate', learn: 'engine-lesson', index: 'engine-index-row', press: 'engine-clipping', motion: 'engine-feature' };
+  const anatomy = { canvas: 'engine-plate', learn: 'engine-lesson', index: 'engine-index-row', press: 'engine-clipping', motion: 'engine-feature',
+    relay: 'engine-episode-row', corner: 'engine-postcard', launch: 'engine-launch-feature', club: 'engine-ticket', practice: 'engine-service' };
   for (const template of TEMPLATES) {
     const own = profile(template);
     own.blocks = [block('Creator selected work', 'bento_card', { thumbnailUrl: 'https://example.com/work.webp', subtitle: 'An owned description', metadata: { price: '$49' } })];
@@ -47,7 +48,7 @@ test('headers and card anatomies are structurally distinct from one another', ()
     const own = profile(template);
     own.blocks = [block('A', 'bento_card', { thumbnailUrl: 'https://example.com/a.webp' }), block('B')];
     const html = render(own);
-    const classes = [...new Set([...html.matchAll(/class="(engine-(?:canvas|learn|index|press|motion)-[a-z-]+|engine-(?:plate|lesson|enroll|clipping|feature|credit|index-row)[a-z-]*)/g)].map(match => match[1]))].sort().join(',');
+    const classes = [...new Set([...html.matchAll(/class="(engine-(?:canvas|learn|index|press|motion|relay|corner|launch|club|practice)-[a-z-]+|engine-(?:plate|lesson|enroll|clipping|feature|credit|index-row|episode|postcard|chip|ticket|service)[a-z-]*)/g)].map(match => match[1]))].sort().join(',');
     assert.ok(classes.length > 20, template);
     signatures.add(classes);
   }

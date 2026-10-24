@@ -32,7 +32,9 @@ function BlockContent(props: EngineLinkProps): ReactElement {
     </section>;
     case 'lead_capture': return <LeadCapture {...props} />;
     case 'store_hours': return <BusinessHours {...props} />;
-    case 'media_embed': return <MediaEmbed {...props} />;
+    case 'media_embed': return template === 'relay'
+      ? <div className="engine-episode">{image.source && <SafeImage src={image.source} alt="" className="engine-episode-art" width={900} height={900} onError={image.onError} imageRef={image.imageRef} />}<MediaEmbed {...props} /></div>
+      : <MediaEmbed {...props} />;
     case 'social_strip': return <section aria-label={block.title}><SocialLinks {...props} /></section>;
     case 'audio_track': {
       const profile = { ...props.profile, themeConfig: { ...props.profile.themeConfig, presentation: undefined } };

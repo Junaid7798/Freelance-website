@@ -174,3 +174,10 @@
 - Verified: 577 tests, typecheck, ESLint (excluding the other agent's .claude worktree), production build (53 pages), preservation script. Homepage JS 205,497 gzip bytes (cap 209,647), CSS 15,117, zero homepage creator fonts.
 - Visual review of 44 headless-Chrome captures (320 to 1440px, finished/minimum/different-creator/failed-image) corrected Gather date/agenda/long-name layout and a Market image mat; recorded in docs/original-templates-2026-10-24/VERIFICATION.md.
 - Remaining: owner visual review, device/screen-reader/reduced-motion/manual-upload checks, thumbnails/picker imagery/hero for the new designs. Harness route archived as visual-check-page-stage3.tsx.txt and removed.
+
+## 2026-10-25 - Original templates, Stage 4 (the remaining ten)
+
+- Implemented on `feat/stage4-templates` (from `origin/main` `3ebabac`): Canvas, Learn, Index, Press, Motion, Relay, Corner, Launch, Club and Practice as opt-in `composition` dialects with own headers/cards, scoped CSS, coordinated defaults, tailored palette/font recommendations, declared optional owner imagery and real-render thumbnails (all eighteen gallery/picker thumbnails regenerated from the engine). No new imagery (no generator available): existing fictional assets reused, provenance in `docs/original-templates-2026-10-24/STAGE4_ASSETS.json`. No dependency, migration, block-type, payment or deployment change.
+- Verified: 605 tests (604 pass; the gift-codes SQL regex fails on CRLF checkouts, unrelated), typecheck, ESLint, production build; homepage JS 205,514 gzip bytes (cap 209,647), CSS 15,117, no homepage creator fonts. Stage 2/3 approved output frozen by fixtures; legacy golden blob hash unchanged.
+- Reviewed 110 headless-Chrome captures (320 to 1440px, finished/minimum/different-creator/failed-image); defects found and fixed are listed in VERIFICATION.md. Weakest in my judgment: Learn at desktop width and Index at 1440px.
+- Not verified: device/screen-reader/reduced-motion/manual upload, production Studio and gallery flows for the new designs, real link/lead/embed behaviour. Harness route archived as `visual-check-page-stage3.tsx.txt` (unchanged) and removed.

@@ -22,6 +22,11 @@ export const COMPOSITIONS: readonly TemplateComposition[] = [
   { id: 'index:v2', templateId: 'index', presentation: 'publication' },
   { id: 'press:v2', templateId: 'press', presentation: 'publication' },
   { id: 'motion:v2', templateId: 'motion', presentation: 'media' },
+  { id: 'relay:v2', templateId: 'relay', presentation: 'media' },
+  { id: 'corner:v2', templateId: 'corner', presentation: 'hospitality' },
+  { id: 'launch:v2', templateId: 'launch', presentation: 'commerce' },
+  { id: 'club:v2', templateId: 'club', presentation: 'poster' },
+  { id: 'practice:v2', templateId: 'practice', presentation: 'professional' },
 ];
 
 export function resolveComposition(value: unknown): TemplateComposition | undefined {

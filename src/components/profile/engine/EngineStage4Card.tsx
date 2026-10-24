@@ -82,8 +82,62 @@ function renderMotion(props: Stage4CardProps): ReactElement | null {
   return <div className="engine-credit">{copy}<div className="engine-credit-action">{price}{arrow}</div></div>;
 }
 
+const SECONDARY = ['whatsapp_chat', 'map_location'];
+
+function renderRelay(props: Stage4CardProps): ReactElement | null {
+  const { block, copy, price, arrow, compact, image } = props;
+  if (compact || !DESTINATION.includes(block.type)) return null;
+  if (image && !block.isSpotlight) return <div className="engine-episode-row">
+    <Artwork {...props} className="engine-episode-thumb" width={300} height={300} />{copy}<div className="engine-episode-play">{price}{arrow}</div>
+  </div>;
+  return <div className="engine-relay-tile">{copy}{price}{arrow}</div>;
+}
+
+function renderCorner(props: Stage4CardProps): ReactElement | null {
+  const { block, copy, price, arrow, compact, image } = props;
+  if (compact || (!DESTINATION.includes(block.type) && !SECONDARY.includes(block.type))) return null;
+  if (image && !block.isSpotlight) return <figure className="engine-postcard">
+    <Artwork {...props} className="engine-postcard-image" width={1200} height={800} />
+    <figcaption>{copy}<div className="engine-postcard-action">{price}{arrow}</div></figcaption>
+  </figure>;
+  return <div className="engine-chip">{copy}{price}{arrow}</div>;
+}
+
+function renderLaunch(props: Stage4CardProps): ReactElement | null {
+  const { block, copy, price, arrow, compact, image } = props;
+  if (compact || !DESTINATION.includes(block.type)) return null;
+  if (block.isSpotlight) return <div className="engine-launch-cta">{copy}<div className="engine-launch-cta-action">{price}{arrow}</div></div>;
+  if (image) return <div className="engine-launch-feature"><Artwork {...props} className="engine-launch-image" width={600} height={400} />{copy}<div className="engine-launch-feature-action">{price}{arrow}</div></div>;
+  return <div className="engine-launch-link">{copy}{price}{arrow}</div>;
+}
+
+function renderClub(props: Stage4CardProps): ReactElement | null {
+  const { block, copy, price, arrow, compact, image } = props;
+  if (compact || !DESTINATION.includes(block.type)) return null;
+  if (block.isSpotlight) return <div className="engine-club-join">{copy}<div className="engine-club-join-action">{price}{arrow}</div></div>;
+  if (image) return <figure className="engine-ticket">
+    <Artwork {...props} className="engine-ticket-image" width={1200} height={800} />
+    <figcaption>{copy}<div className="engine-ticket-action">{price}{arrow}</div></figcaption>
+  </figure>;
+  return <div className="engine-club-card">{copy}<div className="engine-club-card-action">{price}{arrow}</div></div>;
+}
+
+function renderPractice(props: Stage4CardProps): ReactElement | null {
+  const { block, copy, price, arrow, compact, image } = props;
+  if (compact || (!DESTINATION.includes(block.type) && !SECONDARY.includes(block.type))) return null;
+  if (block.isSpotlight) return <div className="engine-practice-cta">{copy}<div className="engine-practice-cta-action">{price}{arrow}</div></div>;
+  return <div className="engine-service">
+    {copy}{image && <Artwork {...props} className="engine-service-image" width={900} height={600} />}<div className="engine-service-action">{price}{arrow}</div>
+  </div>;
+}
+
 export function renderStage4Card(props: Stage4CardProps): ReactElement | null {
   switch (props.template) {
+    case 'relay': return renderRelay(props);
+    case 'corner': return renderCorner(props);
+    case 'launch': return renderLaunch(props);
+    case 'club': return renderClub(props);
+    case 'practice': return renderPractice(props);
     case 'canvas': return renderCanvas(props);
     case 'learn': return renderLearn(props);
     case 'index': return renderIndex(props);

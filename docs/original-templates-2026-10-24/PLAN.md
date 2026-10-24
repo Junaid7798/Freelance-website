@@ -49,8 +49,8 @@ Use existing safe block semantics. Preserve reading order during restyling. Pric
 
 ## Deferred stages after visual approval
 
-3. Complete Persona, Market, Gather and Resume, proving all eight families.
-4. Complete Canvas, Learn, Index, Press, Motion, Relay, Corner, Launch, Club and Practice with their own dialects, three palettes/font pairs and actual-render thumbnails.
+3. Complete Persona, Market, Gather and Resume, proving all eight families. (Done, Stage 3.)
+4. Complete Canvas, Learn, Index, Press, Motion, Relay, Corner, Launch, Club and Practice with their own dialects, three palettes/font pairs and actual-render thumbnails. (Implemented, Stage 4; awaiting owner review.)
 5. Replace the old hero with an editorial masthead above one upright actual-render page. Four manual styles (Persona/Frame/Journal/Sound) share identical fictional content. No tilted fan, floating capsule navigation, ambient glow or automatic cycling. Neutral creation CTA carries only the selected template ID. At 375x667 use a compact identity strip if needed to keep both example identity and primary action visible. Preserve gallery filters, shared selection, anchors and one deferred HTML preview.
 6. Complete the full capture matrix and product/design/session handoff; leave the local preview running.
 

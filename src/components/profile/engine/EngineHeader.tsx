@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import type { ProfileProps } from '../types';
 import { EngineAvatar, EngineBio, EngineBrand, EngineCover, EngineHandle, EngineName, EngineSocials } from './EngineIdentity';
 import { GatherHeader, MarketHeader, PersonaHeader, ResumeHeader } from './EngineStage3Header';
-import { CanvasHeader, IndexHeader, LearnHeader, MotionHeader, PressHeader } from './EngineStage4Header';
+import { CanvasHeader, ClubHeader, CornerHeader, IndexHeader, LaunchHeader, LearnHeader, MotionHeader, PracticeHeader, PressHeader, RelayHeader } from './EngineStage4Header';
 import type { FlagshipId } from './theme';
 
 function FrameHeader(props: ProfileProps): ReactElement {
@@ -44,7 +44,8 @@ function TableHeader(props: ProfileProps): ReactElement {
 
 const HEADERS = { frame: FrameHeader, journal: JournalHeader, sound: SoundHeader, table: TableHeader,
   persona: PersonaHeader, market: MarketHeader, gather: GatherHeader, resume: ResumeHeader,
-  canvas: CanvasHeader, learn: LearnHeader, index: IndexHeader, press: PressHeader, motion: MotionHeader };
+  canvas: CanvasHeader, learn: LearnHeader, index: IndexHeader, press: PressHeader, motion: MotionHeader,
+  relay: RelayHeader, corner: CornerHeader, launch: LaunchHeader, club: ClubHeader, practice: PracticeHeader };
 
 export function EngineHeader({ template, ...props }: ProfileProps & { template: FlagshipId }): ReactElement {
   const Header = HEADERS[template];
