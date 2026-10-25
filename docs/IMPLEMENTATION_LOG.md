@@ -28,7 +28,6 @@ This log documents the phased delivery of high-demand creator features and desig
   - `src/app/globals.css`: Configured the bespoke Obsidian Slate (`#0b0d10`), Warm Graphite (`#12151b`, `#181c24`), and Bauhaus Amber (`#f59e0b`) palette. Created `.atelier-surface` and `.animate-spotlight-pulse` utilities.
   - `src/components/Navbar.tsx`: Refreshed navigation with amber signal pip, tactile pill group, and Atelier badge.
   - `src/components/Footer.tsx`: Updated to obsidian palette with edge-node status indicator.
-  - `src/components/PhoneFrame.tsx`: Re-engineered the mobile preview chassis with a matte graphite body, chamfered rim highlights, and dynamic island reflection.
   - `src/app/studio/page.tsx`: Elevated the Studio editor layout with segmented tabs, tactile archetype selection cards, and refined input surfaces.
   - `src/app/page.tsx`: Aligned hero and feature cards with the new design tokens.
   - `src/components/archetypes/SonicArchetype.tsx`: Replaced impure `Math.random()` in audio waveform rendering with deterministic index-based calculation for React purity compliance.

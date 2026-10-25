@@ -14,10 +14,6 @@ export async function captureLead(username: string, email: string): Promise<Capt
   } catch { return { success: false, error: 'Could not connect. Your email has not been submitted; please retry.' }; }
 }
 
-export async function saveLead(username: string, email: string): Promise<boolean> {
-  return (await captureLead(username, email)).success;
-}
-
 export async function getStoredLeads(username: string): Promise<StoredLead[]> {
   const response = await fetch('/api/leads?username=' + encodeURIComponent(username), { cache: 'no-store' });
   const data: unknown = await response.json();

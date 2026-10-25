@@ -72,10 +72,11 @@ test('only the explicitly selected starter crosses from a local handoff into an 
   const mocks = { '../profileApi': { loadEditorProfile: async () => ({ profile: null, revision: 0,
     published: false, isPublishedVersion: false, canEdit: true, recoveryScope: ACCOUNT_A }) },
   __globals: { window: {}, localStorage, sessionStorage, crypto, structuredClone } };
-  const { commitExampleDraft } = loadTs('src/lib/landing/draft.ts', mocks, cache);
-  let selected;
-  const result = commitExampleDraft(source, draft => { selected = draft; return { success: true }; });
-  assert.equal(result.success, true);
+  const { markStarterDraft } = loadTs('src/lib/studio/starterHandoff.ts', mocks, cache);
+  const identity = crypto.randomUUID();
+  const selected = { ...structuredClone(source), id: identity, username: `my-page-${identity.slice(0, 8)}`, isVerified: false, planStatus: 'free' };
+  markStarterDraft(selected);
+  assert.equal(sessionValues.size, 1);
   const privateLegacy = { ...selected, displayName: 'Previous private account data' };
   localValues.set('flought_profiles', JSON.stringify({ [selected.username]: privateLegacy }));
   const { openStudioDraft } = loadTs('src/lib/studio/openDraft.ts', mocks, cache);

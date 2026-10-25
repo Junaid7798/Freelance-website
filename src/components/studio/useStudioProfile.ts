@@ -12,7 +12,6 @@ import { useStudioProfileSave, type SaveOptions } from '@/lib/studio/useStudioPr
 import { INITIAL_EDITOR as INITIAL, errorText, type EditorState } from '@/lib/studio/editorState';
 import type { RecoveryScope } from '@/lib/browserRecoveryScope';
 
-export type { SaveStatus } from '@/lib/studio/editorState';
 const RECOVERY_DELAY = 600;
 
 export function useStudioProfile(requestedHandle: string | null, layout?: ArchetypeId, fresh = false, onRenamed?: (handle: string) => void): {

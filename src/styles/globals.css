@@ -42,50 +42,6 @@ body {
 
 :where(#templates, #examples, #how-it-works, #import) { scroll-margin-top: 6rem; }
 
-/* Hide scrollbar for clean embedded canvases */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Precision Atelier Surface Utilities */
-.atelier-surface {
-  background: var(--surface-raised);
-  border: 1px solid var(--surface-border);
-}
-
-.atelier-surface-hover:hover {
-  background: var(--surface-overlay);
-  border-color: var(--surface-border-strong);
-}
-
-.atelier-border {
-  border-color: var(--surface-border);
-}
-
-.atelier-border-strong {
-  border-color: var(--surface-border-strong);
-}
-
-.atelier-tag {
-  background: var(--surface-overlay);
-  border: 1px solid var(--surface-border);
-  color: var(--text-secondary);
-}
-
-/* Keyframe animations */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .flought-main-content:focus:not(:focus-visible),
 #main-content:focus:not(:focus-visible) { outline: none; }

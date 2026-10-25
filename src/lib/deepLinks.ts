@@ -3,7 +3,6 @@ import { convertToNativeDeepLink } from './nativeLinks';
 import { isSafeUrl } from './urlSafety';
 import { sendTraffic } from './analytics/client';
 
-export { convertToNativeDeepLink } from './nativeLinks';
 export { isSafeUrl, safeImageUrl, safeCssImageUrl } from './urlSafety';
 
 export interface SmartLinkOptions {

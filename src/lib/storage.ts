@@ -22,7 +22,4 @@ export function getStoredProfiles(scope: RecoveryScope | null = 'legacy'): Recor
   return profiles;
 }
 
-export { saveProfile, getActiveUsername, setActiveUsername } from './profileDraftStorage';
-export type { SaveResult } from './profileDraftStorage';
-export { exportLeadsToCsv, getStoredLeads, saveLead } from './leads';
-export type { StoredLead } from './leads';
+export { saveProfile, getActiveUsername } from './profileDraftStorage';
