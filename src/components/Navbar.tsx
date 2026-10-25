@@ -40,8 +40,8 @@ export function Navbar(): ReactElement {
               ))}
             </nav>
             <div className="flought-nav-actions">
-              <Link href={accountHref} className="flought-nav-signin" onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
-              <Link href="/studio" className="flought-nav-cta" onClick={close}>
+              <Link href={accountHref} prefetch={false} className="flought-nav-signin" onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
+              <Link href="/studio" prefetch={false} className="flought-nav-cta" onClick={close}>
                 Open Studio<ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             </div>
@@ -68,8 +68,8 @@ export function Navbar(): ReactElement {
           {primaryLinks.map((link) => (
             <Link href={link.href} key={link.href} onClick={close} aria-current={'match' in link && pathname === link.match ? 'page' : undefined}>{link.label}</Link>
           ))}
-          <Link href={accountHref} onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
-          <Link href="/studio" className="flought-nav-mobile-studio" onClick={close}>Open Studio</Link>
+          <Link href={accountHref} prefetch={false} onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
+          <Link href="/studio" prefetch={false} className="flought-nav-mobile-studio" onClick={close}>Open Studio</Link>
           <div className="flought-nav-tools">
             <Link href="/audit" onClick={close} aria-current={pathname === '/audit' ? 'page' : undefined}>Link audit</Link>
             <Link href="/analytics" onClick={close} aria-current={pathname === '/analytics' ? 'page' : undefined}>Audience</Link>

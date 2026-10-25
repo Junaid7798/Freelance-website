@@ -11,7 +11,7 @@ export function HeroArtwork(): ReactElement {
       const template = getTemplateMetadata(id);
       if (!template) return null;
       return <figure className={`hero-poster poster-${id}`} key={id}>
-        <a href={`/?template=${id}#templates`} aria-label={`Explore the ${template.name} template`}>
+        <a href={`/?template=${id}#templates`}>
           <div className="poster-browser" aria-hidden="true"><i /><i /><i /><span>flought / {template.id}</span></div>
           <Image src={template.thumbnail} alt={`${template.name}, an illustrative ${template.purpose.toLowerCase()} page`} width={390} height={650} unoptimized preload={index === 1} sizes="(max-width: 759px) 42vw, 240px" />
         </a><figcaption><strong>{template.name}</strong><span>{template.purpose}</span></figcaption>
