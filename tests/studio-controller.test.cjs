@@ -41,6 +41,63 @@ test('template trial uses one staged look with latest content; compare and Cance
   assert.ok(fixture.focus.includes('template-card'));
 });
 
+test('visual system trials freeze revision and supported layout while using latest content', async () => {
+  const fixture = controllerFixture(false);
+  const controller = fixture.render();
+  await controller.tryVisualDesign('signal:v1', 'stack');
+  assert.equal(fixture.render().trialActive, true);
+  assert.equal(fixture.render().tryingVisualDesignRevision, 'signal:v1');
+  assert.equal(fixture.render().tryingVisualDesignLayout, 'stack');
+  fixture.replace({ ...fixture.profile(), bio: 'Latest copy during preview' });
+  assert.equal(fixture.render().previewProfile.bio, 'Latest copy during preview');
+  assert.equal(fixture.render().previewProfile.themeConfig.designRevision, 'signal:v1');
+  assert.equal(fixture.render().previewProfile.themeConfig.contentLayout, 'stack');
+  fixture.render().setCompareCurrent(true);
+  assert.equal(fixture.render().previewProfile.themeConfig.designRevision, undefined);
+  fixture.render().setCompareCurrent(false);
+  fixture.render().applyTrial();
+  assert.equal(fixture.writes(), 1);
+  assert.equal(fixture.profile().bio, 'Latest copy during preview');
+  assert.equal(fixture.profile().themeConfig.designRevision, 'signal:v1');
+  assert.equal(fixture.profile().themeConfig.contentLayout, 'stack');
+});
+
+test('pending visual imports block trial actions and cannot restore a canceled or stale trial', async () => {
+  const fixture = controllerFixture(false);
+  const loaded = { restyleWithVisualDesign: (revision, profile, layout) => ({ ...profile, themeConfig: { ...profile.themeConfig, designRevision: revision, contentLayout: layout } }) };
+  let resolveLoad;
+  fixture.options.loadVisualRestyle = () => new Promise(resolve => { resolveLoad = resolve; });
+  const pending = fixture.render().tryVisualDesign('signal:v1', 'stack');
+  assert.equal(fixture.render().trialActive, true);
+  assert.equal(fixture.render().visualDesignLoading, true);
+  fixture.render().cancelTrial();
+  assert.equal(fixture.render().trialActive, false);
+  resolveLoad(loaded); await pending;
+  assert.equal(fixture.render().trialActive, false);
+
+  let resolveStaleLoad;
+  fixture.options.loadVisualRestyle = () => new Promise(resolve => { resolveStaleLoad = resolve; });
+  const stale = fixture.render().tryVisualDesign('relief:v1', 'stack');
+  fixture.replace({ ...fixture.profile(), id: 'replacement-profile' });
+  fixture.render();
+  resolveStaleLoad(loaded); await stale;
+  assert.equal(fixture.render().trialActive, false);
+  assert.equal(fixture.writes(), 0);
+});
+
+test('content edit requests during a pending visual import do not strand the trial in Loading', async () => {
+  const fixture = controllerFixture(false);
+  const loaded = { restyleWithVisualDesign: (revision, profile, layout) => ({ ...profile, themeConfig: { ...profile.themeConfig, designRevision: revision, contentLayout: layout } }) };
+  let resolveLoad;
+  fixture.options.loadVisualRestyle = () => new Promise(resolve => { resolveLoad = resolve; });
+  const pending = fixture.render().tryVisualDesign('signal:v1', 'stack');
+  fixture.render().requestEdit({ kind: 'block', blockId: 'content-block' });
+  resolveLoad(loaded); await pending;
+  assert.equal(fixture.render().visualDesignLoading, false);
+  assert.equal(fixture.render().previewProfile.themeConfig.designRevision, 'signal:v1');
+  assert.equal(fixture.render().selectedBlockId, 'content-block');
+});
+
 test('Apply commits once, while tab changes, template switching and content targeting preserve the trial', () => {
   const fixture = controllerFixture(false);
   fixture.render().tryTemplate('frame');

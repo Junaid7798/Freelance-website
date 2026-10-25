@@ -13,6 +13,7 @@ const definitions = loadTs('src/lib/visualDesigns/definitions.ts');
 const selection = loadTs('src/lib/visualDesigns/selection.ts');
 const { restyleWithVisualDesign } = loadTs('src/lib/visualDesigns/restyle.ts');
 const { applyVisualDesignStarter } = loadTs('src/lib/visualDesigns/starter.ts', { __globals: globals });
+const { resolveProfileCover } = loadTs('src/components/profile/presentation.ts');
 const plain = value => JSON.parse(JSON.stringify(value));
 const ids = ['signal:v1', 'relief:v1', 'mallow:v1', 'lens:v1'];
 
@@ -82,6 +83,13 @@ test('restyle changes only theme settings and preserves owner assets, preference
     assert.equal(next.themeConfig[key], before.themeConfig[key]);
   }
   assert.deepEqual(plain(original), before);
+  const ownedCover = { ...blank, themeConfig: { ...blank.themeConfig, presentation: 'portfolio', headerLayout: 'hero', coverImageUrl: '/showcase/my-cover.webp' } };
+  const coverRestyle = restyleWithVisualDesign('signal:v1', ownedCover);
+  assert.deepEqual(plain(resolveProfileCover(coverRestyle)), { url: '/showcase/my-cover.webp', source: 'explicit', header: 'hero', visible: true });
+  const clearedCover = restyleWithVisualDesign('signal:v1', { ...ownedCover, themeConfig: { ...ownedCover.themeConfig, coverImageUrl: '' } });
+  assert.equal(clearedCover.themeConfig.coverImageUrl, '');
+  assert.equal(resolveProfileCover(clearedCover).source, 'none');
+  assert.equal(resolveProfileCover(clearedCover).visible, false);
   const withoutLayout = { ...original, themeConfig: { ...original.themeConfig, contentLayout: 'stack' } };
   assert.equal(restyleWithVisualDesign('signal:v1', withoutLayout).themeConfig.contentLayout, 'stack');
   const unsupportedLayout = { ...original, themeConfig: { ...original.themeConfig, bgStyle: 'gradient', bgGradient: 'linear-gradient(#111,#222)', contentLayout: 'directory' } };
@@ -119,4 +127,29 @@ test('visual starter keeps generic copy when an optional setup title is blank', 
   assert.equal(release.destinationUrl, 'https://music.example/my-release');
   assert.equal(release.isActive, true);
   assert.doesNotMatch(JSON.stringify(profile), /example\.com|\/showcase\/|Sol Sessions|Small Hours/);
+});
+
+test('a new starter makes a user-provided cover visible in the selected visual system', () => {
+  const profile = applyVisualDesignStarter('signal:v1', 'frame', createBlankProfile('my-page'), {
+    displayName: 'My page', coverImageUrl: '/showcase/my-frame-cover.webp',
+  });
+  assert.equal(profile.themeConfig.coverImageUrl, '/showcase/my-frame-cover.webp');
+  assert.deepEqual(plain(resolveProfileCover(profile)), { url: '/showcase/my-frame-cover.webp', source: 'explicit', header: 'hero', visible: true });
+});
+
+test('appearance section reset keeps the visual revision and effects preference; a full preset clears the revision', () => {
+  const { resetThemeSection } = loadTs('src/lib/studio/themeReset.ts');
+  const { resetVisualDesignSection } = loadTs('src/lib/visualDesigns/resetSection.ts');
+  const theme = { designRevision: 'signal:v1', reduceEffects: false, bgColor: '#111111', themePresetId: 'flought-light' };
+  const section = resetThemeSection(theme, ['bgColor', 'designRevision', 'reduceEffects']);
+  assert.equal(section.designRevision, 'signal:v1');
+  assert.equal(section.reduceEffects, false);
+  const designSection = resetVisualDesignSection({ ...theme, bgColor: '#111111' }, ['bgColor']);
+  assert.equal(designSection.designRevision, 'signal:v1');
+  assert.equal(designSection.reduceEffects, false);
+  assert.equal(designSection.bgColor, definitions.getVisualDesignDefinition('signal:v1').palettes[0].background);
+  const { applyThemePreset, THEME_PRESETS } = loadTs('src/lib/themePresets.ts');
+  const preset = applyThemePreset(theme, THEME_PRESETS[0]);
+  assert.equal(preset.designRevision, undefined);
+  assert.equal(preset.reduceEffects, false);
 });

@@ -1,0 +1,84 @@
+.visual-profile.visual-width-compact {
+  --visual-content-max: 560px;
+}
+
+.visual-profile.visual-width-wide {
+  --visual-content-max: 1080px;
+}
+
+.visual-profile.visual-density-compact .visual-blocks {
+  gap: 10px;
+}
+
+.visual-profile.visual-density-comfortable .visual-blocks {
+  gap: 16px;
+}
+
+.visual-profile.visual-alignment-left-aligned .visual-header {
+  justify-items: start;
+  text-align: left;
+}
+
+.visual-profile.visual-alignment-centered .visual-header {
+  justify-items: center;
+  text-align: center;
+}
+
+.visual-profile.visual-alignment-left-aligned .visual-identity,
+.visual-profile.visual-alignment-left-aligned .visual-identity-text,
+.visual-profile.visual-alignment-left-aligned .visual-lens-details {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.visual-profile.visual-alignment-centered .visual-identity,
+.visual-profile.visual-alignment-centered .visual-identity-text,
+.visual-profile.visual-alignment-centered .visual-lens-details {
+  align-items: center;
+  text-align: center;
+}
+
+.visual-profile.visual-alignment-card .visual-header {
+  justify-items: center;
+  padding: 20px;
+  border: 1px solid var(--visual-user-border, var(--visual-line));
+  border-radius: var(--visual-card-radius, 20px);
+  background: var(--visual-surface);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--visual-ink) 12%, transparent);
+  text-align: center;
+}
+
+.visual-profile.visual-alignment-card .visual-identity,
+.visual-profile.visual-alignment-card .visual-identity-text,
+.visual-profile.visual-alignment-card .visual-lens-details {
+  align-items: center;
+  text-align: center;
+}
+
+.visual-profile.visual-alignment-card.visual-mallow .visual-mallow-identity {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.visual-profile .profile-card:focus-visible,
+.visual-profile .profile-card.profile-spotlight:focus-visible,
+.visual-profile .profile-social:focus-visible,
+.visual-profile .profile-inline-link:focus-visible,
+.visual-profile input:focus-visible,
+.visual-profile button:focus-visible {
+  outline: 2px solid var(--visual-ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--visual-bg), 0 0 0 8px var(--visual-ink);
+}
+
+.visual-profile .profile-card[data-primary]:focus-visible {
+  outline-color: var(--visual-action-ink);
+}
+
+@container (max-width: 520px) {
+  .visual-profile {
+    --visual-content-gutter: 24px;
+  }
+}

@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { getButtonInlineStyle } from '@/lib/themePresets';
 import { ProfileBlock } from '@/lib/types';
 import { ProfileLink } from './ProfileLink';
@@ -6,7 +6,7 @@ import { ProfileProps } from './types';
 import { LinkCardContent } from './LinkCardContent';
 import { cardTreatment, getPresentation } from './presentation';
 
-export function LinkCard({ profile, block, preview, interactivePreview, primary }: ProfileProps & { block: ProfileBlock; primary?: boolean }): ReactElement {
+export function LinkCard({ profile, block, preview, interactivePreview, primary, children }: ProfileProps & { block: ProfileBlock; primary?: boolean; children?: ReactNode }): ReactElement {
   const metadata = block.metadata;
   const phone = metadata?.phone?.replace(/\D/g, '');
   const chat = phone ? `https://wa.me/${phone}${metadata?.prefilledMessage ? `?text=${encodeURIComponent(metadata.prefilledMessage)}` : ''}` : undefined;
@@ -16,7 +16,7 @@ export function LinkCard({ profile, block, preview, interactivePreview, primary 
   const wideCard = block.type === 'bento_card' && metadata?.colSpan === 2;
   const presentation = getPresentation(profile.themeConfig.presentation);
   const treatment = presentation ? cardTreatment(presentation, block) : undefined;
-  const content = <LinkCardContent block={block} soldOut={soldOut} wide={wideCard} treatment={treatment} />;
+  const content = children === undefined ? <LinkCardContent block={block} soldOut={soldOut} wide={wideCard} treatment={treatment} /> : children;
   const className = `profile-card profile-link-card ${block.isSpotlight ? 'profile-spotlight' : ''} ${wideCard ? 'profile-featured' : ''}`;
   const style = getButtonInlineStyle(profile.themeConfig);
   const attributes = { 'data-card-treatment': treatment, 'data-primary': primary || undefined };

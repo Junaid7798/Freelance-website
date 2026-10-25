@@ -30,5 +30,8 @@ export function applyVisualDesignStarter(
   if (!design) throw new Error('Choose one of the available visual designs.');
   const selectedLayout = design.layouts.find(item => item === layout) ?? design.defaultLayout;
   const safeInput = omitBlankOptionalCopy(purposeId, input);
-  return restyleWithVisualDesign(revision, applyTemplateStarter(purposeId, profile, safeInput), selectedLayout);
+  const starter = applyTemplateStarter(purposeId, profile, safeInput);
+  const restyled = restyleWithVisualDesign(revision, starter, selectedLayout);
+  if (safeInput.coverImageUrl && starter.themeConfig.headerLayout === 'classic') restyled.themeConfig.headerLayout = 'hero';
+  return restyled;
 }

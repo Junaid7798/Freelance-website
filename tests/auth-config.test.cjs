@@ -6,6 +6,8 @@ test('auth return paths only retain approved internal surfaces and valid handles
   const { safeAuthReturn } = loadTs('src/lib/auth/redirects.ts');
   assert.equal(safeAuthReturn('/studio?handle=my-page&token=private#fragment'), '/studio?handle=my-page');
   assert.equal(safeAuthReturn('/studio?new=1&token=private'), '/studio?new=1');
+  assert.equal(safeAuthReturn('/studio?design=signal%3Av1&purpose=persona&layout=grid&new=1&token=private'), '/studio?new=1&design=signal%3Av1&purpose=persona&layout=grid');
+  assert.equal(safeAuthReturn('/studio?new=1&design=future%3Av3&purpose=persona&layout=grid'), '/studio?new=1');
   assert.equal(safeAuthReturn('/analytics?handle=alexrivera'), '/analytics?handle=alexrivera');
   assert.equal(safeAuthReturn('/account/reset'), '/account/reset');
   assert.equal(safeAuthReturn('/account/reset/'), '/account/reset');

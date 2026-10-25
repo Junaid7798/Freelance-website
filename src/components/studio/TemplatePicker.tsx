@@ -13,6 +13,8 @@ import { HandleField, type HandleAvailability } from './HandleField';
 import { Field, Select, TextArea } from './Fields';
 import { ImageUpload, type ImageBusyState } from './ImageUpload';
 import { templateSetupField } from './templateSetupField';
+import type { VisualDesignRevision } from '@/lib/visualDesigns/registry';
+import type { ContentLayout } from '@/lib/themeTypes';
 import './studio-template-picker.css';
 
 const completedProfileIds = new Set<string>();
@@ -24,6 +26,7 @@ interface Props {
   savedUsername: string;
   skipCards: boolean;
   initialTemplate?: TemplateId;
+  visualDesignSelection?: { revision: VisualDesignRevision; purposeId: TemplateId; layout: ContentLayout };
   saving: boolean;
   saveError?: string;
   onSave: () => Promise<boolean>;
@@ -38,11 +41,11 @@ function invalidImage(value: string | undefined): boolean {
   try { imageUrl(value); return false; } catch { return true; }
 }
 
-export function TemplatePicker({ profile, savedUsername, skipCards, initialTemplate, saving, saveError, onSave, onApply, onStarterSaved }: Props): ReactElement {
+export function TemplatePicker({ profile, savedUsername, skipCards, initialTemplate, visualDesignSelection, saving, saveError, onSave, onApply, onStarterSaved }: Props): ReactElement {
   const initialProfile = useRef(profile);
   const title = useRef<HTMLHeadingElement>(null);
-  const [step, setStep] = useState<Step>(skipCards || initialTemplate ? 'details' : 'choose');
-  const [templateId, setTemplateId] = useState<TemplateId | null>(initialTemplate ?? (skipCards ? null : 'canvas'));
+  const [step, setStep] = useState<Step>(skipCards || initialTemplate || visualDesignSelection ? 'details' : 'choose');
+  const [templateId, setTemplateId] = useState<TemplateId | null>(visualDesignSelection?.purposeId ?? initialTemplate ?? (skipCards ? null : 'canvas'));
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [username, setUsername] = useState(profile.username);
   const [bio, setBio] = useState(profile.bio);
@@ -91,7 +94,9 @@ export function TemplatePicker({ profile, savedUsername, skipCards, initialTempl
     try {
       const input = { displayName, username: normalizeHandle(username) || undefined, bio, avatarUrl, coverImageUrl: setup.coverImageUrl,
         blockValues: setupInputFromFields(fields, values) };
-      const next = templateId ? applyTemplateStarter(templateId, initialProfile.current, input)
+      const next = visualDesignSelection && templateId
+        ? (await import('@/lib/visualDesigns/starter')).applyVisualDesignStarter(visualDesignSelection.revision, templateId, initialProfile.current, input, visualDesignSelection.layout)
+        : templateId ? applyTemplateStarter(templateId, initialProfile.current, input)
         : { ...initialProfile.current, displayName: displayName.trim(), username: input.username || '', bio: bio.trim(), avatarUrl };
       onApply(next, 'Content');
       if (!await onSave()) { setError('Could not save this draft. Your details are kept here; please try again.'); return; }

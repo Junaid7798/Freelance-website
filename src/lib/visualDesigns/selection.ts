@@ -15,10 +15,11 @@ function params(query: string | URLSearchParams): URLSearchParams {
 
 export function getVisualDesignSelection(query: string | URLSearchParams): VisualDesignSelection {
   const search = params(query);
+  if (search.get('new') !== '1') return { kind: 'none' };
   if (search.get('blank') === '1') return { kind: 'blank' };
   if (search.get('handle')?.trim()) return { kind: 'none' };
-  if (search.get('new') !== '1') return { kind: 'none' };
   const revision = search.get('design');
+  if (revision !== null && !getVisualDesignMetadata(revision)) return { kind: 'invalid', notice: 'This visual design is unavailable. Choose a ready design to continue.' };
   if (revision === null) return { kind: 'none' };
   const design = getVisualDesignMetadata(revision);
   if (!design) return { kind: 'invalid', notice: 'This visual design is unavailable. Choose a ready design to continue.' };

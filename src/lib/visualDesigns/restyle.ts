@@ -36,6 +36,7 @@ export function restyleWithVisualDesign(
   if (prior.showBio !== undefined) themeConfig.showBio = prior.showBio;
   if (prior.socialPosition !== undefined) themeConfig.socialPosition = prior.socialPosition;
   if (prior.textSize !== undefined) themeConfig.textSize = prior.textSize;
+  if (prior.headerLayout === 'hero' || prior.headerLayout === 'banner') themeConfig.headerLayout = prior.headerLayout;
   for (const key of ['logoUrl', 'bgImageUrl', 'coverImageUrl'] as const) {
     if (prior[key] !== undefined) themeConfig[key] = prior[key];
   }

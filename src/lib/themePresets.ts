@@ -4,12 +4,14 @@ import { ThemeConfig, FontId } from './types';
 import { FONT_OPTIONS } from './themeCatalog';
 import { ThemePreset } from './themePresetCatalog';
 import { contrastInk, relativeLuminance } from './themeColors';
+import { resolveVisualDesign } from './visualDesigns/registry';
 export * from './themeCatalog';
 export * from './themePresetCatalog';
 export * from './themeColors';
 
 export function applyThemePreset(theme: ThemeConfig, preset: ThemePreset): ThemeConfig {
   const next = { ...theme };
+  delete next.designRevision;
   delete next.presentation;
   delete next.composition;
   delete next.bgFromBrand;
@@ -18,7 +20,7 @@ export function applyThemePreset(theme: ThemeConfig, preset: ThemePreset): Theme
   delete next.bgBlur;
   delete next.bgOverlayOpacity;
   delete next.bgColor;
-  return { ...next, ...preset.config, themePresetId: preset.id };
+  return { ...next, ...preset.config, ...(theme.reduceEffects === undefined ? {} : { reduceEffects: theme.reduceEffects }), themePresetId: preset.id };
 }
 
 export function getBackgroundStyle(theme: ThemeConfig): CSSProperties {
@@ -51,6 +53,7 @@ export function getBackgroundStyle(theme: ThemeConfig): CSSProperties {
 }
 
 export function getButtonInlineStyle(theme: ThemeConfig): CSSProperties {
+  if (resolveVisualDesign(theme.designRevision)) return visualButtonVariables(theme);
   const style: CSSProperties = {};
   const btnStyle = theme.buttonStyle || 'fill';
 
@@ -87,6 +90,30 @@ export function getButtonInlineStyle(theme: ThemeConfig): CSSProperties {
     ? theme.titleColor || (isLightTheme(theme) ? '#18181b' : '#ffffff')
     : contrastInk(background, theme.bgColor));
   return style;
+}
+
+function visualButtonVariables(theme: ThemeConfig): CSSProperties {
+  const background = theme.buttonColor || theme.accentColor || '#275BC2';
+  const border = theme.buttonBorderColor || 'var(--visual-line)';
+  const shape = theme.buttonShape;
+  const defaultShape = { 'signal:v1': 'square', 'relief:v1': 'rounded', 'mallow:v1': 'rounded', 'lens:v1': 'pill' }[theme.designRevision as 'signal:v1' | 'relief:v1' | 'mallow:v1' | 'lens:v1'];
+  const radii = { pill: '999px', rounded: theme.designRevision === 'mallow:v1' ? '28px' : '16px', 'rounded-lg': '8px', square: '0' };
+  const cardRadius = shape && shape !== defaultShape ? radii[shape] : undefined;
+  return {
+    '--visual-action-bg': theme.buttonStyle === 'outline' ? 'transparent' : background,
+    '--visual-action-opaque': background,
+    '--visual-action-ink': theme.buttonStyle === 'outline' ? contrastInk(theme.bgColor || '#FFFFFF') : theme.buttonTextColor || contrastInk(background, theme.bgColor),
+    '--visual-card-border': border,
+    ...(cardRadius ? { '--visual-card-radius': cardRadius } : {}),
+    '--profile-accent': theme.accentColor || '#275BC2',
+    '--profile-ink': theme.titleColor || '#172231',
+    '--profile-muted': theme.bioColor || theme.titleColor || '#475569',
+    '--profile-surface': theme.bgColor || '#F5F6F8',
+    '--profile-field-bg': theme.bgColor || '#FFFFFF',
+    '--profile-field-ink': theme.titleColor || '#172231',
+    '--profile-field-hint': theme.bioColor || '#475569',
+    '--profile-line': border,
+  } as CSSProperties;
 }
 
 export function getFontFamily(fontId?: FontId): string {

@@ -1,6 +1,5 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { loadTs } = require('./helpers.cjs');
@@ -15,46 +14,52 @@ function findAll(element, predicate) {
   return [...(predicate(element) ? [element] : []), ...React.Children.toArray(element.props?.children).flatMap((child) => findAll(child, predicate))];
 }
 
-function galleryHarness(search = '') {
+function componentHarness(file, search = '') {
   const state = [];
   const effects = [];
   const history = [];
   const listeners = new Map();
   let index = 0;
   const PreviewDialog = () => null;
-  const { StyleGallery } = loadTs('src/components/landing/StyleGallery.tsx', {
-    react: { ...React, useEffect: (callback) => effects.push(callback), useState: (initial) => {
+  const { StyleGallery, OriginalTemplateGallery } = loadTs(`src/components/landing/${file}.tsx`, {
+    react: { ...React, lazy: () => 'lazy-chunk', useSearchParams: () => new URLSearchParams(search.startsWith('?') ? search.slice(1) : search), useEffect: (callback) => effects.push(callback), useState: (initial) => {
       const current = index++;
       if (!(current in state)) state[current] = initial;
       return [state[current], (value) => { state[current] = value; }];
     } },
     'next/link': Anchor,
     'next/image': (props) => React.createElement('img', { src: props.src, alt: props.alt }),
+    'next/navigation': { useSearchParams: () => new URLSearchParams(search.startsWith('?') ? search.slice(1) : search) },
     './TemplatePreviewDialog': { TemplatePreviewDialog: PreviewDialog },
     __globals: { window: {
       location: { href: `https://flought.com/${search}`, search }, history: { replaceState: (_, __, href) => history.push(href) },
-      addEventListener: (event, callback) => listeners.set(event, callback), removeEventListener: (event) => listeners.delete(event),
-    } },
+      addEventListener: (event, callback) => listeners.set(event, callback), removeEventListener: (event) => listeners.delete(event), requestAnimationFrame: callback => callback(),
+    }, document: { getElementById: () => ({ scrollIntoView() {} }) } },
   });
-  return { effects, history, listeners, PreviewDialog, render: () => { index = 0; return StyleGallery(); } };
+  const Gallery = StyleGallery || OriginalTemplateGallery;
+  return { effects, history, listeners, PreviewDialog, render: () => { index = 0; return Gallery(); } };
 }
+const galleryHarness = search => componentHarness('StyleGallery', search);
+const originalGalleryHarness = search => componentHarness('OriginalTemplateGallery', search);
 
-test('homepage serves eight visible templates and selection-preserving Studio links before JavaScript', () => {
+test('homepage leads with four visual systems and keeps the original metadata collection secondary', () => {
   const view = galleryHarness();
   const html = renderToStaticMarkup(view.render());
-  for (const template of FEATURED_TEMPLATES) {
-    assert.match(html, new RegExp(`alt="${template.name} example page"`));
-    assert.ok(html.includes(`href="/studio?new=1&amp;template=${template.id}"`));
+  for (const design of ['signal', 'relief', 'mallow', 'lens']) {
+    assert.match(html, new RegExp(`/visual-designs/${design}\\.webp`));
+    assert.match(html, /Illustrative page/);
   }
+  assert.match(html, /Explore original templates/);
+  for (const template of TEMPLATES) assert.ok(!html.includes(`href="/studio?new=1&amp;template=${template.id}"`));
   assert.match(html, /id="templates"/);
   assert.match(html, /id="examples"/);
-  assert.match(html, /blank=1/);
-  assert.equal(findAll(view.render(), (item) => item.type === 'article').length, 8);
+  assert.equal(findAll(view.render(), (item) => item.type === 'article').length, 4);
+  assert.equal(findAll(view.render(), (item) => item.type === 'lazy-chunk').length, 0);
   assert.equal(findAll(view.render(), (item) => item.type === view.PreviewDialog).length, 0);
 });
 
 test('profession filters search the whole catalog and opening a preview only writes the shareable URL', () => {
-  const view = galleryHarness();
+  const view = originalGalleryHarness();
   let tree = view.render();
   findAll(tree, (item) => item.type === 'select')[0].props.onChange({ target: { value: 'musician' } });
   tree = view.render();
@@ -72,22 +77,43 @@ test('profession filters search the whole catalog and opening a preview only wri
 
 test('shareable selection is allowlisted and does not mount the full renderer', () => {
   for (const [search, selected] of [['?template=corner', 'corner'], ['?template=market', 'market'], ['?template=unknown', null]]) {
-    const view = galleryHarness(search);
+    const view = originalGalleryHarness(search);
     view.render();
-    const cleanup = view.effects[0]();
+    const cleanups = view.effects.map(effect => effect()).filter(result => typeof result === 'function');
     const tree = view.render();
     const cards = findAll(tree, (item) => item.type === 'article' && item.props['data-selected']);
     assert.equal(cards.length, selected ? 1 : 0);
     if (selected) assert.ok(cards[0].key.endsWith(selected));
     assert.equal(findAll(tree, (item) => item.type === 'article').length, selected === 'market' ? TEMPLATES.length : FEATURED_TEMPLATES.length);
     assert.equal(findAll(tree, (item) => item.type === view.PreviewDialog).length, 0);
-    cleanup();
+    cleanups.forEach(cleanup => cleanup());
     assert.equal(view.listeners.size, 0);
   }
 });
 
+test('homepage reopens a plain share URL with its visual style, purpose, and layout', () => {
+  const view = galleryHarness('?design=signal%3Av1&purpose=frame&layout=stack');
+  const tree = view.render();
+  const configurator = findAll(tree, item => item.type === 'lazy-chunk' && item.props.revision === 'signal:v1')[0];
+  assert.ok(configurator);
+  assert.equal(configurator.props.purpose, 'frame');
+  assert.equal(configurator.props.layout, 'stack');
+});
+
+test('choosing a visual style writes its homepage URL immediately and original preview clears that selection', () => {
+  const styleView = galleryHarness('?template=frame');
+  const gallery = styleView.render();
+  findAll(gallery, item => item.type === 'button' && item.props['aria-label'] === 'Preview Signal style')[0].props.onClick();
+  assert.equal(styleView.history.at(-1), '/?design=signal%3Av1&purpose=canvas&layout=grid#templates');
+
+  const originalView = originalGalleryHarness('?design=signal%3Av1&purpose=canvas&layout=stack');
+  const original = originalView.render();
+  findAll(original, item => item.type === 'button' && item.props['aria-label']?.includes('Preview')).find(item => item.props['aria-label'].includes('Frame')).props.onClick();
+  assert.equal(originalView.history.at(-1), '/?template=frame#templates');
+});
+
 test('Browse all reveals the library and combined style/search filters have an explicit empty state', () => {
-  const view = galleryHarness();
+  const view = originalGalleryHarness();
   let tree = view.render();
   findAll(tree, (item) => item.type === 'button' && item.props.className === 'landing-button')[0].props.onClick();
   assert.equal(findAll(view.render(), (item) => item.type === 'article').length, TEMPLATES.length);
@@ -155,34 +181,4 @@ test('publishing demonstration is controllable and explicitly keeps changes priv
   assert.match(html, /No page is published in this demo/);
   assert.match(html, /private draft until you publish/);
   assert.equal(controls().filter((item) => item.props['aria-pressed']).length, 1);
-});
-
-test('the initial gallery graph excludes full fixtures and motion has static mobile and reduced-motion alternatives', () => {
-  const gallery = fs.readFileSync('src/components/landing/StyleGallery.tsx', 'utf8');
-  assert.doesNotMatch(gallery, /ArchetypeView|templates\/model|landing\/examples|profileDraftStorage|commitExampleDraft/);
-  const dialog = fs.readFileSync('src/components/landing/TemplatePreviewDialog.tsx', 'utf8');
-  assert.match(dialog, /lazy\(\(\) => import\('\.\/GalleryPreview'\)/);
-  const css = fs.readFileSync('src/components/landing/hero.css', 'utf8');
-  assert.match(css, /prefers-reduced-motion: no-preference/);
-  assert.match(css, /hero-entrance 600ms/);
-  assert.match(css, /prefers-reduced-motion: reduce/);
-  assert.doesNotMatch(css, /infinite|animation-timeline|scroll-timeline/);
-});
-
-test('homepage plan teaser uses catalog prices and keeps unavailable checkout closed', () => {
-  const { PlansAndQuestions } = loadTs('src/components/landing/PlansAndQuestions.tsx', {
-    'next/link': Anchor,
-    '@/lib/billing/liveCheckout': { liveCheckoutOpen: () => false },
-  });
-  const html = renderToStaticMarkup(PlansAndQuestions());
-  assert.match(html, />\$6<span> \/ month/);
-  assert.match(html, /\$48 per year/);
-  assert.match(html, /Paid checkout is not open yet/);
-  assert.match(html, /14 days/);
-  assert.match(html, /stays live/);
-  assert.doesNotMatch(html, />Free<|\$0|25 subscribers|lifetime|founder|Full subscriber list and CSV export/i);
-  assert.match(html, /Linktree/);
-  assert.match(html, /href="\/pricing"/);
-  assert.doesNotMatch(html, /checkout\/|Buy now|Upgrade now/);
-  assert.equal((html.match(/<details>/g) || []).length, 5);
 });

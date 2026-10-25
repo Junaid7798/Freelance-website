@@ -1,11 +1,8 @@
 'use client';
 
-import { ReactElement, ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { ReactElement, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Plus } from '@phosphor-icons/react/dist/csr/Plus';
-import { ArrowSquareOut } from '@phosphor-icons/react/dist/csr/ArrowSquareOut';
-import { Check } from '@phosphor-icons/react/dist/csr/Check';
-import { Copy } from '@phosphor-icons/react/dist/csr/Copy';
 import Link from 'next/link';
 import { AppearancePanel } from '@/components/studio/AppearancePanel';
 import { ContentPanel, DeletedBlockState } from '@/components/studio/ContentPanel';
@@ -28,6 +25,8 @@ import { getTemplateMetadata } from '@/lib/templates/catalog';
 import { safeAuthReturn } from '@/lib/auth/redirects';
 import { FLOUGHT_LIGHT_PRESET_ID } from '@/lib/brandTheme';
 import { LAYOUTS, orderBlocks } from '@/lib/studio/model';
+import { getVisualDesignSelection } from '@/lib/visualDesigns/selection';
+import { StartShell, EditorNotices, ShareActions, needsAccountSignIn, retryAction } from '@/components/studio/StudioShell';
 import type { EditorTab } from '@/lib/studio/studioTypes';
 import '@/components/studio/studio.css';
 import '@/components/studio/premium-studio.css';
@@ -38,17 +37,6 @@ const TABS: EditorTab[] = ['Content', 'Appearance', 'Settings'];
 type StudioState = ReturnType<typeof useStudioProfile>['state'];
 type StudioProfile = NonNullable<StudioState['profile']>;
 
-function StartShell({ children }: { children: ReactNode }): ReactElement {
-  return <main id="main-content" tabIndex={-1} className="studio-shell studio-start-shell">
-    <header className="studio-toolbar"><div className="studio-toolbar-brand"><Link href="/" aria-label="Flought home">flought<span>.</span></Link><span>Studio</span></div></header>
-    {children}
-  </main>;
-}
-
-function needsAccountSignIn(state: StudioState): boolean {
-  return !state.canEdit && (state.error === 'Sign in to open your account drafts.' || state.error === 'Confirm your email to open your account drafts.');
-}
-
 function hasStarterContent(profile: StudioProfile): boolean {
   return profile.blocks.length > 0 || profile.themeConfig.themePresetId !== FLOUGHT_LIGHT_PRESET_ID || profile.archetypeId !== 'bento';
 }
@@ -58,46 +46,11 @@ function studioHandleHref(username: string, audience: string | undefined): strin
   return `/studio?handle=${encodeURIComponent(username)}${audienceQuery}`;
 }
 
-function saveFailedLabel(state: StudioState): string {
-  if (state.saveConflict) return 'Reload latest';
-  return state.canEdit ? 'Try saving again' : 'Reopen Studio';
-}
-
-function retryAction(state: StudioState, actions: { reloadLatest: () => Promise<void>; save: () => Promise<boolean>; reopen: () => void }): void {
-  if (state.saveConflict) void actions.reloadLatest();
-  else if (state.canEdit) void actions.save();
-  else actions.reopen();
-}
-
-interface EditorNoticesProps {
-  state: StudioState;
-  busy: boolean;
-  deleted: DeletedBlockState | null;
-  onMakeCopy: () => void;
-  onRetry: () => void;
-  onReview: () => void;
-  onUndoDelete: () => void;
-}
-
-function EditorNotices({ state, busy, deleted, onMakeCopy, onRetry, onReview, onUndoDelete }: EditorNoticesProps): ReactElement {
-  return <>
-    {!state.canEdit && !state.error && <div className="studio-notice"><span>This page belongs to another creator. Make a copy to start your own.</span><button type="button" onClick={onMakeCopy}>Make a copy</button></div>}
-    {state.notice && <p className="studio-notice" role="status">{state.notice}</p>}
-    {state.error && <div className="studio-error-banner" role="alert"><p>{state.error}</p><button type="button" disabled={busy} onClick={onRetry}>{saveFailedLabel(state)}</button></div>}
-    {state.recovery && <div className="studio-notice"><span>A browser draft is available from before your latest saved version.</span><button type="button" onClick={onReview}>Review browser draft</button></div>}
-    {deleted && <div className="studio-notice" role="status"><span>Deleted “{deleted.block.title}”.</span><button type="button" onClick={onUndoDelete}>Undo delete</button></div>}
-  </>;
-}
-
-function ShareActions({ state, copied, dirty, onCopy }: { state: StudioState; copied: boolean; dirty: boolean; onCopy: () => void }): ReactElement | null {
-  if (!state.published || !state.liveHandle) return null;
-  return <div className="studio-share-actions"><Link href={`/${state.liveHandle}`} target="_blank">View live<ArrowSquareOut size={16} /></Link><button type="button" onClick={onCopy}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Link copied' : 'Copy live link'}</button>{dirty && <small>Your latest edits are in this draft. Publish to update your live page.</small>}</div>;
-}
-
 function StudioContent(): ReactElement {
   const params = useSearchParams();
   const router = useRouter();
   const selectedTemplate = params.get('blank') === '1' ? undefined : getTemplateMetadata(params.get('template'))?.id;
+  const visualSelection = getVisualDesignSelection(params.toString());
   const layout = selectedTemplate ? undefined : LAYOUTS.find(item => item.id === params.get('archetype'))?.id;
   const fresh = params.get('new') === '1';
   const prefillHandle = normalizeHandle(params.get('handle') || '');
@@ -194,12 +147,13 @@ function StudioContent(): ReactElement {
     setDeletedBlock(null);
   };
 
+  if (visualSelection.kind === 'invalid') return <StartShell><div className="studio-starter-shell"><h1>Choose styles before continuing.</h1><p className="studio-error" role="alert">{visualSelection.notice}</p><Link className="studio-primary" href="/#templates">Choose a ready style</Link></div></StartShell>;
   if (!profile) return <StudioLoadingShell />;
   if (needsAccountSignIn(state)) return <StartShell><StudioStart returnTo={safeAuthReturn(`/studio?${params.toString()}`)} /></StartShell>;
   const starterAlreadyApplied = starterComplete || pickerSessionDone || hasStarterContent(profile);
   const showStarterPicker = fresh && state.canEdit && (!starterAlreadyApplied || starterInProgress);
   if (showStarterPicker) return <StartShell>
-    <TemplatePicker profile={profile} savedUsername={state.savedUsername} skipCards={skipStarterCards} initialTemplate={selectedTemplate} saving={saving} saveError={state.error}
+    <TemplatePicker profile={profile} savedUsername={state.savedUsername} skipCards={skipStarterCards} initialTemplate={selectedTemplate} visualDesignSelection={visualSelection.kind === 'design' ? visualSelection : undefined} saving={saving} saveError={state.error}
       onSave={() => save(false)} onApply={(next, nextTab) => { setStarterInProgress(true); update(next); resetThemeHistory(); preview.setTab(nextTab); }}
       onStarterSaved={username => { setStarterComplete(true); setStarterInProgress(false); router.replace(studioHandleHref(username, audience)); }} />
   </StartShell>;
@@ -224,14 +178,14 @@ function StudioContent(): ReactElement {
         <fieldset className="studio-editor-fields" disabled={!state.canEdit}>
           {tab === 'Content' && <ContentPanel key={profile.id} profile={profile} socialsRevision={state.revision} onChange={update} onDelete={deleteBlock} editRequest={preview.editRequest} onMissingTarget={preview.reportNotice} selectedBlockId={preview.selectedBlockId} onSelectBlock={preview.selectBlock} />}
           {tab === 'Appearance' && <AppearancePanel key={profile.id} profile={profile} applyAppearance={next => { if (!preview.trialActive) applyAppearance(next); }} applyTheme={next => { if (!preview.trialActive) applyTheme(next); }} canUndoTheme={canUndoTheme} undoTheme={undoAppearance}
-            entry={preview.entry} onEntryChange={preview.setEntry} tryingTemplateId={preview.tryingTemplateId} onTryTemplate={preview.tryTemplate} appearanceLocked={preview.trialActive} editRequest={preview.editRequest} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} disabled={saving} />}
+            entry={preview.entry} onEntryChange={preview.setEntry} tryingTemplateId={preview.tryingTemplateId} onTryTemplate={preview.tryTemplate} tryingVisualDesignRevision={preview.tryingVisualDesignRevision} tryingVisualDesignLayout={preview.tryingVisualDesignLayout} onTryVisualDesign={(revision, selectedLayout, source) => { void preview.tryVisualDesign(revision, selectedLayout, source); }} appearanceLocked={preview.trialActive} editRequest={preview.editRequest} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} disabled={saving} />}
           {tab === 'Settings' && <SettingsPanel key={profile.id} profile={profile} onChange={update} savedUsername={state.savedUsername} disabled={saving || !state.canEdit}
             requestedCheckout={params.get('checkout')} published={state.published} onSaveHandle={() => saveDraft(false, true)} onHandleAvailabilityChange={onHandleAvailabilityChange} />}
         </fieldset>
         <ShareActions state={state} copied={copied} dirty={dirty} onCopy={() => void copyLink()} />
         {shareError && <p className="studio-error" role="alert">{shareError}</p>}
       </div>
-      <StudioPreview profile={preview.previewProfile || profile} templateId={preview.tryingTemplateId} compareCurrent={preview.compareCurrent} mode={preview.previewMode}
+      <StudioPreview profile={preview.previewProfile || profile} templateId={preview.tryingTemplateId} visualDesignRevision={preview.tryingVisualDesignRevision} visualDesignLoading={preview.visualDesignLoading} compareCurrent={preview.compareCurrent} mode={preview.previewMode}
         editing={state.canEdit && !saving ? { onEdit: preview.requestEdit, selectedTarget: preview.selectedTarget } : undefined}
         canUndo={canUndoTheme} saving={saving} canEdit={state.canEdit} onModeChange={preview.setMode} onCompare={preview.setCompareCurrent}
         onApply={preview.applyTrial} onCancel={preview.cancelTrial} onUndo={undoAppearance} />

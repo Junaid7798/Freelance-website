@@ -1,0 +1,64 @@
+.visual-profile[data-reduce-effects],
+.visual-profile[data-reduce-effects] * {
+  animation: none;
+  transition: none;
+  scroll-behavior: auto;
+  box-shadow: none;
+  filter: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.visual-profile[data-reduce-effects] .profile-card[data-primary]::after {
+  background: none;
+}
+
+.visual-profile[data-reduce-effects] .profile-card[data-primary],
+.visual-profile[data-reduce-effects] .profile-card.profile-spotlight {
+  box-shadow: none;
+}
+
+.visual-profile.visual-lens[data-reduce-effects] .profile-card[data-primary] .visual-card-arrow {
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visual-profile * {
+    scroll-behavior: auto;
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .visual-profile * {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .visual-profile.visual-lens .profile-card[data-primary] .visual-card-arrow {
+    background: var(--visual-action-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .visual-profile.visual-lens[data-visual-photo-background][data-visual-outline-actions] .profile-card[data-primary] .visual-card-arrow {
+    background: var(--visual-surface);
+  }
+}
+
+@media (forced-colors: active) {
+  .visual-profile .profile-card,
+  .visual-profile .visual-header,
+  .visual-profile .visual-avatar,
+  .visual-profile .profile-social,
+  .visual-profile input,
+  .visual-profile button {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+}

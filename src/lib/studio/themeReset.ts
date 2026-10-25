@@ -8,6 +8,7 @@ import { resolveComposition, usesLegacyTemplate } from '../templates/composition
 const TEMPLATE_PRESET_PREFIX = 'template-';
 
 export function resetThemeSection(theme: ThemeConfig, keys: (keyof ThemeConfig)[]): ThemeConfig {
+  if (theme.designRevision) return { ...theme };
   const preset = THEME_PRESETS.find(item => item.id === theme.themePresetId);
   const composition = resolveComposition(theme.composition);
   const template = composition ? getTemplateMetadata(composition.templateId) : theme.themePresetId?.startsWith(TEMPLATE_PRESET_PREFIX)

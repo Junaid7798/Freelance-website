@@ -11,6 +11,6 @@ export function LandingHero({ initialTemplate = 'persona' }: { readonly initialT
       <p className="hero-description">Your links, work, media and contact details.<br />Together in a personal page that feels like you.</p>
     </div>
     <HeroShowcase initialTemplate={initialTemplate} />
-    <a className="hero-all-templates" href="#templates">Explore all 18 templates <span aria-hidden="true">↓</span></a>
+    <a className="hero-all-templates" href="#templates">Explore styles and templates <span aria-hidden="true">↓</span></a>
   </section>;
 }
