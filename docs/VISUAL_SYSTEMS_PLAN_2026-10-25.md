@@ -102,3 +102,5 @@ Three coordinated palettes and font-pair choices per completed system. Body text
 - [x] Studio/gallery/setup integration.
 - [x] Internal browser review and final verification; evidence and limits in `visual-systems-2026-10-25/VERIFICATION.md`. Owner aesthetic acceptance remains separate.
 - [ ] Owner review gate; remaining twenty intentionally deferred until approval.
+
+2026-10-26: the owner's further-polish request is implemented on `codex/visual-layout-polish`. The current layout, mobile-control, capture and performance record is [the polish handoff](visual-polish-2026-10-26/HANDOFF.md). This supersedes the first pilot's presentation evidence while retaining the same four systems and owner review gate.

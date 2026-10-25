@@ -40,7 +40,7 @@ export function StyleGallery(): ReactElement {
         <p>Pick a visual direction, then choose what your page needs to do. Your words, links and images stay yours.</p></div>
       <div className="template-grid visual-design-grid">{VISUAL_DESIGNS.map(design => <article className="template-card" key={design.id}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <button type="button" className="visual-design-thumbnail" aria-label={`Preview ${design.name} style`} onClick={() => openDesign(design.id)}><img src={`/visual-designs/${design.id.split(':')[0]}.webp`} alt="" width={390} height={650} loading="lazy" /><span>Illustrative page · preview style</span></button>
+        <button type="button" className="visual-design-thumbnail" aria-label={`Preview ${design.name} style`} onClick={() => openDesign(design.id)}><img src={`/visual-designs/${design.id.split(':')[0]}.webp`} alt="" width={480} height={746} loading="lazy" /><span>Illustrative page · preview style</span></button>
         <div className="template-card-heading"><h3>{design.name}</h3><button type="button" onClick={() => openDesign(design.id)}>Choose style <LandingIcon /></button></div>
         <p className="template-purpose">{design.family}</p><p className="template-description">{design.description}</p>
       </article>)}</div>

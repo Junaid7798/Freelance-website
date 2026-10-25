@@ -1,5 +1,7 @@
 # Visual systems pilot — 25 October 2026
 
+The 26 October refinement is now the current delivery record: [layout-polish handoff](../visual-polish-2026-10-26/HANDOFF.md). This file retains the original pilot's history and evidence.
+
 ## Scope and current status
 
 Branch: `codex/visual-systems-pilot`, managed C: workspace. Foundation commit: `5dc305d`; implementation commit: `81c379a`; base delivery: `f645cf0`. The original E: checkout and Claude worktrees are outside this task.
