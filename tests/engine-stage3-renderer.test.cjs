@@ -177,3 +177,44 @@ test('every new family stylesheet is strictly scoped to its own engine template'
     }
   }
 });
+
+test('Gather and Market name each destination action without inventing labels for non-actions', () => {
+  const gather = profile('gather');
+  gather.blocks = [block('Plain event', 'tour_date'), block('Ticketed event', 'tour_date', { sortOrder: 1, metadata: { ticketStatus: 'on_sale' } }),
+    block('Full event', 'tour_date', { sortOrder: 2, metadata: { ticketStatus: 'sold_out' } }), block('No link', 'tour_date', { sortOrder: 3, destinationUrl: undefined })];
+  const html = render(gather);
+  assert.equal((html.match(/engine-event-cta/g) || []).length, 2);
+  assert.match(html, /<span>RSVP<\/span>/);
+  assert.match(html, /<span>Get tickets<\/span>/);
+  const market = profile('market');
+  market.blocks = [block('Priced', 'bento_card', { metadata: { price: '$20' } }), block('Unpriced', 'link', { sortOrder: 1 })];
+  const shop = render(market);
+  assert.match(shop, /<span>Buy<\/span>/);
+  assert.match(shop, /<span>View<\/span>/);
+});
+
+test('Resume gives the primary action its own treatment and numbers only the entries after it', () => {
+  const own = profile('resume');
+  own.blocks = [block('Primary', 'link', { isSpotlight: true }), block('Second', 'link', { sortOrder: 1 })];
+  const html = render(own);
+  assert.match(html, /engine-dossier-primary/);
+  assert.equal((html.match(/engine-dossier-index/g) || []).length, 1);
+});
+
+test('creator-supplied time and date lines become rows and everything else stays a plain section', () => {
+  const { parseTimelineLines, renderStage3Section } = loadTs('src/components/profile/engine/EngineStage3Card.tsx', mocks);
+  assert.deepEqual(JSON.parse(JSON.stringify(parseTimelineLines('18:30 Doors\n19:00 – Talks\nBring a friend', 'time'))), [
+    { when: '18:30', role: 'Doors' }, { when: '19:00', role: 'Talks' }, { role: 'Bring a friend' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(parseTimelineLines('2019 – Present · Designer · Own Studio\nMar 2015 - 2019: Maker', 'date'))), [
+    { when: '2019 – Present', role: 'Designer', place: 'Own Studio' }, { when: 'Mar 2015 - 2019', role: 'Maker' }]);
+  assert.equal(parseTimelineLines('Senior designer in my own practice.', 'date'), null);
+  assert.equal(parseTimelineLines('2015 marked my move into design.\nI have worked on small teams ever since.', 'date'), null);
+  assert.equal(parseTimelineLines('2020: Designer', 'date')?.length, 1);
+  assert.equal(parseTimelineLines('2020 – Designer · Studio', 'date')?.length, 1);
+  assert.equal(parseTimelineLines('2020 Designer', 'date'), null);
+  assert.equal(parseTimelineLines(undefined, 'time'), null);
+  const section = block('Experience', 'header_text', { subtitle: '2020 Designer\n2018 Maker' });
+  assert.match(renderToStaticMarkup(renderStage3Section('resume', section)), /engine-timeline-when">2020</);
+  assert.equal(renderStage3Section('resume', block('Experience', 'header_text', { subtitle: 'No dates' })), null);
+  assert.equal(renderStage3Section('persona', section), null);
+});

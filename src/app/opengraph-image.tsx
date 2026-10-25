@@ -31,6 +31,10 @@ export default function OpenGraphImage(): ImageResponse {
               lineHeight: 1,
             }}
           >
+            <svg width="76" height="76" viewBox="0 0 64 64" style={{ alignSelf: 'center', marginRight: 22 }}>
+              <path fill="#171B24" d="M20 42A35 35 0 0 1 57 7A27 27 0 0 1 20 42Z" />
+              <circle fill="#3155E7" cx="11.5" cy="52.5" r="7" />
+            </svg>
             <span>Flought</span>
             <span style={{ color: '#3155E7' }}>.</span>
           </div>

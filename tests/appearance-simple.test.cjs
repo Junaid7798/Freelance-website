@@ -56,9 +56,9 @@ test('Quick style opens only the selected chooser and fonts emit a two-key patch
   const theme = getTemplateDefinition('canvas').themeConfig;
   const render = () => state.render(() => QuickStylePanel({ theme, onChange: patch => changes.push(patch) }));
   assert.equal(elements(render(), node => node.props.id === 'quick-style-chooser').length, 0);
-  elements(render(), node => node.type === 'button' && node.props['aria-controls'])[0].props.onClick();
+  elements(render(), node => node.type === 'button' && 'aria-expanded' in node.props)[0].props.onClick();
   assert.equal(elements(render(), node => node.props.className === 'studio-palette-options').length, 1);
-  elements(render(), node => node.type === 'button' && node.props['aria-controls'])[1].props.onClick();
+  elements(render(), node => node.type === 'button' && 'aria-expanded' in node.props)[1].props.onClick();
   const tree = render();
   assert.equal(elements(tree, node => node.props.className === 'studio-palette-options').length, 0);
   const options = elements(tree, node => node.props.className === 'studio-font-pairs')[0];
@@ -108,7 +108,7 @@ test('cover removal explicitly clears the cover and never removes the page backg
 test('color and range controls expose begin/end hooks for continuous edits', () => {
   const calls = [];
   const gesture = { beginAppearanceEdit: () => calls.push('begin'), endAppearanceEdit: () => calls.push('end') };
-  const { ColorField } = loadTs('src/components/studio/ThemeControls.tsx');
+  const { ColorField } = loadTs('src/components/studio/ThemeControls.tsx', { react: hookState().hooks });
   const color = ColorField({ label: 'Accent', value: '#123456', fallback: '#000000', onChange() {}, ...gesture });
   const inputs = elements(color, node => node.type === 'input');
   inputs[0].props.onFocus(); inputs[0].props.onBlur();

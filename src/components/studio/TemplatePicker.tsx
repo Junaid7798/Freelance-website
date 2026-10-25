@@ -144,8 +144,8 @@ export function TemplatePicker({ profile, savedUsername, skipCards, initialTempl
     <div className="studio-starter-actions">
       <button type="button" disabled={blocked} onClick={() => setStep(step === 'details' ? 'choose' : 'details')}>{step === 'details' ? 'Change template' : 'Back'}</button>
       {step === 'details' ? <button type="button" className="studio-primary" disabled={blocked || !detailsReady} onClick={() => { setError(''); setStep('essentials'); }}>Continue to essentials</button>
-        : <><button type="button" disabled={blocked} onClick={() => void finish()}>Finish later</button><button type="button" className="studio-primary" disabled={blocked} onClick={() => void finish()}>{busy || saving ? 'Saving your draft…' : 'Save draft & open Studio'}</button></>}
+        : <button type="button" className="studio-primary" disabled={blocked} onClick={() => void finish()}>{busy || saving ? 'Saving your draft…' : 'Save draft & open Studio'}</button>}
     </div>
-    <p className="studio-hint">This saves a private draft. Publish when you are ready.{step === 'essentials' && ' Finish later keeps everything you have entered; complete unfinished sections in Studio.'}</p>
+    <p className="studio-hint">This saves a private draft. Publish when you are ready.{step === 'essentials' && ' Everything you have entered is kept; you can complete unfinished sections in Studio.'}</p>
   </div>;
 }

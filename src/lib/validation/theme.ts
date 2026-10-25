@@ -3,6 +3,12 @@ import { PRESENTATIONS } from '../themeTypes';
 import { choice, imageUrl, optionalRecord, text } from './values';
 import { resolveComposition } from '../templates/composition';
 
+/** Limits the editor sliders must match, or a value the creator sees is quietly changed on save. */
+export const BG_BLUR_MAX = 30;
+export const BG_OVERLAY_MAX = 0.9;
+/** The overlay the renderers apply when none is saved. */
+export const BG_OVERLAY_DEFAULT = 0.42;
+
 export function validateTheme(value: unknown): ThemeConfig {
   const record = optionalRecord(value);
   const result: ThemeConfig = {};
@@ -49,8 +55,8 @@ export function validateTheme(value: unknown): ThemeConfig {
     if (!/^(center|top|bottom|left|right|[\d.]+%)(\s+(center|top|bottom|left|right|[\d.]+%))?$/.test(position)) throw new Error('Choose a valid image position.');
     result.bgPosition = position;
   }
-  if (typeof record.bgBlur === 'number') result.bgBlur = Math.max(0, Math.min(30, record.bgBlur));
-  if (typeof record.bgOverlayOpacity === 'number') result.bgOverlayOpacity = Math.max(0, Math.min(0.9, record.bgOverlayOpacity));
+  if (typeof record.bgBlur === 'number') result.bgBlur = Math.max(0, Math.min(BG_BLUR_MAX, record.bgBlur));
+  if (typeof record.bgOverlayOpacity === 'number') result.bgOverlayOpacity = Math.max(0, Math.min(BG_OVERLAY_MAX, record.bgOverlayOpacity));
   if (record.themePresetId) result.themePresetId = text(record.themePresetId, 80);
   return result;
 }

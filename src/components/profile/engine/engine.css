@@ -21,6 +21,7 @@
 [data-engine="2"] .engine-handle { margin: 0; color: var(--profile-muted); font: 400 12px/1.5 var(--font-inter), sans-serif; overflow-wrap: anywhere; }
 [data-engine="2"] .engine-bio { max-width: 48ch; margin: 0; color: var(--profile-muted); font-size: var(--engine-body-size); line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
 [data-engine="2"] .engine-header-copy { display: grid; gap: 20px; min-width: 0; }
+[data-engine="2"] .engine-header-copy:empty { display: none; }
 [data-engine="2"] .engine-avatar { width: 88px; height: 88px; border: 1px solid; overflow: hidden; flex-shrink: 0; }
 [data-engine="2"] .engine-avatar img { width: 100%; height: 100%; object-fit: cover; }
 [data-engine="2"] .engine-avatar span { display: grid; width: 100%; height: 100%; place-items: center; background: color-mix(in srgb, var(--profile-ink) 8%, transparent); }

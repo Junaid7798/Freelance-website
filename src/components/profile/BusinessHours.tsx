@@ -9,7 +9,12 @@ import { ProfileProps } from './types';
 
 const MINUTE_MS = 60_000;
 
-export function BusinessHours({ profile, block }: ProfileProps & { block: ProfileBlock }): ReactElement {
+/** Visitors read "Open now" in the business's own timezone; a raw clock or the UTC default is never shown to them. */
+function engineZoneLabel(zone: string): string {
+  return `${zone.split('/').pop()?.replace(/_/g, ' ')} time`;
+}
+
+export function BusinessHours({ profile, block, engine = false }: ProfileProps & { block: ProfileBlock; engine?: boolean }): ReactElement {
   const [now, setNow] = useState<Date | null>(null);
   const zone = validTimeZone(profile.timezone);
   const rows = block.metadata?.operatingHours;
@@ -29,10 +34,12 @@ export function BusinessHours({ profile, block }: ProfileProps & { block: Profil
       <h2 className="profile-card-title"><Clock size={20} /> {block.title}</h2>
       {block.subtitle && <p className="profile-card-subtitle">{block.subtitle}</p>}
       {rows?.length ? <>
-        <p className="profile-business-status" aria-live="polite" suppressHydrationWarning>
+        {engine ? zone !== 'UTC' && <p className="profile-business-status" aria-live="polite" suppressHydrationWarning>
+          {openNow === null ? '' : `${openNow ? 'Open now' : 'Closed now'} · ${engineZoneLabel(zone)}`}
+        </p> : <p className="profile-business-status" aria-live="polite" suppressHydrationWarning>
           {openNow === null ? 'Business hours' : openNow ? 'Open now' : 'Closed now'}
           {' · '}{now ? businessTime(now, zone).label : '--:--'} {zone}
-        </p>
+        </p>}
         <dl className="profile-hours">{rows.map((row, index) => <div key={`${row.days}-${index}`}>
           <dt>{row.days}</dt><dd>{row.open}–{row.close}</dd>
         </div>)}</dl>

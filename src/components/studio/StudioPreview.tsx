@@ -1,11 +1,12 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { Suspense, type ReactElement } from 'react';
 import { ArchetypeView } from '@/components/ArchetypeView';
 import type { CreatorProfile } from '@/lib/types';
 import { getTemplateMetadata, type TemplateId } from '@/lib/templates/catalog';
 import type { PreviewEditing } from '@/lib/studio/previewEditing';
 import type { PreviewMode } from '@/lib/studio/studioTypes';
+import { PreviewViewport } from './PreviewViewport';
 
 interface Props {
   profile: CreatorProfile; templateId: TemplateId | null; compareCurrent: boolean; mode: PreviewMode;
@@ -24,7 +25,7 @@ export function StudioPreview({ profile, templateId, compareCurrent, mode, editi
       <label className="studio-toggle"><input type="checkbox" checked={compareCurrent} onChange={event => onCompare(event.target.checked)} /><span>Show current design</span></label>
       <div><button type="button" onClick={onCancel}>Cancel</button><button type="button" className="studio-primary" disabled={saving || !canEdit} onClick={onApply}>Apply {template.name}</button></div>
     </div>}
-    <div className="studio-responsive-frame"><div className="studio-preview-viewport"><ArchetypeView profile={profile} preview interactivePreview={mode === 'test' && !template} editing={mode === 'edit' ? editing : undefined} /></div></div>
+    <PreviewViewport><Suspense fallback={<p className="studio-preview-loading" role="status">Loading preview…</p>}><ArchetypeView profile={profile} preview interactivePreview={mode === 'test' && !template} editing={mode === 'edit' ? editing : undefined} /></Suspense></PreviewViewport>
     {!template && canUndo && <button type="button" className="studio-preview-undo" disabled={saving || !canEdit} onClick={onUndo}>Undo appearance change</button>}
     <p className="studio-preview-note">{mode === 'test' ? 'Links and media can open here. Forms stay in preview mode; audience events are not sent.' : 'Selection mode: links, media and forms stay inactive.'}</p>
   </aside>;

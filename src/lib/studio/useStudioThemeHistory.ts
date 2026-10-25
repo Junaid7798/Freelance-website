@@ -8,11 +8,12 @@ import { clearedThemeHistory, themeHistoryOnProfileChange } from './themeHistory
 interface AppearanceTransaction { profileId: string; baseline: AppearanceSnapshot; latest: AppearanceSnapshot; }
 
 export function useStudioThemeHistory(profile: CreatorProfile | null, onChange: (profile: CreatorProfile) => void, scope?: string | null): {
-  canUndoTheme: boolean; undoTheme: () => void; applyTheme: (next: ThemeConfig) => void;
+  canUndoTheme: boolean; undoTheme: () => void; canRedoTheme: boolean; redoTheme: () => void; applyTheme: (next: ThemeConfig) => void;
   applyAppearance: (next: AppearanceSnapshot) => void; resetThemeHistory: () => void;
   beginAppearanceEdit: () => void; endAppearanceEdit: () => void;
 } {
   const [history, setHistory] = useState<AppearanceSnapshot[]>([]);
+  const [future, setFuture] = useState<AppearanceSnapshot[]>([]);
   const [pendingChange, setPendingChange] = useState(false);
   const trackedProfileId = useRef<string | null>(null);
   const transaction = useRef<AppearanceTransaction | null>(null);
@@ -21,6 +22,7 @@ export function useStudioThemeHistory(profile: CreatorProfile | null, onChange: 
 
   useEffect(() => {
     setHistory(previous => themeHistoryOnProfileChange(trackedProfileId.current, historyIdentity, previous));
+    setFuture(previous => themeHistoryOnProfileChange(trackedProfileId.current, historyIdentity, previous));
     setPendingChange(false);
     transaction.current = null;
     trackedProfileId.current = historyIdentity;
@@ -30,6 +32,7 @@ export function useStudioThemeHistory(profile: CreatorProfile | null, onChange: 
     transaction.current = null;
     setPendingChange(false);
     setHistory(clearedThemeHistory());
+    setFuture(clearedThemeHistory());
   }, []);
 
   const endAppearanceEdit = useCallback((): void => {
@@ -47,6 +50,7 @@ export function useStudioThemeHistory(profile: CreatorProfile | null, onChange: 
 
   const applyAppearance = useCallback((next: AppearanceSnapshot): void => {
     if (!profile || sameAppearance(profile, next)) return;
+    setFuture(previous => previous.length ? [] : previous);
     const active = transaction.current;
     if (active?.profileId === profile.id) {
       active.latest = appearanceSnapshot(next);
@@ -70,8 +74,18 @@ export function useStudioThemeHistory(profile: CreatorProfile | null, onChange: 
     const { history: nextHistory, restored } = popThemeHistory(pending);
     if (!restored) return;
     setHistory(nextHistory);
+    setFuture(previous => pushThemeHistory(previous, appearanceSnapshot(profile)));
     onChange({ ...profile, ...restored });
   }, [profile, history, onChange]);
 
-  return { canUndoTheme: history.length > 0 || pendingChange, undoTheme, applyTheme, applyAppearance, resetThemeHistory, beginAppearanceEdit, endAppearanceEdit };
+  const redoTheme = useCallback((): void => {
+    if (!profile) return;
+    const { history: nextFuture, restored } = popThemeHistory(future);
+    if (!restored) return;
+    setFuture(nextFuture);
+    setHistory(previous => pushThemeHistory(previous, appearanceSnapshot(profile)));
+    onChange({ ...profile, archetypeId: restored.archetypeId, themeConfig: restored.themeConfig });
+  }, [profile, future, onChange]);
+
+  return { canUndoTheme: history.length > 0 || pendingChange, undoTheme, canRedoTheme: future.length > 0, redoTheme, applyTheme, applyAppearance, resetThemeHistory, beginAppearanceEdit, endAppearanceEdit };
 }

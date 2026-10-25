@@ -49,16 +49,16 @@ test('wide crops preserve their ratio, zoom and edge bounds while square crops s
   for (const aspect of [0, -1, NaN, Infinity]) assert.throws(() => getCropBounds(1200, 800, 1, 50, 50, aspect), /aspect ratio/);
 });
 
-test('Finish later retains valid partial essentials and refuses invalid nonempty values', async () => {
+test('Saving an unfinished draft retains valid partial essentials and refuses invalid nonempty values', async () => {
   const picker = pickerHarness('frame'); picker.details(); picker.click('Continue to essentials');
   const label = getTemplateDefinition('frame').quickStartFields.find(field => !field.type || field.type === 'url').label;
   picker.find(label).props.onChange('https://owner.test/work');
-  picker.click('Finish later'); await new Promise(resolve => setImmediate(resolve));
+  picker.click('Save draft & open Studio'); await new Promise(resolve => setImmediate(resolve));
   assert.equal(picker.saves, 1);
   assert.ok(picker.profile.blocks.some(block => block.destinationUrl === 'https://owner.test/work'));
   const invalid = pickerHarness('frame'); invalid.details(); invalid.click('Continue to essentials');
   invalid.find(label).props.onChange('invalid-value');
-  invalid.click('Finish later'); await new Promise(resolve => setImmediate(resolve));
+  invalid.click('Save draft & open Studio'); await new Promise(resolve => setImmediate(resolve));
   assert.equal(invalid.saves, 0);
   assert.match(content(invalid.render()), /fix|clear/i);
 });
@@ -132,14 +132,14 @@ test('canceling a pending crop releases busy state and ignores its late completi
   assert.equal(elements(upload.render(), node => node.type === 'progress').length, 0);
 });
 
-test('Finish later retains owner covers and thumbnails without activating unfinished links', async () => {
+test('Saving an unfinished draft retains owner covers and thumbnails without activating unfinished links', async () => {
   const picker = pickerHarness('frame'); picker.details(); picker.click('Continue to essentials');
   const definition = getTemplateDefinition('frame');
   const cover = picker.find(definition.coverImageField.label);
   const image = picker.find(definition.quickStartFields.find(field => field.type === 'image').label);
   cover.props.onChange(asset);
   image.props.onChange('https://owner.test/work.jpg');
-  picker.click('Finish later'); await new Promise(resolve => setImmediate(resolve));
+  picker.click('Save draft & open Studio'); await new Promise(resolve => setImmediate(resolve));
   assert.equal(picker.saves, 1);
   assert.equal(picker.profile.themeConfig.coverImageUrl, asset);
   assert.ok(picker.profile.blocks.some(block => block.thumbnailUrl === 'https://owner.test/work.jpg' && !block.isActive));
@@ -157,7 +157,7 @@ test('setup values are cached per template while profile identity stays shared',
   change('Frame'); assert.equal(picker.find(frame.coverImageField.label).props.value, 'https://owner.test/frame.jpg');
 });
 
-test('crop and upload states gate setup navigation and both private draft finish actions', () => {
+test('crop and upload states gate setup navigation and the private draft finish action', () => {
   const picker = pickerHarness('frame'); picker.details();
   picker.find('Profile photo').props.onBusyChange('cropping');
   assert.equal(button(picker.render(), 'Change template').props.disabled, true);
@@ -165,8 +165,8 @@ test('crop and upload states gate setup navigation and both private draft finish
   picker.find('Profile photo').props.onBusyChange('idle'); picker.click('Continue to essentials');
   const cover = getTemplateDefinition('frame').coverImageField.label;
   picker.find(cover).props.onBusyChange('uploading');
-  for (const label of ['Back', 'Finish later', 'Save draft & open Studio']) assert.equal(button(picker.render(), label).props.disabled, true);
+  for (const label of ['Back', 'Save draft & open Studio']) assert.equal(button(picker.render(), label).props.disabled, true);
   assert.match(content(picker.render()), /Wait for your image upload/);
   picker.find(cover).props.onBusyChange('idle');
-  assert.equal(button(picker.render(), 'Finish later').props.disabled, false);
+  assert.equal(button(picker.render(), 'Save draft & open Studio').props.disabled, false);
 });

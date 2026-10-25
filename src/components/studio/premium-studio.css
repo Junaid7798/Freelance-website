@@ -25,7 +25,7 @@
 .studio-starter-details{width:min(620px,100%)}
 .studio-starter-form{gap:22px;border:0;min-width:0;padding:0;margin:0}
 .studio-setup-optional{padding-block:18px;border-top:1px solid var(--studio-line);border-bottom:1px solid var(--studio-line)}
-.studio-setup-optional summary{font-weight:600;cursor:pointer;min-height:28px}
+.studio-setup-optional summary{display:flex;align-items:center;font-weight:600;cursor:pointer;min-height:44px}
 .studio-setup-optional summary span,.studio-starter-links legend span{font-size:11px;font-weight:400;color:var(--studio-muted);margin-left:8px}
 .studio-setup-optional[open] summary{margin-bottom:20px}
 .studio-setup-optional .studio-field{margin-top:18px}
@@ -41,12 +41,12 @@
 .studio-appearance-preview{max-height:540px;overflow:auto;margin-bottom:16px;isolation:isolate;border-radius:20px}
 .studio-appearance-preview>div{max-width:100%;margin-inline:auto}
 .studio-advanced{border-top:1px solid var(--studio-line);margin-top:24px;padding-top:18px}
-.studio-advanced summary{font-size:13px;font-weight:600;cursor:pointer;min-height:30px}
+.studio-advanced summary{display:flex;align-items:center;font-size:13px;font-weight:600;cursor:pointer;min-height:44px}
 .studio-advanced[open] summary{margin-bottom:16px}
 @media(min-width:640px){.studio-starter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:900px){.studio-starter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:768px) and (max-width:1023px){.studio-shell{padding-bottom:calc(var(--studio-mobile-bar-height) + env(safe-area-inset-bottom,0px) + 24px)}.studio-workspace{max-width:760px}.studio-shell[data-mobile-view=edit] .studio-preview-column{display:none}.studio-shell[data-mobile-view=preview] .studio-preview-column{display:block}.studio-mobile-switch{display:flex}.studio-mobile-canvas{min-height:70svh}}
 @media(min-width:1024px){.studio-shell{padding-bottom:30px}.studio-workspace{grid-template-columns:minmax(0,1fr) minmax(320px,440px);max-width:1440px;gap:40px;padding:40px}.studio-shell[data-mobile-view=preview] .studio-edit-column{display:block}.studio-preview-column{display:block;position:sticky;top:calc(var(--studio-toolbar-height,108px) + 24px);align-self:start;margin-top:0}.studio-desktop-phone{display:block;transform-origin:top center}.studio-desktop-phone>div{height:min(90svh,calc(100svh - var(--studio-toolbar-height,108px) - 48px));min-height:420px;max-height:860px}.studio-mobile-canvas,.studio-mobile-switch{display:none}.studio-template-restyle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1280px){.studio-template-restyle-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.studio-workspace{gap:64px}}
-@media(max-width:399px){.studio-toolbar{grid-template-columns:minmax(0,100px) minmax(0,1fr);padding:10px 12px;gap:8px}.studio-save-actions{grid-row:2;grid-column:2;gap:6px}.studio-status-chip{grid-row:2;grid-column:1;font-size:10px;padding:5px 8px;max-width:100%;white-space:normal}.studio-save-actions button{font-size:12px;padding:8px}.studio-workspace{padding-inline:14px}.studio-page-heading{gap:8px}.studio-page-heading h1{font-size:27px}.studio-focused-panel{padding:14px}.studio-starter-shell{padding-inline:16px}.studio-starter-actions{align-items:stretch}.studio-starter-actions .studio-primary{flex:1}.studio-template-try{padding:10px}.studio-template-try-heading{flex-wrap:wrap}}
+@media(max-width:399px){.studio-toolbar{grid-template-columns:minmax(0,100px) minmax(0,1fr);padding:10px 12px;gap:8px}.studio-save-actions{grid-row:2;grid-column:2;gap:6px}.studio-status-chip{grid-row:2;grid-column:1;font-size:12px;padding:5px 8px;max-width:100%;white-space:normal}.studio-save-actions button{font-size:12px;padding:8px}.studio-workspace{padding-inline:14px}.studio-page-heading{gap:8px}.studio-page-heading h1{font-size:27px}.studio-focused-panel{padding:14px}.studio-starter-shell{padding-inline:16px}.studio-starter-actions{align-items:stretch}.studio-starter-actions .studio-primary{flex:1}.studio-template-try{padding:10px}.studio-template-try-heading{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.studio-shell .studio-starter-card:hover{transform:none}}

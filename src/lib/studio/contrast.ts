@@ -2,54 +2,149 @@ import type { ThemeConfig } from '../types';
 import { normalizePickerHex } from './colorInput';
 
 const MIN_CONTRAST = 4.5;
+const MIN_GRAPHIC_CONTRAST = 3;
+const SAFETY_MARGIN = 0.05;
 
-function luminance(color: string): number | null {
+export type ContrastKey = 'titleColor' | 'bioColor' | 'buttonTextColor' | 'accentColor' | 'socialIconColor';
+export interface ContrastIssue { key: ContrastKey; label: string; ratio: number; required: number; message: string; fixable: boolean }
+export interface ContrastOptions {
+  /** False when the link-button colours are not visible on the page (updated templates only style a featured link). */
+  linkButtons?: boolean;
+}
+
+function channels(color: string): [number, number, number] | null {
   const hex = normalizePickerHex(color)?.replace(/^#/, '');
   if (!hex) return null;
-  const channels = [0, 2, 4].map(offset => {
-    const value = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+  return [0, 2, 4].map(offset => parseInt(hex.slice(offset, offset + 2), 16)) as [number, number, number];
+}
+
+function luminance(color: string): number | null {
+  const rgb = channels(color);
+  if (!rgb) return null;
+  const [r, g, b] = rgb.map(part => {
+    const value = part / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   });
-  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  return r * 0.2126 + g * 0.7152 + b * 0.0722;
+}
+
+function ratioOf(first: number, second: number): number {
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+}
+
+function toHex(rgb: readonly number[]): string {
+  return `#${rgb.map(value => Math.round(value).toString(16).padStart(2, '0')).join('')}`;
 }
 
 function blendHex(base: string, overlay: string, opacity: number): string | null {
-  const a = normalizePickerHex(base)?.replace(/^#/, '');
-  const b = normalizePickerHex(overlay)?.replace(/^#/, '');
+  const a = channels(base);
+  const b = channels(overlay);
   if (!a || !b) return null;
-  const mix = (start: number, end: number): number => Math.round(start * (1 - opacity) + end * opacity);
-  const channels = [0, 2, 4].map(offset => mix(parseInt(a.slice(offset, offset + 2), 16), parseInt(b.slice(offset, offset + 2), 16)));
-  return `#${channels.map(value => value.toString(16).padStart(2, '0')).join('')}`;
+  return toHex(a.map((start, index) => start * (1 - opacity) + b[index] * opacity));
 }
 
-function overlayBackground(theme: ThemeConfig): { color: string | null; photo: boolean } {
+/** Every colour the page background can show behind text. A gradient is judged by its worst stop. */
+function gradientStops(gradient: string | undefined): string[] {
+  const matches = gradient?.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) ?? [];
+  return matches.map(match => normalizePickerHex(match)).filter((color): color is string => Boolean(color));
+}
+
+function backgrounds(theme: ThemeConfig): { colors: string[]; photo: boolean } {
   const style = theme.bgStyle || 'solid';
-  if (style === 'solid') return { color: theme.bgColor || null, photo: false };
-  if (style === 'gradient') return { color: theme.bgColor || null, photo: false };
-  const opacity = theme.bgOverlayOpacity ?? 0.42;
-  if (opacity <= 0) return { color: null, photo: true };
-  const overlay = theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000';
-  const base = theme.bgColor || '#111114';
-  return { color: blendHex(base, overlay, opacity), photo: true };
-}
-
-export function contrastWarning(text: string, background: string, label: string): string | null {
-  const first = luminance(text);
-  const second = luminance(background);
-  if (first === null || second === null) return null;
-  const ratio = (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
-  return ratio < MIN_CONTRAST ? `${label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker color to reach 4.5:1.` : null;
-}
-
-export function themeContrastWarnings(theme: ThemeConfig): string[] {
-  const { color, photo } = overlayBackground(theme);
-  if (!color) {
-    if (photo) return ['Check readability on your photo. Adjust the overlay or text colors if needed.'];
-    return [];
+  if (style === 'solid') return { colors: theme.bgColor ? [theme.bgColor] : [], photo: false };
+  if (style === 'gradient') {
+    const stops = gradientStops(theme.bgGradient);
+    if (theme.bgColor && !stops.length) return { colors: [theme.bgColor], photo: false };
+    return { colors: stops, photo: false };
   }
-  return [
-    contrastWarning(theme.titleColor || '#20251F', color, 'Title'),
-    contrastWarning(theme.bioColor || '#62665E', color, 'Bio text'),
-    contrastWarning(theme.buttonTextColor || '#20251F', theme.buttonStyle === 'outline' ? color : theme.buttonColor || '#FFFFFF', 'Link text'),
-  ].filter((warning): warning is string => Boolean(warning));
+  const opacity = theme.bgOverlayOpacity ?? 0.42;
+  if (opacity <= 0) return { colors: [], photo: true };
+  const overlay = theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000';
+  const blended = blendHex(theme.bgColor || '#111114', overlay, opacity);
+  return { colors: blended ? [blended] : [], photo: true };
+}
+
+function worstRatio(text: string, behind: readonly string[]): number | null {
+  const first = luminance(text);
+  if (first === null) return null;
+  const ratios = behind.map(color => luminance(color)).filter((value): value is number => value !== null).map(value => ratioOf(first, value));
+  return ratios.length ? Math.min(...ratios) : null;
+}
+
+export function contrastWarning(text: string, background: string, label: string, required = MIN_CONTRAST): string | null {
+  const ratio = worstRatio(text, [background]);
+  if (ratio === null) return null;
+  return ratio < required ? `${label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker color to reach ${required}:1.` : null;
+}
+
+/** Nearest lighter or darker version of `color` that reads clearly on every background, or null if none can. */
+export function nudgeColorForContrast(color: string, behind: readonly string[], required: number): string | null {
+  const start = channels(color);
+  if (!start || !behind.length) return null;
+  const target = required + SAFETY_MARGIN;
+  let best: { step: number; color: string } | null = null;
+  for (const end of [[0, 0, 0], [255, 255, 255]]) {
+    for (let step = 0; step <= 100; step++) {
+      const candidate = toHex(start.map((value, index) => value + (end[index] - value) * (step / 100)));
+      const ratio = worstRatio(candidate, behind);
+      if (ratio !== null && ratio >= target) {
+        if (!best || step < best.step) best = { step, color: candidate };
+        break;
+      }
+    }
+  }
+  return best?.color ?? null;
+}
+
+interface Check { key: ContrastKey; label: string; color: string | undefined; fallback?: string; behind: string[]; required: number }
+
+function checks(theme: ThemeConfig, behind: string[], options: ContrastOptions): Check[] {
+  const list: Check[] = [
+    { key: 'titleColor', label: 'Title', color: theme.titleColor, fallback: '#20251F', behind, required: MIN_CONTRAST },
+    { key: 'bioColor', label: 'Text', color: theme.bioColor, fallback: '#62665E', behind, required: MIN_CONTRAST },
+    { key: 'accentColor', label: 'Accent', color: theme.accentColor, behind, required: MIN_GRAPHIC_CONTRAST },
+  ];
+  if (theme.socialIconStyle !== 'colored') list.push({ key: 'socialIconColor', label: 'Social icon', color: theme.socialIconColor, behind, required: MIN_GRAPHIC_CONTRAST });
+  if (options.linkButtons !== false) {
+    const buttonBehind = theme.buttonStyle === 'outline' ? behind : [theme.buttonColor || '#FFFFFF'];
+    list.push({ key: 'buttonTextColor', label: 'Link text', color: theme.buttonTextColor, fallback: '#20251F', behind: buttonBehind, required: MIN_CONTRAST });
+  }
+  return list;
+}
+
+export function themeContrastIssues(theme: ThemeConfig, options: ContrastOptions = {}): ContrastIssue[] {
+  const { colors } = backgrounds(theme);
+  if (!colors.length) return [];
+  const issues: ContrastIssue[] = [];
+  for (const check of checks(theme, colors, options)) {
+    const color = check.color || check.fallback;
+    if (!color) continue;
+    const ratio = worstRatio(color, check.behind);
+    if (ratio === null || ratio >= check.required) continue;
+    issues.push({ key: check.key, label: check.label, ratio, required: check.required, fixable: nudgeColorForContrast(color, check.behind, check.required) !== null,
+      message: `${check.label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker color to reach ${check.required}:1.` });
+  }
+  return issues;
+}
+
+export function themeContrastWarnings(theme: ThemeConfig, options: ContrastOptions = {}): string[] {
+  const { colors, photo } = backgrounds(theme);
+  if (!colors.length) return photo ? ['Check readability on your photo. Adjust the overlay or text colors if needed.'] : [];
+  return themeContrastIssues(theme, options).map(issue => issue.message);
+}
+
+/** Moves each failing colour to its nearest readable version. Colours that already pass are left alone. */
+export function fixThemeContrast(theme: ThemeConfig, options: ContrastOptions = {}): { theme: ThemeConfig; fixed: string[] } {
+  const { colors } = backgrounds(theme);
+  const next: ThemeConfig = { ...theme };
+  const fixed: string[] = [];
+  for (const check of checks(theme, colors, options)) {
+    const color = check.color || check.fallback;
+    if (!color) continue;
+    const ratio = worstRatio(color, check.behind);
+    if (ratio === null || ratio >= check.required) continue;
+    const replacement = nudgeColorForContrast(color, check.behind, check.required);
+    if (replacement) { next[check.key] = replacement; fixed.push(check.label); }
+  }
+  return { theme: fixed.length ? next : theme, fixed };
 }

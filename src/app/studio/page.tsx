@@ -103,7 +103,7 @@ function StudioContent(): ReactElement {
   const prefillHandle = normalizeHandle(params.get('handle') || '');
   const skipStarterCards = params.get('blank') === '1' || Boolean(prefillHandle);
   const { state, update, save, recover, createNew, reload, reloadLatest } = useStudioProfile(params.get('handle'), layout, fresh, renamedTo => router.replace(`/studio?handle=${encodeURIComponent(renamedTo)}`));
-  const { applyTheme, applyAppearance, undoTheme, canUndoTheme, resetThemeHistory, beginAppearanceEdit, endAppearanceEdit } = useStudioThemeHistory(state.profile, update, state.recoveryScope);
+  const { applyTheme, applyAppearance, undoTheme, canUndoTheme, redoTheme, canRedoTheme, resetThemeHistory, beginAppearanceEdit, endAppearanceEdit } = useStudioThemeHistory(state.profile, update, state.recoveryScope);
   const saving = state.status === 'Saving draft…' || state.status === 'Publishing…';
   const preview = useStudioPreviewController({ profile: state.profile, scope: state.recoveryScope, canEdit: state.canEdit, saving, initialSettings: Boolean(params.get('checkout')), applyAppearance, endAppearanceEdit });
   const { tab, mobileView } = preview;
@@ -153,6 +153,12 @@ function StudioContent(): ReactElement {
     if (preview.trialActive || saving || !state.canEdit || !canUndoTheme) return;
     undoTheme();
     preview.reportNotice('Appearance restored. Your content is unchanged.');
+  };
+
+  const redoAppearance = (): void => {
+    if (preview.trialActive || saving || !state.canEdit || !canRedoTheme) return;
+    redoTheme();
+    preview.reportNotice('Appearance change restored. Your content is unchanged.');
   };
 
   const switchProfile = (handle: string): void => {
@@ -223,7 +229,7 @@ function StudioContent(): ReactElement {
         <nav className="studio-tab-nav" aria-label="Editor sections">{TABS.map(item => <button type="button" key={item} aria-pressed={tab === item} onClick={() => preview.setTab(item)}>{item}</button>)}</nav>
         <fieldset className="studio-editor-fields" disabled={!state.canEdit}>
           {tab === 'Content' && <ContentPanel key={profile.id} profile={profile} socialsRevision={state.revision} onChange={update} onDelete={deleteBlock} editRequest={preview.editRequest} onMissingTarget={preview.reportNotice} selectedBlockId={preview.selectedBlockId} onSelectBlock={preview.selectBlock} />}
-          {tab === 'Appearance' && <AppearancePanel key={profile.id} profile={profile} applyAppearance={next => { if (!preview.trialActive) applyAppearance(next); }} applyTheme={next => { if (!preview.trialActive) applyTheme(next); }} canUndoTheme={canUndoTheme} undoTheme={undoAppearance}
+          {tab === 'Appearance' && <AppearancePanel key={profile.id} profile={profile} applyAppearance={next => { if (!preview.trialActive) applyAppearance(next); }} applyTheme={next => { if (!preview.trialActive) applyTheme(next); }} canUndoTheme={canUndoTheme} undoTheme={undoAppearance} canRedoTheme={canRedoTheme} redoTheme={redoAppearance} onNotice={preview.reportNotice}
             entry={preview.entry} onEntryChange={preview.setEntry} tryingTemplateId={preview.tryingTemplateId} onTryTemplate={preview.tryTemplate} appearanceLocked={preview.trialActive} editRequest={preview.editRequest} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} disabled={saving} />}
           {tab === 'Settings' && <SettingsPanel key={profile.id} profile={profile} onChange={update} savedUsername={state.savedUsername} disabled={saving || !state.canEdit}
             requestedCheckout={params.get('checkout')} published={state.published} onSaveHandle={() => saveDraft(false, true)} onHandleAvailabilityChange={onHandleAvailabilityChange} />}
