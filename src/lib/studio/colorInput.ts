@@ -25,3 +25,25 @@ export function normalizePickerHex(value: string | undefined): string | null {
     .map(part => part.toString(16).padStart(2, '0')).join('');
   return `#${hex}`;
 }
+
+const COLOR_FUNCTION = /^rgba?\(\s*[\d.]+%?\s*,\s*[\d.]+%?\s*,\s*[\d.]+%?(?:\s*,\s*[\d.]+%?)?\s*\)$/i;
+const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+/** Returns the trimmed colour when it is complete enough to save, otherwise null. Never throws. */
+export function parseThemeColor(value: string): string | null {
+  const color = value.trim();
+  if (!color || color.length > 100) return null;
+  return HEX_COLOR.test(color) || COLOR_FUNCTION.test(color) || color.toLowerCase() === 'transparent' ? color : null;
+}
+
+/** Mirrors the theme validator so half-typed gradients are kept as a draft instead of reaching validation. */
+export function parseThemeGradient(value: string): string | null {
+  const gradient = value.trim();
+  if (!gradient || gradient.length > 500 || !/^(linear|radial)-gradient\([#\w\s.,%()-]+\)$/.test(gradient)) return null;
+  let depth = 0;
+  for (const character of gradient) {
+    if (character === '(') depth++;
+    else if (character === ')' && --depth < 0) return null;
+  }
+  return depth === 0 ? gradient : null;
+}

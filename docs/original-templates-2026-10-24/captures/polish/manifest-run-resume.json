@@ -1,0 +1,46 @@
+[
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1490,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 2,
+  "key": "resume-finished-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 900,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 2,
+  "key": "resume-finished-1440"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 900,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 0,
+  "key": "resume-minimum-1440"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 1014,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 3,
+  "key": "resume-creator-1440"
+ }
+]

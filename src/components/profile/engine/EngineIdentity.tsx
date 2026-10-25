@@ -7,6 +7,12 @@ import { SocialLinks } from '../SocialLinks';
 import type { ProfileProps } from '../types';
 import { useEngineImage } from './useEngineImage';
 
+/** Marks long display names so each template can scale its wordmark instead of stacking many lines. */
+export function nameLength(name: string): 'long' | 'xlong' | undefined {
+  const length = name.trim().length;
+  return length > 40 ? 'xlong' : length > 24 ? 'long' : undefined;
+}
+
 export function EngineAvatar({ profile, editing }: ProfileProps): ReactElement | null {
   const theme = profile.themeConfig;
   const image = useEngineImage(profile.avatarUrl);

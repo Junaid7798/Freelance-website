@@ -1,0 +1,24 @@
+[
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 1444,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 2,
+  "key": "journal-finished-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 900,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 0,
+  "key": "journal-minimum-375"
+ }
+]

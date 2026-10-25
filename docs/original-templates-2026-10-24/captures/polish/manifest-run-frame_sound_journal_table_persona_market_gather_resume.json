@@ -1,0 +1,145 @@
+[
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1744,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "frame-finished-375"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1567,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 3,
+  "key": "sound-finished-375"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1333,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 2,
+  "key": "journal-finished-375"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1691,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "table-finished-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 1667,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "table-finished-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1478,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 2,
+  "key": "persona-finished-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 1281,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 2,
+  "key": "persona-finished-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 2009,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 3,
+  "key": "market-finished-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 1593,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 3,
+  "key": "market-finished-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1791,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 2,
+  "key": "gather-finished-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 2199,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 2,
+  "key": "gather-finished-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1710,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 2,
+  "key": "resume-finished-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 1053,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 2,
+  "key": "resume-finished-1440"
+ }
+]

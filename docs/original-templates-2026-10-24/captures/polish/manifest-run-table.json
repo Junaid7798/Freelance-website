@@ -1,0 +1,123 @@
+[
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1683,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "table-finished-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 1659,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "table-finished-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 900,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 0,
+  "key": "table-minimum-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 900,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 0,
+  "key": "table-minimum-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1787,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "table-creator-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 1675,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "table-creator-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 900,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 0,
+  "key": "table-broken-375"
+ },
+ {
+  "scrollWidth": 305,
+  "innerWidth": 320,
+  "pageHeight": 2020,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "table-creator-320"
+ },
+ {
+  "scrollWidth": 415,
+  "innerWidth": 430,
+  "pageHeight": 1674,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "table-creator-430"
+ },
+ {
+  "scrollWidth": 753,
+  "innerWidth": 768,
+  "pageHeight": 1696,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "table-creator-768"
+ },
+ {
+  "scrollWidth": 1009,
+  "innerWidth": 1024,
+  "pageHeight": 1675,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "table-creator-1024"
+ }
+]

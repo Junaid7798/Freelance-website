@@ -79,9 +79,10 @@ export const TEMPLATE_PREVIEWS: Record<TemplateId, TemplatePreviewContent> = {
     displayName: 'An Evening of Ideas', bio: 'A small gathering for big questions. Talks, good company, and a little time to think.',
     avatarUrl: '/showcase/premium/gather-avatar.webp', coverImageUrl: '/showcase/original-v2/gather-cover-v2.webp',
     blocks: {
-      rsvp: { title: 'Join us for the evening', metadata: { date: '2027-05-21', venue: 'The Common Room', city: 'Bristol' } },
-      agenda: { subtitle: '18:00 Doors & introductions\n18:30 Three short talks\n19:30 Open conversation' },
-      venue: { metadata: { address: '12 Example Lane, Bristol' } },
+      rsvp: { title: 'Reserve your seat', subtitle: 'Tickets from £12. Places are limited to sixty.', metadata: { date: '2027-05-21', venue: 'The Common Room', city: 'Bristol', ticketStatus: 'selling_fast' } },
+      agenda: { subtitle: '18:00 Doors & introductions\n18:30 Three short talks\n19:30 Open conversation\n21:00 Supper & close' },
+      venue: { metadata: { address: '14 Harbour Row, Bristol' } },
+      questions: { subtitle: 'Access needs, dietary notes or a plus-one.' },
     },
   },
   learn: {
@@ -125,7 +126,7 @@ export const TEMPLATE_PREVIEWS: Record<TemplateId, TemplatePreviewContent> = {
     displayName: 'Morgan Avery', bio: 'Product designer. Bringing clarity to complex problems and care to everyday details.',
     avatarUrl: '/showcase/original-v2/resume-portrait-v2.webp',
     blocks: {
-      experience: { subtitle: 'Senior product designer, independent practice. Working across research, strategy, and thoughtful digital experiences.' },
+      experience: { subtitle: '2022 – Present · Senior product designer · Harbour & Pine\n2018 – 2022 · Product designer · Studio Ardent\n2015 – 2018 · Interaction designer · Fieldwork Labs\n2011 – 2015 · BA Design · Westmere College' },
       contact: { title: 'Let’s build something useful', subtitle: 'Open to considered opportunities & collaborations.' },
       'selected-project': { title: 'A more considered everyday', subtitle: 'Research, product strategy & thoughtful details.', thumbnailUrl: '/showcase/premium/resume-work-1.webp' },
     },

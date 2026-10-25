@@ -21,7 +21,7 @@ const THEMES: Partial<Record<TemplateId, ThemeConfig>> = {
   table: {
     composition: 'table:v2', bgColor: '#431D27', titleColor: '#FFF7E8', bioColor: '#DDC7BF', accentColor: '#EDC878',
     fontFamily: 'crimson', titleFontFamily: 'fraunces', headerLayout: 'banner', contentLayout: 'directory',
-    buttonStyle: 'outline', buttonColor: '#6C3543', buttonBorderColor: '#AB8B84', buttonTextColor: '#FFF7E8', socialIconColor: '#EDC878',
+    buttonStyle: 'fill', buttonColor: '#EDC878', buttonBorderColor: '#EDC878', buttonTextColor: '#431D27', socialIconColor: '#EDC878',
   },
 };
 

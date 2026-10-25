@@ -6,10 +6,11 @@ import { getTemplateMetadata, type TemplateId } from '@/lib/templates/catalog';
 import { restyleWithTemplate } from '@/lib/templates/model';
 import type { AppearanceSnapshot } from '@/lib/studio/themeHistory';
 import type { PreviewEditRequest, PreviewEditTarget } from '@/lib/studio/previewEditing';
+import { isBlankAppearance } from '@/lib/studio/appearanceScope';
 import type { AppearanceEntry, EditorTab, PreviewMode, StudioView } from '@/lib/studio/studioTypes';
 
 interface ControllerState {
-  key: string; tab: EditorTab; entry: AppearanceEntry; view: StudioView; mode: PreviewMode;
+  key: string; tab: EditorTab; entry: AppearanceEntry | null; view: StudioView; mode: PreviewMode;
   templateId: TemplateId | null; compareCurrent: boolean; editRequest: PreviewEditRequest | null; notice: string; selectedBlockId: string | null; selectedTarget?: PreviewEditTarget;
 }
 interface Options {
@@ -29,7 +30,7 @@ export interface StudioPreviewController {
 }
 
 function initialController(key: string, initialSettings: boolean): ControllerState {
-  return { key, tab: initialSettings ? 'Settings' : 'Content', entry: 'templates', view: 'edit', mode: 'edit', templateId: null, compareCurrent: false, editRequest: null, notice: '', selectedBlockId: null };
+  return { key, tab: initialSettings ? 'Settings' : 'Content', entry: null, view: 'edit', mode: 'edit', templateId: null, compareCurrent: false, editRequest: null, notice: '', selectedBlockId: null };
 }
 function mobileScreen(): boolean { return window.matchMedia('(max-width: 1023px)').matches; }
 function focusPreview(): void { document.getElementById('studio-preview-title')?.focus({ preventScroll: true }); }
@@ -43,6 +44,8 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
   useEffect(() => { positions.current = { edit: 0, preview: 0 }; trigger.current = null; }, [key]);
   if (state.key !== key) setState(initialController(key, initialSettings));
   const current = state.key === key ? state : initialController(key, initialSettings);
+  // Brand-new pages open on the template gallery; pages that already have a design open on Quick style.
+  const entry: AppearanceEntry = current.templateId ? 'templates' : current.entry ?? (!profile || isBlankAppearance(profile.themeConfig) ? 'templates' : 'quick-style');
   const patch = (next: Partial<ControllerState>): void => setState(previous => ({ ...previous, ...next }));
 
   const changeView = (view: StudioView, focus = true): void => {
@@ -81,7 +84,7 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
     const next = restyleWithTemplate(current.templateId, profile);
     endAppearanceEdit();
     applyAppearance({ archetypeId: next.archetypeId, themeConfig: next.themeConfig });
-    patch({ templateId: null, compareCurrent: false, notice: `${getTemplateMetadata(current.templateId)?.name} applied. Undo is available.` });
+    patch({ templateId: null, compareCurrent: false, entry: 'quick-style', notice: `${getTemplateMetadata(current.templateId)?.name} applied. Undo is available.` });
     window.requestAnimationFrame(focusPreview);
   };
   const requestEdit = (target: PreviewEditTarget): void => {
@@ -91,22 +94,22 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
       return;
     }
     const request: PreviewEditRequest = { profileId: profile.id, requestId: ++requestNumber.current, target };
-    patch({ tab: target.kind === 'cover' ? 'Appearance' : 'Content', entry: target.kind === 'cover' ? 'more-options' : current.entry, editRequest: request, selectedTarget: target, selectedBlockId: target.kind === 'block' ? target.blockId : current.selectedBlockId, notice: '' });
+    patch({ tab: target.kind === 'cover' ? 'Appearance' : 'Content', entry: target.kind === 'cover' ? 'more-options' : entry, editRequest: request, selectedTarget: target, selectedBlockId: target.kind === 'block' ? target.blockId : current.selectedBlockId, notice: '' });
     changeView('edit', false);
   };
   const setMode = (mode: PreviewMode): void => {
     if (mode === 'test' && current.templateId) return;
     patch({ mode });
   };
-  const setEntry = (entry: AppearanceEntry): void => {
+  const setEntry = (next: AppearanceEntry): void => {
     endAppearanceEdit();
-    if (current.templateId && entry !== 'templates') return;
-    patch({ entry });
+    if (current.templateId && next !== 'templates') return;
+    patch({ entry: next });
   };
   const staged = profile && current.templateId ? restyleWithTemplate(current.templateId, profile) : profile;
 
   return {
-    tab: current.tab, entry: current.entry, mobileView: current.view, previewMode: current.mode,
+    tab: current.tab, entry, mobileView: current.view, previewMode: current.mode,
     tryingTemplateId: current.templateId, compareCurrent: current.compareCurrent,
     editRequest: current.editRequest, selectedBlockId: current.selectedBlockId, selectedTarget: current.selectedTarget, notice: current.notice, previewProfile: current.compareCurrent ? profile : staged,
     trialActive: Boolean(current.templateId), changeView, resetPreview, tryTemplate, cancelTrial, applyTrial, requestEdit,

@@ -14,6 +14,7 @@ import type { ProfileProps } from '../types';
 import { EngineLinkCard, type EngineLinkProps } from './EngineLinkCard';
 import { type FlagshipId, isStage3Template } from './theme';
 import { marketGridSpans } from './stage3Layout';
+import { renderStage3Section } from './EngineStage3Card';
 import { useEngineImage } from './useEngineImage';
 
 function isLink(block: ProfileBlock): boolean {
@@ -24,9 +25,9 @@ function BlockContent(props: EngineLinkProps): ReactElement {
   const { block, template, firstVisual } = props;
   const image = useEngineImage(block.thumbnailUrl);
   switch (block.type) {
-    case 'header_text': return <section className="engine-section-copy"><h2>{block.title}</h2>{block.subtitle && <p>{block.subtitle}</p>}</section>;
+    case 'header_text': return renderStage3Section(template, block) ?? <section className="engine-section-copy"><h2>{block.title}</h2>{block.subtitle && <p>{block.subtitle}</p>}</section>;
     case 'lead_capture': return <LeadCapture {...props} />;
-    case 'store_hours': return <BusinessHours {...props} />;
+    case 'store_hours': return <BusinessHours {...props} engine />;
     case 'media_embed': return <MediaEmbed {...props} />;
     case 'social_strip': return <section aria-label={block.title}><SocialLinks {...props} /></section>;
     case 'audio_track': {

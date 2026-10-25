@@ -71,7 +71,7 @@ test('sparse pages use actual typography and omit absent imagery, covers, prices
     assert.match(html, /My release or project/);
     assert.doesNotMatch(html, /<img|engine-cover|engine-avatar |engine-price|data-image-fallback|NEW RELEASE|Bristol|Example Lane/);
     assert.doesNotMatch(html, /engine-release-artwork|engine-project-image/);
-    if (template === 'sound') { assert.match(html, /engine-release-typography/); assert.ok((html.match(/The Actual Creator/g) || []).length >= 2); }
+    if (template === 'sound') { assert.match(html, /engine-release-typography/); assert.doesNotMatch(html, /engine-release-artist/); assert.equal((html.match(/The Actual Creator/g) || []).length, 1); }
     if (template === 'frame') assert.match(html, /engine-work-number"[^>]*>01/);
   }
 });

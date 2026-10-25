@@ -61,7 +61,7 @@ function CardContent({ profile, block, template, firstVisual, firstRelease, ordi
     <figcaption>{copy}{price}{arrow}</figcaption>
   </figure>;
   if (template === 'sound' && firstRelease && !image && !compact) return <div className="engine-release-typography">
-    <p className="engine-release-artist">{profile.displayName}</p>{copy}<div className="engine-release-details">{price}{arrow}</div>
+    {copy}<div className="engine-release-details">{price}{arrow}</div>
   </div>;
   if (template === 'table' && price && !block.isSpotlight && arrangement !== 'agenda') return <div className="engine-menu-entry">
     {image && <SafeImage src={image} alt="" width={112} height={112} className="engine-link-thumb" onError={onImageError} imageRef={imageRef} />}{copy}{price}

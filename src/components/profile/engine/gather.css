@@ -59,3 +59,23 @@
   [data-engine="2"][data-template="gather"] .engine-event-entry .engine-card-title { font-size: 28px; }
   [data-engine="2"][data-template="gather"] .engine-event-undated { grid-template-columns: minmax(0, 1fr); }
 }
+[data-engine="2"][data-template="gather"] .engine-event-cta { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-inline: 16px 12px; margin-left: auto; border: 1.5px solid currentColor; border-radius: var(--engine-action-radius); font: 600 13px/1 var(--font-inter), sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+[data-engine="2"][data-template="gather"] .engine-event-cta .engine-card-arrow { margin: 0; }
+[data-engine="2"][data-template="gather"] .engine-event-action:has(.engine-event-cta) { margin-top: 18px; }
+[data-engine="2"][data-template="gather"] a.engine-link-card:hover .engine-event-cta { background: color-mix(in srgb, currentColor 12%, transparent); }
+[data-engine="2"][data-template="gather"] .engine-timeline { display: grid; margin: 14px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--profile-line); }
+[data-engine="2"][data-template="gather"] .engine-timeline-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: baseline; gap: 14px; padding-block: 13px; border-top: 1px solid var(--profile-line); }
+[data-engine="2"][data-template="gather"] .engine-timeline-when { color: var(--profile-accent); font: 700 26px/1 var(--engine-display-font); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-engine="2"][data-template="gather"] .engine-timeline-what { min-width: 0; }
+[data-engine="2"][data-template="gather"] .engine-timeline-role { font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+[data-engine="2"][data-template="gather"] .engine-timeline-row[data-plain="true"] .engine-timeline-what { grid-column: 2; color: var(--profile-muted); font-size: 15px; }
+[data-engine="2"][data-template="gather"] .engine-event-undated:not(:has(.engine-event-art)) .engine-event-body { padding-block: 2px; }
+[data-engine="2"][data-template="gather"] .profile-form-row input { border-radius: var(--engine-action-radius); padding-inline: 16px; }
+[data-engine="2"][data-template="gather"] .engine-gather-header[data-name-length="long"] .engine-name { overflow-wrap: break-word; }
+@container (min-width: 620px) {
+  [data-engine="2"][data-template="gather"] .engine-timeline-row { grid-template-columns: 110px minmax(0, 1fr); gap: 24px; padding-block: 16px; }
+  [data-engine="2"][data-template="gather"] .engine-timeline-when { font-size: 34px; }
+  [data-engine="2"][data-template="gather"] .engine-timeline-role { font-size: 19px; }
+  [data-engine="2"][data-template="gather"] .engine-timeline-row[data-plain="true"] .engine-timeline-what { grid-column: 2; }
+}
+[data-engine="2"][data-template="gather"] .engine-link-card[data-primary="true"] .engine-card-status { color: inherit; opacity: .85; }

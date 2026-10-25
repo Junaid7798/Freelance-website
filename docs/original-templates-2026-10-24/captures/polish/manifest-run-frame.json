@@ -1,0 +1,123 @@
+[
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 1744,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "frame-finished-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 2846,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "frame-finished-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 900,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 0,
+  "key": "frame-minimum-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 900,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 0,
+  "key": "frame-minimum-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 2317,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "frame-creator-375"
+ },
+ {
+  "scrollWidth": 1425,
+  "innerWidth": 1440,
+  "pageHeight": 3279,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "frame-creator-1440"
+ },
+ {
+  "scrollWidth": 360,
+  "innerWidth": 375,
+  "pageHeight": 900,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 0,
+  "key": "frame-broken-375"
+ },
+ {
+  "scrollWidth": 305,
+  "innerWidth": 320,
+  "pageHeight": 2460,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "frame-creator-320"
+ },
+ {
+  "scrollWidth": 415,
+  "innerWidth": 430,
+  "pageHeight": 2365,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "frame-creator-430"
+ },
+ {
+  "scrollWidth": 753,
+  "innerWidth": 768,
+  "pageHeight": 2671,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "frame-creator-768"
+ },
+ {
+  "scrollWidth": 1009,
+  "innerWidth": 1024,
+  "pageHeight": 3147,
+  "failed": [],
+  "over": [],
+  "small": [],
+  "fonts": "loaded",
+  "images": 4,
+  "key": "frame-creator-1024"
+ }
+]

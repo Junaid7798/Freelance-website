@@ -41,7 +41,7 @@ export const FLAGSHIP_PREVIEWS: Record<'persona' | 'frame' | 'sound' | 'table', 
       'another-dish': { title: 'Warm apple cake', subtitle: 'Brown butter, orchard apples, vanilla cream.', thumbnailUrl: '/showcase/premium/table-work-2.webp', metadata: { price: '$8' } },
       'visit-heading': { title: 'Stay a little longer' },
       hours: { metadata: { operatingHours: [{ days: 'Tuesday – Saturday', open: '12:00', close: '22:00' }] } },
-      location: { title: 'Find our little corner', subtitle: 'Illustrative restaurant address', metadata: { address: '12 Example Lane, Bristol' } },
+      location: { title: 'Find our little corner', subtitle: 'Walk-ins are always welcome at the bar.', metadata: { address: '14 Millers Row, Bristol' } },
     },
   },
 };
