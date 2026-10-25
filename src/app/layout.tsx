@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(publicSiteOrigin()),
-  icons: { icon: [{ url: '/flought-mark.svg', type: 'image/svg+xml' }] },
+  icons: { icon: [{ url: '/flought-mark.svg?v=3', type: 'image/svg+xml' }], apple: [{ url: '/assets/brand/flought-touch.png', sizes: '180x180', type: 'image/png' }] },
   title: { default: 'Your world, well linked', template: '%s · Flought' },
   description: siteDescription,
   keywords: ['link in bio', 'creator identity', 'linktree alternative', 'bento grid', 'deep linking', 'spotify deep link'],

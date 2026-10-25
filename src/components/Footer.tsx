@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import Link from 'next/link';
+import { FloughtMark } from './FloughtMark';
 import './navigation/navigation.css';
 
 export function Footer(): ReactElement {
@@ -7,7 +8,7 @@ export function Footer(): ReactElement {
     <footer className="flought-footer">
       <div className="flought-footer-inner">
         <div className="flought-footer-brand">
-          <Link href="/" className="flought-wordmark">Flought<span aria-hidden="true">.</span></Link>
+          <Link href="/" className="flought-wordmark"><FloughtMark className="flought-wordmark-mark" />Flought<span aria-hidden="true">.</span></Link>
           <p>Your links, work, and ideas. Beautifully together.</p>
         </div>
         <nav aria-label="Footer navigation" className="flought-footer-links">
