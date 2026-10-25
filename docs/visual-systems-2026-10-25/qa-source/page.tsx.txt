@@ -1,0 +1,39 @@
+import { Suspense, type ReactElement } from 'react';
+import { notFound } from 'next/navigation';
+import { ArchetypeView } from '@/components/ArchetypeView';
+import { resolveVisualDesign } from '@/lib/visualDesigns/registry';
+import { restyleWithVisualDesign } from '@/lib/visualDesigns/restyle';
+import { getTemplateMetadata } from '@/lib/templates/catalog';
+import { buildTemplatePreview } from '@/lib/templates/model';
+import { validateTheme } from '@/lib/validation/theme';
+import { visualCheckProfile } from './fixtures';
+
+type QueryValues = { design?: string; layout?: string; state?: string; purpose?: string; mode?: string;
+  contentWidth?: string; density?: string; profileLayout?: string; avatarSize?: string; avatarShape?: string; buttonShape?: string; buttonStyle?: string };
+type Query = Promise<QueryValues>;
+
+async function Canvas({ query }: { readonly query: Query }): Promise<ReactElement> {
+  const params = await query;
+  const design = resolveVisualDesign(params.design);
+  if (!design) notFound();
+  const purpose = getTemplateMetadata(params.purpose);
+  const source = purpose ? buildTemplatePreview(purpose.id) : visualCheckProfile(params.state || 'finished');
+  const layout = design.layouts.find(item => item === params.layout) ?? design.defaultLayout;
+  const profile = restyleWithVisualDesign(design.id, source, layout);
+  if (params.state === 'creator' || params.state === 'broken') profile.themeConfig.headerLayout = 'hero';
+  if (params.state === 'reduced') profile.themeConfig.reduceEffects = true;
+  if (params.state === 'no-images') profile.themeConfig = { ...profile.themeConfig, bgColor: '#F4F3EF', titleColor: '#252525',
+    bioColor: '#4C4C4C', accentColor: '#2B2B2B', buttonColor: '#2B2B2B', buttonTextColor: '#FFFFFF',
+    buttonBorderColor: '#252525', socialIconColor: '#252525' };
+  const controls = ['contentWidth', 'density', 'profileLayout', 'avatarSize', 'avatarShape', 'buttonShape', 'buttonStyle'] as const;
+  profile.themeConfig = validateTheme({ ...profile.themeConfig,
+    ...Object.fromEntries(controls.filter(key => params[key] !== undefined).map(key => [key, params[key]])) });
+  return <main id="main-content" data-check-state={params.state || 'finished'} style={{ width: '100%', minHeight: '100svh' }}>
+    <ArchetypeView profile={profile} preview={params.mode !== 'public'} interactivePreview={false} />
+  </main>;
+}
+
+export default function VisualSystemCheck({ searchParams }: { readonly searchParams: Query }): ReactElement {
+  if (process.env.NODE_ENV === 'production') notFound();
+  return <Suspense fallback={<p>Preparing visual systems…</p>}><Canvas query={searchParams} /></Suspense>;
+}

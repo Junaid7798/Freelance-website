@@ -46,11 +46,13 @@ def inspect_page(page):
 def capture(page, base_url, output, scenario):
     design, layout, state, width = scenario
     page.set_viewport_size({"width": width, "height": VIEWPORTS[width]})
-    query = urlencode({"design": design, "layout": layout, "state": state})
+    query = urlencode({"design": design, "layout": layout, "state": state, "mode": "public"})
     page.goto(f"{base_url}/studio/visual-system-check?{query}", wait_until="domcontentloaded")
     page.locator("[data-visual-design]").wait_for(state="visible")
     page.evaluate("() => document.fonts.ready")
     page.wait_for_function("() => Array.from(document.images).every(image => image.complete)")
+    page.evaluate("() => Promise.all(Array.from(document.images).map(image => image.decode().catch(() => undefined)))")
+    page.add_style_tag(content="nextjs-portal { display: none; }")
     filename = f"{design.replace(':', '-')}-{layout}-{state}-{width}.jpg"
     page.screenshot(path=str(output / filename), full_page=True, type="jpeg", quality=88)
     result = {"design": design, "requestedLayout": layout, "state": state, "capture": filename, **inspect_page(page)}

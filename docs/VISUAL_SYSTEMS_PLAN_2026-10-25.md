@@ -94,9 +94,11 @@ Three coordinated palettes and font-pair choices per completed system. Body text
 
 ## Progress
 
+2026-10-25 quality correction: the owner rejected the first visual pass as below the required standard. Keep the four-system scope, but review and improve composition, typography, structural rhythm and content controls before accepting surface effects. Identical-content and grayscale/no-image comparisons are mandatory; bug fixes alone do not satisfy this checkpoint.
+
 - [x] Approved scope and lower-model review workflow recorded; isolated branch created.
 - [x] Baseline 634 tests and 206,600 gzip-byte JS rechecked. Foundation implemented with lower model; 640 tests, typecheck and scoped lint pass. Spec/quality review corrections re-verified: default layouts, keyed recipes, fallback context, visibility/readability and owned images preserved.
-- [ ] Shared renderer and four flagship systems, reviewed and corrected.
-- [ ] Studio/gallery/setup integration.
-- [ ] Actual-browser acceptance, final verification, focused commits and handoff.
+- [x] Shared renderer and four flagship systems, reviewed and corrected.
+- [x] Studio/gallery/setup integration.
+- [x] Internal browser review and final verification; evidence and limits in `visual-systems-2026-10-25/VERIFICATION.md`. Owner aesthetic acceptance remains separate.
 - [ ] Owner review gate; remaining twenty intentionally deferred until approval.

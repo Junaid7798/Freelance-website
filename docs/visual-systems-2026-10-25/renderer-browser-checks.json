@@ -1,0 +1,1250 @@
+{
+  "purposeCases": [
+    {
+      "design": "signal:v1",
+      "purpose": "canvas",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-canvas-selected-work",
+        "template-canvas-case-study",
+        "template-canvas-studio-notes",
+        "template-canvas-work-together"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "persona",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-persona-latest-project",
+        "template-persona-recommendations",
+        "template-persona-community"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "journal",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-journal-latest-essay",
+        "template-journal-reading-list",
+        "template-journal-archive"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "frame",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-frame-photographs",
+        "template-frame-second-series",
+        "template-frame-latest-chapter",
+        "template-frame-commissions"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "sound",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-sound-release",
+        "template-sound-sessions",
+        "template-sound-tickets",
+        "template-sound-track",
+        "template-sound-live-date"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "motion",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-motion-showreel",
+        "template-motion-latest-film",
+        "template-motion-behind-scenes",
+        "template-motion-commissions"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "corner",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-corner-welcome",
+        "template-corner-menu",
+        "template-corner-hours",
+        "template-corner-location"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "practice",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-practice-appointments",
+        "template-practice-services",
+        "template-practice-approach",
+        "template-practice-contact"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "market",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-market-collection",
+        "template-market-product",
+        "template-market-second-product",
+        "template-market-shop",
+        "template-market-questions"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "relay",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-relay-latest-episode",
+        "template-relay-episodes-heading",
+        "template-relay-episode-two",
+        "template-relay-subscribe",
+        "template-relay-suggest-guest"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "gather",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-gather-rsvp",
+        "template-gather-agenda",
+        "template-gather-venue",
+        "template-gather-questions"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "learn",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-learn-course-overview",
+        "template-learn-enroll",
+        "template-learn-lessons-heading",
+        "template-learn-lesson-one",
+        "template-learn-lesson-two",
+        "template-learn-trailer"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "index",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-index-start-heading",
+        "template-index-first-resource",
+        "template-index-tools-heading",
+        "template-index-tool",
+        "template-index-reference",
+        "template-index-contribute"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "press",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-press-biography",
+        "template-press-press-kit",
+        "template-press-coverage-heading",
+        "template-press-coverage",
+        "template-press-press-contact"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "table",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-table-reserve",
+        "template-table-menu-heading",
+        "template-table-dish",
+        "template-table-another-dish",
+        "template-table-visit-heading",
+        "template-table-hours",
+        "template-table-location"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "club",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-club-join",
+        "template-club-meetup",
+        "template-club-community-guide"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "resume",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-resume-contact",
+        "template-resume-experience",
+        "template-resume-proof-heading",
+        "template-resume-selected-project",
+        "template-resume-resume-file"
+      ]
+    },
+    {
+      "design": "signal:v1",
+      "purpose": "launch",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-launch-introduction",
+        "template-launch-primary-action",
+        "template-launch-updates",
+        "template-launch-story"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "canvas",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-canvas-selected-work",
+        "template-canvas-case-study",
+        "template-canvas-studio-notes",
+        "template-canvas-work-together"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "persona",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-persona-latest-project",
+        "template-persona-recommendations",
+        "template-persona-community"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "journal",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-journal-latest-essay",
+        "template-journal-reading-list",
+        "template-journal-archive"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "frame",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-frame-photographs",
+        "template-frame-second-series",
+        "template-frame-latest-chapter",
+        "template-frame-commissions"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "sound",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-sound-release",
+        "template-sound-sessions",
+        "template-sound-tickets",
+        "template-sound-track",
+        "template-sound-live-date"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "motion",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-motion-showreel",
+        "template-motion-latest-film",
+        "template-motion-behind-scenes",
+        "template-motion-commissions"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "corner",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-corner-welcome",
+        "template-corner-menu",
+        "template-corner-hours",
+        "template-corner-location"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "practice",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-practice-appointments",
+        "template-practice-services",
+        "template-practice-approach",
+        "template-practice-contact"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "market",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-market-collection",
+        "template-market-product",
+        "template-market-second-product",
+        "template-market-shop",
+        "template-market-questions"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "relay",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-relay-latest-episode",
+        "template-relay-episodes-heading",
+        "template-relay-episode-two",
+        "template-relay-subscribe",
+        "template-relay-suggest-guest"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "gather",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-gather-rsvp",
+        "template-gather-agenda",
+        "template-gather-venue",
+        "template-gather-questions"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "learn",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-learn-course-overview",
+        "template-learn-enroll",
+        "template-learn-lessons-heading",
+        "template-learn-lesson-one",
+        "template-learn-lesson-two",
+        "template-learn-trailer"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "index",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-index-start-heading",
+        "template-index-first-resource",
+        "template-index-tools-heading",
+        "template-index-tool",
+        "template-index-reference",
+        "template-index-contribute"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "press",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-press-biography",
+        "template-press-press-kit",
+        "template-press-coverage-heading",
+        "template-press-coverage",
+        "template-press-press-contact"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "table",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-table-reserve",
+        "template-table-menu-heading",
+        "template-table-dish",
+        "template-table-another-dish",
+        "template-table-visit-heading",
+        "template-table-hours",
+        "template-table-location"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "club",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-club-join",
+        "template-club-meetup",
+        "template-club-community-guide"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "resume",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-resume-contact",
+        "template-resume-experience",
+        "template-resume-proof-heading",
+        "template-resume-selected-project",
+        "template-resume-resume-file"
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "purpose": "launch",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-launch-introduction",
+        "template-launch-primary-action",
+        "template-launch-updates",
+        "template-launch-story"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "canvas",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-canvas-selected-work",
+        "template-canvas-case-study",
+        "template-canvas-studio-notes",
+        "template-canvas-work-together"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "persona",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-persona-latest-project",
+        "template-persona-recommendations",
+        "template-persona-community"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "journal",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-journal-latest-essay",
+        "template-journal-reading-list",
+        "template-journal-archive"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "frame",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-frame-photographs",
+        "template-frame-second-series",
+        "template-frame-latest-chapter",
+        "template-frame-commissions"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "sound",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-sound-release",
+        "template-sound-sessions",
+        "template-sound-tickets",
+        "template-sound-track",
+        "template-sound-live-date"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "motion",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-motion-showreel",
+        "template-motion-latest-film",
+        "template-motion-behind-scenes",
+        "template-motion-commissions"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "corner",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-corner-welcome",
+        "template-corner-menu",
+        "template-corner-hours",
+        "template-corner-location"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "practice",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-practice-appointments",
+        "template-practice-services",
+        "template-practice-approach",
+        "template-practice-contact"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "market",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-market-collection",
+        "template-market-product",
+        "template-market-second-product",
+        "template-market-shop",
+        "template-market-questions"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "relay",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-relay-latest-episode",
+        "template-relay-episodes-heading",
+        "template-relay-episode-two",
+        "template-relay-subscribe",
+        "template-relay-suggest-guest"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "gather",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-gather-rsvp",
+        "template-gather-agenda",
+        "template-gather-venue",
+        "template-gather-questions"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "learn",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-learn-course-overview",
+        "template-learn-enroll",
+        "template-learn-lessons-heading",
+        "template-learn-lesson-one",
+        "template-learn-lesson-two",
+        "template-learn-trailer"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "index",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-index-start-heading",
+        "template-index-first-resource",
+        "template-index-tools-heading",
+        "template-index-tool",
+        "template-index-reference",
+        "template-index-contribute"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "press",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-press-biography",
+        "template-press-press-kit",
+        "template-press-coverage-heading",
+        "template-press-coverage",
+        "template-press-press-contact"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "table",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-table-reserve",
+        "template-table-menu-heading",
+        "template-table-dish",
+        "template-table-another-dish",
+        "template-table-visit-heading",
+        "template-table-hours",
+        "template-table-location"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "club",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-club-join",
+        "template-club-meetup",
+        "template-club-community-guide"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "resume",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-resume-contact",
+        "template-resume-experience",
+        "template-resume-proof-heading",
+        "template-resume-selected-project",
+        "template-resume-resume-file"
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "purpose": "launch",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-launch-introduction",
+        "template-launch-primary-action",
+        "template-launch-updates",
+        "template-launch-story"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "canvas",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-canvas-selected-work",
+        "template-canvas-case-study",
+        "template-canvas-studio-notes",
+        "template-canvas-work-together"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "persona",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-persona-latest-project",
+        "template-persona-recommendations",
+        "template-persona-community"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "journal",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-journal-latest-essay",
+        "template-journal-reading-list",
+        "template-journal-archive"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "frame",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-frame-photographs",
+        "template-frame-second-series",
+        "template-frame-latest-chapter",
+        "template-frame-commissions"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "sound",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-sound-release",
+        "template-sound-sessions",
+        "template-sound-tickets",
+        "template-sound-track",
+        "template-sound-live-date"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "motion",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-motion-showreel",
+        "template-motion-latest-film",
+        "template-motion-behind-scenes",
+        "template-motion-commissions"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "corner",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-corner-welcome",
+        "template-corner-menu",
+        "template-corner-hours",
+        "template-corner-location"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "practice",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-practice-appointments",
+        "template-practice-services",
+        "template-practice-approach",
+        "template-practice-contact"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "market",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-market-collection",
+        "template-market-product",
+        "template-market-second-product",
+        "template-market-shop",
+        "template-market-questions"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "relay",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-relay-latest-episode",
+        "template-relay-episodes-heading",
+        "template-relay-episode-two",
+        "template-relay-subscribe",
+        "template-relay-suggest-guest"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "gather",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-gather-rsvp",
+        "template-gather-agenda",
+        "template-gather-venue",
+        "template-gather-questions"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "learn",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-learn-course-overview",
+        "template-learn-enroll",
+        "template-learn-lessons-heading",
+        "template-learn-lesson-one",
+        "template-learn-lesson-two",
+        "template-learn-trailer"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "index",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-index-start-heading",
+        "template-index-first-resource",
+        "template-index-tools-heading",
+        "template-index-tool",
+        "template-index-reference",
+        "template-index-contribute"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "press",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-press-biography",
+        "template-press-press-kit",
+        "template-press-coverage-heading",
+        "template-press-coverage",
+        "template-press-press-contact"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "table",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-table-reserve",
+        "template-table-menu-heading",
+        "template-table-dish",
+        "template-table-another-dish",
+        "template-table-visit-heading",
+        "template-table-hours",
+        "template-table-location"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "club",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-club-join",
+        "template-club-meetup",
+        "template-club-community-guide"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "resume",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-resume-contact",
+        "template-resume-experience",
+        "template-resume-proof-heading",
+        "template-resume-selected-project",
+        "template-resume-resume-file"
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "purpose": "launch",
+      "width": 320,
+      "scroll": 320,
+      "ids": [
+        "template-launch-introduction",
+        "template-launch-primary-action",
+        "template-launch-updates",
+        "template-launch-story"
+      ]
+    }
+  ],
+  "preferences": [
+    {
+      "design": "signal:v1",
+      "visitorReduced": [
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-avatar",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        }
+      ]
+    },
+    {
+      "design": "relief:v1",
+      "visitorReduced": [
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-avatar",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        }
+      ]
+    },
+    {
+      "design": "mallow:v1",
+      "visitorReduced": [
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-avatar",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-mallow-identity",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        }
+      ]
+    },
+    {
+      "design": "lens:v1",
+      "visitorReduced": [
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".profile-card",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-avatar",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        },
+        {
+          "selector": ".visual-card-arrow",
+          "shadow": "none",
+          "blur": "none"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "design": "signal:v1",
+      "widthAndAvatar": [
+        {
+          "control": "contentWidth",
+          "value": "compact",
+          "actual": 560
+        },
+        {
+          "control": "contentWidth",
+          "value": "wide",
+          "actual": 1080
+        },
+        {
+          "control": "avatarSize",
+          "value": "small",
+          "actual": 64
+        },
+        {
+          "control": "avatarSize",
+          "value": "large",
+          "actual": 112
+        }
+      ],
+      "shape": "pass",
+      "density": "10px",
+      "alignment": "pass",
+      "outline": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "design": "relief:v1",
+      "widthAndAvatar": [
+        {
+          "control": "contentWidth",
+          "value": "compact",
+          "actual": 560
+        },
+        {
+          "control": "contentWidth",
+          "value": "wide",
+          "actual": 1080
+        },
+        {
+          "control": "avatarSize",
+          "value": "small",
+          "actual": 64
+        },
+        {
+          "control": "avatarSize",
+          "value": "large",
+          "actual": 112
+        }
+      ],
+      "shape": "pass",
+      "density": "10px",
+      "alignment": "pass",
+      "outline": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "design": "mallow:v1",
+      "widthAndAvatar": [
+        {
+          "control": "contentWidth",
+          "value": "compact",
+          "actual": 560
+        },
+        {
+          "control": "contentWidth",
+          "value": "wide",
+          "actual": 1080
+        },
+        {
+          "control": "avatarSize",
+          "value": "small",
+          "actual": 64
+        },
+        {
+          "control": "avatarSize",
+          "value": "large",
+          "actual": 112
+        }
+      ],
+      "shape": "pass",
+      "density": "10px",
+      "alignment": "pass",
+      "outline": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "design": "lens:v1",
+      "widthAndAvatar": [
+        {
+          "control": "contentWidth",
+          "value": "compact",
+          "actual": 560
+        },
+        {
+          "control": "contentWidth",
+          "value": "wide",
+          "actual": 1080
+        },
+        {
+          "control": "avatarSize",
+          "value": "small",
+          "actual": 64
+        },
+        {
+          "control": "avatarSize",
+          "value": "large",
+          "actual": 112
+        }
+      ],
+      "shape": "pass",
+      "density": "10px",
+      "alignment": "pass",
+      "outline": "rgba(0, 0, 0, 0)"
+    }
+  ],
+  "pageErrors": []
+}
