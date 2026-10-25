@@ -1,0 +1,110 @@
+[
+  {
+    "id": "canvas",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "persona",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "journal",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "frame",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "sound",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "motion",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "corner",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "practice",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "market",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "relay",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "gather",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "learn",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "index",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "press",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "table",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "club",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "resume",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  },
+  {
+    "id": "launch",
+    "engines": 1,
+    "failedImages": 0,
+    "openDialogs": 1
+  }
+]
