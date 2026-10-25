@@ -87,9 +87,9 @@ The owner completes Dodo live-mode verification (business, payout country, produ
 
 Set in Vercel Production: `DODO_PRODUCT_PRO_MONTHLY`, `DODO_PRODUCT_PRO_ANNUAL`, `DODO_PRODUCT_PRO_ANNUAL_EARLY`, `DODO_API_KEY` (live key), `DODO_WEBHOOK_SECRET`, `DODO_ENVIRONMENT=live_mode`. Create the Dodo webhook endpoint `https://flought.com/api/webhooks/dodo` only after step F has made the apex serve the app. Checkout stays off until step J, so setting these does not take payments.
 
-## Step I: Vercel Pro
+## Step I: Vercel plan
 
-Open the Vercel billing page for the team. The owner upgrades the team from Hobby to Pro (about $20 a month) in the browser. Vercel Hobby is non-commercial only, so this happens before the first real payment. Confirm the plan afterwards.
+Leave the team on Hobby. The owner upgrades to Pro (about $20 a month) only after the first customers have paid. Hobby is non-commercial only; that wait is the owner's choice. Do not open a billing upgrade during this run.
 
 ## Step J: Go-live (stop here and ask the owner)
 

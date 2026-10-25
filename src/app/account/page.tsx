@@ -7,6 +7,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { FloughtLoading } from '@/components/FloughtLoading';
 import { useAccount } from '@/components/account/useAccount';
+import { BillingPanel } from '@/components/account/BillingPanel';
 import {
   ACCOUNT_CREATE_STEPS, ACCOUNT_FORGOT_PROMPT, ACCOUNT_INSTANT_SIGNUP, ACCOUNT_PASSWORD_HINT, ACCOUNT_RESET_EMAIL_HINT,
 } from '@/lib/auth/copy';
@@ -67,6 +68,7 @@ export default function AccountPage(): ReactElement {
         </> : <p>Accounts are not available in this environment yet. You can keep editing in this browser and return here when sign-in is enabled.</p>}
       </section>}
       {!state.loading && state.error && <p role="alert" className="account-error account-page-error">{state.error}</p>}
+      {state.user?.confirmed && <BillingPanel />}
       {state.user?.confirmed && preview && !preview.alreadyClaimed && preview.profiles.length > 0 && <section className="account-panel" aria-labelledby="transfer-heading">
         <h2 id="transfer-heading">Keep these pages with you.</h2>
         <p>This browser owns the pages below. Connect them and their subscribers to this account so you can return from another device.</p>

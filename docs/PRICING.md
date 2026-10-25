@@ -75,7 +75,12 @@ Written as commitments on the pricing, Terms and Privacy pages:
 - Export on every plan
 - A page that stays live after the trial
 
-Promised in the decisions but not stated on any page, because the product does not do it yet: cancel in two clicks (a Dodo customer-portal route exists at `/api/billing/portal` but no screen links to it) and a 7-day renewal reminder (no reminder email exists).
+Also stated on the pricing and Terms pages:
+
+- Cancel in two clicks: the Billing panel on `/account` (first click opens a confirm step with the end date, second click calls `POST /api/billing/cancel`). The subscription ends at the end of the paid period; Pro continues until then.
+- A reminder email about 7 days before an annual renewal (annual plans only), sent by the mail job.
+
+Both are true only once migration `20261025000200` is applied and `/api/jobs/mail` is scheduled; see `docs/operations/billing.md`.
 
 ## Not a Flought fee
 

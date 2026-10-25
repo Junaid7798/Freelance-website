@@ -16,7 +16,7 @@ function fakeStore(hint = { payment: 'pay_1', checkout: id, subscription: null, 
       return matches ? row : null;
     }
     if (name === 'billing_lock_checkout') return row;
-    if (name === 'billing_apply_snapshot' || name === 'billing_finish_event') return { applied: true };
+    if (name === 'billing_apply_snapshot' || name === 'billing_finish_event' || name === 'billing_record_subscription_terms') return { applied: true };
     throw new Error('Unexpected RPC: ' + name);
   } };
   return { calls, store };
@@ -37,6 +37,10 @@ test('worker locks before authoritative re-fetch and commits entitlement plus ev
   assert.equal(commit.args.p_token, lock.args.p_token);
   assert.equal(commit.args.p_event_id, 'evt_one');
   assert.equal(commit.args.p_snapshot.payments[0].paid, true);
+  const terms = calls.find((call) => call.name === 'billing_record_subscription_terms');
+  assert.equal(terms.args.p_token, lock.args.p_token, 'subscription terms are written under the same lease');
+  assert.equal(terms.args.p_cancel_at_period_end, false);
+  assert.ok(calls.indexOf(terms) > calls.indexOf(lock) && calls.indexOf(terms) < calls.indexOf(commit), 'terms land between lock and commit');
   assert.equal(calls.some((call) => call.name === 'billing_finish_event'), false);
 });
 

@@ -3,13 +3,15 @@ import { HttpError } from '../http';
 import type { DodoProvider } from './provider';
 import type { StoredCheckout } from './store';
 import { paymentProjection, type PaymentProjection } from './projection';
-import { object, optionalString, string, type DataObject } from './values';
+import { date, object, optionalString, string, type DataObject } from './values';
 
 const MAX_LIST_ITEMS = 100;
 const MAX_CURRENT_PAYMENTS = 20;
 const LOOKBACK_DAYS = 370;
 const MILLISECONDS_PER_DAY = 86_400_000;
-export interface BillingSnapshot { payments: PaymentProjection[]; customer: string | null; subscription: string | null; session: string | null; subscriptionStatus: string | null }
+export interface BillingSnapshot { payments: PaymentProjection[]; customer: string | null; subscription: string | null; session: string | null; subscriptionStatus: string | null;
+  /** Provider terms for the end of the paid period; the next billing date is informational and never extends rights. */
+  cancelAtPeriodEnd?: boolean; nextBillingDate?: string | null }
 
 async function currentPaymentIds(provider: DodoProvider, subscription: string): Promise<string[]> {
   const query = new URLSearchParams({ subscription_id: subscription, status: 'succeeded', page_size: String(MAX_LIST_ITEMS), page_number: '1',
@@ -43,6 +45,7 @@ export async function authoritativeSnapshot(checkout: StoredCheckout, provider: 
   }
   const payments = initial.map((payment) => paymentProjection(checkout, payment, subscription));
   return { payments, subscription: subscriptionId, subscriptionStatus: subscription ? string(subscription.status) : null,
+    cancelAtPeriodEnd: subscription?.cancel_at_next_billing_date === true, nextBillingDate: subscription?.next_billing_date ? date(subscription.next_billing_date) : null,
     customer: subscription ? string(object(subscription.customer).customer_id) : payments[0]?.customer || null,
     session: checkout.session || payments.find((payment) => payment.session)?.session || null };
 }

@@ -27,10 +27,11 @@ Either approve the connector link (ask for a fresh one if it has expired; each l
 
 Set `FLOUGHT_ADMIN_USER_IDS` to your Supabase account id (comma separated for more than one). The admin panel stays closed until it is set. `FLOUGHT_ADMIN_EMAILS` is ignored.
 
-## 5. Hosting spend (decision 8, moved earlier for checkout)
+## 5. Hosting spend (decision 8, updated later on 24 Oct)
 
-- **Vercel Pro (about $20 a month) before the first real payment.** Hobby is for non-commercial use only.
+- **Stay on Vercel Hobby until the first customers have paid**, then upgrade to Pro (about $20 a month). Hobby is non-commercial only; that wait is the owner's choice.
 - Supabase Pro ($25 a month) at about 10 paying customers. Until then the free plan has no automatic backups, so weekly dumps are needed (item 6).
+- `DODO_PAYOUT_COUNTRY` is India.
 
 ## 6. Backups
 

@@ -8,8 +8,8 @@ export async function sendResend(message: MailMessage): Promise<string> {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', 'Idempotency-Key': message.idempotencyKey },
     body: JSON.stringify({
-      from, to: [message.to], subject: 'Someone joined your page',
-      text: 'A new subscriber joined your Flought page. Open your audience page to see the list.',
+      from, to: [message.to], subject: message.subject ?? 'Someone joined your page',
+      text: message.text ?? 'A new subscriber joined your Flought page. Open your audience page to see the list.',
     }),
   });
   if (!response.ok) throw new Error('Resend could not send the notice.');

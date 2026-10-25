@@ -36,7 +36,7 @@ Production Supabase project `Flought` (`mvtrkjbrpouciqwrxost`) has migrations up
 4. **Re-run the Supabase advisors.** Expected: no `capture_profile_lead`, `ingest_traffic_event`, `rls_auto_enable` or `billing_product_cents` findings. The signed-in-callable account functions remain on purpose. Leaked-password protection remains until the Pro plan.
 5. **Smoke tests against production** (read-only except one test profile of the owner): a public-key call to `capture_profile_lead` is refused (42501); `get_published_profile` still returns a page; a lead from the public page form works through the site; `/pricing` shows the early-places number after the cache minute; a draft save and a publish of the owner's test page work.
 6. **Trial switch** (separate OK): set `private.runtime_config.trials_enabled = true` only when the owner wants new publishes to start the 14-day trial. It also changes the free link limit to 5 and the subscriber cap to 5, so decide it together with the copy on the pricing page.
-7. **Checkout switches** (separate OK, last): the three Dodo products, the webhook and the environment variables, then `DODO_CHECKOUT_ENABLED`, `FLOUGHT_PRO_READY`, `LIVE_CHECKOUT_ENABLED`, in that order, after Vercel Pro. Make one real payment and refund it.
+7. **Checkout switches** (separate OK, last): the three Dodo products, the webhook and the environment variables, then `DODO_CHECKOUT_ENABLED`, `FLOUGHT_PRO_READY`, `LIVE_CHECKOUT_ENABLED`, in that order. Vercel stays on Hobby until the first customers have paid. Make one real payment and refund it.
 
 ## Rollback
 

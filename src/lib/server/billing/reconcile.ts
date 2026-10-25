@@ -36,6 +36,10 @@ export async function reconcileCheckout(store: BillingStore, provider: DodoProvi
   const checkout = decodeCheckout(await store.call('billing_lock_checkout', { p_id: id, p_token: token }));
   if (checkout.environment !== environment) throw new HttpError(409, 'Provider billing environment does not match.');
   const snapshot = await authoritativeSnapshot(checkout, provider, payment);
+  if (snapshot.subscription) {
+    await store.call('billing_record_subscription_terms', { p_id: id, p_token: token, p_cancel_at_period_end: snapshot.cancelAtPeriodEnd === true,
+      p_next_billing_at: snapshot.nextBillingDate ?? null });
+  }
   await store.call('billing_apply_snapshot', { p_id: id, p_token: token, p_event_id: eventId, p_snapshot: toJson(snapshot) });
   // Counted once, when this run moves the checkout to paid: it was not paid before, a receipt is paid, and the subscription is not already ended.
   if (checkout.status !== 'paid' && snapshot.payments.some((payment) => payment.paid) && !['cancelled', 'expired'].includes(snapshot.subscriptionStatus ?? '')) recordFunnel('paid');

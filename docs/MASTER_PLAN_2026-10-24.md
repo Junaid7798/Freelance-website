@@ -200,14 +200,14 @@ Superseded and retired (kept for the record): the Free tier with 15 links and 25
 
 **What the numbers mean (INFERRED).**
 - **Fixed infrastructure** is about $65-90/month once commercial: Vercel Pro (Hobby is non-commercial, 04 VERIFIED; Pro is about $20/month [Unverified]), Supabase Pro $25/month for backups (`SESSION.md`), Resend, a domain, and R2 at about $0.
-- **Spend triggers (decision 8):** free tiers until paying customers. Vercel Pro on or before the first real payment (Hobby is non-commercial). Supabase Pro at about 10 paying customers, with scripted weekly backups until then.
+- **Spend triggers (decision 8):** free tiers until paying customers. Vercel stays on Hobby until the first customers have paid, then Pro (Hobby is non-commercial; the owner accepts that until the first payment). Supabase Pro at about 10 paying customers, with scripted weekly backups until then.
 - **Break-even on infrastructure** is about 20-25 annual Pro customers.
 - **A modest living** needs many more. Netting $3,000/month requires about 800 annual Pro customers at about $45 each. That is the honest scale of the goal. It is achievable for a category niche (Liinks reportedly reached $20-25k MRR about three years after launch, 03 SNIPPET), but it is a multi-year build, not a launch spike.
 
 **Refund and billing policy.** This is designed against the category's top complaint, and it is published word for word on the pricing page.
 1. **30-day refund, no questions, on every charge**, including annual renewals. Each refund costs $1 plus the revenue; this policy is the cheapest trust we can buy.
-2. **Renewal reminder 7 days before every annual renewal**, with a one-click cancel link. The existing Resend mail job can send it. **Planned, not built yet; do not state it as shipped.**
-3. **Cancel in Studio in two clicks.** No retention maze. **Planned, not built yet; do not state it as shipped.**
+2. **Renewal reminder 7 days before every annual renewal**, with a one-click cancel link. The existing Resend mail job sends it (annual plans; built on `feat/renewal-and-cancel`, shipped once its migration is applied and the mail job is scheduled). The email links to the account page rather than cancelling in one click, because cancelling needs a signed-in session.
+3. **Cancel in two clicks** from the Billing panel on the account page. No retention maze. Built on `feat/renewal-and-cancel`; ships with its migration.
 4. **Price lock:** "Your price never goes up while your subscription is active." If prices rise for new customers, existing subscribers keep theirs.
 5. **After the trial, or on cancel or downgrade**, the page stays live with its design intact and the "Made with Flought" badge (this matches `PRICING.md`). Nothing is deleted.
 6. **Export any time**, on every plan: page JSON, a static HTML zip and the subscriber CSV. Export of a creator's own subscribers works after the trial too, because the data is theirs; analytics stay Pro.
@@ -978,8 +978,8 @@ The landing is a hero plus seven scenes, about 7.5 viewport heights at 1440px. C
   - **The promises ledger** (each line links to its policy):
     - "Your price never goes up while you're subscribed."
     - "30-day refund on every charge, renewals too."
-    - "We email you 7 days before any annual renewal." (Planned, not built yet: do not publish until it exists.)
-    - "Cancel in two clicks." (Planned, not built yet: do not publish until it exists.)
+    - "We email you 7 days before any annual renewal." (Built; publish with the migration and mail job schedule.)
+    - "Cancel in two clicks." (Built on the account page; publish with the migration.)
     - "Export your page and subscribers any time, on every plan."
     - "Your page stays live after the trial and keeps its design."
   - Then the FAQ as native `<details>`.
@@ -1409,7 +1409,7 @@ Not in the minimum lovable launch. When added (P8):
   - `security-review` has no high findings;
   - the waitlist works with JavaScript off;
   - a real test payment through the in-app checkout has been made and refunded before checkout is switched on.
-- **Dependencies:** none. **Risks:** Vercel Hobby is non-commercial, so Vercel Pro must be in place before the first real payment; Supabase Free has no automatic backups until the weekly script or Supabase Pro is in place.
+- **Dependencies:** none. **Risks:** Vercel stays on Hobby until the first customers have paid (Hobby is non-commercial; the owner accepts that); Supabase Free has no automatic backups until the weekly script or Supabase Pro is in place.
 - **Gate:** the owner approves the fixes and sees demand. Continue as planned with **at least 250 waitlist sign-ups in total**, compared per audience. With very few sign-ups after 40 conversations, re-examine the audiences *before* spending on imagery. (The earlier pre-sale thresholds are superseded: no pre-sale.)
 
 #### Phase 1: Engine v2 plus three flagships (Weeks 4-8; 18-26 days)
@@ -1684,7 +1684,7 @@ If time or money runs short, this ships, in this order of protection:
 | 11 | Legal exposure (pixels, DPA, contributor IP, AI terms) | Medium | Medium-high | Counsel review before P5; draft banners stay until then |
 | 12 | Music audience prefers specialised smart-link tools | Medium | Medium | Position as an artist home, not pre-save; rebalance toward the strongest audience at day 90 if numbers say so |
 | 13 | Influencers are the most crowded audience (Linktree, Beacons and Stan all target them) | High | Medium | Equal outreach for 45 days, then compare waitlist and trial-to-paid per audience; drop focus on influencers if they convert worst |
-| 14 | Taking payments on Vercel Hobby (non-commercial) and Supabase Free (no automatic backups) | Medium | High | Vercel Pro on or before the first real payment; Supabase Pro at about 10 paying customers; scripted weekly backups until then |
+| 14 | Taking payments on Vercel Hobby (non-commercial) and Supabase Free (no automatic backups) | Medium | High | Vercel stays on Hobby until the first customers have paid, then Pro; Supabase Pro at about 10 paying customers; scripted weekly backups until then |
 
 ### 14.2 Decision log
 
@@ -1722,7 +1722,7 @@ If time or money runs short, this ships, in this order of protection:
 | 5 | **AI imagery as the default** plus disclosure, and a fixed-fee legal review covering ChatGPT-plan commercial use, Terms, Privacy, DPA, pixels and contributor terms | Yes, and book the review before P5 | Skipping counsel risks a forced asset swap or legal exposure after launch |
 | 6 | **Brand and motion rules:** Instrument Serif accent; 3 new creator fonts; the signature autoplay with Pause; the ambient-motion policy (≤ 5s or Pause); no pinned scenes | Approve all together | Too much motion reads as gimmicky (fixable in CSS); too little loses the "aww" |
 | 7 | **Community designs timing** | Saved designs at launch; community gallery in v1.1 (P7), seeded by beta designers | Launching it early adds legal and abuse surface with an empty gallery; launching late lets Liinks' "theme sharing" arrive first |
-| 8 | **Infrastructure spend.** Decided 24 Oct: free tiers until paying customers; Vercel Pro (about $20/month) on or before the first real payment; Supabase Pro ($25/month) at about 10 paying customers; scripted weekly backups until then | Original recommendation (pay at P5) is superseded by the revenue-triggered rule | Without backups, one bad migration loses customer data, which breaks the fairness promise |
+| 8 | **Infrastructure spend.** Decided 24 Oct, updated later the same day: free tiers until paying customers; Vercel stays on Hobby until the first customers have paid, then Pro (about $20/month); Supabase Pro ($25/month) at about 10 paying customers; scripted weekly backups until then | Original recommendation (pay at P5), and the earlier “upgrade before checkout” note, are superseded | Without backups, one bad migration loses customer data, which breaks the fairness promise. Hobby is non-commercial until the first payment |
 
 ---
 

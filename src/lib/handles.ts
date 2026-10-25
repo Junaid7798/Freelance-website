@@ -5,6 +5,10 @@ const RESERVED = new Set([
   'account', 'robots.txt', 'sitemap.xml', 'opengraph-image', 'flought-mark.svg', 'for',
 ]);
 
+export function isReservedHandle(value: string): boolean {
+  return RESERVED.has(value.trim().replace(/^@/, '').toLowerCase());
+}
+
 export function normalizeHandle(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const handle = value.trim().replace(/^@/, '').toLowerCase();
