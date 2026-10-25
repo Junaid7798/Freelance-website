@@ -23,7 +23,7 @@ These URLs record provenance; the application uses the local optimized files. In
 
 ## Brand mark
 
-`public/flought-mark.svg` is a deterministic SVG mark created locally for Flought and referenced by application metadata. The navigation and footer wordmark is live text with a gold period.
+`public/flought-mark.svg` is a deterministic SVG mark created locally for Flought and referenced by application metadata. On 26 October the blue square/lowercase f was replaced with an ink folded-page/aperture symbol, porcelain negative space and a cobalt destination dot. Matching ICO and touch assets, provenance and review are in [the current mark record](brand-mark-2026-10-26/README.md). Navigation and footer continue to use the live text wordmark.
 
 ## Screenshot record
 
