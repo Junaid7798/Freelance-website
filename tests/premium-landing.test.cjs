@@ -162,10 +162,10 @@ test('the initial gallery graph excludes full fixtures and motion has static mob
   assert.doesNotMatch(gallery, /ArchetypeView|templates\/model|landing\/examples|profileDraftStorage|commitExampleDraft/);
   const dialog = fs.readFileSync('src/components/landing/TemplatePreviewDialog.tsx', 'utf8');
   assert.match(dialog, /lazy\(\(\) => import\('\.\/GalleryPreview'\)/);
-  const css = fs.readFileSync('src/components/landing/artwork.css', 'utf8');
-  assert.match(css, /min-width:1024px\) and \(prefers-reduced-motion:no-preference/);
-  assert.match(css, /assemble-page 550ms/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
+  const css = fs.readFileSync('src/components/landing/hero.css', 'utf8');
+  assert.match(css, /prefers-reduced-motion: no-preference/);
+  assert.match(css, /hero-entrance 600ms/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(css, /infinite|animation-timeline|scroll-timeline/);
 });
 

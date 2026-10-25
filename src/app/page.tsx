@@ -15,8 +15,8 @@ import { PublishingStory } from '@/components/landing/PublishingStory';
 import { StartSection } from '@/components/landing/StartSection';
 import { CustomizationShowcase } from '@/components/landing/CustomizationShowcase';
 import { PlansAndQuestions } from '@/components/landing/PlansAndQuestions';
+import { readHeroTemplate } from '@/lib/templates/heroSelection';
 import '@/components/landing/landing.css';
-import '@/components/landing/artwork.css';
 
 export const metadata = pageMetadata({
   title: 'Your world, well linked',
@@ -30,7 +30,9 @@ const disconnectedCopy = {
   description: 'Check the address you entered, or start a page in Studio.',
 };
 
-async function HomeContent(): Promise<ReactElement> {
+type HomeQuery = Promise<{ template?: string | string[] }>;
+
+async function HomeContent({ searchParams }: { searchParams: HomeQuery }): Promise<ReactElement> {
   const headerStore = await headers();
   const resolved = await resolvePublicHost(headerStore.get('host') || '', headerStore.get('x-forwarded-host'), Boolean(headerStore.get('cf-ray') || headerStore.get('cf-connecting-ip')));
   if (resolved.kind === 'unavailable') return <BrandedStatusPage {...disconnectedCopy} />;
@@ -43,7 +45,7 @@ async function HomeContent(): Promise<ReactElement> {
     <FunnelBeacon step="landing_view" />
     <Navbar />
     <main id="main-content" tabIndex={-1} className="flought-main-content">
-      <LandingHero />
+      <LandingHero initialTemplate={readHeroTemplate((await searchParams).template)} />
       <StyleGallery />
       <PublishingStory />
       <CustomizationShowcase />
@@ -54,6 +56,6 @@ async function HomeContent(): Promise<ReactElement> {
   </div>;
 }
 
-export default function HomePage(): ReactElement {
-  return <Suspense fallback={<FloughtLoading label="Loading…" compact />}><HomeContent /></Suspense>;
+export default function HomePage({ searchParams }: { searchParams: HomeQuery }): ReactElement {
+  return <Suspense fallback={<FloughtLoading label="Loading…" compact />}><HomeContent searchParams={searchParams} /></Suspense>;
 }
