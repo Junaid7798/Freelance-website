@@ -7,11 +7,11 @@
 }
 
 .visual-profile.visual-density-compact .visual-blocks {
-  gap: 10px;
+  --visual-density-scale: .72;
 }
 
 .visual-profile.visual-density-comfortable .visual-blocks {
-  gap: 16px;
+  --visual-density-scale: 1;
 }
 
 .visual-profile.visual-alignment-left-aligned .visual-header {
@@ -80,5 +80,13 @@
 @container (max-width: 520px) {
   .visual-profile {
     --visual-content-gutter: 24px;
+  }
+
+  .visual-profile .visual-blocks[data-block-layout=grid] {
+    grid-template-columns: 1fr;
+  }
+
+  .visual-profile .visual-content-item[data-full-width] {
+    grid-column: auto;
   }
 }

@@ -36,6 +36,9 @@ export function VisualProfilePage({ profile, layout, preview = false, interactiv
   const backgroundBlur = theme.bgStyle === 'blur' || theme.bgBlur ? `${theme.bgBlur ?? 12}px` : '0px';
   const editor = preview && !interactivePreview ? editing : undefined;
   const effectiveProfile = { ...profile, archetypeId: layout, themeConfig: { ...theme, contentLayout } };
+  const titleFont = theme.titleFontFamily || design.fontPairs[0].title;
+  const titleWeight = titleFont === 'dm-serif' || titleFont === 'instrument-serif' ? 400 : titleFont === 'jetbrains' ? 600 : 700;
+  const headingWeight = titleWeight === 400 ? 400 : 600;
   const avatarRadius = theme.avatarShape === 'circle' ? '50%' : theme.avatarShape === 'square' ? '2px'
     : theme.avatarShape === 'rounded' ? design.id === 'mallow:v1' ? '30px' : '22px' : undefined;
   const avatarSize = theme.avatarSize === 'small' ? '64px' : theme.avatarSize === 'large' ? '112px'
@@ -50,7 +53,9 @@ export function VisualProfilePage({ profile, layout, preview = false, interactiv
     '--visual-background-blur': reduceEffects ? '0px' : backgroundBlur,
     ...(avatarRadius ? { '--visual-avatar-radius': avatarRadius } : {}),
     ...(avatarSize ? { '--visual-avatar-size': avatarSize } : {}),
-    '--visual-title-font': getFontFamily(theme.titleFontFamily || design.fontPairs[0].title),
+    '--visual-title-font': getFontFamily(titleFont),
+    '--visual-title-weight': titleWeight,
+    '--visual-heading-weight': headingWeight,
     '--visual-body-font': getFontFamily(theme.fontFamily || design.fontPairs[0].body),
     fontFamily: getFontFamily(theme.fontFamily || design.fontPairs[0].body),
     backgroundColor: theme.bgColor || palette.background,

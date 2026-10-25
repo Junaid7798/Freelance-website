@@ -164,9 +164,16 @@ test('Studio renders a single preview instance and disables visitor test mode du
 
 test('Save and Publish both remain disabled with an explanation during template preview', () => {
   const { StudioToolbar } = loadTs('src/components/studio/StudioToolbar.tsx', { 'next/link': props => React.createElement('a', props) });
-  const tree = StudioToolbar({ state: { canEdit: true, status: 'Unsaved changes', published: false, liveHandle: '', saveConflict: false, lastSaveAttempt: null }, dirty: true, saving: false, publishReason: null, trialActive: true, toolbarRef: { current: null }, profiles: [], currentKnown: false, profileUsername: 'mine', profileLabel: 'Mine', onSwitch() {}, onSaveDraft() {}, onPublish() {} });
+  const viewChanges = [];
+  const tree = StudioToolbar({ state: { canEdit: true, status: 'Unsaved changes', published: false, liveHandle: '', saveConflict: false, lastSaveAttempt: null }, dirty: true, saving: false, publishReason: null, trialActive: true, view: 'edit', onChangeView: view => viewChanges.push(view), toolbarRef: { current: null }, profiles: [], currentKnown: false, profileUsername: 'mine', profileLabel: 'Mine', onSwitch() {}, onSaveDraft() {}, onPublish() {} });
   const actions = studioElements(tree, element => element.type === 'button');
-  assert.equal(actions.length, 2);
-  assert.ok(actions.every(element => element.props.disabled && element.props['aria-describedby'] === 'studio-trial-save-hint'));
+  assert.equal(actions.length, 4);
+  assert.ok(actions.slice(0, 2).every(element => element.props.disabled && element.props['aria-describedby'] === 'studio-trial-save-hint'));
+  const viewNav = studioElements(tree, element => element.type === 'nav' && element.props['aria-label'] === 'Studio view')[0];
+  const viewButtons = studioElements(viewNav, element => element.type === 'button');
+  assert.deepEqual(viewButtons.map(button => button.props.children), ['Edit', 'Preview']);
+  assert.deepEqual(viewButtons.map(button => button.props['aria-pressed']), [true, false]);
+  viewButtons[1].props.onClick();
+  assert.deepEqual(viewChanges, ['preview']);
   assert.ok(studioElements(tree, element => element.props?.id === 'studio-trial-save-hint').length);
 });

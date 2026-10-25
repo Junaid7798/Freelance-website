@@ -17,7 +17,7 @@ test('family defaults and explicit compact or wide content widths stay container
   const base = fs.readFileSync('src/components/profile/visual/visual.css', 'utf8');
   assert.match(layout, /visual-width-wide\s*\{\s*--visual-content-max:\s*1080px/);
   assert.match(layout, /visual-width-compact\s*\{\s*--visual-content-max:\s*560px/);
-  assert.match(layout, /visual-density-compact \.visual-blocks[\s\S]*gap: 10px/);
+  assert.match(layout, /visual-density-compact \.visual-blocks[\s\S]*--visual-density-scale: \.72/);
   assert.match(layout, /visual-alignment-card \.visual-header[\s\S]*background: var\(--visual-surface\)/);
   assert.match(base, /width:calc\(100% - var\(--visual-content-gutter,32px\)\);max-width:var\(--visual-content-max,760px\)/);
   assert.match(base, /\.visual-font-scope\.visual-preview\{display:flex;min-height:100%;height:100%;flex-direction:column\}/);
@@ -169,5 +169,5 @@ test('failed card imagery removes the art slot and reflows authored copy', () =>
   assert.doesNotMatch(lens, /profile-card\.profile-spotlight::after/);
   assert.match(lens, /visual-lens-byline \.profile-social\{min-width:44px;min-height:44px/);
   assert.match(lens, /@container \(max-width:520px\)/);
-  for (const family of ['signal', 'relief', 'mallow']) assert.match(fs.readFileSync(`src/components/profile/visual/${family}.css`, 'utf8'), /@container \(max-width:520px\)/);
+  for (const family of ['signal', 'relief', 'mallow']) assert.match(fs.readFileSync(`src/components/profile/visual/${family}.css`, 'utf8'), /@container \(max-width:\s*520px\)/);
 });

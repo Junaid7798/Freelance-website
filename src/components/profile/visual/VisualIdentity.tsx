@@ -61,7 +61,16 @@ function Identity(props: ProfileProps): ReactElement {
 }
 
 function SignalHeader(props: ProfileProps): ReactElement {
-  return <header className="visual-header visual-signal-header"><Cover {...props} /><Identity {...props} /></header>;
+  const { profile } = props;
+  return <header className="visual-header visual-signal-header">
+    <div className="visual-signal-topline"><Avatar {...props} /><Cover {...props} /></div>
+    <div className="visual-identity">
+      {profile.themeConfig.logoUrl && <BrandMark src={profile.themeConfig.logoUrl} large={profile.themeConfig.bgFromBrand === 'logo'} />}
+      {profile.username && <p className="visual-handle">@{profile.username}</p>}
+      <Name {...props} /><Bio {...props} />
+      {profile.themeConfig.socialPosition !== 'below' && <SocialLinks {...props} />}
+    </div>
+  </header>;
 }
 
 function ReliefHeader(props: ProfileProps): ReactElement {

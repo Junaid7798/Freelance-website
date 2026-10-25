@@ -162,7 +162,7 @@ function StudioContent(): ReactElement {
   const currentKnown = profiles.some(item => item.username === profile.username);
 
   return <main id="main-content" tabIndex={-1} className="studio-shell" data-mobile-view={mobileView}>
-    <StudioToolbar toolbarRef={toolbarRef} state={state} dirty={dirty} saving={saving} publishReason={publishReason} trialActive={preview.trialActive}
+    <StudioToolbar toolbarRef={toolbarRef} state={state} dirty={dirty} saving={saving} publishReason={publishReason} trialActive={preview.trialActive} view={mobileView} onChangeView={preview.changeView}
       profiles={profiles} currentKnown={currentKnown} profileUsername={profile.username}
       profileLabel={`${profile.displayName || 'New page'}${profile.username ? ` · @${profile.username}` : ''}`}
       onSwitch={switchProfile} onSaveDraft={() => void saveDraft(false)} onPublish={() => { reportFunnel('publish_click', audience); void saveDraft(true); }} />
@@ -190,7 +190,6 @@ function StudioContent(): ReactElement {
         canUndo={canUndoTheme} saving={saving} canEdit={state.canEdit} onModeChange={preview.setMode} onCompare={preview.setCompareCurrent}
         onApply={preview.applyTrial} onCancel={preview.cancelTrial} onUndo={undoAppearance} />
     </div>
-    <nav className="studio-mobile-switch" aria-label="Studio view"><button type="button" aria-pressed={mobileView === 'edit'} onClick={() => preview.changeView('edit')}>Edit</button><button type="button" aria-pressed={mobileView === 'preview'} onClick={() => preview.changeView('preview')}>Preview</button></nav>
   </main>;
 }
 
