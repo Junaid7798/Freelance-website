@@ -49,5 +49,5 @@ with sync_playwright() as p:
         print(json.dumps(info))
         ctx.close()
     b.close()
-with open(f"{OUT}/manifest-run-" + (sys.argv[1] if len(sys.argv)>1 else "all").replace(",","_") + ".json", "w") as f:
+with open(f"{OUT}/manifest-run.json", "w") as f:
     json.dump(manifest, f, indent=1)
