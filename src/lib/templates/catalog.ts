@@ -1,5 +1,5 @@
-export type TemplateId = 'canvas' | 'persona' | 'journal' | 'frame' | 'sound' | 'motion' | 'corner' | 'practice'
-  | 'market' | 'relay' | 'gather' | 'learn' | 'index' | 'press' | 'table' | 'club' | 'resume' | 'launch';
+export type { TemplateId } from './identifiers';
+type TemplateId = import('./identifiers').TemplateId;
 export type TemplateCategory = 'creators' | 'artists' | 'businesses';
 export type TemplateProfession = 'designer' | 'creator' | 'writer' | 'photographer' | 'musician' | 'filmmaker'
   | 'business' | 'seller' | 'educator' | 'podcaster' | 'events' | 'community' | 'career';
