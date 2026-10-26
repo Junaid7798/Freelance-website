@@ -1,0 +1,51 @@
+/* "How it works": one stage, three scenes built from real renderer captures. */
+.story-stage{position:relative;aspect-ratio:36/25;overflow:hidden;background:radial-gradient(ellipse 60% 70% at 50% 40%,#FFFFFF,#EEF0F8 70%)}
+.story-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity 420ms ease}
+.story-stage[data-scene="0"] .scene-choose,.story-stage[data-scene="1"] .scene-personalize,.story-stage[data-scene="2"] .scene-publish{opacity:1;visibility:visible}
+.story-stage img{display:block;width:100%;height:auto;user-select:none}
+
+.story-fan{display:flex;align-items:flex-end;justify-content:center;gap:2.4%;width:100%;height:100%;margin:0;padding:6% 5% 5%;list-style:none}
+.story-fan>li{display:grid;gap:10px;justify-items:center;width:17.5%;min-width:0}
+.fan-card{display:block;width:100%;aspect-ratio:9/16;overflow:hidden;border:1px solid #171B2414;border-radius:12px;background:#E9E5DC;box-shadow:0 14px 30px #29345920}
+.fan-name{font-size:13px;font-weight:550;color:var(--landing-muted)}
+.story-fan>li[data-picked] .fan-name{color:var(--landing-blue)}
+.story-fan>li[data-picked] .fan-card{outline:3px solid var(--landing-blue);outline-offset:3px}
+.story-fan>li[data-picked]{translate:0 -4%}
+
+.story-device{height:100%;aspect-ratio:9/18.8;max-height:100%}
+.story-bezel{position:relative;height:100%;padding:3.4%;border-radius:15% / 7%;background:linear-gradient(150deg,#323847,#0D1016 62%);box-shadow:0 0 0 1px #FFFFFF18 inset,0 30px 60px -22px #12151C73}
+.story-island{position:absolute;z-index:3;top:2.6%;left:50%;width:28%;height:2.4%;translate:-50% 0;border-radius:99px;background:#05060A}
+.story-screen{position:relative;height:100%;overflow:hidden;border-radius:12% / 5.6%;background:#F5F1E8;padding-top:11%}
+.story-screen>img,.palette-shot{position:absolute;inset:11% 0 0}
+.palette-shot{opacity:0}.palette-shot:first-child{opacity:1}
+.scene-personalize{gap:8%;padding:3% 0}
+.scene-personalize .story-device{margin-left:0}
+.story-swatches{display:grid;gap:14px;margin:0;padding:0;list-style:none;font-size:14px;font-weight:550}
+.story-swatches>li{display:flex;align-items:center;gap:12px;color:var(--landing-muted)}
+.story-swatches>li>span{width:26px;height:26px;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 2px #fff,0 0 0 3px #171B2426}
+.scene-publish{flex-direction:column;gap:3%;padding:3% 0}
+.scene-publish .story-device{height:84%}
+.story-address{display:flex;align-items:center;gap:12px;margin:0;padding:9px 18px 9px 12px;border:1px solid var(--landing-line);border-radius:99px;background:#fff;box-shadow:0 8px 24px #2B386A14;font-size:14px;font-weight:550}
+.address-live{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:99px;background:#EAF5EE;color:#2D6B45;font-size:12px}
+.address-live>i{width:7px;height:7px;border-radius:50%;background:#3E9B64}
+.address-text{display:block;overflow:hidden;white-space:nowrap;width:21ch;font-variant-numeric:tabular-nums}
+
+@media(prefers-reduced-motion:no-preference){
+  .story-stage[data-scene="0"] .story-fan>li{animation:fan-in 800ms var(--landing-ease) both;animation-delay:calc(var(--n,0) * 70ms)}
+  .story-stage[data-scene="0"] .story-fan>li:nth-child(2){--n:1}.story-stage[data-scene="0"] .story-fan>li:nth-child(3){--n:2}.story-stage[data-scene="0"] .story-fan>li:nth-child(4){--n:3}.story-stage[data-scene="0"] .story-fan>li:nth-child(5){--n:4}
+  .story-stage[data-scene="0"] .story-fan>li[data-picked]{animation:fan-in 800ms var(--landing-ease) 280ms both,fan-pick 700ms var(--landing-ease) 1100ms both}
+  .story-stage[data-scene="0"] .story-fan>li[data-picked] .fan-card{animation:ring-in 500ms ease 1200ms both}
+  .story-stage[data-scene="1"] .palette-shot{animation:palette-cycle 6.6s linear infinite;animation-delay:calc((var(--i) - 1) * 2.2s)}
+  .story-stage[data-scene="1"] .story-swatches>li{animation:swatch-cycle 6.6s linear infinite;animation-delay:calc((var(--i) - 1) * 2.2s)}
+  .story-stage[data-scene="2"] .address-text{animation:address-type 1.5s steps(21) 500ms both}
+  .story-stage[data-scene="2"] .address-live{animation:badge-in 600ms var(--landing-ease) 2.1s both}
+  .story-stage[data-scene="2"] .story-device{animation:fan-in 900ms var(--landing-ease) 100ms both}
+  @keyframes fan-in{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+  @keyframes fan-pick{from{translate:0 0}to{translate:0 -4%}}
+  @keyframes ring-in{from{outline-color:transparent}to{outline-color:var(--landing-blue)}}
+  @keyframes palette-cycle{0%,29%{opacity:0}33%,62%{opacity:1}66%,100%{opacity:0}}
+  @keyframes swatch-cycle{0%,29%{color:var(--landing-muted);transform:none}33%,62%{color:var(--landing-ink);transform:translateX(6px)}66%,100%{color:var(--landing-muted);transform:none}}
+  @keyframes address-type{from{width:0}}
+  @keyframes badge-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.story-fan>li[data-picked]{translate:0 -4%}}
