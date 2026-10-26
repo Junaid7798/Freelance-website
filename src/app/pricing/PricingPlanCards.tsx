@@ -1,22 +1,14 @@
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { Check } from '@phosphor-icons/react/dist/ssr/Check';
+import type { PublicOffer } from '@/lib/server/publicOffer';
 
-const STAYS = [
-  'Your page stays live with a small "Made with Flought" badge',
-  'Edit your text and swap your photo',
-  'Up to 5 links',
-  'Linktree import',
-  'Export your subscribers as CSV, any time',
-] as const;
-
-const LOCKS = [
+const PAID_FEATURES = [
   'Premium design controls',
   'Traffic analytics',
   'Scheduled links',
-  'Custom domain',
   'Subscriber list and notification emails',
-  'More than 5 links',
+  'Unlimited links',
 ] as const;
 
 function FeatureList({ features }: { features: readonly string[] }): ReactElement {
@@ -38,26 +30,33 @@ export function PlanCheckoutLink({ open, href }: { open: boolean; href: string }
   return <Link href={href} className={className}>Continue to checkout</Link>;
 }
 
-export function AfterTrialCard({ checkoutOpen = false }: { checkoutOpen?: boolean }): ReactElement {
+export function AfterTrialCard({ offer }: { offer: PublicOffer }): ReactElement {
+  const freeFeatures = [
+    offer.checkoutOpen ? 'Keep your chosen template and appearance' : 'All 18 templates and customization',
+    offer.checkoutOpen ? 'Your page stays live with a small "Made with Flought" badge' : 'Publish a page and keep it live',
+    'Edit your text and swap your photo',
+    `Up to ${offer.freeLinkLimit} links`,
+    `Up to ${offer.freeSubscriberLimit} subscribers`,
+    'Linktree import and subscriber CSV export',
+  ];
+  const paidFeatures = PAID_FEATURES.filter(feature => feature !== 'Traffic analytics' || offer.analyticsAvailable);
   return (
     <section className="pricing-plan pricing-plan-trial p-6 sm:p-7 rounded-2xl border flex flex-col gap-8 min-w-0">
       <div className="space-y-4">
-        <h2 className="font-semibold">14-day trial</h2>
+        <h2 className="font-semibold">{offer.checkoutOpen ? '14-day trial' : 'Free, available now'}</h2>
         <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-          {checkoutOpen
+          {offer.checkoutOpen
             ? 'Your first publish starts 14 days of Pro, with no card. If you do not subscribe, nothing is charged and your page stays up.'
-            : 'The 14-day Pro trial, with no card, starts at your first publish once payments are on. If you do not subscribe, nothing is charged and your page stays up.'}
+            : 'Create and publish a page with the Free tools. Pro tools and paid checkout are coming soon.'}
         </p>
       </div>
       <div className="space-y-3 border-t border-[var(--surface-border)] pt-6">
-        <h3 className="text-sm font-semibold">After the trial, without Pro</h3>
-        <FeatureList features={STAYS} />
+        <h3 className="text-sm font-semibold">{offer.checkoutOpen ? 'After the trial, without Pro' : 'Included on Free'}</h3>
+        <FeatureList features={freeFeatures} />
       </div>
       <div className="space-y-3 border-t border-[var(--surface-border)] pt-6 flex-1">
-        <h3 className="text-sm font-semibold">Needs Pro</h3>
-        <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
-          {LOCKS.map((item) => <li key={item}>{item}</li>)}
-        </ul>
+        <h3 className="text-sm font-semibold">{offer.checkoutOpen ? 'Included with Pro' : 'Planned for Pro'}</h3>
+        <FeatureList features={paidFeatures} />
       </div>
       <Link href="/#templates" className="pricing-trial-action min-h-12 flex items-center justify-center px-5 rounded-xl text-sm font-semibold transition-colors">Choose your template</Link>
     </section>

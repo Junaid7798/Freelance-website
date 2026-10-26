@@ -26,8 +26,11 @@ const landingSerif = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: new URL(publicSiteOrigin()),
   icons: {
-    icon: [{ url: '/flought-mark.svg?v=2', type: 'image/svg+xml', sizes: 'any' }],
-    apple: [{ url: '/assets/brand/flought-touch.png?v=2', type: 'image/png', sizes: '180x180' }],
+    icon: [
+      { url: '/flought-mark.svg?v=3', type: 'image/svg+xml', sizes: 'any' },
+      { url: '/favicon.ico?v=3', type: 'image/x-icon', sizes: '16x16 24x24 32x32 48x48 64x64' },
+    ],
+    apple: [{ url: '/assets/brand/flought-touch.png?v=3', type: 'image/png', sizes: '180x180' }],
   },
   title: { default: 'Your world, well linked', template: '%s · Flought' },
   description: siteDescription,

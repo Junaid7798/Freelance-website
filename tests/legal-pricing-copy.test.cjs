@@ -4,14 +4,15 @@ const path = require('node:path');
 const test = require('node:test');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-const OLD = /founder|lifetime|Free pages? can be published|Free page|up to 25|25 stored|25 subscribers|requires a paid plan|requires Pro|included with Pro and an active trial|slot/i;
+const OLD = /founder|lifetime|Free pages? can be published|up to 25|25 stored|25 subscribers|requires a paid plan|requires Pro|included with Pro and an active trial|slot/i;
 
-test('terms and privacy describe two plans, the trial and export on every plan', () => {
+test('terms and privacy describe the current offer without promoting unavailable plans', () => {
   const terms = read('src/app/terms/page.tsx');
   const privacy = read('src/app/privacy/page.tsx');
   assert.doesNotMatch(terms, OLD);
   assert.doesNotMatch(privacy, OLD);
   assert.match(terms, /14-day Pro trial/);
+  assert.doesNotMatch(terms, /custom domain|own domain/i);
   assert.match(terms, /stays public/);
   assert.match(terms, /export[^.]*every plan/i);
   assert.match(terms, /30 days/);

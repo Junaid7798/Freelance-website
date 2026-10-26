@@ -1,0 +1,20 @@
+.identity {
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+  background: url('/assets/brand/flought-lockup.svg') left center / contain no-repeat;
+  text-indent: -9999px;
+  white-space: nowrap;
+}
+
+.inverse { background-image: url('/assets/brand/flought-lockup-reverse.svg'); }
+.nav { width: 174px; height: 36px; }
+.footer { width: 180px; height: 38px; }
+.studio { width: 132px; height: 30px; }
+.loading { width: 152px; height: 32px; }
+.status { width: 180px; height: 40px; }
+.compact { width: 122px; height: 26px; }
+
+@media (max-width: 359px) {
+  .studio { width: 116px; height: 27px; }
+}

@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import Link from 'next/link';
+import { BrandIdentity } from '@/components/brand/BrandIdentity';
 import { ArrowSquareOut } from '@phosphor-icons/react/dist/csr/ArrowSquareOut';
 import { Check } from '@phosphor-icons/react/dist/csr/Check';
 import { Copy } from '@phosphor-icons/react/dist/csr/Copy';
@@ -10,7 +11,7 @@ type StudioState = ReturnType<typeof useStudioProfile>['state'];
 
 export function StartShell({ children }: { children: ReactNode }): ReactElement {
   return <main id="main-content" tabIndex={-1} className="studio-shell studio-start-shell">
-    <header className="studio-toolbar"><div className="studio-toolbar-brand"><Link href="/" aria-label="Flought home">flought<span>.</span></Link><span>Studio</span></div></header>
+    <header className="studio-toolbar"><div className="studio-toolbar-brand"><Link href="/" aria-label="Flought home"><BrandIdentity size="studio" decorative /></Link><span>Studio</span></div></header>
     {children}
   </main>;
 }

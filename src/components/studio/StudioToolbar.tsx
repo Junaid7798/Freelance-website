@@ -3,6 +3,7 @@
 import { ReactElement, type RefObject } from 'react';
 import Link from 'next/link';
 import { FloppyDisk } from '@phosphor-icons/react/dist/csr/FloppyDisk';
+import { BrandIdentity } from '@/components/brand/BrandIdentity';
 import { studioStatusChip } from '@/lib/studio/statusChip';
 import type { EditorState } from '@/lib/studio/editorState';
 import type { StudioView } from '@/lib/studio/studioTypes';
@@ -19,7 +20,7 @@ export function StudioToolbar({ state, dirty, saving, publishReason, trialActive
   const chip = studioStatusChip({ status: state.status, canEdit: state.canEdit, published: state.published, liveHandle: state.liveHandle, dirty,
     saveConflict: state.saveConflict, lastSaveAttempt: state.lastSaveAttempt });
   return <header className="studio-toolbar" ref={toolbarRef}>
-    <div className="studio-toolbar-brand"><Link href="/" aria-label="Flought home">flought<span>.</span></Link><span>Studio</span></div>
+    <div className="studio-toolbar-brand"><Link href="/" aria-label="Flought home"><BrandIdentity size="studio" decorative /></Link><span>Studio</span></div>
     <label className="studio-profile-switch"><span className="studio-sr-only">Switch profile</span>
       <select value={profileUsername} disabled={saving} onChange={event => onSwitch(event.target.value)}>
         {!currentKnown && <option value={profileUsername}>{profileLabel}</option>}

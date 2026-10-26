@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react';
 import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { getPublicOffer } from '@/lib/server/publicOffer';
+import { PRICE_CENTS, formatUsdCents } from '@/lib/pricing/catalog';
 import { Navbar } from '@/components/Navbar';
 
 export const metadata = pageMetadata({
@@ -12,6 +14,14 @@ import '@/components/account/account.css';
 import '../legal.css';
 
 export default function TermsPage(): ReactElement {
+  const offer = getPublicOffer();
+  const proAvailability = offer.checkoutOpen
+    ? `Pro is a paid plan at ${formatUsdCents(PRICE_CENTS.proMonthly)} monthly or ${formatUsdCents(PRICE_CENTS.proAnnual)} yearly, billed by card through Dodo Payments.`
+    : `Free pages are available now with up to ${offer.freeLinkLimit} links and ${offer.freeSubscriberLimit} subscribers. Pro tools and paid checkout are coming soon.`;
+  const analyticsFeature = offer.analyticsAvailable ? 'analytics, ' : '';
+  const planDetails = offer.checkoutOpen
+    ? `Your first publish starts a 14-day Pro trial with no card. If you do not subscribe, your page stays public with a Flought badge. You can still edit your text, swap your photo and use up to ${offer.freeLinkLimit} links. Premium design controls, ${analyticsFeature}scheduling, subscriber management and extra links need Pro. Content you already saved is not deleted when a trial ends.`
+    : `Your page stays public with a Flought badge. You can still edit your text, swap your photo and use up to ${offer.freeLinkLimit} links. Premium design controls, ${analyticsFeature}scheduling, subscriber management and extra links are planned for Pro. Content you already saved is not deleted.`;
   return (
     <div className="account-page">
       <Navbar />
@@ -21,8 +31,8 @@ export default function TermsPage(): ReactElement {
         <p className="account-intro">These draft terms describe how Flought works today based on the product code. They are not legal advice.</p>
         <section className="account-panel legal-section">
           <h2>Service</h2>
-          <p>Flought lets creators build and publish a customizable public profile with links, media, and optional newsletter capture. Pro is a paid plan, billed monthly or yearly by card through Dodo Payments. Current prices are on the <Link href="/pricing">Plans page</Link>.</p>
-          <p>Your first publish starts a 14-day Pro trial with no card. If you do not subscribe, your page stays public with a Flought badge. You can still edit your text, swap your photo and keep a small set of links. Premium design controls, analytics, scheduling, a custom domain, the subscriber list and extra links need Pro. Content you already saved is not deleted when a trial ends.</p>
+          <p>Flought lets creators build and publish a customizable public profile with links, media, and optional newsletter capture. {proAvailability} <Link href="/pricing">See plans.</Link></p>
+          <p>{planDetails}</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Accounts and access</h2>
@@ -38,7 +48,9 @@ export default function TermsPage(): ReactElement {
         </section>
         <section className="account-panel legal-section">
           <h2>Analytics</h2>
-          <p>Traffic analytics record aggregated page views and link clicks with browser, device, and country derived from request headers. Raw IP addresses are not stored as analytics fields; country may come from Cloudflare when present. Raw traffic events are retained about 30 days; daily aggregates about 90 days, then purged.</p>
+          {offer.analyticsAvailable
+            ? <p>Traffic analytics record aggregated page views and link clicks with browser, device, and country derived from request headers. Raw IP addresses are not stored as analytics fields; country may come from Cloudflare when present. Raw traffic events are retained about 30 days; daily aggregates about 90 days, then purged.</p>
+            : <p>Traffic analytics are not currently enabled for public pages.</p>}
         </section>
         <section className="account-panel legal-section">
           <h2>Third-party scripts on your page</h2>

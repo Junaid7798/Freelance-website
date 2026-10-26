@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { ArrowUpRight } from '@phosphor-icons/react/dist/csr/ArrowUpRight';
 import { List } from '@phosphor-icons/react/dist/csr/List';
 import { X } from '@phosphor-icons/react/dist/csr/X';
+import { BrandIdentity } from './brand/BrandIdentity';
 import { SkipToContentLink } from './navigation/SkipToContentLink';
 import { useMobileNavigation } from './navigation/useMobileNavigation';
 import { useNavSession } from './navigation/useNavSession';
@@ -31,7 +32,7 @@ export function Navbar(): ReactElement {
         <div className="flought-nav-bar">
           <div className="flought-nav-bar-main" {...(open ? { inert: true } : {})}>
             <Link href="/" className="flought-wordmark" aria-label="Flought home" onClick={close}>
-              Flought<span aria-hidden="true">.</span>
+              <BrandIdentity size="nav" decorative />
             </Link>
             <nav className="flought-nav-desktop" aria-label="Main navigation">
               {primaryLinks.map((link) => (

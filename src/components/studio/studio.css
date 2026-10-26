@@ -23,8 +23,7 @@
 .studio-shell :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--studio-accent);outline-offset:3px}
 .studio-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px 12px;padding:12px 16px;background:var(--studio-bg);position:sticky;top:0;z-index:40;border-bottom:1px solid var(--studio-line)}
 .studio-toolbar-brand{display:flex;align-items:center;gap:14px;min-width:0}
-.studio-toolbar-brand>a{font-size:25px;font-weight:750;letter-spacing:-.035em;color:var(--studio-text);text-decoration:none}
-.studio-toolbar-brand>a>span{color:var(--studio-accent)}
+.studio-toolbar-brand>a{display:inline-flex;align-items:center;flex-shrink:0;text-decoration:none;line-height:0}
 .studio-toolbar-brand>span{display:none;padding-left:14px;border-left:1px solid var(--studio-line);color:var(--studio-muted);font-size:13px}
 .studio-profile-switch{min-width:0}
 .studio-profile-switch select{width:100%;min-height:44px;padding:8px 10px;color:var(--studio-text);background:var(--studio-surface);border:1px solid var(--studio-line);border-radius:8px;max-width:100%}

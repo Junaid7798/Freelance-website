@@ -8,8 +8,7 @@
 .flought-nav { position: sticky; top: 0; z-index: 50; color: var(--text-primary); background: var(--background); border-bottom: 1px solid var(--surface-border); }
 .flought-nav-desktop a[aria-current="page"], .flought-nav-signin[aria-current="page"], .flought-nav-mobile a[aria-current="page"] { color: var(--text-primary); font-weight: 600; }
 .flought-nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 72px; max-width: 1440px; margin-inline: auto; padding-inline: 1rem; }
-.flought-wordmark { display: inline-flex; align-items: baseline; flex-shrink: 0; color: var(--brand-ink); font-size: 1.55rem; font-weight: 650; letter-spacing: -.035em; line-height: 1; }
-.flought-wordmark span { color: var(--brand-gold); }
+.flought-wordmark { display: inline-flex; align-items: center; flex-shrink: 0; line-height: 0; }
 .flought-nav-desktop { display: none; align-items: center; gap: 2.25rem; font-size: .875rem; font-weight: 500; }
 .flought-nav-desktop a { color: var(--text-secondary); padding-block: .75rem; transition: color 180ms ease; }
 .flought-nav-desktop a:hover { color: var(--text-primary); }

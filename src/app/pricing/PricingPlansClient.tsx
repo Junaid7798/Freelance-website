@@ -51,7 +51,7 @@ export function PricingBillingProvider({
 }: PricingBillingProviderProps): JSX.Element {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('annual');
   const annual = billingCycle === 'annual';
-  const earlyOpen = annual && earlyRemaining !== null && earlyRemaining > 0;
+  const earlyOpen = checkoutOpen && annual && earlyRemaining !== null && earlyRemaining > 0;
   const proPrice = !annual ? proMonthlyPrice : earlyOpen ? earlyAnnualPrice : proAnnualPrice;
   const proPeriod = annual ? '/ year' : '/ month';
   const proProduct = annual ? 'proAnnual' : 'proMonthly';
@@ -65,23 +65,23 @@ export function PricingBillingProvider({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">Pro</h2>
-                <span className="text-xs text-[var(--text-secondary)]">{checkoutOpen ? 'Available' : 'Payments off'}</span>
+                <span className="text-xs text-[var(--text-secondary)]">{checkoutOpen ? 'Available' : 'Coming soon'}</span>
               </div>
               <div>
                 <p className="text-4xl sm:text-5xl font-semibold tracking-[-.035em] break-words">{proPrice}</p>
                 <p className="mt-2 text-sm text-[var(--text-secondary)]">{proPeriod}</p>
               </div>
-              {earlyOpen && (
+              {checkoutOpen && earlyOpen && (
                 <p className="text-sm leading-relaxed">
                   {`Early-customer price: ${earlyRemaining} of ${earlyCap} places left. ${proAnnualPrice} a year after that. You keep ${earlyAnnualPrice} for as long as you stay subscribed.`}
                 </p>
               )}
-              {annual && earlyRemaining === null && (
+              {checkoutOpen && annual && earlyRemaining === null && (
                 <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                   {`The first ${earlyCap} annual customers pay ${earlyAnnualPrice} a year while places last. Studio shows how many are left.`}
                 </p>
               )}
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">The same page, with the tools for running it as a business. Try it free for 14 days, no card.</p>
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{checkoutOpen ? 'The same page, with the tools for running it as a business. Try it free for 14 days, no card.' : 'The same page, with Pro tools for running it as a business. Paid checkout is not open yet.'}</p>
             </div>
             <ul className="space-y-3 border-t border-[var(--surface-border)] pt-6 text-sm flex-1">
               {proFeatures.map((feature) => (

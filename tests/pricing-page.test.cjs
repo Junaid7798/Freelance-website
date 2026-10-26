@@ -36,9 +36,9 @@ function harness() {
         earlyAnnualPrice: formatUsdCents(PRICE_CENTS.proAnnualEarly),
         earlyCap: EARLY_CUSTOMER_CAP,
         earlyRemaining,
-        proFeatures: PRICING_CATALOG.proAnnual.features,
+        proFeatures: PRICING_CATALOG.proAnnual.features.filter(feature => feature !== 'Traffic analytics'),
         checkoutOpen,
-        afterTrial: React.createElement(cards.AfterTrialCard, { checkoutOpen }),
+        afterTrial: React.createElement(cards.AfterTrialCard, { offer: { checkoutOpen, analyticsAvailable: false, freeLinkLimit: checkoutOpen ? 5 : 15, freeSubscriberLimit: checkoutOpen ? 5 : 25 } }),
         header: React.createElement(PricingBillingToggle),
       }));
     },
@@ -46,16 +46,20 @@ function harness() {
   };
 }
 
-test('pricing shows two plans only, with no Free, lifetime or founder offer', () => {
+test('pricing shows current Free and upcoming Pro without a lifetime or founder offer', () => {
   const { markup, cards } = harness();
   assert.equal(cards.FreePlanCard, undefined);
   assert.equal(cards.LifetimePlanCard, undefined);
   const html = markup();
   assert.match(html, /\$48/);
-  assert.doesNotMatch(html, /\$0\b|>Free<|Lifetime|founder|\$99|\$199|\$29|once ·|Coming later|preview-only/i);
+  assert.doesNotMatch(html, /Lifetime|founder|\$99|\$199|\$29|Coming later|preview-only/i);
   assert.equal((html.match(/<h2/g) ?? []).length, 2);
-  assert.match(html, /Payments off/);
+  assert.match(html, /Coming soon/);
   assert.match(html, /Checkout opens when live payments are on/);
+  assert.match(html, /15 links/);
+  assert.match(html, /25 subscribers/);
+  assert.match(html, /All 18 templates and customization/);
+  assert.doesNotMatch(html, /14-day trial|no card/i);
 });
 
 test('the monthly toggle shows the monthly price', () => {
@@ -69,20 +73,20 @@ test('the monthly toggle shows the monthly price', () => {
 
 test('the early price and its remaining count come only from the status value', () => {
   const { markup } = harness();
-  const early = markup({ earlyRemaining: 37 });
+  const early = markup({ checkoutOpen: true, earlyRemaining: 37 });
   assert.match(early, />\$36<\/p>/);
   assert.match(early, /37 of 100/);
   assert.match(early, /\$48/);
   assert.match(early, /keep/i);
-  const gone = markup({ earlyRemaining: 0 });
+  const gone = markup({ checkoutOpen: true, earlyRemaining: 0 });
   assert.doesNotMatch(gone, /\$36/);
   assert.match(gone, />\$48<\/p>/);
-  const unknown = markup({ earlyRemaining: null });
+  const unknown = markup({ checkoutOpen: true, earlyRemaining: null });
   assert.match(unknown, />\$48<\/p>/);
   assert.doesNotMatch(unknown, /\d+ of 100|\d+ left/);
   const monthly = harness();
   monthly.setBillingCycle('monthly');
-  assert.doesNotMatch(monthly.markup({ earlyRemaining: 37 }), /\$36/);
+  assert.doesNotMatch(monthly.markup({ checkoutOpen: true, earlyRemaining: 37 }), /\$36/);
 });
 
 test('open checkout sends both billing periods to their Studio product and nothing else', () => {
@@ -103,6 +107,8 @@ test('the after-trial card says what stays and what locks, without a price', () 
   assert.match(html, /stays live/i);
   assert.match(html, /export/i);
   assert.match(html, /5 links/);
+  assert.match(html, /Keep your chosen template and appearance/);
+  assert.doesNotMatch(html, /All 18 templates and customization/);
   assert.match(html, /Linktree import/);
 });
 
