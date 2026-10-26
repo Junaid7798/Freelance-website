@@ -177,3 +177,6 @@
 
 ## 26 October 2026
 Validated and polished the eight v2 templates, simplified Studio customization, new petal-and-dot logo, regenerated gallery thumbnails; PR #13 merged and live (c340065). Then a dead-code and Lighthouse audit: two local commits on chore/dead-code-audit (fixes plus about 650 lines of dead code), not yet pushed. Full detail and next steps: docs/HANDOFF_2026-10-26.md. Resume prompt: docs/CONTINUE_PROMPT.md ("start session").
+
+## 26 October 2026 (session 2)
+Shipped PR #14 (cleanup, audience fixes, billing copy softened because the mail job and a Dodo test cancel are unverified) and PR #15 (landing page prerendered; custom domains resolved in the proxy; unconnected hosts get a real 404). Verified read-only that both 25 Oct migrations are applied in production. Template Stage 4 not started (owner has not reviewed the eight templates). Detail and next steps: docs/HANDOFF_2026-10-26_session2.md.
