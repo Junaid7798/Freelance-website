@@ -15,6 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, statSync, unlinkSync, accessSync, existsSync, constants } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 export const SCHEMAS = ['public', 'private', 'auth'];
 
@@ -82,4 +83,4 @@ function run() {
   console.log(`backup: wrote ${file} (${Math.round(statSync(file).size / 1024)} KB); removed ${removed.length} old dump(s).`);
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file:///${process.argv[1].replaceAll('\\', '/')}`).href) run();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) run();

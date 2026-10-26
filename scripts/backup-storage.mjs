@@ -14,6 +14,7 @@
 import { mkdirSync, accessSync, readFileSync, writeFileSync, renameSync, existsSync, statSync, constants } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 export const BUCKETS = ['profile-media'];
 export const MANIFEST_NAME = 'manifest.json';
@@ -241,4 +242,4 @@ async function run() {
   } catch (error) { fail(error.message, config.key); }
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file:///${process.argv[1].replaceAll('\\', '/')}`).href) await run();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await run();
