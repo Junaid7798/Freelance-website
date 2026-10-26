@@ -180,3 +180,4 @@ Validated and polished the eight v2 templates, simplified Studio customization, 
 
 ## 26 October 2026 (session 2)
 Shipped PR #14 (cleanup, audience fixes, billing copy softened because the mail job and a Dodo test cancel are unverified) and PR #15 (landing page prerendered; custom domains resolved in the proxy; unconnected hosts get a real 404). Verified read-only that both 25 Oct migrations are applied in production. Template Stage 4 not started (owner has not reviewed the eight templates). Detail and next steps: docs/HANDOFF_2026-10-26_session2.md.
+Later: refreshed the landing Studio screenshots (PR #17) and shipped Canvas, Motion and Press as v2 compositions (PR #18, merged). The mail job is confirmed scheduled in the Cloudflare Worker.
