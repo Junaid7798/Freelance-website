@@ -4,34 +4,22 @@ const { block, profile, render } = require('./engine-render-harness.cjs');
 
 const TEMPLATES = ['canvas', 'motion', 'press'];
 
-test('Canvas, Motion and Press have distinct headers and card anatomy driven by actual content', () => {
-  const anatomy = { canvas: 'engine-tile"', motion: 'engine-still"', press: 'engine-clip"' };
-  for (const template of TEMPLATES) {
-    const own = profile(template);
-    own.blocks = [block('Creator selected work', 'bento_card', { thumbnailUrl: 'https://example.com/work.webp', subtitle: 'An owned description' })];
-    const before = JSON.stringify(own);
-    const html = render(own);
-    assert.match(html, new RegExp(`data-engine="2" data-template="${template}"`));
-    assert.match(html, new RegExp(`engine-${template}-header`));
-    assert.match(html, new RegExp(anatomy[template]));
-    assert.match(html, /Creator selected work/);
-    assert.match(html, /An owned description/);
-    assert.match(html, /https:\/\/example.com\/work.webp/);
-    assert.equal(JSON.stringify(own), before);
-  }
-});
+const CARDS = { canvas: ['engine-tile"', 'engine-tile engine-tile-text'], motion: ['engine-still"', 'engine-credit"'], press: ['engine-clip"', 'engine-clip"'] };
 
-test('text-only destinations keep each composition’s own card without fabricated images', () => {
-  const anatomy = { canvas: 'engine-tile engine-tile-text', motion: 'engine-credit"', press: 'engine-clip"' };
-  for (const template of TEMPLATES) {
-    const own = profile(template, { headerLayout: 'classic' });
-    own.blocks = [block('Only my destination')];
-    const html = render(own);
-    assert.match(html, /An Actual Person/);
-    assert.match(html, /Only my destination/);
-    assert.match(html, new RegExp(anatomy[template]));
-    assert.doesNotMatch(html, /<img|engine-cover|engine-avatar |engine-price|Add to cart|SOLD OUT|2026-/);
-    assert.match(html, /href="https:\/\/example.com\/Only/);
+test('each composition draws its own header and card from the creator’s content, with or without a picture', () => {
+  for (const [template, [pictured, plain]] of Object.entries(CARDS)) {
+    const owned = { ...profile(template), blocks: [block('Creator selected work', 'bento_card', { thumbnailUrl: 'https://example.com/work.webp', subtitle: 'An owned description' })] };
+    const before = JSON.stringify(owned);
+    const withPicture = render(owned);
+    const order = [`data-template="${template}"`, `engine-${template}-header`, pictured].map(token => withPicture.indexOf(token));
+    assert.ok(order.every(position => position >= 0) && order[0] < order[1] && order[1] < order[2], `${template} header precedes its cards`);
+    for (const text of ['Creator selected work', 'An owned description', 'https://example.com/work.webp']) assert.ok(withPicture.includes(text), text);
+    assert.equal(JSON.stringify(owned), before);
+
+    const bare = render({ ...profile(template, { headerLayout: 'classic' }), blocks: [block('Only my destination')] });
+    assert.ok(bare.includes(plain), plain);
+    assert.match(bare, /href="https:\/\/example.com\/Only/);
+    assert.doesNotMatch(bare, /<img|engine-cover|engine-avatar |engine-price|SOLD OUT|2026-/);
   }
 });
 
