@@ -9,7 +9,7 @@ export interface BillingSubscription {
 }
 
 const PLAN_LABEL: Record<string, string> = { proMonthly: 'Pro monthly', proAnnual: 'Pro annual', proAnnualEarly: 'Pro annual, early-customer price' };
-const FALLBACK_ERROR = 'Your subscription could not be cancelled. Nothing changed. Please try again.';
+const FALLBACK_ERROR = 'Your subscription could not be cancelled. Nothing changed. Please try again, or contact us and we will cancel it for you.';
 
 export function readSubscriptions(value: unknown): { subscriptions: BillingSubscription[]; cancelAvailable: boolean } {
   if (!isRecord(value) || !Array.isArray(value.subscriptions)) return { subscriptions: [], cancelAvailable: false };

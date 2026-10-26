@@ -19,14 +19,21 @@ test('terms and privacy describe two plans, the trial and export on every plan',
   assert.match(privacy, /export[^.]*every plan/i);
 });
 
-test('copy promises no renewal reminder or self-serve cancel until the mail job is scheduled and a Dodo test cancel has run', () => {
+test('the renewal reminder and two-click cancel promises are stated only where the product does them', () => {
   const terms = read('src/app/terms/page.tsx');
   const pricing = read('src/app/pricing/page.tsx');
   for (const text of [terms, pricing]) {
-    assert.match(text, /To cancel, contact us and we will cancel it/);
+    assert.match(text, /7 days before an annual plan renews/);
+    assert.match(text, /two clicks/);
+    assert.match(text, /While your subscription is active/);
+    assert.match(text, /contact us and we will cancel it/);
     assert.match(text, /until the end of the period you have paid for/);
-    assert.doesNotMatch(text, /two clicks|days before an annual plan renews/);
   }
+  assert.doesNotMatch(terms + pricing, /monthly[^.]*remind|remind[^.]*monthly/i, 'reminders are annual only');
+  // Backed by code: the reminder queue job and the cancel route exist.
+  assert.match(read('src/app/api/jobs/mail/route.ts'), /deliverRenewalReminders/);
+  assert.match(read('src/app/api/billing/cancel/route.ts'), /confirm/);
+  assert.match(read('src/app/account/page.tsx'), /BillingPanel/);
 });
 
 test('other plan copy no longer calls Linktree import or CSV export a Pro feature', () => {
