@@ -48,7 +48,7 @@ export default function TermsPage(): ReactElement {
           <h2>Payments and email</h2>
           <p>Dodo Payments processes checkout and charges the card. Product email is sent through Resend from notices@mail.flought.com. Password-reset email is sent through the account provider.</p>
           <p>The first 100 annual customers pay a lower early price. It stays the same for as long as that annual subscription continues. After the first 100, the standard annual price applies.</p>
-          <p>You can ask for a refund within 30 days of any payment, including a renewal. We email you about 7 days before an annual plan renews. While your subscription is active, you can cancel from your account page in two clicks (Cancel subscription, then confirm); otherwise contact us and we will cancel it. After you cancel you keep Pro until the end of the period you have paid for, you are not charged again, and your page stays live. If Flought ever closes, we will give at least 90 days&apos; notice, and you can export your subscribers at any time.</p>
+          <p>You can ask for a refund within 30 days of any payment, including a renewal. To cancel, contact us and we will cancel it. After you cancel you keep Pro until the end of the period you have paid for, you are not charged again, and your page stays live. If Flought ever closes, we will give at least 90 days&apos; notice, and you can export your subscribers at any time.</p>
         </section>
         <section className="account-panel legal-section">
           <h2>Contact</h2>
