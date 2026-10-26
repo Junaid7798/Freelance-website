@@ -1,14 +1,8 @@
-import { Suspense, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { pageMetadata } from '@/lib/seo/metadata';
-import { headers } from 'next/headers';
-import { ProfileClientView } from './[username]/ProfileClientView';
-import { getPublishedProfile } from '@/lib/server/profiles';
-import { resolvePublicHost } from '@/lib/server/domains';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { FunnelBeacon } from '@/components/FunnelBeacon';
-import { FloughtLoading } from '@/components/FloughtLoading';
-import { BrandedStatusPage } from '@/components/BrandedStatusPage';
 import { LandingHero } from '@/components/landing/LandingHero';
 import { StyleGallery } from '@/components/landing/StyleGallery';
 import { PublishingStory } from '@/components/landing/PublishingStory';
@@ -25,20 +19,9 @@ export const metadata = pageMetadata({
   shareDescription: 'Your links, your work, your little corner of the internet.',
 });
 
-const disconnectedCopy = {
-  title: 'This address is not connected to a Flought page.',
-  description: 'Check the address you entered, or start a page in Studio.',
-};
-
-async function HomeContent(): Promise<ReactElement> {
-  const headerStore = await headers();
-  const resolved = await resolvePublicHost(headerStore.get('host') || '', headerStore.get('x-forwarded-host'), Boolean(headerStore.get('cf-ray') || headerStore.get('cf-connecting-ip')));
-  if (resolved.kind === 'unavailable') return <BrandedStatusPage {...disconnectedCopy} />;
-  if (resolved.kind === 'profile') {
-    const profile = await getPublishedProfile(resolved.username);
-    if (!profile) return <BrandedStatusPage {...disconnectedCopy} />;
-    return <ProfileClientView username={resolved.username} flagship={profile} />;
-  }
+// Reads no request data, so it prerenders. Custom domains never reach this page: src/proxy.ts rewrites their
+// root to the connected profile, or to the not-connected page.
+export default function HomePage(): ReactElement {
   return <div className="landing-page">
     <FunnelBeacon step="landing_view" />
     <Navbar />
@@ -52,8 +35,4 @@ async function HomeContent(): Promise<ReactElement> {
     </main>
     <Footer />
   </div>;
-}
-
-export default function HomePage(): ReactElement {
-  return <Suspense fallback={<FloughtLoading label="Loading…" compact />}><HomeContent /></Suspense>;
 }
