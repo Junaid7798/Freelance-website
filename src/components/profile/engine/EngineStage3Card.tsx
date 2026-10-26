@@ -3,7 +3,7 @@ import { SafeImage } from '@/components/SafeImage';
 import type { ProfileBlock } from '@/lib/types';
 import type { FlagshipId } from './theme';
 
-interface Stage3CardProps {
+export interface Stage3CardProps {
   template: FlagshipId;
   block: ProfileBlock;
   image?: string;

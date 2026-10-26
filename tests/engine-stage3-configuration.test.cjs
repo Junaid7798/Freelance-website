@@ -8,10 +8,10 @@ const { recommendedPalettes, recommendedFontPairs, currentTemplate } = loadTs('s
 const { resetThemeSection } = loadTs('src/lib/studio/themeReset.ts');
 const { themeContrastWarnings } = loadTs('src/lib/studio/contrast.ts');
 const { LEGACY_TEMPLATE_THEMES } = loadTs('src/lib/templates/legacyThemes.ts');
-const IDS = ['persona', 'market', 'gather', 'resume'];
+const IDS = ['persona', 'market', 'gather', 'resume', 'canvas', 'motion', 'press'];
 
-test('the second batch registers four explicit new families without silently upgrading old themes', () => {
-  const families = { persona: 'portrait', market: 'commerce', gather: 'poster', resume: 'professional' };
+test('the later batches register explicit new families without silently upgrading old themes', () => {
+  const families = { persona: 'portrait', market: 'commerce', gather: 'poster', resume: 'professional', canvas: 'portfolio', motion: 'media', press: 'publication' };
   for (const id of IDS) {
     assert.equal(resolveComposition(`${id}:v2`)?.presentation, families[id]);
     assert.equal(getTemplateDefinition(id).themeConfig.composition, `${id}:v2`);
@@ -19,11 +19,11 @@ test('the second batch registers four explicit new families without silently upg
     assert.equal(currentTemplate(LEGACY_TEMPLATE_THEMES[id]).previousDesign, true);
     assert.equal(currentTemplate(getTemplateDefinition(id).themeConfig).previousDesign, false);
   }
-  assert.equal(resolveComposition('canvas:v2'), undefined);
+  assert.equal(resolveComposition('corner:v2'), undefined);
 });
 
 test('new defaults and three curated choices are readable and isolated from creator imagery/layout', () => {
-  const fonts = { persona: 'instrument-serif', market: 'space-grotesk', gather: 'big-shoulders', resume: 'fraunces' };
+  const fonts = { persona: 'instrument-serif', market: 'space-grotesk', gather: 'big-shoulders', resume: 'fraunces', canvas: 'space-grotesk', motion: 'outfit', press: 'playfair' };
   for (const id of IDS) {
     const theme = getTemplateDefinition(id).themeConfig;
     assert.equal(theme.titleFontFamily, fonts[id]);
@@ -87,5 +87,5 @@ test('new demonstration images have explicit roles and versioned paths outside s
     gather: profile => profile.themeConfig.coverImageUrl === '/showcase/original-v2/gather-cover-v2.webp',
     resume: profile => profile.avatarUrl === '/showcase/original-v2/resume-portrait-v2.webp',
   };
-  for (const id of IDS) assert.equal(expected[id](buildTemplatePreview(id)), true, id);
+  for (const id of Object.keys(expected)) assert.equal(expected[id](buildTemplatePreview(id)), true, id);
 });
