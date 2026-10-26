@@ -17,6 +17,9 @@ export const COMPOSITIONS: readonly TemplateComposition[] = [
   { id: 'market:v2', templateId: 'market', presentation: 'commerce' },
   { id: 'gather:v2', templateId: 'gather', presentation: 'poster' },
   { id: 'resume:v2', templateId: 'resume', presentation: 'professional' },
+  { id: 'canvas:v2', templateId: 'canvas', presentation: 'portfolio' },
+  { id: 'motion:v2', templateId: 'motion', presentation: 'media' },
+  { id: 'press:v2', templateId: 'press', presentation: 'publication' },
 ];
 
 export function resolveComposition(value: unknown): TemplateComposition | undefined {

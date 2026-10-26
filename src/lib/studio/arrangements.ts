@@ -36,6 +36,9 @@ const KEEPS_TEMPLATE_DESIGN: Record<string, readonly ContentLayout[]> = {
   market: ['stack', 'grid', 'editorial'],
   gather: ['stack', 'editorial', 'directory', 'agenda'],
   resume: ['stack', 'editorial'],
+  canvas: ['stack', 'grid', 'editorial'],
+  motion: ['stack', 'grid', 'editorial'],
+  press: ['stack', 'editorial'],
 };
 
 export function templateArrangement(id: TemplateId | null, updated: boolean): ContentLayout | undefined {

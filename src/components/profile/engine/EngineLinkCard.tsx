@@ -8,6 +8,7 @@ import { getButtonInlineStyle } from '@/lib/themePresets';
 import { ProfileLink } from '../ProfileLink';
 import type { ProfileProps } from '../types';
 import { renderStage3Card } from './EngineStage3Card';
+import { renderStage4Card } from './EngineStage4Card';
 import type { FlagshipId } from './theme';
 import { useEngineImage } from './useEngineImage';
 
@@ -45,8 +46,9 @@ function CardContent({ profile, block, template, firstVisual, firstRelease, ordi
   const copy = <CardCopy block={block} soldOut={soldOut} agenda={arrangement === 'agenda'} />;
   const price = block.metadata?.price ? <span className="engine-price">{block.metadata.price}</span> : null;
   const arrow = soldOut ? null : <ArrowUpRight size={21} className="engine-card-arrow" aria-hidden />;
-  const stage3 = renderStage3Card({ template, block, copy, price, arrow, compact, firstRelease, firstVisual, ordinal, image, onImageError, imageRef });
-  if (stage3) return stage3;
+  const cardProps = { template, block, copy, price, arrow, compact, firstRelease, firstVisual, ordinal, image, onImageError, imageRef };
+  const family = renderStage3Card(cardProps) ?? renderStage4Card(cardProps);
+  if (family) return family;
   if (template === 'frame' && image && !compact) return <figure className="engine-project">
     <SafeImage src={image} alt="" width={1200} height={900} className="engine-project-image" onError={onImageError} imageRef={imageRef} />
     <figcaption>{copy}{price}{arrow}</figcaption>
