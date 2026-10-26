@@ -36,8 +36,8 @@ test('sparse compositions retain owned typography without fabricated images or f
   }
 });
 
-test('header photographs, avatar roles and an explicitly cleared cover remain separate', () => {
-  for (const template of TEMPLATES) {
+test('header photographs, avatar roles and an explicitly cleared cover remain separate in every later composition', () => {
+  for (const template of [...TEMPLATES, 'canvas', 'motion', 'press']) {
     const own = profile(template, { coverImageUrl: 'https://example.com/cover.webp', bgPosition: '25% 65%' });
     own.avatarUrl = 'https://example.com/avatar.webp';
     let html = render(own);

@@ -35,21 +35,6 @@ test('text-only destinations keep each composition’s own card without fabricat
   }
 });
 
-test('header photographs, avatar roles and an explicitly cleared cover remain separate', () => {
-  for (const template of TEMPLATES) {
-    const own = profile(template, { coverImageUrl: 'https://example.com/cover.webp', bgPosition: '25% 65%' });
-    own.avatarUrl = 'https://example.com/avatar.webp';
-    let html = render(own);
-    assert.equal((html.match(/src="https:\/\/example.com\/avatar.webp"/g) || []).length, 1);
-    assert.equal((html.match(/src="https:\/\/example.com\/cover.webp"/g) || []).length, 1);
-    assert.match(html, /--engine-cover-position:25% 65%/);
-    html = render({ ...own, themeConfig: { ...own.themeConfig, headerLayout: 'classic' } });
-    assert.doesNotMatch(html, /src="https:\/\/example.com\/cover.webp"/);
-    html = render({ ...own, themeConfig: { ...own.themeConfig, coverImageUrl: '', bgImageUrl: 'https://example.com/background.webp' } });
-    assert.doesNotMatch(html, /class="engine-cover"/);
-  }
-});
-
 test('long names are marked so each wordmark can scale, including very long ones', () => {
   for (const template of TEMPLATES) {
     const long = { ...profile(template), displayName: 'A creator with a rather long display name' };
