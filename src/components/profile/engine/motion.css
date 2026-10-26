@@ -37,7 +37,6 @@
 [data-engine="2"][data-template="motion"] .profile-media-poster { object-fit: cover; max-height: none; box-sizing: border-box; padding-block: 6.85%; }
 [data-engine="2"][data-template="motion"] .engine-motion-header:not(:has(.engine-cover))::before { content: ""; display: block; height: 22px; margin-bottom: 26px; background: repeating-linear-gradient(90deg, transparent 0 10px, var(--profile-field-bg) 10px 20px) center / 100% 6px no-repeat, #000; }
 [data-engine="2"][data-template="motion"] .profile-card-title { font: 400 21px/1.25 var(--engine-display-font); letter-spacing: .08em; text-transform: uppercase; }
-[data-engine="2"][data-template="motion"] .engine-owned-audio-artwork { display: block; width: 100%; max-height: 480px; object-fit: contain; margin-top: 16px; background: #000; }
 [data-engine="2"][data-template="motion"][data-content-layout="editorial"] .engine-content-item[data-link="true"] { border-top: 0; padding-block: 0; margin-inline-start: 0; }
 [data-engine="2"][data-template="motion"].engine-alignment-centered .engine-motion-credit { justify-content: center; text-align: center; }
 [data-engine="2"][data-template="motion"].engine-alignment-centered .engine-motion-topline { justify-content: center; }
