@@ -174,3 +174,6 @@
 - Verified: 577 tests, typecheck, ESLint (excluding the other agent's .claude worktree), production build (53 pages), preservation script. Homepage JS 205,497 gzip bytes (cap 209,647), CSS 15,117, zero homepage creator fonts.
 - Visual review of 44 headless-Chrome captures (320 to 1440px, finished/minimum/different-creator/failed-image) corrected Gather date/agenda/long-name layout and a Market image mat; recorded in docs/original-templates-2026-10-24/VERIFICATION.md.
 - Remaining: owner visual review, device/screen-reader/reduced-motion/manual-upload checks, thumbnails/picker imagery/hero for the new designs. Harness route archived as visual-check-page-stage3.tsx.txt and removed.
+
+## 26 October 2026
+Validated and polished the eight v2 templates, simplified Studio customization, new petal-and-dot logo, regenerated gallery thumbnails; PR #13 merged and live (c340065). Then a dead-code and Lighthouse audit: two local commits on chore/dead-code-audit (fixes plus about 650 lines of dead code), not yet pushed. Full detail and next steps: docs/HANDOFF_2026-10-26.md. Resume prompt: docs/CONTINUE_PROMPT.md ("start session").

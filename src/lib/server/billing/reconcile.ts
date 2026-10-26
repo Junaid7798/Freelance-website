@@ -12,7 +12,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 type Result = 'idle' | 'processed' | 'retry';
 
 export { billingAttentionRequired, parseBillingQueueHealth, parseReleaseResult } from './queueHealth';
-export type { BillingQueueHealth } from './databaseTypes';
 
 async function findCheckout(store: BillingStore, provider: DodoProvider, hint: DataObject): Promise<StoredCheckout | null> {
   let checkoutId = optionalString(hint.checkout);

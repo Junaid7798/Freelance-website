@@ -5,8 +5,6 @@ import { clampFunnelDays, isFunnelAudience, isFunnelStep, type FunnelAudience, t
 import { dataBackend, requireSupabaseConfig, supabaseSecret } from './config';
 import { HttpError } from './http';
 
-export { FUNNEL_AUDIENCES, FUNNEL_STEPS, parseFunnelBody, isFunnelAudience, isFunnelStep } from '../funnel';
-
 const DEFAULT_TIMEOUT_MS = 2000;
 let client: SupabaseClient | undefined;
 

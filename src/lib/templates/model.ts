@@ -20,8 +20,6 @@ import { flagshipPreviewBlock } from './flagshipPreviewOverrides';
 import type { TemplateId } from './catalog';
 import type { TemplateDefinition, TemplateStarterBlock, TemplateStarterInput } from './types';
 
-export type { TemplateDefinition, TemplateStarterBlock, TemplateStarterInput, TemplateSetupField, TemplateBlockInput } from './types';
-export { normalizeBlockInput, isBlockConfigured } from './blockConfiguration';
 export { setupInputFromFields } from './starterConfiguration';
 
 const DEFINITIONS = [...CREATOR_DEFINITIONS, ...EDITORIAL_DEFINITIONS, ...ARTIST_DEFINITIONS, ...BUSINESS_DEFINITIONS,

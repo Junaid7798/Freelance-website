@@ -38,10 +38,6 @@ const KEEPS_TEMPLATE_DESIGN: Record<string, readonly ContentLayout[]> = {
   resume: ['stack', 'editorial'],
 };
 
-export function arrangementName(value: ContentLayout): string {
-  return NAMES[value].name;
-}
-
 export function templateArrangement(id: TemplateId | null, updated: boolean): ContentLayout | undefined {
   if (!id) return undefined;
   return getTemplateDefinition(id, updated ? 'current' : 'legacy').themeConfig.contentLayout ?? 'stack';

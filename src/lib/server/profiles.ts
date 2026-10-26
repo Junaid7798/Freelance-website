@@ -2,8 +2,6 @@ import type { CreatorProfile } from '../types';
 import { selectRepositories } from './repositories/select';
 import type { EditorProfile, PublishedHandle } from './repositories/types';
 
-export type { EditorProfile, PublishedHandle } from './repositories/types';
-
 export async function getPublishedProfile(handle: string): Promise<CreatorProfile | null> {
   return selectRepositories().profiles.getPublishedProfile(handle);
 }

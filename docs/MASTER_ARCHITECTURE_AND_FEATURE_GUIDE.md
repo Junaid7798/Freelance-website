@@ -154,7 +154,6 @@ Based on empirical creator research, high-demand feature requests, and eliminati
   - `Warm Graphite`: `#12151b` (chassis & panels), `#181c24` (elevated cards).
   - `Bauhaus Amber`: `#f59e0b` / `rgba(245, 158, 11, 0.6)` (subtle accents and focus pips).
   - `Off-White Text`: `#f4f4f2` (high readability without harsh 100% white glare).
-- **Physical Chamfered Chassis:** [`src/components/PhoneFrame.tsx`](file:///e:/17-10%20something/src/components/PhoneFrame.tsx) was redesigned with a physical matte frame, inner shadow bevels, tactile speaker ear-piece, and reflective dynamic island.
 - **Navigation & Surfaces:** [`src/components/Navbar.tsx`](file:///e:/17-10%20something/src/components/Navbar.tsx), [`src/components/Footer.tsx`](file:///e:/17-10%20something/src/components/Footer.tsx), and `.atelier-surface` utilities in [`src/app/globals.css`](file:///e:/17-10%20something/src/app/globals.css).
 
 ### 4.2 Link Scheduling & Dynamic Expiration Engine
@@ -329,7 +328,6 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
 | [`src/components/archetypes/LocalArchetype.tsx`](file:///e:/17-10%20something/src/components/archetypes/LocalArchetype.tsx) | Boutique store archetype with operating hours status, maps, and WhatsApp chat |
 | [`src/components/Navbar.tsx`](file:///e:/17-10%20something/src/components/Navbar.tsx) | Global top navigation with Atelier badge and amber live indicator |
 | [`src/components/Footer.tsx`](file:///e:/17-10%20something/src/components/Footer.tsx) | Global obsidian footer with edge node telemetry status |
-| [`src/components/PhoneFrame.tsx`](file:///e:/17-10%20something/src/components/PhoneFrame.tsx) | Mobile preview device chassis with physical chamfer and dynamic island reflection |
 | [`src/components/PixelTracker.tsx`](file:///e:/17-10%20something/src/components/PixelTracker.tsx) | Zero-bloat async ad pixel injector for Meta, TikTok, and GA4 |
 | [`src/components/ThemeCustomizer.tsx`](file:///e:/17-10%20something/src/components/ThemeCustomizer.tsx) | Comprehensive visual token customizer for typography, buttons, and backgrounds |
 | [`src/components/LinktreeImporter.tsx`](file:///e:/17-10%20something/src/components/LinktreeImporter.tsx) | Interactive hero import widget with instant visual feedback |

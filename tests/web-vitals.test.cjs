@@ -13,6 +13,16 @@ test('vitals route normalization buckets profile paths and strips queries', () =
   assert.equal(vitals.normalizeVitalsRoute('/studio'), null);
 });
 
+test('vitals accept the audience landing routes and still reject unknown /for paths', () => {
+  for (const slug of ['influencers', 'musicians', 'visual-makers']) {
+    assert.equal(vitals.normalizeVitalsRoute(`/for/${slug}`), `/for/${slug}`);
+    assert.equal(vitals.parseVitalsBody({ name: 'LCP', value: 100, id: 'metric-key-5', route: `/for/${slug}?ref=x` }, '/').route, `/for/${slug}`);
+  }
+  assert.equal(vitals.normalizeVitalsRoute('/for/xyz'), null);
+  assert.equal(vitals.normalizeVitalsRoute('/for'), null);
+  assert.throws(() => vitals.parseVitalsBody({ name: 'LCP', value: 100, id: 'metric-key-5', route: '/for/xyz' }, '/'), /not reportable/);
+});
+
 test('vitals body validation rejects unknown metrics and negative values', () => {
   assert.throws(() => vitals.parseVitalsBody({ name: 'FID', value: 1, id: 'abcd1234', route: '/' }, '/'), /Unsupported/);
   assert.throws(() => vitals.parseVitalsBody({ name: 'LCP', value: -1, id: 'abcd1234', route: '/' }, '/'), /range/);

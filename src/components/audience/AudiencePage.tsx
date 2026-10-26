@@ -94,7 +94,7 @@ export function AudiencePage({ content }: { content: AudiencePageContent }): Rea
                   <p className="aud-purpose">{template.purpose}</p>
                   <p>{entry.angle}</p>
                   <div className="aud-template-actions">
-                    <Link className="aud-use" href={href} prefetch={false} aria-label={`Use the ${template.name} template`}>Use {template.name} <LandingIcon /></Link>
+                    <Link className="aud-use" href={href} prefetch={false}>Use {template.name} <LandingIcon /></Link>
                     <TemplatePreviewButton templateId={template.id} templateName={template.name} studioHref={href} />
                   </div>
                 </div>
