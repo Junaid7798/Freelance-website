@@ -5,12 +5,13 @@ import './hero.css';
 
 export function LandingHero({ initialTemplate = 'persona' }: { readonly initialTemplate?: HeroTemplateId }): ReactElement {
   return <section className="editorial-hero" aria-labelledby="landing-title">
-    <div className="hero-masthead landing-container">
-      <p className="hero-kicker">A little corner. Entirely yours.</p>
-      <h1 id="landing-title">Your world. <em>Well linked.</em></h1>
-      <p className="hero-description">Your links, work, media and contact details.<br />Together in a personal page that feels like you.</p>
-    </div>
-    <HeroShowcase initialTemplate={initialTemplate} />
-    <a className="hero-all-templates" href="#templates">Explore styles and templates <span aria-hidden="true">↓</span></a>
+    <HeroShowcase initialTemplate={initialTemplate} copy={
+      <div className="hero-masthead">
+        <p className="hero-kicker">A place for every part of you</p>
+        <h1 id="landing-title">All your worlds.<br /><em>One place.</em></h1>
+        <p className="hero-description">Bring your links, work, music and everyday life together in a personal page that feels like you.</p>
+      </div>
+    } />
+    <a className="hero-all-templates" href="#templates">Find your starting point <span aria-hidden="true">↓</span></a>
   </section>;
 }

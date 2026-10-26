@@ -13,7 +13,7 @@ import { LandingHero } from '@/components/landing/LandingHero';
 import { StyleGallery } from '@/components/landing/StyleGallery';
 import { PublishingStory } from '@/components/landing/PublishingStory';
 import { StartSection } from '@/components/landing/StartSection';
-import { CustomizationShowcase } from '@/components/landing/CustomizationShowcase';
+import { LandingMotion } from '@/components/landing/LandingMotion';
 import { PlansAndQuestions } from '@/components/landing/PlansAndQuestions';
 import { readHeroTemplate } from '@/lib/templates/heroSelection';
 import '@/components/landing/landing.css';
@@ -43,12 +43,12 @@ async function HomeContent({ searchParams }: { searchParams: HomeQuery }): Promi
   }
   return <div className="landing-page">
     <FunnelBeacon step="landing_view" />
+    <LandingMotion />
     <Navbar />
     <main id="main-content" tabIndex={-1} className="flought-main-content">
       <LandingHero initialTemplate={readHeroTemplate((await searchParams).template)} />
       <StyleGallery />
       <PublishingStory />
-      <CustomizationShowcase />
       <PlansAndQuestions />
       <StartSection />
     </main>

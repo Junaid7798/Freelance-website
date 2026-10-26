@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { VISUAL_DESIGNS } from '@/lib/visualDesigns/registry';
 import type { VisualDesignRevision } from '@/lib/visualDesigns/registry';
 import { getVisualDesignSelection } from '@/lib/visualDesigns/selection';
+import { FEATURED_TEMPLATES, templateStudioHref } from '@/lib/templates/catalog';
 import { LandingIcon } from './LandingIcon';
 import './gallery.css';
 
@@ -35,20 +36,21 @@ export function StyleGallery(): ReactElement {
     setDismissedQueryDesign(false); setSelectedDesignOverride(revision);
   };
   return <>
-    <section id="templates" className="template-gallery landing-container" aria-labelledby="visual-designs-title">
-      <div className="section-intro"><div><p className="landing-eyebrow">Four visual systems</p><h2 id="visual-designs-title">Choose a style.<br /><span>Make it yours.</span></h2></div>
-        <p>Pick a visual direction, then choose what your page needs to do. Your words, links and images stay yours.</p></div>
-      <div className="template-grid visual-design-grid">{VISUAL_DESIGNS.map(design => <article className="template-card" key={design.id}>
+    <section id="templates" className="template-gallery landing-container" aria-labelledby="visual-designs-title" data-reveal>
+      <div className="section-intro"><div><p className="landing-eyebrow">A style is just the beginning</p><h2 id="visual-designs-title">Find your<br /><em>point of view.</em></h2></div>
+        <p>Bold or quiet. Sculpted or simple. Choose a style, then shape it around what you do. Every one is yours to change.</p></div>
+      <div className="template-grid visual-design-grid" role="region" aria-label="Browse four visual styles" tabIndex={0}>{VISUAL_DESIGNS.map((design, index) => <article className="template-card" data-style={design.id.split(':')[0]} key={design.id}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <button type="button" className="visual-design-thumbnail" aria-label={`Preview ${design.name} style`} onClick={() => openDesign(design.id)}><img src={`/visual-designs/${design.id.split(':')[0]}.webp`} alt="" width={480} height={746} loading="lazy" /><span>Illustrative page · preview style</span></button>
-        <div className="template-card-heading"><h3>{design.name}</h3><button type="button" onClick={() => openDesign(design.id)}>Choose style <LandingIcon /></button></div>
+        <button type="button" className="visual-design-thumbnail" aria-label={`Preview ${design.name} style`} onClick={() => openDesign(design.id)}><img src={`/visual-designs/${design.id.split(':')[0]}.webp`} alt="" width={480} height={746} loading="lazy" /><span>Illustrative page</span><b aria-hidden="true">0{index + 1}</b></button>
+        <div className="template-card-heading"><h3>{design.name}</h3><button type="button" aria-label={`Choose ${design.name} style`} onClick={() => openDesign(design.id)}>Make it yours <LandingIcon /></button></div>
         <p className="template-purpose">{design.family}</p><p className="template-description">{design.description}</p>
       </article>)}</div>
-      <p className="gallery-note">Four styles are ready to try. More visual systems are in development.</p>
+      <p className="gallery-note">Four styles. Two layouts each. Your content stays yours when you switch.</p>
     </section>
-    <section id="examples" className="landing-container original-template-index" aria-labelledby="original-template-index-title">
-      <p className="landing-eyebrow">The original collection</p><h2 id="original-template-index-title">Purpose templates</h2>
-      <button className="landing-button" type="button" onClick={() => setBrowseOriginals(true)}>Explore original templates <LandingIcon kind="down" /></button>
+    <section id="examples" className="landing-container original-template-index" aria-labelledby="original-template-index-title" data-reveal>
+      <div><p className="landing-eyebrow">A head start for what you do</p><h2 id="original-template-index-title">Your purpose.<br /><em>Your starting point.</em></h2><p>Eighteen ready-made templates for work, creativity and everyday life.</p>
+        <button className="landing-text-link" type="button" onClick={() => setBrowseOriginals(true)}>Explore original templates <LandingIcon kind="down" /></button></div>
+      <div className="purpose-shortcuts" aria-label="Featured purpose templates">{FEATURED_TEMPLATES.map(template => <a key={template.id} href={templateStudioHref(template.id)}><span>{template.name}</span><small>{template.purpose}</small><LandingIcon /></a>)}</div>
     </section>
     <Suspense fallback={<p className="preview-message" role="status">Loading preview…</p>}>{selectedDesign && <VisualDesignConfigurator revision={selectedDesign} purpose={visualSelection.kind === 'design' && visualSelection.revision === selectedDesign ? visualSelection.purposeId : undefined} layout={visualSelection.kind === 'design' && visualSelection.revision === selectedDesign ? visualSelection.layout : undefined} onClose={() => { setSelectedDesignOverride(null); setDismissedQueryDesign(true); }} />}{showOriginals && <OriginalTemplateGallery />}</Suspense>
   </>;

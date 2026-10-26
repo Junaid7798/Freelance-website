@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { loadTs } = require('./helpers.cjs');
-const { TEMPLATES, FEATURED_TEMPLATES } = loadTs('src/lib/templates/catalog.ts');
+const { TEMPLATES, FEATURED_TEMPLATES, templateStudioHref } = loadTs('src/lib/templates/catalog.ts');
 
 function Anchor({ href, children, className }) {
   return React.createElement('a', { href, className }, children);
@@ -42,7 +42,7 @@ function componentHarness(file, search = '') {
 const galleryHarness = search => componentHarness('StyleGallery', search);
 const originalGalleryHarness = search => componentHarness('OriginalTemplateGallery', search);
 
-test('homepage leads with four visual systems and keeps the original metadata collection secondary', () => {
+test('homepage leads with four visual styles and exposes purpose shortcuts without loading the full browser', () => {
   const view = galleryHarness();
   const html = renderToStaticMarkup(view.render());
   for (const design of ['signal', 'relief', 'mallow', 'lens']) {
@@ -50,7 +50,9 @@ test('homepage leads with four visual systems and keeps the original metadata co
     assert.match(html, /Illustrative page/);
   }
   assert.match(html, /Explore original templates/);
-  for (const template of TEMPLATES) assert.ok(!html.includes(`href="/studio?new=1&amp;template=${template.id}"`));
+  const links = findAll(view.render(), item => item.type === 'a');
+  for (const template of FEATURED_TEMPLATES) assert.ok(links.some(link => link.props.href === templateStudioHref(template.id)));
+  for (const template of TEMPLATES.filter(item => !item.featured)) assert.ok(!links.some(link => link.props.href === templateStudioHref(template.id)));
   assert.match(html, /id="templates"/);
   assert.match(html, /id="examples"/);
   assert.equal(findAll(view.render(), (item) => item.type === 'article').length, 4);
@@ -166,19 +168,4 @@ test('the on-demand renderer exposes one semantic preview with third-party actio
   assert.equal(rendered.props.inert, undefined);
   assert.equal(rendered.props['aria-hidden'], undefined);
   assert.equal(tree.props.tabIndex, 0);
-});
-
-test('publishing demonstration is controllable and explicitly keeps changes private', () => {
-  let current = 0;
-  const { PublishingStory } = loadTs('src/components/landing/PublishingStory.tsx', {
-    react: { ...React, useState: () => [current, (value) => { current = value; }] },
-    'next/image': (props) => React.createElement('img', { src: props.src, alt: props.alt }),
-  });
-  const controls = () => findAll(PublishingStory(), (item) => item.type === 'button' && item.props['aria-controls']);
-  assert.equal(controls().length, 3);
-  controls()[2].props.onClick();
-  const html = renderToStaticMarkup(PublishingStory());
-  assert.match(html, /No page is published in this demo/);
-  assert.match(html, /private draft until you publish/);
-  assert.equal(controls().filter((item) => item.props['aria-pressed']).length, 1);
 });

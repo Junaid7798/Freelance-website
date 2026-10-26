@@ -18,3 +18,15 @@
 @media (max-width: 359px) {
   .studio { width: 116px; height: 27px; }
 }
+
+@media (forced-colors: active) {
+  .identity {
+    background-image: none;
+    color: CanvasText;
+    text-indent: 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .studio, .compact { font-size: 22px; }
+}

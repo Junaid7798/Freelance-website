@@ -1,0 +1,11 @@
+@media(prefers-reduced-motion:no-preference){
+  .landing-motion-ready [data-reveal]{transition:opacity 500ms var(--landing-ease),transform 500ms var(--landing-ease)}
+  .landing-motion-ready [data-reveal-ready]:not([data-visible]){opacity:0;transform:translateY(22px)}
+  .landing-motion-ready [data-reveal]:focus-within{opacity:1;transform:none;transition:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .landing-page *, .landing-page *::before, .landing-page *::after{animation:none;transition:none;scroll-behavior:auto}
+  .landing-page [data-reveal]{opacity:1;transform:none}
+  .landing-page .walkthrough-play{display:none}
+  .landing-page .landing-button:hover,.landing-page .template-thumbnail:hover>img{transform:none}
+}
