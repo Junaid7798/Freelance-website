@@ -9,8 +9,10 @@ import { PublishingStory } from '@/components/landing/PublishingStory';
 import { StartSection } from '@/components/landing/StartSection';
 import { CustomizationShowcase } from '@/components/landing/CustomizationShowcase';
 import { PlansAndQuestions } from '@/components/landing/PlansAndQuestions';
+import { LandingMotion } from '@/components/landing/LandingMotion';
 import '@/components/landing/landing.css';
 import '@/components/landing/artwork.css';
+import '@/components/landing/motion.css';
 
 export const metadata = pageMetadata({
   title: 'Your world, well linked',
@@ -34,5 +36,6 @@ export default function HomePage(): ReactElement {
       <StartSection />
     </main>
     <Footer />
+    <LandingMotion />
   </div>;
 }

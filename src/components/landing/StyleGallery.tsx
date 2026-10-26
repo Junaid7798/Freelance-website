@@ -39,7 +39,7 @@ export function StyleGallery(): ReactElement {
   const clearFilters = (): void => { setProfession('all'); setStyle('all'); setSearch(''); };
   return <section id="templates" className="template-gallery landing-container" aria-labelledby="gallery-title">
     <span id="examples" className="landing-anchor" aria-hidden="true" />
-    <div className="section-intro"><div><p className="landing-eyebrow">Find your starting point</p><h2 id="gallery-title">Good taste.<br /><span>Built right in.</span></h2></div>
+    <div className="section-intro"><div><h2 id="gallery-title" data-split>Good taste.<br /><span className="accent">Built right in.</span></h2></div>
       <p>A bold first impression. A quiet place for your work. Find a page with your kind of energy, then make it your own.</p></div>
     <div className="template-browse-controls" role="search" aria-label="Find a template"><label><span>Made for</span><select value={profession} onChange={event => { setProfession(event.target.value as TemplateProfession | 'all'); setShowAll(true); }}><option value="all">Every profession</option>{TEMPLATE_PROFESSIONS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
       <label><span>Your style</span><select value={style} onChange={event => { setStyle(event.target.value as TemplateStyle | 'all'); setShowAll(true); }}><option value="all">Every style</option>{TEMPLATE_STYLES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>

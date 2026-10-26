@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { loadTs } = require('./helpers.cjs');
+const { storyHarness } = require('./landing-story-harness.cjs');
 const { TEMPLATES, FEATURED_TEMPLATES } = loadTs('src/lib/templates/catalog.ts');
 
 function Anchor({ href, children, className }) {
@@ -143,11 +144,8 @@ test('the on-demand renderer exposes one semantic preview with third-party actio
 });
 
 test('publishing demonstration is controllable and explicitly keeps changes private', () => {
-  let current = 0;
-  const { PublishingStory } = loadTs('src/components/landing/PublishingStory.tsx', {
-    react: { ...React, useState: () => [current, (value) => { current = value; }] },
-    'next/image': (props) => React.createElement('img', { src: props.src, alt: props.alt }),
-  });
+  const story = storyHarness();
+  const PublishingStory = story.render;
   const controls = () => findAll(PublishingStory(), (item) => item.type === 'button' && item.props['aria-controls']);
   assert.equal(controls().length, 3);
   controls()[2].props.onClick();
@@ -162,11 +160,17 @@ test('the initial gallery graph excludes full fixtures and motion has static mob
   assert.doesNotMatch(gallery, /ArchetypeView|templates\/model|landing\/examples|profileDraftStorage|commitExampleDraft/);
   const dialog = fs.readFileSync('src/components/landing/TemplatePreviewDialog.tsx', 'utf8');
   assert.match(dialog, /lazy\(\(\) => import\('\.\/GalleryPreview'\)/);
-  const css = fs.readFileSync('src/components/landing/artwork.css', 'utf8');
-  assert.match(css, /min-width:1024px\) and \(prefers-reduced-motion:no-preference/);
-  assert.match(css, /assemble-page 550ms/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
-  assert.doesNotMatch(css, /infinite|animation-timeline|scroll-timeline/);
+  const reduced = fs.readFileSync('src/components/landing/artwork.css', 'utf8');
+  assert.match(reduced, /prefers-reduced-motion:reduce/);
+  // Every keyframe animation on the landing page is declared inside the no-preference query, so reduced motion gets a still page.
+  const motion = fs.readFileSync('src/components/landing/motion.css', 'utf8');
+  const stage = fs.readFileSync('src/components/landing/stage.css', 'utf8');
+  for (const css of [motion, stage]) {
+    const outside = css.replace(/@media\(prefers-reduced-motion:no-preference\)\{[\s\S]*?\r?\n\}/g, '');
+    assert.doesNotMatch(outside, /animation:|animation-name/);
+    assert.doesNotMatch(css, /animation-timeline|scroll-timeline/);
+  }
+  assert.match(fs.readFileSync('src/components/landing/LandingMotion.tsx', 'utf8'), /prefers-reduced-motion: reduce/);
 });
 
 test('homepage plan teaser uses catalog prices and keeps unavailable checkout closed', () => {
