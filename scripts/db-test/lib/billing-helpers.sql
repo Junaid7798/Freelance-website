@@ -23,8 +23,11 @@ end $$;
 create function dbtest.mkuser(label text, confirmed boolean default true) returns uuid language plpgsql as $$
 declare uid uuid;
 begin
-  insert into auth.users(email, email_confirmed_at)
-    values (label || '@dbtest.invalid', case when confirmed then now() end) returning id into uid;
+  insert into auth.users(email, email_confirmed_at, raw_app_meta_data)
+    values (label || '@dbtest.invalid', case when confirmed then now() end,
+      jsonb_build_object('flought_auth', jsonb_build_object(
+        'version',1,'legacy_access',false,'verified_email',lower(label || '@dbtest.invalid'),
+        'verified_at',now()::text,'credential_secured',true,'needs_reverification',false))) returning id into uid;
   return uid;
 end $$;
 
