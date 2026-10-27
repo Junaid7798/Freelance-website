@@ -2,6 +2,7 @@ import type { CreatorProfile, PixelConfig, SocialLink } from '../types';
 import { isRecord, normalizeHandle } from '../handles';
 import { validateBlocks } from './blocks';
 import { validateTheme } from './theme';
+import { validatePageLayout } from './pageLayout';
 import { choice, imageUrl, optionalRecord, text, timezone, url } from './values';
 
 const PLATFORMS = ['instagram', 'twitter', 'tiktok', 'youtube', 'snapchat', 'facebook', 'threads', 'linkedin', 'pinterest', 'whatsapp', 'telegram', 'discord', 'twitch', 'reddit', 'github', 'spotify', 'soundcloud', 'amazon', 'shopify', 'etsy', 'paypal', 'stripe', 'shop'] as const;
@@ -31,6 +32,8 @@ export function validateProfile(value: unknown): CreatorProfile {
     return { platform: choice(item.platform, PLATFORMS, 'shop'), url: url(item.url), handle: text(item.handle, 100) };
   });
   const seo = optionalRecord(value.seoConfig);
+  const pageLayout = value.pageLayout === undefined ? undefined : validatePageLayout(value.pageLayout);
+  const commerce = validateCommerce(value.commerce);
   return {
     id: text(value.id, 100, username), username, displayName,
     bio: text(value.bio, 500), avatarUrl: imageUrl(value.avatarUrl),
@@ -42,7 +45,15 @@ export function validateProfile(value: unknown): CreatorProfile {
     themeConfig: validateTheme(value.themeConfig), pixelConfig: pixels(value.pixelConfig),
     seoConfig: { metaTitle: text(seo.metaTitle, 150), metaDescription: text(seo.metaDescription, 320), ogImageUrl: imageUrl(seo.ogImageUrl), appendUtmParams: seo.appendUtmParams !== false },
     importedFrom: text(value.importedFrom, 2048),
+    ...(pageLayout ? { pageLayout } : {}),
+    ...(commerce ? { commerce } : {}),
   };
+}
+
+function validateCommerce(value: unknown): CreatorProfile['commerce'] | undefined {
+  if (!isRecord(value) || typeof value.disclosureText !== 'string') return undefined;
+  const disclosureText = value.disclosureText.trim();
+  return disclosureText && disclosureText.length <= 280 ? { disclosureText } : undefined;
 }
 
 export function isCreatorProfile(value: unknown): value is CreatorProfile {

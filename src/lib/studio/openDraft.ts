@@ -11,6 +11,7 @@ import { takeStarterDraft } from './starterHandoff';
 import { assertRecoveryScope, RecoveryIdentityError } from './accountScope';
 import { safeFreshPrefillHandle } from './freshDraftHandle';
 import { errorText, INITIAL_EDITOR, type EditorState } from './editorState';
+import { readWriterReloadRecovery } from './writerReloadRecovery';
 
 interface OpenDraftOptions {
   requestedHandle: string | null;
@@ -21,7 +22,7 @@ interface OpenDraftOptions {
   retained?: EditorState;
 }
 
-export async function openStudioDraft({ requestedHandle, prefillHandle, layout, fresh, scope, retained }: OpenDraftOptions): Promise<{ state: EditorState; key: string }> {
+export async function openStudioDraft({ requestedHandle, prefillHandle, layout, fresh, scope, retained }: OpenDraftOptions): Promise<{ state: EditorState; key: string; writerReloadToken?: string }> {
   const handle = fresh ? safeFreshPrefillHandle(prefillHandle) : normalizeHandle(requestedHandle || getActiveUsername(scope)) || '';
   const key = fresh ? 'new' : handle || 'new';
   let remote;
@@ -37,6 +38,17 @@ export async function openStudioDraft({ requestedHandle, prefillHandle, layout, 
     const profile = structuredClone(retained?.profile || recovery?.profile || getLocalProfile(handle, scope) || createBlankProfile(handle));
     return { key, state: { ...INITIAL_EDITOR, profile, revision: retained?.revision ?? recovery?.revision ?? 0, recoveryScope: scope,
       error: `Could not load your saved profile. ${errorText(error)}`, notice: 'Showing your browser draft. Save when the connection returns.' } };
+  }
+  const writerHandoff = readWriterReloadRecovery(key, scope);
+  if (writerHandoff) {
+    const writerRecovery = writerHandoff.draft;
+    const conflict = !fresh && writerRecovery.revision !== remote.revision;
+    return { key, writerReloadToken: writerHandoff.token, state: { ...INITIAL_EDITOR, profile: writerRecovery.profile, revision: writerRecovery.revision,
+      recoveryScope: scope, canEdit: remote.canEdit, published: remote.published,
+      savedUsername: normalizeHandle(remote.profile?.username) || '', liveHandle: remote.published ? remote.profile?.username || '' : '',
+      status: conflict ? 'Could not save' : 'Unsaved changes', saveConflict: conflict,
+      error: conflict ? 'This profile changed in another tab. Reload the latest saved version before saving again.' : '',
+      notice: 'Recovered your unsaved draft after updating Studio. Review it before saving.' } };
   }
   if (fresh) {
     const profile = structuredClone(layout ? { ...createBlankProfile(handle), archetypeId: layout } : createBlankProfile(handle));

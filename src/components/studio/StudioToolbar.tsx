@@ -25,8 +25,8 @@ export function StudioToolbar({ state, dirty, saving, publishReason, trialActive
       </select></label>
     <div className={`studio-status-chip tone-${chip.tone}`} role="status" aria-live={chip.live ? 'assertive' : 'polite'}>{chip.label}</div>
     <div className="studio-save-actions">
-      <button type="button" className="studio-save-draft" disabled={saving || !state.canEdit || trialActive} aria-describedby={trialActive ? 'studio-trial-save-hint' : undefined} title="Save draft" onClick={onSaveDraft}><FloppyDisk size={17} aria-hidden="true" /><span>Save draft</span></button>
-      <button type="button" className="studio-primary" disabled={saving || !state.canEdit || trialActive || Boolean(publishReason)} aria-describedby={trialActive ? 'studio-trial-save-hint' : publishReason ? 'studio-publish-reason' : undefined} onClick={onPublish}>{state.status === 'Publishing…' ? 'Publishing…' : 'Publish'}</button>
+      <button type="button" className="studio-save-draft" disabled={saving || !state.canEdit || state.reloadRequired || trialActive} aria-describedby={trialActive ? 'studio-trial-save-hint' : undefined} title="Save draft" onClick={onSaveDraft}><FloppyDisk size={17} aria-hidden="true" /><span>Save draft</span></button>
+      <button type="button" className="studio-primary" disabled={saving || !state.canEdit || state.reloadRequired || trialActive || Boolean(publishReason)} aria-describedby={trialActive ? 'studio-trial-save-hint' : publishReason ? 'studio-publish-reason' : undefined} onClick={onPublish}>{state.status === 'Publishing…' ? 'Publishing…' : 'Publish'}</button>
     </div>
     {publishReason && !trialActive && <p id="studio-publish-reason" className="studio-sr-only">Publish is unavailable: {publishReason}</p>}
     {trialActive && <p id="studio-trial-save-hint" className="studio-trial-save-hint">Apply or cancel the template preview to save or publish.</p>}

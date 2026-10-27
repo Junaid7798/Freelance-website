@@ -13,6 +13,7 @@ import { SettingsPanel } from '@/components/studio/SettingsPanel';
 import { StudioLoadingShell } from '@/components/studio/StudioLoadingShell';
 import { StudioStart } from '@/components/studio/StudioStart';
 import { StudioToolbar } from '@/components/studio/StudioToolbar';
+import { StudioReloadNotice } from '@/components/studio/StudioReloadNotice';
 import { StudioPreview } from '@/components/studio/StudioPreview';
 import { changedBlockId, revealBlockInPreview } from '@/components/studio/previewReveal';
 import { useStudioPreviewController } from '@/components/studio/useStudioPreviewController';
@@ -82,15 +83,17 @@ interface EditorNoticesProps {
   deletedTitle: string | null;
   onMakeCopy: () => void;
   onRetry: () => void;
+  onReloadPage: () => void;
   onReview: () => void;
   onUndoDelete: () => void;
 }
 
-function EditorNotices({ state, busy, deletedTitle, onMakeCopy, onRetry, onReview, onUndoDelete }: EditorNoticesProps): ReactElement {
+function EditorNotices({ state, busy, deletedTitle, onMakeCopy, onRetry, onReloadPage, onReview, onUndoDelete }: EditorNoticesProps): ReactElement {
   return <>
+    {state.reloadRequired && <StudioReloadNotice onReload={onReloadPage} />}
     {!state.canEdit && !state.error && <div className="studio-notice"><span>This page belongs to another creator. Make a copy to start your own.</span><button type="button" onClick={onMakeCopy}>Make a copy</button></div>}
     {state.notice && <p className="studio-notice" role="status">{state.notice}</p>}
-    {state.error && <div className="studio-error-banner" role="alert"><p>{state.error}</p><button type="button" disabled={busy} onClick={onRetry}>{saveFailedLabel(state)}</button></div>}
+    {state.error && !state.reloadRequired && <div className="studio-error-banner" role="alert"><p>{state.error}</p><button type="button" disabled={busy} onClick={onRetry}>{saveFailedLabel(state)}</button></div>}
     {state.recovery && <div className="studio-notice"><span>A browser draft is available from before your latest saved version.</span><button type="button" onClick={onReview}>Review browser draft</button></div>}
     {deletedTitle !== null && <div className="studio-notice" role="status"><span>Deleted “{deletedTitle}”.</span><button type="button" onClick={onUndoDelete}>Undo</button></div>}
   </>;
@@ -109,7 +112,7 @@ function StudioContent(): ReactElement {
   const fresh = params.get('new') === '1';
   const prefillHandle = normalizeHandle(params.get('handle') || '');
   const skipStarterCards = params.get('blank') === '1' || Boolean(prefillHandle);
-  const { state, update, save, recover, createNew, reload, reloadLatest } = useStudioProfile(params.get('handle'), layout, fresh, renamedTo => router.replace(`/studio?handle=${encodeURIComponent(renamedTo)}`));
+  const { state, update, save, recover, createNew, reload, reloadLatest, reloadPage } = useStudioProfile(params.get('handle'), layout, fresh, renamedTo => router.replace(`/studio?handle=${encodeURIComponent(renamedTo)}`));
   const { applyTheme, applyAppearance, undoTheme, canUndoTheme, redoTheme, canRedoTheme, resetThemeHistory, beginAppearanceEdit, endAppearanceEdit } = useStudioThemeHistory(state.profile, update, state.recoveryScope);
   const contentHistory = useContentHistory(state.profile, update, state.recoveryScope);
   const saving = state.status === 'Saving draft…' || state.status === 'Publishing…';
@@ -262,7 +265,7 @@ function StudioContent(): ReactElement {
   if (!profile) return <StudioLoadingShell />;
   if (needsAccountSignIn(state)) return <StartShell><StudioStart returnTo={safeAuthReturn(`/studio?${params.toString()}`)} /></StartShell>;
   const starterAlreadyApplied = starterComplete || pickerSessionDone || hasStarterContent(profile);
-  const showStarterPicker = fresh && state.canEdit && (!starterAlreadyApplied || starterInProgress);
+  const showStarterPicker = fresh && state.canEdit && !state.reloadRequired && (!starterAlreadyApplied || starterInProgress);
   if (showStarterPicker) return <StartShell>
     <TemplatePicker profile={profile} savedUsername={state.savedUsername} skipCards={skipStarterCards} initialTemplate={selectedTemplate} saving={saving} saveError={state.error}
       onSave={() => save(false)} onApply={(next, nextTab) => { setStarterInProgress(true); update(next); resetHistories(); preview.setTab(nextTab); }}
@@ -291,7 +294,7 @@ function StudioContent(): ReactElement {
       <div className="studio-edit-column">
         <div className="studio-page-heading"><div><h1 id="studio-editor-title" tabIndex={-1}>Your page, your world.</h1><p>{handle ? `/${handle}` : 'Start with your story. Add your handle in Settings.'}</p></div><button type="button" onClick={() => startNew(false)} disabled={saving}><Plus size={17} />New page</button></div>
         {publishReason && tab !== 'Settings' && <p className="studio-hint" role="status">{publishReason}</p>}
-        <EditorNotices state={state} busy={saving || preview.trialActive} deletedTitle={activeDeleteNotice?.title ?? null}
+        <EditorNotices state={state} busy={saving || preview.trialActive} deletedTitle={activeDeleteNotice?.title ?? null} onReloadPage={reloadPage}
           onMakeCopy={() => startNew(true)} onRetry={() => retryAction(state, { reloadLatest: reloadLatestFromServer, save: () => saveDraft(false), reopen: () => { preview.resetPreview(); resetHistories(); reload(); } })}
           onReview={() => { preview.resetPreview(); resetHistories(); recover(); }} onUndoDelete={undoContent} />
         <nav className="studio-tab-nav" aria-label="Editor sections">{TABS.map(item => <button type="button" key={item} aria-pressed={tab === item} onClick={() => preview.setTab(item)}>{item}</button>)}</nav>

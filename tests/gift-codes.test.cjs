@@ -30,7 +30,7 @@ test('gift codes are one-year Pro grants and are not callable by visitors', () =
   const endGift = migration.slice(migration.indexOf('function public.admin_end_gifted_plan'), migration.indexOf('revoke all on function public.admin_end_gifted_plan'));
   assert.match(endGift, /source = 'manual'/);
   assert.doesNotMatch(endGift, /trial/);
-  const connectGrant = limits.split('\n').find((line) => line.includes('grant execute on function public.account_connect_hostname'));
+  const connectGrant = limits.split(/\r?\n/).find((line) => line.includes('grant execute on function public.account_connect_hostname'));
   assert.match(connectGrant, /to authenticated;$/);
   assert.doesNotMatch(connectGrant, /anon/);
 });

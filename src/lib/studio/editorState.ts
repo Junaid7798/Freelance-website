@@ -17,12 +17,13 @@ export interface EditorState {
   recoveryScope: RecoveryScope | null;
   savedUsername: string;
   saveConflict: boolean;
+  reloadRequired: boolean;
   lastSaveAttempt: SaveAttempt | null;
 }
 
 export const INITIAL_EDITOR: EditorState = { profile: null, revision: 0, published: false, canEdit: true,
   status: 'Unsaved changes', error: '', notice: '', recovery: null, liveHandle: '', recoveryScope: null,
-  savedUsername: '', saveConflict: false, lastSaveAttempt: null };
+  savedUsername: '', saveConflict: false, reloadRequired: false, lastSaveAttempt: null };
 
 export function errorText(error: unknown): string {
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.';

@@ -1,3 +1,5 @@
+import type { ProductInfo } from './productTypes';
+
 export type BlockType =
   | 'link'
   | 'bento_card'
@@ -35,6 +37,9 @@ export interface BlockMetadata {
   prefilledMessage?: string;
   embedType?: 'spotify' | 'youtube' | 'apple_music' | 'soundcloud';
   embedId?: string;
+  section?: string;
+  span?: 1 | 2 | 3 | 4;
+  product?: ProductInfo;
 }
 
 export interface ProfileBlock {

@@ -4,4 +4,6 @@ export * from './scheduleRules';
 export * from './socialTypes';
 export * from './themeTypes';
 export * from './profileTypes';
+export * from './pageLayoutTypes';
+export * from './productTypes';
 export * from './analyticsTypes';

@@ -1,0 +1,92 @@
+[
+  {
+    "width": 320,
+    "saveRequests": 1,
+    "reloadTarget": {
+      "x": 31,
+      "y": 330.28125,
+      "width": 103.109375,
+      "height": 44
+    },
+    "noOverflow": true,
+    "keyboardFocus": true,
+    "recoveryRetained": true,
+    "pageErrors": [],
+    "apiMode": "mocked 426, real production-rendered Studio"
+  },
+  {
+    "width": 375,
+    "saveRequests": 1,
+    "reloadTarget": {
+      "x": 31,
+      "y": 330.28125,
+      "width": 103.109375,
+      "height": 44
+    },
+    "noOverflow": true,
+    "keyboardFocus": true,
+    "recoveryRetained": true,
+    "pageErrors": [],
+    "apiMode": "mocked 426, real production-rendered Studio"
+  },
+  {
+    "width": 430,
+    "saveRequests": 1,
+    "reloadTarget": {
+      "x": 35,
+      "y": 296.6875,
+      "width": 103.109375,
+      "height": 44
+    },
+    "noOverflow": true,
+    "keyboardFocus": true,
+    "recoveryRetained": true,
+    "pageErrors": [],
+    "apiMode": "mocked 426, real production-rendered Studio"
+  },
+  {
+    "width": 768,
+    "saveRequests": 1,
+    "reloadTarget": {
+      "x": 51,
+      "y": 241.1875,
+      "width": 103.109375,
+      "height": 44
+    },
+    "noOverflow": true,
+    "keyboardFocus": true,
+    "recoveryRetained": true,
+    "pageErrors": [],
+    "apiMode": "mocked 426, real production-rendered Studio"
+  },
+  {
+    "width": 1024,
+    "saveRequests": 1,
+    "reloadTarget": {
+      "x": 57,
+      "y": 250.859375,
+      "width": 103.109375,
+      "height": 44
+    },
+    "noOverflow": true,
+    "keyboardFocus": true,
+    "recoveryRetained": true,
+    "pageErrors": [],
+    "apiMode": "mocked 426, real production-rendered Studio"
+  },
+  {
+    "width": 1440,
+    "saveRequests": 1,
+    "reloadTarget": {
+      "x": 105,
+      "y": 259.59375,
+      "width": 103.109375,
+      "height": 44
+    },
+    "noOverflow": true,
+    "keyboardFocus": true,
+    "recoveryRetained": true,
+    "pageErrors": [],
+    "apiMode": "mocked 426, real production-rendered Studio"
+  }
+]

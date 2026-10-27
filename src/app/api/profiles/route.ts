@@ -6,6 +6,7 @@ import { assertRateLimit } from '@/lib/server/limits';
 import { getEditorProfile, isUsernameAvailable, saveEditorProfile } from '@/lib/server/profiles';
 import { requestOwner } from '@/lib/auth/identity';
 import { assertWritesEnabled, dataBackend } from '@/lib/server/config';
+import { studioWriterRejection } from '@/lib/server/studioWriter';
 
 
 export async function GET(request: Request): Promise<Response> {
@@ -31,6 +32,8 @@ export async function GET(request: Request): Promise<Response> {
 export async function POST(request: Request): Promise<Response> {
   try {
     assertSameOrigin(request);
+    const writerRejection = studioWriterRejection(request);
+    if (writerRejection) return writerRejection;
     assertWritesEnabled();
     const body = await readJson(request);
     if (!isRecord(body)) throw new HttpError(400, 'Invalid profile request.');
