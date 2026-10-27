@@ -6,6 +6,7 @@ async function claimContext(request: Request): Promise<{ userId: string; hash: s
   if (dataBackend() !== 'supabase') throw new HttpError(503, 'Account transfers are unavailable right now.');
   const user = await verifiedAccount(await accountClient());
   if (!user) throw new HttpError(401, 'Sign in to continue.');
+  if (!user.confirmed) throw new HttpError(403, 'Secure your account before transferring browser pages.');
   const session = ownerSession(request);
   return { userId: user.id, hash: session.owner, fresh: session.fresh };
 }

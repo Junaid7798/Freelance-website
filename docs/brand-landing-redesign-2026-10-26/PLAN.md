@@ -22,6 +22,8 @@ The owner selected **02 - Open portal** from `identity-exploration.png`: a stron
 4. Combine the product story and customization into an intentional interactive sequence. Add one 500-650ms entrance and brief controlled transitions; use native scrolling, visible defaults, reduced-motion/static fallbacks and no perpetual decorative animation.
 5. Review actual desktop/mobile screens together and correct once coherently. Recheck creation, selector/modal focus, trials/undo, all claims, image failures and loading. Run tests, typecheck, lint, build and homepage JS measurements on shell and served HTML. Save current handoff, provenance and SESSION; leave the local preview running.
 
+Final verification corrections: size the 320px Studio brand column to its lockup. Allow only the three exact versioned Studio capture image URLs in Next's optimizer; this version otherwise rejects their cache-busting query during production SSR. Retain the current no-query local-image policy and rerun production checks after the correction.
+
 ## Acceptance and boundaries
 
 - Maintain 669 passing tests plus meaningful claim/selection regressions. Never regenerate legacy hashes.

@@ -19,6 +19,12 @@ export function readPasswordUpdate(body: unknown): { password: string } {
   return { password: body.password };
 }
 
+export function readPasswordChange(body: unknown): { currentPassword: string; password: string } {
+  if (!isRecord(body) || typeof body.currentPassword !== 'string' || body.currentPassword.length < 8 || body.currentPassword.length > 72) throw new Error('Enter your current password.');
+  const update = readPasswordUpdate(body);
+  return { currentPassword: body.currentPassword, password: update.password };
+}
+
 export function readPasswordCredentials(body: unknown): { email: string; password: string } {
   if (!isRecord(body) || typeof body.email !== 'string' || typeof body.password !== 'string') throw new Error('Enter your email and password.');
   const email = body.email.trim().toLowerCase();
@@ -29,10 +35,10 @@ export function readPasswordCredentials(body: unknown): { email: string; passwor
 
 export function passwordAuthFailure(code: string, message: string, fallback: string): { status: number; message: string } {
   const normalized = message.toLowerCase();
-  if (code === 'email_exists' || normalized.includes('already been registered') || normalized.includes('already registered')) {
-    return { status: 409, message: 'That email already has a page. Sign in instead.' };
+  if (['invalid_credentials', 'email_not_confirmed', 'user_not_found', 'invalid_grant', 'email_exists'].includes(code)
+    || normalized.includes('invalid login') || normalized.includes('email not confirmed') || normalized.includes('user not found') || normalized.includes('already been registered') || normalized.includes('already registered')) {
+    return { status: 401, message: 'That email or password does not match.' };
   }
-  if (code === 'invalid_credentials' || normalized.includes('invalid login')) return { status: 401, message: 'That email or password does not match.' };
   if (code === 'weak_password') return { status: 400, message: 'Use a password between 8 and 72 characters.' };
   return { status: 503, message: fallback };
 }

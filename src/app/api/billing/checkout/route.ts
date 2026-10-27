@@ -16,6 +16,7 @@ export async function POST(request: Request): Promise<Response> {
     const client = await accountClient();
     const user = await verifiedAccount(client, true);
     if (!user) throw new HttpError(401, 'Sign in to continue.');
+    if (!user.confirmed) throw new HttpError(403, 'Secure your account before starting a new purchase.');
     if (!liveCheckoutOpen()) throw new HttpError(503, 'Checkout opens when live payments are turned on.');
     const input = parseCheckoutInput(await readJson(request), { accountId: user.id, idempotencyHeader: request.headers.get('Idempotency-Key') });
     const store = new BillingStore();

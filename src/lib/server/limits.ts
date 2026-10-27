@@ -66,3 +66,22 @@ export async function assertRateLimit(key: string, limit: number, windowMs: numb
   const localAllowed = shared && !shared.error ? true : store.consume(storageKey, limit, windowMs);
   if (!allowSharedOrLocal(shared, localAllowed)) throw new HttpError(429, message);
 }
+
+export async function assertAuthRateLimit(key: string, limit: number, windowMs: number, message = 'Too many attempts. Please wait and try again.'): Promise<void> {
+  const storageKey = rateLimitStorageKey(key);
+  if (dataBackend() !== 'supabase' || store !== memoryStore) {
+    if (!store.consume(storageKey, limit, windowMs)) throw new HttpError(429, message, Math.ceil(windowMs / 1000));
+    return;
+  }
+  let result: { allowed: boolean; error: boolean };
+  try {
+    result = await sharedRateLimitStore().consumeAsync(storageKey, limit, windowMs);
+  } catch {
+    result = { allowed: false, error: true };
+  }
+  if (result.error) {
+    noteSharedFailure();
+    throw new HttpError(503, 'Authentication is temporarily unavailable. Please retry shortly.');
+  }
+  if (!result.allowed) throw new HttpError(429, message, Math.ceil(windowMs / 1000));
+}

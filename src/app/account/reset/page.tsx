@@ -2,9 +2,8 @@
 
 import { useState, type ReactElement } from 'react';
 import Link from 'next/link';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
-import { FloughtLoading } from '@/components/FloughtLoading';
+import { BrandIdentity } from '@/components/brand/BrandIdentity';
+import { AccountProductCanvas } from '@/components/account/AccountProductCanvas';
 import { usePasswordReset } from '@/components/account/usePasswordReset';
 import { ACCOUNT_RESET_EXPIRED, ACCOUNT_RESET_NEW_PASSWORD_HINT } from '@/lib/auth/copy';
 import '@/components/account/account.css';
@@ -13,32 +12,34 @@ export default function AccountResetPage(): ReactElement {
   const { state, busy, notice, confirm, clearError } = usePasswordReset();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   return <div className="account-page">
-    <Navbar />
+    <a className="account-skip-link" href="#main-content">Skip to content</a>
+    <header className="account-topbar"><Link href="/" aria-label="Flought home"><BrandIdentity size="nav" /></Link><Link className="account-home-link" href="/account">Back to account</Link></header>
     <main id="main-content" tabIndex={-1} className="account-main">
-      <h1>Choose a new password.</h1>
-      <p className="account-intro">Use the link from your email to set a fresh password for your account.</p>
-      {state.loading ? <FloughtLoading label="Checking your reset link…" compact /> : state.ready ? <section className="account-panel" aria-labelledby="reset-heading">
-        <h2 id="reset-heading">New password</h2>
-        <p>Signed in as {state.email}</p>
-        <form onSubmit={event => { event.preventDefault(); void confirm(password, confirmPassword); }}>
-          <label htmlFor="reset-password">New password</label>
-          <input id="reset-password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={password} onChange={event => { setPassword(event.target.value); clearError(); }} />
-          <label htmlFor="reset-confirm">Confirm new password</label>
-          <input id="reset-confirm" type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={confirmPassword} onChange={event => { setConfirmPassword(event.target.value); clearError(); }} />
-          <button className="account-primary" disabled={busy || password.length < 8 || confirmPassword.length < 8}>{busy ? 'Saving password…' : 'Save new password'}</button>
-          <p className="account-hint">{ACCOUNT_RESET_NEW_PASSWORD_HINT}</p>
-        </form>
-      </section> : <section className="account-panel" aria-labelledby="reset-expired-heading">
-        <h2 id="reset-expired-heading">Reset link needed</h2>
-        <p role="alert">{state.error || ACCOUNT_RESET_EXPIRED}</p>
-        <Link className="account-forgot-link" href="/account">Request a new link from your account</Link>
-      </section>}
-      {!state.loading && state.error && state.ready && <p role="alert" className="account-error account-page-error">{state.error}</p>}
-      {notice && <p role="status" aria-live="polite" className="account-notice">{notice}</p>}
-      <Link className="account-studio" href="/account">Back to account</Link>
+      <div className="account-left-column">
+        {state.loading ? <p role="status" className="account-lede">Checking your reset link…</p> : state.ready ? <section className="account-access" aria-labelledby="reset-heading">
+          <p className="account-kicker">FLOUGHT ACCOUNT</p><h1 id="reset-heading">Choose a new password</h1>
+          <p className="account-lede">For {state.email}. Your existing drafts stay with your account.</p>
+          {state.error && <p role="alert" className="account-error">{state.error}</p>}
+          <form onSubmit={event => { event.preventDefault(); void confirm(password, confirmPassword); }}>
+            <label htmlFor="reset-password">New password</label>
+            <div className="account-password-field"><input id="reset-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} maxLength={72} value={password} onChange={event => { setPassword(event.target.value); clearError(); }} /><button type="button" className="account-password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button></div>
+            <label htmlFor="reset-confirm">Confirm new password</label>
+            <div className="account-password-field"><input id="reset-confirm" type={showConfirm ? 'text' : 'password'} autoComplete="new-password" required minLength={8} maxLength={72} value={confirmPassword} onChange={event => { setConfirmPassword(event.target.value); clearError(); }} /><button type="button" className="account-password-toggle" aria-label={showConfirm ? 'Hide confirmation' : 'Show confirmation'} onClick={() => setShowConfirm(value => !value)}>{showConfirm ? 'Hide' : 'Show'}</button></div>
+            <button className="account-primary" disabled={busy || password.length < 8 || confirmPassword.length < 8}>{busy ? 'Saving password…' : 'Save new password'}</button>
+            <p className="account-hint">{ACCOUNT_RESET_NEW_PASSWORD_HINT}</p>
+          </form>
+          {notice && <p role="status" aria-live="polite" className="account-notice">{notice}</p>}
+        </section> : <section className="account-access" aria-labelledby="reset-expired-heading">
+          <p className="account-kicker">FLOUGHT ACCOUNT</p><h1 id="reset-expired-heading">Reset link needed</h1>
+          <p role="alert" className="account-error">{state.error || ACCOUNT_RESET_EXPIRED}</p>
+          <Link className="account-primary" href="/account">Request a new link</Link>
+        </section>}
+      </div>
+      <AccountProductCanvas />
     </main>
-    <Footer />
   </div>;
 }

@@ -8,6 +8,18 @@ export interface Database {
     Tables: Record<never, never>;
     Views: Record<never, never>;
     Functions: {
+      auth_email_state: Rpc<{ p_email: string }>;
+      auth_google_ready: Rpc<Record<string, never>>;
+      auth_session_is_active: Rpc<{ p_user_id: string; p_session_id: string }>;
+      finalize_auth_cutover: Rpc<Record<string, never>>;
+      auth_cutover_status: Rpc<Record<string, never>>;
+      begin_account_recovery: Rpc<{
+        p_nonce_hash: string; p_user_id: string; p_session_id: string; p_purpose: string; p_email: string;
+      }>;
+      consume_account_recovery: Rpc<{
+        p_nonce_hash: string; p_user_id: string; p_session_id: string; p_purpose: string; p_email: string;
+      }>;
+      advance_account_recovery: Rpc<{ p_operation_id: string; p_stage: string }>;
       get_published_profile: Rpc<{ p_handle: string }>;
       account_get_editor_profile: Rpc<{ p_handle?: string }>;
       legacy_get_editor_profile: Rpc<{ p_owner_hash: string; p_handle?: string }>;

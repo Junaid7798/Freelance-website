@@ -22,8 +22,8 @@ test('password sign-in accepts a normal email and password and hides whether an 
   assert.throws(() => readPasswordCredentials({ email: 'creator@example.com', password: 'short' }), /8 and 72/);
   assert.throws(() => readPasswordCredentials({ email: 'not-an-email', password: 'page-pass' }), /valid email/);
   const existing = passwordAuthFailure('email_exists', 'already been registered', 'fallback');
-  assert.equal(existing.status, 409);
-  assert.equal(existing.message, 'That email already has a page. Sign in instead.');
+  assert.equal(existing.status, 401);
+  assert.equal(existing.message, 'That email or password does not match.');
   const mismatch = passwordAuthFailure('invalid_credentials', 'Invalid login credentials', 'fallback');
   assert.equal(mismatch.status, 401);
   assert.equal(mismatch.message, 'That email or password does not match.');
@@ -48,6 +48,25 @@ test('public auth configuration is optional, requires a pair, and refuses unsafe
     }
   } finally {
     ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'].forEach((key, index) => { if (previous[index] === undefined) delete process.env[key]; else process.env[key] = previous[index]; });
+  }
+});
+
+test('mail readiness is independent from the signup feature flag', () => {
+  const previousKey = process.env.RESEND_API_KEY;
+  const previousFlag = process.env.FLOUGHT_AUTH_SIGNUP_ENABLED;
+  process.env.RESEND_API_KEY = 'test-send-key';
+  delete process.env.FLOUGHT_AUTH_SIGNUP_ENABLED;
+  try {
+    const ready = loadTs('src/lib/auth/readiness.ts', { '../server/config': { dataBackend: () => 'supabase' } });
+    assert.equal(ready.authMailReady(), true);
+    assert.equal(ready.authSignupReady(), false);
+    process.env.FLOUGHT_AUTH_SIGNUP_ENABLED = 'true';
+    assert.equal(ready.authSignupReady(), true);
+  } finally {
+    if (previousKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = previousKey;
+    if (previousFlag === undefined) delete process.env.FLOUGHT_AUTH_SIGNUP_ENABLED;
+    else process.env.FLOUGHT_AUTH_SIGNUP_ENABLED = previousFlag;
   }
 });
 
