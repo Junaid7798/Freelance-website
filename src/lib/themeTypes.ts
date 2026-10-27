@@ -1,6 +1,6 @@
 import type { TemplateCompositionId } from './templates/composition';
 
-export type BgStyle = 'solid' | 'gradient' | 'image' | 'blur';
+export type BgStyle = 'solid' | 'gradient' | 'image' | 'blur' | 'mesh';
 export type ButtonStyle = 'fill' | 'outline' | 'glass' | 'hard-shadow' | 'soft-shadow';
 export type ButtonShape = 'pill' | 'rounded' | 'square' | 'rounded-lg';
 export type FontId = 'geist' | 'inter' | 'playfair' | 'space-grotesk' | 'dm-serif' | 'jetbrains' | 'outfit' | 'crimson'
@@ -10,6 +10,10 @@ export type ProfileLayout = 'centered' | 'left-aligned' | 'card';
 export type ContentLayout = 'stack' | 'grid' | 'editorial' | 'directory' | 'agenda';
 export const PRESENTATIONS = ['portrait', 'portfolio', 'publication', 'media', 'hospitality', 'commerce', 'poster', 'professional'] as const;
 export type Presentation = typeof PRESENTATIONS[number];
+export const MESH_VARIANTS = ['mesh', 'blobs', 'haze'] as const;
+export type MeshVariant = typeof MESH_VARIANTS[number];
+export const MESH_MOTIONS = ['still', 'settle'] as const;
+export type MeshMotion = typeof MESH_MOTIONS[number];
 export type VisualEffect = 'none' | 'sparkle' | 'gradient-shift' | 'glow';
 
 export interface ThemeConfig {
@@ -40,6 +44,13 @@ export interface ThemeConfig {
   logoUrl?: string;
   bgBlur?: number;
   bgOverlayOpacity?: number;
+  /** Mesh background: 2-4 comma-joined lowercase #rrggbb stops, kept when bgStyle changes like bgGradient. */
+  bgMeshColors?: string;
+  bgMeshVariant?: MeshVariant;
+  bgMeshScale?: number;
+  bgMeshIntensity?: number;
+  bgMeshMotion?: MeshMotion;
+  bgMeshSeed?: number;
 
   // Buttons
   buttonStyle?: ButtonStyle;

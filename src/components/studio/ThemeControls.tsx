@@ -6,115 +6,152 @@ import { parseThemeColor, pickerHex } from '@/lib/studio/colorInput';
 import type { AppearanceScope } from '@/lib/studio/appearanceScope';
 import type { PlanStatus } from '@/lib/types';
 import { hasPaidAddons } from '@/lib/planGrant';
+import type { RandomizeLocks, LockKey } from '@/lib/studio/randomizeColors';
+import { backgroundSetByStyle } from '@/lib/studio/randomizeColors';
 import { Select, Toggle } from './Fields';
+import { ColorLock, type ColorLockState } from './ColorLock';
+import { slot, styleShown, type StyleVisible } from './StyleSlot';
 import { ImageUpload } from './ImageUpload';
 import { LayoutControls } from './LayoutControls';
 
 interface Gestures { beginAppearanceEdit?: () => void; endAppearanceEdit?: () => void }
-interface Props extends Gestures { theme: ThemeConfig; onChange: (patch: Partial<ThemeConfig>) => void; scope?: AppearanceScope }
+/** `visible` lets the Styles panel show only the controls of the open group and depth; absent shows them all. */
+interface Props extends Gestures { theme: ThemeConfig; onChange: (patch: Partial<ThemeConfig>) => void; scope?: AppearanceScope; visible?: StyleVisible }
+/** Lock state for Randomize. Absent means the colour fields show no lock toggles. */
+export interface ColorLockProps { locks?: RandomizeLocks; onToggleLock?: (key: LockKey) => void }
 
 /** Pages on the older renderer honour every control. */
-const FULL_SCOPE: AppearanceScope = { updated: false, motion: true, buttons: true, photo: true };
+const FULL_SCOPE: AppearanceScope = { updated: false, motion: true, buttons: true, photo: true, blockShapes: true };
 
 /**
  * Colour picker plus a typed colour. Typing is kept as a local draft and only saved once it is a complete,
  * valid colour, so a half-typed value never reaches the theme.
  */
-export function ColorField({ label, value, fallback, onChange, beginAppearanceEdit, endAppearanceEdit }: { label: string; value?: string; fallback: string; onChange: (color: string) => void } & Gestures): ReactElement {
+export function ColorField({ label, value, fallback, onChange, beginAppearanceEdit, endAppearanceEdit, lock }: { label: string; value?: string; fallback: string; onChange: (color: string) => void; lock?: ColorLockState } & Gestures): ReactElement {
   const color = value || fallback;
   const swatch = pickerHex(color, fallback);
   const [draft, setDraft] = useState<{ text: string; from: string } | null>(null);
   const typing = draft && draft.from === color ? draft.text : null;
   const invalid = typing !== null && parseThemeColor(typing) === null;
   const errorId = `studio-color-${label.replace(/\s+/g, '-').toLowerCase()}-error`;
-  return <label className="studio-field"><span>{label}</span><span className="studio-color-field">
+  const field = <label className="studio-field"><span>{label}</span><span className="studio-color-field">
     <input onFocus={beginAppearanceEdit} onBlur={endAppearanceEdit} aria-label={`${label} color picker`} type="color" value={swatch} onChange={event => { setDraft(null); onChange(event.target.value); }} />
     <input onFocus={beginAppearanceEdit} onBlur={() => { setDraft(null); endAppearanceEdit?.(); }} aria-label={`${label} color code`} value={typing ?? color} placeholder="#ffffff" maxLength={100} autoComplete="off" spellCheck={false}
       aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined}
       onChange={event => { const text = event.target.value; setDraft({ text, from: color }); const parsed = parseThemeColor(text); if (parsed) onChange(parsed); }} />
   </span>{invalid && <small id={errorId} className="studio-error" role="alert">Use a color like #1a2b3c. Your last good color is kept.</small>}</label>;
+  return lock ? <div className="studio-color-lockable">{field}<ColorLock label={label} {...lock} /></div> : field;
 }
 
-export function HeaderControls({ theme, onChange, avatarUrl = '', archetypeId, scope = FULL_SCOPE, ...gesture }: Props & { avatarUrl?: string; archetypeId?: ArchetypeId }): ReactElement {
+export function HeaderControls({ theme, onChange, avatarUrl = '', archetypeId, scope = FULL_SCOPE, visible, ...gesture }: Props & { avatarUrl?: string; archetypeId?: ArchetypeId }): ReactElement {
   const header = theme.headerLayout || (archetypeId === 'editorial' ? 'hero' : 'classic');
   const presentation = PRESENTATIONS.find(item => item === theme.presentation);
   const cover = theme.coverImageUrl ?? (header === 'hero' || header === 'banner' ? theme.bgImageUrl || (presentation ? '' : avatarUrl) : '');
   const updated = scope.updated;
   return <>
-    <Select label={updated ? 'Cover photo' : 'Header style'} value={header}
-      options={updated ? [{ value: 'classic', label: 'Hide cover photo' }, { value: 'hero', label: 'Show large cover photo' }, { value: 'banner', label: 'Show slim cover photo' }]
-        : [{ value: 'classic', label: 'Avatar on top' }, { value: 'hero', label: 'Cover / hero' }, { value: 'banner', label: 'Banner' }]} onChange={headerLayout => onChange({ headerLayout })} />
-    {updated && header !== 'classic' && !cover && <p className="studio-hint">Add a cover image below to show it.</p>}
-    <div className="studio-cover-control"><ImageUpload label="Cover image" value={cover} onChange={coverImageUrl => onChange({ coverImageUrl, ...(coverImageUrl && header === 'classic' ? { headerLayout: 'hero' } : {}) })} /><p className="studio-hint">Your cover is separate from your page background.</p></div>
-    <Select label="Alignment" value={theme.profileLayout || 'centered'} options={[{ value: 'centered', label: 'Centered' }, { value: 'left-aligned', label: 'Left aligned' }, { value: 'card', label: 'Profile card' }]} onChange={profileLayout => onChange({ profileLayout })} />
+    {slot(visible, 'header-style', <>
+      <Select label={updated ? 'Cover photo' : 'Header style'} value={header}
+        options={updated ? [{ value: 'classic', label: 'Hide cover photo' }, { value: 'hero', label: 'Show large cover photo' }, { value: 'banner', label: 'Show slim cover photo' }]
+          : [{ value: 'classic', label: 'Avatar on top' }, { value: 'hero', label: 'Cover / hero' }, { value: 'banner', label: 'Banner' }]} onChange={headerLayout => onChange({ headerLayout })} />
+      {updated && header !== 'classic' && !cover && <p className="studio-hint">Add a cover image below to show it.</p>}
+    </>)}
+    {slot(visible, 'header-cover', <div className="studio-cover-control"><ImageUpload label="Cover image" value={cover} onChange={coverImageUrl => onChange({ coverImageUrl, ...(coverImageUrl && header === 'classic' ? { headerLayout: 'hero' } : {}) })} /><p className="studio-hint">Your cover is separate from your page background.</p></div>)}
+    {slot(visible, 'header-alignment', <Select label="Alignment" value={theme.profileLayout || 'centered'} options={[{ value: 'centered', label: 'Centered' }, { value: 'left-aligned', label: 'Left aligned' }, { value: 'card', label: 'Profile card' }]} onChange={profileLayout => onChange({ profileLayout })} />)}
     {scope.photo ? <>
-      <div className="studio-field-grid"><Select label="Photo shape" value={theme.avatarShape || 'circle'} options={[{ value: 'circle', label: 'Circle' }, { value: 'rounded', label: 'Rounded' }, { value: 'square', label: 'Square' }]} onChange={avatarShape => onChange({ avatarShape })} />
-        <Select label="Photo size" value={theme.avatarSize || 'medium'} options={[{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }]} onChange={avatarSize => onChange({ avatarSize })} /></div>
-      <ColorField {...gesture} label="Photo border" value={theme.avatarBorderColor} fallback="#41454e" onChange={avatarBorderColor => onChange({ avatarBorderColor })} />
-    </> : <p className="studio-hint">Add a profile photo in Content to choose its shape, size and border.</p>}
-    <ImageUpload label="Logo" value={theme.logoUrl || ''} onChange={logoUrl => onChange({ logoUrl })} />
-    <Toggle label="Show display name" checked={theme.showTitle !== false} onChange={showTitle => onChange({ showTitle })} />
-    <Toggle label="Show bio" checked={theme.showBio !== false} onChange={showBio => onChange({ showBio })} />
-    <Toggle label="Show verified badge when eligible" checked={theme.showVerifiedBadge !== false} onChange={showVerifiedBadge => onChange({ showVerifiedBadge })} />
+      {(styleShown(visible, 'header-photo-shape') || styleShown(visible, 'header-photo-size')) && <div className="studio-field-grid">
+        {slot(visible, 'header-photo-shape', <Select label="Photo shape" value={theme.avatarShape || 'circle'} options={[{ value: 'circle', label: 'Circle' }, { value: 'rounded', label: 'Rounded' }, { value: 'square', label: 'Square' }]} onChange={avatarShape => onChange({ avatarShape })} />)}
+        {slot(visible, 'header-photo-size', <Select label="Photo size" value={theme.avatarSize || 'medium'} options={[{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }]} onChange={avatarSize => onChange({ avatarSize })} />)}
+      </div>}
+      {slot(visible, 'header-photo-border', <ColorField {...gesture} label="Photo border" value={theme.avatarBorderColor} fallback="#41454e" onChange={avatarBorderColor => onChange({ avatarBorderColor })} />)}
+    </> : !visible && <p className="studio-hint">Add a profile photo in Content to choose its shape, size and border.</p>}
+    {slot(visible, 'header-logo', <ImageUpload label="Logo" value={theme.logoUrl || ''} onChange={logoUrl => onChange({ logoUrl })} />)}
+    {slot(visible, 'header-show-name', <Toggle label="Show display name" checked={theme.showTitle !== false} onChange={showTitle => onChange({ showTitle })} />)}
+    {slot(visible, 'header-show-bio', <Toggle label="Show bio" checked={theme.showBio !== false} onChange={showBio => onChange({ showBio })} />)}
+    {slot(visible, 'header-show-verified', <Toggle label="Show verified badge when eligible" checked={theme.showVerifiedBadge !== false} onChange={showVerifiedBadge => onChange({ showVerifiedBadge })} />)}
   </>;
 }
 
 /** The core colours of the page, together: background, title, text and accent. */
-export function ColorControls({ theme, onChange, scope = FULL_SCOPE, ...gesture }: Props): ReactElement {
+export function ColorControls({ theme, onChange, scope = FULL_SCOPE, visible, locks, onToggleLock, ...gesture }: Props & ColorLockProps): ReactElement {
+  const lockOf = (key: LockKey): ColorLockState | undefined => {
+    if (!onToggleLock) return undefined;
+    // An image, blur or gradient background is not generated, so Randomize keeps it and the lock shows as set.
+    if (key === 'bgColor' && backgroundSetByStyle(theme)) return { locked: true, disabled: true, reason: 'Set by your background', onToggle: () => undefined };
+    return { locked: Boolean(locks?.[key]), onToggle: () => onToggleLock(key) };
+  };
   return <>
     <div className="studio-field-grid">
-      <ColorField {...gesture} label="Background" value={theme.bgColor} fallback="#101114" onChange={bgColor => onChange({ bgColor, bgFromBrand: undefined })} />
-      <ColorField {...gesture} label="Title" value={theme.titleColor} fallback="#f7f5f0" onChange={titleColor => onChange({ titleColor })} />
-      <ColorField {...gesture} label="Text" value={theme.bioColor} fallback="#bdc0c7" onChange={bioColor => onChange({ bioColor })} />
-      <ColorField {...gesture} label="Accent" value={theme.accentColor} fallback="#e9b86b" onChange={accentColor => onChange({ accentColor })} />
+      {slot(visible, 'colors-background', <ColorField {...gesture} lock={lockOf('bgColor')} label="Background" value={theme.bgColor} fallback="#101114" onChange={bgColor => onChange({ bgColor, bgFromBrand: undefined })} />)}
+      {slot(visible, 'colors-title', <ColorField {...gesture} lock={lockOf('titleColor')} label="Title" value={theme.titleColor} fallback="#f7f5f0" onChange={titleColor => onChange({ titleColor })} />)}
+      {slot(visible, 'colors-text', <ColorField {...gesture} lock={lockOf('bioColor')} label="Text" value={theme.bioColor} fallback="#bdc0c7" onChange={bioColor => onChange({ bioColor })} />)}
+      {slot(visible, 'colors-accent', <ColorField {...gesture} lock={lockOf('accentColor')} label="Accent" value={theme.accentColor} fallback="#e9b86b" onChange={accentColor => onChange({ accentColor })} />)}
     </div>
     <p className="studio-hint">{scope.updated ? 'Accent colors the rules, numbers and highlights on your page.' : 'Accent colors highlights such as links and badges.'}</p>
   </>;
 }
 
-export function TypographyControls({ theme, onChange, scope = FULL_SCOPE }: Props): ReactElement {
+export function TypographyControls({ theme, onChange, scope = FULL_SCOPE, visible }: Props): ReactElement {
   const options = FONT_OPTIONS.map(font => ({ value: font.id, label: `${font.name} · ${font.category}` }));
   return <>
-    <Select label="Heading font" value={theme.titleFontFamily || theme.fontFamily || 'geist'} options={options} onChange={titleFontFamily => onChange({ titleFontFamily })} />
-    <p className="studio-font-preview" style={{ fontFamily: FONT_OPTIONS.find(item => item.id === (theme.titleFontFamily || theme.fontFamily || 'geist'))?.cssFamily }}>Your name, your way.</p>
-    <Select label="Body font" value={theme.fontFamily || 'geist'} options={options} onChange={fontFamily => onChange({ fontFamily })} />
-    <p style={{ fontFamily: FONT_OPTIONS.find(item => item.id === (theme.fontFamily || 'geist'))?.cssFamily }}>A little about you. A place for everything you make.</p>
-    <Select label={scope.updated ? 'Body text size' : 'Text size'} value={theme.textSize || 'medium'} options={[{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }]} onChange={textSize => onChange({ textSize })} />
+    {slot(visible, 'fonts-heading', <>
+      <Select label="Heading font" value={theme.titleFontFamily || theme.fontFamily || 'geist'} options={options} onChange={titleFontFamily => onChange({ titleFontFamily })} />
+      <p className="studio-font-preview" style={{ fontFamily: FONT_OPTIONS.find(item => item.id === (theme.titleFontFamily || theme.fontFamily || 'geist'))?.cssFamily }}>Your name, your way.</p>
+    </>)}
+    {slot(visible, 'fonts-body', <>
+      <Select label="Body font" value={theme.fontFamily || 'geist'} options={options} onChange={fontFamily => onChange({ fontFamily })} />
+      <p style={{ fontFamily: FONT_OPTIONS.find(item => item.id === (theme.fontFamily || 'geist'))?.cssFamily }}>A little about you. A place for everything you make.</p>
+    </>)}
+    {slot(visible, 'fonts-size', <Select label={scope.updated ? 'Body text size' : 'Text size'} value={theme.textSize || 'medium'} options={[{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }]} onChange={textSize => onChange({ textSize })} />)}
   </>;
 }
 
-export function LinkControls({ theme, onChange, scope = FULL_SCOPE, ...gesture }: Props): ReactElement {
-  if (scope.updated && !scope.buttons) return <p className="studio-hint">Your template styles ordinary links itself. Button options appear here once you mark a link as featured or add a sign-up form.</p>;
+/** Every button style as a tile that previews itself on this page's colors. */
+export function ButtonStyleTiles({ label, theme, featured, onChange }: { label: string; theme: ThemeConfig; featured: boolean; onChange: (patch: Partial<ThemeConfig>) => void }): ReactElement {
+  const selected = theme.buttonStyle || 'fill';
+  return <fieldset className="studio-button-choices"><legend>{label}</legend>
+    {BUTTON_STYLES.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => onChange({ buttonStyle: item.id })}>
+      <span style={getButtonInlineStyle({ ...theme, buttonStyle: item.id })}>{featured ? 'Featured link' : 'Your next destination'}</span><strong>{item.name}</strong>
+    </button>)}
+  </fieldset>;
+}
+
+export function LinkControls({ theme, onChange, scope = FULL_SCOPE, visible, ...gesture }: Props): ReactElement | null {
+  // Inside the Styles panel the unavailable-settings row already explains this, so the panel hides the controls and this note.
+  if (scope.updated && !scope.buttons) return visible ? null : <p className="studio-hint">Your template styles ordinary links itself. Button options appear here once you mark a link as featured or add a sign-up form.</p>;
   const featured = scope.updated;
+  const colors = ['buttons-background', 'buttons-text', 'buttons-border'].some(id => styleShown(visible, id));
   return <>
-    {featured && <p className="studio-hint">These options style your featured link and sign-up buttons. Other links follow your template.</p>}
-    <span className="studio-link-sample" style={getButtonInlineStyle(theme)} aria-hidden="true">{featured ? 'Featured link' : 'Sample link'}</span>
-    <Select label={featured ? 'Button style' : 'Link style'} value={theme.buttonStyle || 'fill'} options={BUTTON_STYLES.map(item => ({ value: item.id, label: item.name }))} onChange={buttonStyle => onChange({ buttonStyle })} />
-    <Select label={featured ? 'Button corners' : 'Corners'} value={theme.buttonShape || 'rounded'} options={BUTTON_SHAPES.map(item => ({ value: item.id, label: item.name }))} onChange={buttonShape => onChange({ buttonShape })} />
-    <div className="studio-field-grid"><ColorField {...gesture} label={featured ? 'Button background' : 'Link background'} value={theme.buttonColor} fallback="#22252b" onChange={buttonColor => onChange({ buttonColor })} />
-      <ColorField {...gesture} label={featured ? 'Button text' : 'Link text'} value={theme.buttonTextColor} fallback="#f7f5f0" onChange={buttonTextColor => onChange({ buttonTextColor })} />
-      <ColorField {...gesture} label={featured ? 'Button border' : 'Link border'} value={theme.buttonBorderColor} fallback="#41454e" onChange={buttonBorderColor => onChange({ buttonBorderColor })} /></div>
+    {featured && styleShown(visible, 'buttons-style') && <p className="studio-hint">These options style your featured link and sign-up buttons. Other links follow your template.</p>}
+    {slot(visible, 'buttons-style', <ButtonStyleTiles label={featured ? 'Button style' : 'Link style'} theme={theme} featured={featured} onChange={onChange} />)}
+    {slot(visible, 'buttons-corners', <Select label={featured ? 'Button corners' : 'Corners'} value={theme.buttonShape || 'rounded'} options={BUTTON_SHAPES.map(item => ({ value: item.id, label: item.name }))} onChange={buttonShape => onChange({ buttonShape })} />)}
+    {colors && <div className="studio-field-grid">
+      {slot(visible, 'buttons-background', <ColorField {...gesture} label={featured ? 'Button background' : 'Link background'} value={theme.buttonColor} fallback="#22252b" onChange={buttonColor => onChange({ buttonColor })} />)}
+      {slot(visible, 'buttons-text', <ColorField {...gesture} label={featured ? 'Button text' : 'Link text'} value={theme.buttonTextColor} fallback="#f7f5f0" onChange={buttonTextColor => onChange({ buttonTextColor })} />)}
+      {slot(visible, 'buttons-border', <ColorField {...gesture} label={featured ? 'Button border' : 'Link border'} value={theme.buttonBorderColor} fallback="#41454e" onChange={buttonBorderColor => onChange({ buttonBorderColor })} />)}
+    </div>}
   </>;
 }
 
-export function SocialControls({ theme, onChange, ...gesture }: Props): ReactElement {
+export function SocialControls({ theme, onChange, visible, ...gesture }: Props): ReactElement {
   return <>
-    <Select label="Icon style" value={theme.socialIconStyle || 'minimal'} options={[{ value: 'minimal', label: 'Minimal' }, { value: 'circle', label: 'Circle' }, { value: 'pill', label: 'Pill' }, { value: 'colored', label: 'Platform colors' }]} onChange={socialIconStyle => onChange({ socialIconStyle })} />
-    <ColorField {...gesture} label="Icon color" value={theme.socialIconColor} fallback="#f7f5f0" onChange={socialIconColor => onChange({ socialIconColor })} />
-    <Select label="Icon placement" value={theme.socialPosition || 'above'} options={[{ value: 'above', label: 'Above content' }, { value: 'below', label: 'Below content' }]} onChange={socialPosition => onChange({ socialPosition })} />
+    {slot(visible, 'buttons-icon-style', <Select label="Icon style" value={theme.socialIconStyle || 'minimal'} options={[{ value: 'minimal', label: 'Minimal' }, { value: 'circle', label: 'Circle' }, { value: 'pill', label: 'Pill' }, { value: 'colored', label: 'Platform colors' }]} onChange={socialIconStyle => onChange({ socialIconStyle })} />)}
+    {slot(visible, 'buttons-icon-color', <ColorField {...gesture} label="Icon color" value={theme.socialIconColor} fallback="#f7f5f0" onChange={socialIconColor => onChange({ socialIconColor })} />)}
+    {slot(visible, 'buttons-icon-placement', <Select label="Icon placement" value={theme.socialPosition || 'above'} options={[{ value: 'above', label: 'Above content' }, { value: 'below', label: 'Below content' }]} onChange={socialPosition => onChange({ socialPosition })} />)}
   </>;
 }
 
-export function SpacingControls({ theme, onChange, scope = FULL_SCOPE, planStatus = 'free', planGrant }: Props & { planStatus?: PlanStatus; planGrant?: string | null }): ReactElement {
+export function SpacingControls({ theme, onChange, scope = FULL_SCOPE, planStatus = 'free', planGrant, visible }: Props & { planStatus?: PlanStatus; planGrant?: string | null }): ReactElement {
   const canHideBadge = hasPaidAddons({ planStatus, planGrant });
   return <>
-    <LayoutControls theme={theme} onChange={onChange} />
+    <LayoutControls theme={theme} onChange={onChange} visible={visible} />
     {scope.motion && <>
-      <Select label="Visual effect" value={theme.visualEffect || 'none'} options={[{ value: 'none', label: 'None' }, { value: 'sparkle', label: 'Sparkle' }, { value: 'gradient-shift', label: 'Gradient shift' }, { value: 'glow', label: 'Glow' }]} onChange={visualEffect => onChange({ visualEffect })} />
-      <Toggle label="Animate page entrance" checked={theme.animateEntrance !== false} onChange={animateEntrance => onChange({ animateEntrance })} />
+      {slot(visible, 'effects-visual', <Select label="Visual effect" value={theme.visualEffect || 'none'} options={[{ value: 'none', label: 'None' }, { value: 'sparkle', label: 'Sparkle' }, { value: 'gradient-shift', label: 'Gradient shift' }, { value: 'glow', label: 'Glow' }]} onChange={visualEffect => onChange({ visualEffect })} />)}
+      {slot(visible, 'effects-entrance', <Toggle label="Animate page entrance" checked={theme.animateEntrance !== false} onChange={animateEntrance => onChange({ animateEntrance })} />)}
     </>}
-    <Toggle label="Show Flought badge" checked={canHideBadge ? theme.badgeEnabled !== false : true} disabled={!canHideBadge} onChange={badgeEnabled => onChange({ badgeEnabled })} />
-    {planGrant === 'trial' && <p className="studio-hint">The Flought name can stay hidden until this trial ends.</p>}
-    {!canHideBadge && <p className="studio-hint">{planGrant === 'gift' ? 'A gift year keeps the Flought name on the page.' : 'Hiding the Flought name needs a paid subscription.'}</p>}
+    {slot(visible, 'effects-badge', <>
+      <Toggle label="Show Flought badge" checked={canHideBadge ? theme.badgeEnabled !== false : true} disabled={!canHideBadge} onChange={badgeEnabled => onChange({ badgeEnabled })} />
+      {planGrant === 'trial' && <p className="studio-hint">The Flought name can stay hidden until this trial ends.</p>}
+      {!canHideBadge && <p className="studio-hint">{planGrant === 'gift' ? 'A gift year keeps the Flought name on the page.' : 'Hiding the Flought name needs a paid subscription.'}</p>}
+    </>)}
   </>;
 }

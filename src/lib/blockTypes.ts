@@ -11,7 +11,11 @@ export type BlockType =
   | 'store_hours'
   | 'map_location';
 
+export const BLOCK_LAYOUTS = ['list', 'thumbnail', 'feature', 'half'] as const;
+export type BlockLayout = typeof BLOCK_LAYOUTS[number];
+
 export interface BlockMetadata {
+  layout?: BlockLayout;
   colSpan?: 1 | 2; // For bento tiles (1x1 or 2x1)
   badgeText?: string;
   price?: string;

@@ -49,48 +49,45 @@ test('current template remains identifiable after customization and preserves pr
   assert.equal(currentTemplate({ themePresetId: 'unknown' }).id, null);
 });
 
-test('Quick style opens only the selected chooser and fonts emit a two-key patch', () => {
-  const state = hookState();
+test('the Fonts group offers the template pairings and a pairing emits a two-key patch', () => {
   const changes = [];
-  const { QuickStylePanel } = loadTs('src/components/studio/QuickStylePanel.tsx', { react: state.hooks, __globals: { structuredClone } });
+  const { FontPairings } = loadTs('src/components/studio/StyleGroupBodies.tsx', { __globals: { structuredClone } });
   const theme = getTemplateDefinition('canvas').themeConfig;
-  const render = () => state.render(() => QuickStylePanel({ theme, onChange: patch => changes.push(patch) }));
-  assert.equal(elements(render(), node => node.props.id === 'quick-style-chooser').length, 0);
-  elements(render(), node => node.type === 'button' && 'aria-expanded' in node.props)[0].props.onClick();
-  assert.equal(elements(render(), node => node.props.className === 'studio-palette-options').length, 1);
-  elements(render(), node => node.type === 'button' && 'aria-expanded' in node.props)[1].props.onClick();
-  const tree = render();
-  assert.equal(elements(tree, node => node.props.className === 'studio-palette-options').length, 0);
-  const options = elements(tree, node => node.props.className === 'studio-font-pairs')[0];
-  elements(options, node => node.type === 'button')[1].props.onClick();
+  const options = elements(FontPairings({ theme, onChange: patch => changes.push(patch) }), node => node.props.className === 'studio-font-pairs')[0];
+  const buttons = elements(options, node => node.type === 'button');
+  assert.equal(buttons.length, 3);
+  buttons[1].props.onClick();
   assert.deepEqual(Object.keys(changes[0]).sort(), ['fontFamily', 'titleFontFamily']);
 });
 
-test('Appearance keeps three entrypoints, allows trial switching, and disables other edits during a trial', () => {
+test('Appearance keeps Templates reachable, allows trial switching, and disables other edits during a trial', () => {
   const { AppearancePanel } = loadTs('src/components/studio/AppearancePanel.tsx', { __globals: { structuredClone } });
   const props = { profile: { themeConfig: getTemplateDefinition('canvas').themeConfig }, entry: 'templates', tryingTemplateId: 'sound', appearanceLocked: true, canUndoTheme: true, onEntryChange() {}, onTryTemplate() {}, applyTheme() {}, applyAppearance() {}, undoTheme() {}, beginAppearanceEdit() {}, endAppearanceEdit() {} };
   const tree = AppearancePanel(props);
-  const navigation = elements(tree, node => node.props['aria-label'] === 'Appearance sections')[0];
-  const buttons = elements(navigation, node => node.type === 'button');
-  assert.equal(buttons.length, 3);
-  assert.equal(buttons[0].props.disabled, false);
-  assert.equal(buttons[1].props.disabled, true);
-  assert.equal(buttons[2].props.disabled, true);
+  assert.equal(elements(tree, node => node.props['aria-label'] === 'Appearance sections').length, 0);
+  assert.equal(elements(tree, node => node.type === 'button' && node.props.children === 'Back to styles').length, 0);
   assert.equal(elements(tree, node => node.props.tryingTemplateId === 'sound')[0].props.disabled, false);
   assert.equal(elements(tree, node => node.props.className?.startsWith('studio-contrast-status')).length, 1);
+  const styles = AppearancePanel({ ...props, entry: 'styles' });
+  assert.equal(elements(styles, node => node.props.className === 'studio-appearance-fields')[0].props.disabled, true);
+  assert.equal(elements(styles, node => node.props.className?.startsWith('studio-contrast-status')).length, 1);
+  const free = AppearancePanel({ ...props, entry: 'templates', appearanceLocked: false, tryingTemplateId: null });
+  assert.equal(elements(free, node => node.type === 'button' && node.props.children === 'Back to styles').length, 1);
 });
 
-test('More options starts closed and a cover edit request opens only Header', () => {
+test('Styles starts with every group closed and a cover edit request opens only Header', () => {
   const state = hookState();
-  const { MoreAppearanceOptions } = loadTs('src/components/studio/MoreAppearanceOptions.tsx', { react: state.hooks });
+  const { StylesPanel } = loadTs('src/components/studio/StylesPanel.tsx', { react: state.hooks });
   const props = { profile: { id: 'mine', themeConfig: {} }, applyTheme() {}, beginAppearanceEdit() {}, endAppearanceEdit() {} };
-  const render = () => state.render(() => MoreAppearanceOptions(props));
-  assert.equal(elements(render(), node => node.props.className === 'studio-appearance-accordion' && node.props.open).length, 0);
+  const render = () => state.render(() => StylesPanel(props));
+  const summaries = tree => elements(tree, node => node.type === 'button' && node.props.className === 'studio-style-summary');
+  assert.equal(summaries(render()).length, 8);
+  assert.equal(summaries(render()).filter(node => node.props['aria-expanded']).length, 0);
   props.editRequest = { profileId: 'mine', requestId: 1, target: { kind: 'cover' } };
   render();
-  const open = elements(render(), node => node.props.className === 'studio-appearance-accordion' && node.props.open);
+  const open = summaries(render()).filter(node => node.props['aria-expanded']);
   assert.equal(open.length, 1);
-  assert.equal(elements(open[0], node => node.type === 'summary')[0].props.children, 'Header');
+  assert.equal(open[0].props['data-style-group'], 'header');
 });
 
 test('cover removal explicitly clears the cover and never removes the page background', () => {

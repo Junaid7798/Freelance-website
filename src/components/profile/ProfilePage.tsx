@@ -19,6 +19,8 @@ import './preview-editing.css';
 import './presentation.css';
 import './presentation-headers.css';
 import './presentation-cards.css';
+import './block-shapes.css';
+import './background-mesh.css';
 
 const DEFAULTS: Record<ArchetypeId, ThemeConfig> = {
   bento: { accentColor: '#c4a574', fontFamily: 'geist', bgColor: '#121418' },
@@ -34,6 +36,7 @@ export function ProfilePage({ profile, layout, preview = false, interactivePrevi
   const light = isLightTheme(theme);
   const effectiveProfile = { ...profile, archetypeId: layout, themeConfig: theme };
   const image = theme.bgStyle === 'image' || theme.bgStyle === 'blur';
+  const mesh = theme.bgStyle === 'mesh';
   const editor = preview && !interactivePreview ? editing : undefined;
   const style = {
     '--profile-accent': theme.accentColor,
@@ -51,7 +54,8 @@ export function ProfilePage({ profile, layout, preview = false, interactivePrevi
     <div className={`creator-font-scope profile-container${preview ? ' profile-preview' : ''} ${creatorFontVariables}${additionalCreatorFontVariables(theme)}`}>
       <article className={`profile-page profile-layout-${layout} profile-density-${theme.density || 'comfortable'} profile-width-${theme.contentWidth || 'comfortable'} profile-text-${theme.textSize || 'medium'} profile-effect-${theme.visualEffect || 'none'} ${theme.animateEntrance ? 'profile-entrance' : ''}`}
         style={style} data-preview={preview || undefined} data-content-layout={theme.contentLayout} data-presentation={getPresentation(theme.presentation)} data-editing={Boolean(editor) || undefined}>
-        <div className="profile-background" aria-hidden style={{ ...getBackgroundStyle(theme), filter: theme.bgStyle === 'blur' || theme.bgBlur ? `blur(${theme.bgBlur ?? 12}px)` : undefined }} />
+        <div className="profile-background" aria-hidden style={{ ...getBackgroundStyle(theme), filter: theme.bgStyle === 'blur' || (theme.bgBlur && !mesh) ? `blur(${theme.bgBlur ?? 12}px)` : undefined }}
+          data-bg-mesh={mesh ? theme.bgMeshVariant ?? 'mesh' : undefined} data-bg-motion={mesh && theme.bgMeshMotion === 'settle' ? 'settle' : undefined} />
         {image && <div className="profile-overlay" aria-hidden style={{ backgroundColor: theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000', opacity: theme.bgOverlayOpacity ?? 0.42 }} />}
         <div className="profile-content">
           <ProfileHeader profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} editing={editor} />

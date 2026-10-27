@@ -4,7 +4,7 @@ import { ProfileBlock } from '@/lib/types';
 import { ProfileLink } from './ProfileLink';
 import { ProfileProps } from './types';
 import { LinkCardContent } from './LinkCardContent';
-import { cardTreatment, getPresentation } from './presentation';
+import { cardTreatment, getPresentation, isVisualLink, resolveBlockShape } from './presentation';
 
 export function LinkCard({ profile, block, preview, interactivePreview, primary }: ProfileProps & { block: ProfileBlock; primary?: boolean }): ReactElement {
   const metadata = block.metadata;
@@ -13,9 +13,12 @@ export function LinkCard({ profile, block, preview, interactivePreview, primary 
   const map = metadata?.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(metadata.address)}` : undefined;
   const destination = block.destinationUrl || (block.type === 'whatsapp_chat' ? chat : block.type === 'map_location' ? map : undefined);
   const soldOut = block.type === 'tour_date' && metadata?.ticketStatus === 'sold_out';
-  const wideCard = block.type === 'bento_card' && metadata?.colSpan === 2;
+  const shape = resolveBlockShape(block, profile.themeConfig.contentLayout);
+  // An explicit shape replaces the old card-size setting.
+  const wideCard = shape ? shape === 'feature' : block.type === 'bento_card' && metadata?.colSpan === 2;
   const presentation = getPresentation(profile.themeConfig.presentation);
-  const treatment = presentation ? cardTreatment(presentation, block) : undefined;
+  const base = presentation ? cardTreatment(presentation, block) : undefined;
+  const treatment = shape && base ? (shape === 'feature' && isVisualLink(block) ? 'image' : base === 'image' ? 'row' : base) : base;
   const content = <LinkCardContent block={block} soldOut={soldOut} wide={wideCard} treatment={treatment} />;
   const className = `profile-card profile-link-card ${block.isSpotlight ? 'profile-spotlight' : ''} ${wideCard ? 'profile-featured' : ''}`;
   const style = getButtonInlineStyle(profile.themeConfig);

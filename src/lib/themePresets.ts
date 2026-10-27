@@ -4,6 +4,7 @@ import { ThemeConfig, FontId } from './types';
 import { FONT_OPTIONS } from './themeCatalog';
 import { ThemePreset } from './themePresetCatalog';
 import { contrastInk, relativeLuminance } from './themeColors';
+import { MESH_DEFAULTS, meshBackgroundImage, parseMeshColors } from './meshBackground';
 export * from './themeCatalog';
 export * from './themePresetCatalog';
 export * from './themeColors';
@@ -18,10 +19,17 @@ export function applyThemePreset(theme: ThemeConfig, preset: ThemePreset): Theme
   delete next.bgBlur;
   delete next.bgOverlayOpacity;
   delete next.bgColor;
+  delete next.bgMeshColors;
+  delete next.bgMeshVariant;
+  delete next.bgMeshScale;
+  delete next.bgMeshIntensity;
+  delete next.bgMeshMotion;
+  delete next.bgMeshSeed;
   return { ...next, ...preset.config, themePresetId: preset.id };
 }
 
-export function getBackgroundStyle(theme: ThemeConfig): CSSProperties {
+/** `swatch` draws a mesh for a small chip in the Studio (shapes sized by the chip itself) instead of for a full page. */
+export function getBackgroundStyle(theme: ThemeConfig, options: { swatch?: boolean } = {}): CSSProperties {
   const style: CSSProperties = {};
 
   switch (theme.bgStyle) {
@@ -38,6 +46,15 @@ export function getBackgroundStyle(theme: ThemeConfig): CSSProperties {
       } else {
         style.backgroundColor = theme.bgColor || '#09090b';
       }
+      break;
+    }
+    case 'mesh': {
+      style.backgroundColor = theme.bgColor || '#09090b';
+      const colors = parseMeshColors(theme.bgMeshColors);
+      if (colors.length) style.backgroundImage = meshBackgroundImage({
+        colors, variant: theme.bgMeshVariant ?? MESH_DEFAULTS.variant, scale: theme.bgMeshScale ?? MESH_DEFAULTS.scale,
+        intensity: theme.bgMeshIntensity ?? MESH_DEFAULTS.intensity, seed: theme.bgMeshSeed ?? MESH_DEFAULTS.seed, sizing: options.swatch ? 'swatch' : 'page',
+      });
       break;
     }
     case 'solid':

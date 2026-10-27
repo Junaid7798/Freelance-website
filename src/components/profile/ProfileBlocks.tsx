@@ -9,7 +9,7 @@ import { LinkCard } from './LinkCard';
 import { MediaEmbed } from './MediaEmbed';
 import { SocialLinks } from './SocialLinks';
 import { PreviewEditRegion } from './PreviewEditRegion';
-import { fullWidthGridCards, getPresentation, isGridCard, isVisualLink } from './presentation';
+import { fullWidthGridCards, getPresentation, isGridCard, isVisualLink, pairHalves, resolveBlockShape } from './presentation';
 
 function BlockContent({ block, primary, ...props }: ProfileProps & { block: ProfileBlock; primary?: boolean }): ReactElement {
   switch (block.type) {
@@ -31,9 +31,15 @@ export function ProfileBlocks({ editing, ...props }: ProfileProps): ReactElement
   const fullWidth = fullWidthGridCards(blocks, props.profile.themeConfig.contentLayout === 'grid' ? presentation : undefined);
   const firstVisual = blocks.find(isVisualLink)?.id;
   const primary = blocks.find(block => block.isSpotlight)?.id || gridCards[0]?.id;
-  return <div className="profile-blocks">{blocks.map(block => <div key={block.id} className="profile-content-item"
-    data-block-type={block.type} data-featured={block.metadata?.colSpan === 2 || block.isSpotlight || undefined}
-    data-first-visual={presentation && block.id === firstVisual || undefined} data-full-width={fullWidth.has(block.id) || undefined}>
+  const contentLayout = props.profile.themeConfig.contentLayout;
+  const shapeOf = (block: ProfileBlock): ReturnType<typeof resolveBlockShape> => resolveBlockShape(block, contentLayout);
+  const shapes = blocks.map(shapeOf);
+  const anyShape = shapes.some(Boolean);
+  const unpaired = anyShape ? pairHalves(blocks, shapeOf) : undefined;
+  return <div className="profile-blocks" data-block-shapes={anyShape ? (shapes.includes('half') ? 'half' : 'flow') : undefined}>{blocks.map((block, index) => <div key={block.id} className="profile-content-item"
+    data-block-type={block.type} data-featured={(shapes[index] ? shapes[index] === 'feature' || block.isSpotlight : block.metadata?.colSpan === 2 || block.isSpotlight) || undefined}
+    data-first-visual={presentation && block.id === firstVisual || undefined} data-full-width={fullWidth.has(block.id) || undefined}
+    data-block-layout={shapes[index]} data-unpaired={shapes[index] === 'half' && unpaired?.has(block.id) || undefined}>
     <PreviewEditRegion editing={editing} target={{ kind: 'block', blockId: block.id }} label={`Edit ${block.title || 'content block'}`}>
       <BlockContent {...props} block={block} primary={presentation && block.id === primary || undefined} />
     </PreviewEditRegion>

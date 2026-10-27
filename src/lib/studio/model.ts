@@ -55,3 +55,12 @@ export function duplicateBlock(blocks: ProfileBlock[], id: string): ProfileBlock
   const copy = { ...structuredClone(blocks[index]), id: crypto.randomUUID(), title: `${blocks[index].title} (copy)`, isSpotlight: false };
   return orderBlocks([...blocks.slice(0, index + 1), copy, ...blocks.slice(index + 1)]);
 }
+
+export function moveBlock<T>(blocks: T[], from: number, to: number): T[] {
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from === to) return blocks;
+  if (from < 0 || from >= blocks.length || to < 0 || to >= blocks.length) return blocks;
+  const next = [...blocks];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next;
+}

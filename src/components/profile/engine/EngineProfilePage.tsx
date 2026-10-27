@@ -26,6 +26,7 @@ import './resume.css';
 import './canvas.css';
 import './motion.css';
 import './press.css';
+import '../background-mesh.css';
 
 export function EngineProfilePage({ profile, layout, preview = false, interactivePreview = false, editing }: ProfileProps & { layout: ArchetypeId }): ReactElement {
   const composition = resolveComposition(profile.themeConfig.composition);
@@ -36,12 +37,14 @@ export function EngineProfilePage({ profile, layout, preview = false, interactiv
   const editor = preview && !interactivePreview ? editing : undefined;
   const props = { profile: effectiveProfile, preview, interactivePreview, editing: editor };
   const photoBackground = theme.bgStyle === 'image' || theme.bgStyle === 'blur';
+  const mesh = theme.bgStyle === 'mesh';
   return <div className={`creator-font-scope engine-container${preview ? ' engine-preview' : ''} ${creatorFontVariables} ${newCreatorFontVariables}`}
     style={{ containerType: 'inline-size', width: '100%', display: 'grid', height: preview ? '100%' : undefined, minHeight: preview ? '650px' : '100svh' }}>
     <article className={`engine-page engine-width-${theme.contentWidth || 'comfortable'} engine-density-${theme.density || 'comfortable'} engine-alignment-${theme.profileLayout || 'left-aligned'} engine-header-${theme.headerLayout || 'classic'}`}
       data-engine="2" data-template={template} data-content-layout={theme.contentLayout} data-preview={preview || undefined} data-editing={Boolean(editor) || undefined}
       style={engineStyle(theme)}>
-      <div className="engine-background" aria-hidden style={{ ...getBackgroundStyle(theme), filter: theme.bgStyle === 'blur' || theme.bgBlur ? `blur(${theme.bgBlur ?? 12}px)` : undefined }} />
+      <div className="engine-background" aria-hidden style={{ ...getBackgroundStyle(theme), filter: theme.bgStyle === 'blur' || (theme.bgBlur && !mesh) ? `blur(${theme.bgBlur ?? 12}px)` : undefined }}
+        data-bg-mesh={mesh ? theme.bgMeshVariant ?? 'mesh' : undefined} data-bg-motion={mesh && theme.bgMeshMotion === 'settle' ? 'settle' : undefined} />
       {photoBackground && <div className="engine-background-overlay" aria-hidden style={{ backgroundColor: theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000', opacity: theme.bgOverlayOpacity ?? 0.42 }} />}
       <div className="engine-content">
         <EngineHeader {...props} template={template} />

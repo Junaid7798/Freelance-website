@@ -14,9 +14,9 @@ export function sameAppearance(left: AppearanceSnapshot, right: AppearanceSnapsh
 
 const MAX_STEPS = 5;
 
-export function pushThemeHistory<T>(history: T[], current: T): T[] {
+export function pushThemeHistory<T>(history: T[], current: T, max: number = MAX_STEPS): T[] {
   const next = [...history, structuredClone(current)];
-  return next.length > MAX_STEPS ? next.slice(next.length - MAX_STEPS) : next;
+  return next.length > max ? next.slice(next.length - max) : next;
 }
 
 export function popThemeHistory<T>(history: T[]): { history: T[]; restored: T | null } {

@@ -25,9 +25,9 @@ const noImage = { './ImageUpload': { ImageUpload: () => null } };
 test('controls the updated renderer ignores are hidden, while older pages keep every control', () => {
   const frame = updatedTheme('frame');
   assert.equal(frame.composition, 'frame:v2');
-  assert.deepEqual(plain(appearanceScope({ themePresetId: 'template-canvas' })), { updated: false, motion: true, buttons: true, photo: true });
+  assert.deepEqual(plain(appearanceScope({ themePresetId: 'template-canvas' })), { updated: false, motion: true, buttons: true, photo: true, blockShapes: true });
   const bare = appearanceScope(frame, { blocks: [{ type: 'link' }], avatarUrl: '' });
-  assert.deepEqual(plain(bare), { updated: true, motion: false, buttons: false, photo: false });
+  assert.deepEqual(plain(bare), { updated: true, motion: false, buttons: false, photo: false, blockShapes: false });
   assert.equal(appearanceScope(frame, { blocks: [{ type: 'link', isSpotlight: true }] }).buttons, true);
   assert.equal(appearanceScope(frame, { blocks: [{ type: 'lead_capture' }] }).buttons, true);
   assert.equal(appearanceScope(frame, { avatarUrl: 'https://example.com/me.webp' }).photo, true);
@@ -221,7 +221,7 @@ test('theme history supports redo and a new change discards the redo branch', ()
   assert.equal(render().canUndoTheme, false);
 });
 
-test('Appearance opens on Quick style for existing designs and on Templates for untouched new pages', () => {
+test('Appearance opens on Styles for existing designs and on Templates for untouched new pages', () => {
   assert.equal(isBlankAppearance(createBlankProfile('my-page').themeConfig), true);
   assert.equal(isBlankAppearance({ ...createBlankProfile('my-page').themeConfig, accentColor: '#ff0000' }), false);
   assert.equal(isBlankAppearance(updatedTheme('frame')), false);
@@ -236,9 +236,11 @@ test('Appearance opens on Quick style for existing designs and on Templates for 
   assert.equal(make(blank).render().entry, 'templates');
   const designed = restyleWithTemplate('frame', { ...blank, displayName: 'Mine' });
   const existing = make(designed);
-  assert.equal(existing.render().entry, 'quick-style');
-  existing.render().setEntry('more-options');
-  assert.equal(existing.render().entry, 'more-options');
+  assert.equal(existing.render().entry, 'styles');
+  existing.render().setEntry('templates');
+  assert.equal(existing.render().entry, 'templates');
+  existing.render().setEntry('styles');
+  assert.equal(existing.render().entry, 'styles');
   existing.render().setEntry('templates');
   assert.equal(existing.render().entry, 'templates');
   const trial = make(designed);
@@ -247,26 +249,34 @@ test('Appearance opens on Quick style for existing designs and on Templates for 
   trial.render().cancelTrial();
   assert.equal(trial.render().entry, 'templates');
   const picked = make(blank);
-  picked.render().setEntry('quick-style');
-  assert.equal(picked.render().entry, 'quick-style');
+  picked.render().setEntry('styles');
+  assert.equal(picked.render().entry, 'styles');
 });
 
-test('Quick style hides button options that change nothing and explains the rest; the chooser id exists only when open', () => {
-  const hooks = studioHookHarness();
-  const { QuickStylePanel } = loadTs('src/components/studio/QuickStylePanel.tsx', { react: hooks.react, __globals: globals });
+test('button options that change nothing explain why, and the template card offers Change template', () => {
+  const { styleSetting, unavailableRows } = loadTs('src/lib/studio/styleRegistry.ts');
   const theme = updatedTheme('frame');
-  const panel = content => hooks.render(() => QuickStylePanel({ theme, onChange() {}, content, onChangeTemplate() {} }));
-  const tiles = tree => find(tree, node => node.type === 'button' && 'aria-expanded' in node.props);
-  assert.equal(tiles(panel({ blocks: [{ type: 'link' }] })).length, 3);
-  assert.ok(tiles(panel({ blocks: [{ type: 'link' }] })).every(tile => tile.props['aria-controls'] === undefined));
-  const withFeatured = tiles(panel({ blocks: [{ type: 'link', isSpotlight: true }] }));
-  assert.equal(withFeatured.length, 4);
-  withFeatured[3].props.onClick();
-  const opened = panel({ blocks: [{ type: 'link', isSpotlight: true }] });
-  assert.equal(find(opened, node => node.props?.id === 'quick-style-chooser').length, 1);
-  assert.equal(tiles(opened)[3].props['aria-controls'], 'quick-style-chooser');
-  assert.equal(tiles(opened).filter(tile => tile.props['aria-controls']).length, 1);
-  assert.equal(find(opened, node => node.type === 'button' && node.props.children === 'Change template').length, 1);
+  const ctx = { canHideBadge: true };
+  const plain = appearanceScope(theme, { blocks: [{ type: 'link' }] });
+  const featured = appearanceScope(theme, { blocks: [{ type: 'link', isSpotlight: true }] });
+  const style = styleSetting('buttons-style');
+  assert.match(style.available(plain, theme, ctx), /Mark a link as featured or add a sign-up form/);
+  assert.equal(style.available(featured, theme, ctx), true);
+  const rows = unavailableRows('buttons', true, plain, theme, ctx);
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].labels.includes('Button style') && rows[0].labels.includes('Corners'));
+  assert.equal(unavailableRows('buttons', true, featured, theme, ctx).length, 0);
+  // The tiles keep one aria-pressed state and carry the label the older control had.
+  const { LinkControls } = loadTs('src/components/studio/ThemeControls.tsx', noImage);
+  const tiles = find(LinkControls({ theme, onChange() {}, scope: featured }), node => node.props?.label === 'Button style');
+  assert.equal(tiles.length, 1);
+  const { StyleTemplateCard } = loadTs('src/components/studio/StyleTemplateCard.tsx', { __globals: globals });
+  const card = StyleTemplateCard({ theme, onChangeTemplate() {}, onResetLook() {} });
+  assert.equal(find(card, node => node.type === 'button' && node.props.children === 'Change template').length, 1);
+  assert.equal(find(card, node => node.props?.['data-style-id'] === 'reset-template-look').length, 1);
+  const none = StyleTemplateCard({ theme: { themePresetId: 'unknown' }, onChangeTemplate() {} });
+  assert.equal(find(none, node => node.type === 'button' && node.props.children === 'Browse templates').length, 1);
+  assert.equal(find(none, node => node.props?.['data-style-id'] === 'reset-template-look').length, 0);
 });
 
 test('Publish explains why it is unavailable to assistive technology', () => {

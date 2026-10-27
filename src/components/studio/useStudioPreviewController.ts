@@ -44,8 +44,8 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
   useEffect(() => { positions.current = { edit: 0, preview: 0 }; trigger.current = null; }, [key]);
   if (state.key !== key) setState(initialController(key, initialSettings));
   const current = state.key === key ? state : initialController(key, initialSettings);
-  // Brand-new pages open on the template gallery; pages that already have a design open on Quick style.
-  const entry: AppearanceEntry = current.templateId ? 'templates' : current.entry ?? (!profile || isBlankAppearance(profile.themeConfig) ? 'templates' : 'quick-style');
+  // Brand-new pages open on the template gallery; pages that already have a design open on Styles.
+  const entry: AppearanceEntry = current.templateId ? 'templates' : current.entry ?? (!profile || isBlankAppearance(profile.themeConfig) ? 'templates' : 'styles');
   const patch = (next: Partial<ControllerState>): void => setState(previous => ({ ...previous, ...next }));
 
   const changeView = (view: StudioView, focus = true): void => {
@@ -84,7 +84,7 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
     const next = restyleWithTemplate(current.templateId, profile);
     endAppearanceEdit();
     applyAppearance({ archetypeId: next.archetypeId, themeConfig: next.themeConfig });
-    patch({ templateId: null, compareCurrent: false, entry: 'quick-style', notice: `${getTemplateMetadata(current.templateId)?.name} applied. Undo is available.` });
+    patch({ templateId: null, compareCurrent: false, entry: 'styles', notice: `${getTemplateMetadata(current.templateId)?.name} applied. Undo is available.` });
     window.requestAnimationFrame(focusPreview);
   };
   const requestEdit = (target: PreviewEditTarget): void => {
@@ -94,7 +94,7 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
       return;
     }
     const request: PreviewEditRequest = { profileId: profile.id, requestId: ++requestNumber.current, target };
-    patch({ tab: target.kind === 'cover' ? 'Appearance' : 'Content', entry: target.kind === 'cover' ? 'more-options' : entry, editRequest: request, selectedTarget: target, selectedBlockId: target.kind === 'block' ? target.blockId : current.selectedBlockId, notice: '' });
+    patch({ tab: target.kind === 'cover' ? 'Appearance' : 'Content', entry: target.kind === 'cover' ? 'styles' : entry, editRequest: request, selectedTarget: target, selectedBlockId: target.kind === 'block' ? target.blockId : current.selectedBlockId, notice: '' });
     changeView('edit', false);
   };
   const setMode = (mode: PreviewMode): void => {

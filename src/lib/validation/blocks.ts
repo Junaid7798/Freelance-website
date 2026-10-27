@@ -1,4 +1,5 @@
 import type { BlockMetadata, ProfileBlock } from '../types';
+import { BLOCK_LAYOUTS } from '../blockTypes';
 import { isRecord } from '../handles';
 import { choice, imageUrl, optionalRecord, text, url } from './values';
 
@@ -9,6 +10,8 @@ function metadata(value: unknown): BlockMetadata {
     if (record[key]) result[key] = text(record[key], 300);
   }
   if (record.audioUrl) result.audioUrl = url(record.audioUrl);
+  const layout = BLOCK_LAYOUTS.find(item => item === record.layout);
+  if (layout) result.layout = layout;
   if (record.colSpan === 1 || record.colSpan === 2) result.colSpan = record.colSpan;
   if (record.ticketStatus) result.ticketStatus = choice(record.ticketStatus, ['on_sale', 'selling_fast', 'sold_out'], 'on_sale');
   if (record.embedType) result.embedType = choice(record.embedType, ['spotify', 'youtube', 'apple_music', 'soundcloud'], 'spotify');

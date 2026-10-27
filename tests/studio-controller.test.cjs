@@ -47,7 +47,7 @@ test('Apply commits once, while tab changes, template switching and content targ
   fixture.render().setTab('Content');
   fixture.render().tryTemplate('journal');
   fixture.render().setTab('Appearance');
-  fixture.render().setEntry('quick-style');
+  fixture.render().setEntry('styles');
   fixture.render().setMode('test');
   assert.equal(fixture.render().entry, 'templates');
   assert.equal(fixture.render().previewMode, 'edit');
@@ -65,7 +65,7 @@ test('Apply commits once, while tab changes, template switching and content targ
   assert.equal(fixture.profile().bio, 'Keep my dirty edits');
   assert.equal(fixture.render().trialActive, false);
   fixture.render().requestEdit({ kind: 'cover' });
-  assert.equal(fixture.render().entry, 'more-options');
+  assert.equal(fixture.render().entry, 'styles');
   assert.equal(fixture.render().tab, 'Appearance');
 });
 

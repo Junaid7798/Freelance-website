@@ -10,13 +10,10 @@ import { canResetToTemplateLook, resetToTemplateLook } from '@/lib/studio/themeR
 import { currentTemplate } from '@/lib/studio/quickStyle';
 import { Section } from './Fields';
 import { TemplateRestylePanel } from './TemplateRestylePanel';
-import { QuickStylePanel } from './QuickStylePanel';
-import { MoreAppearanceOptions } from './MoreAppearanceOptions';
+import { StyleTemplateCard } from './StyleTemplateCard';
+import { StylesPanel } from './StylesPanel';
 import './appearance.css';
 
-const ENTRIES: readonly { id: AppearanceEntry; label: string }[] = [
-  { id: 'templates', label: 'Templates' }, { id: 'quick-style', label: 'Quick style' }, { id: 'more-options', label: 'More options' },
-];
 interface AppearancePanelProps {
   profile: CreatorProfile; applyTheme: (next: ThemeConfig) => void; applyAppearance: (next: AppearanceSnapshot) => void;
   canUndoTheme: boolean; undoTheme: () => void; canRedoTheme?: boolean; redoTheme?: () => void; onNotice?: (message: string) => void; entry: AppearanceEntry; onEntryChange: (entry: AppearanceEntry) => void;
@@ -49,21 +46,23 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
     keepFocus();
     onNotice?.("Restored this template's look. Your content and pictures are unchanged. Undo is available.");
   };
-  return <Section title="Appearance" description="A starting point, a few choices, your own style." action={(canUndoTheme || canRedoTheme || canReset) && <div className="studio-history-actions">
+  return <Section title="Appearance" description="A starting point, a few choices, your own style." action={(canUndoTheme || canRedoTheme) && <div className="studio-history-actions">
     {canUndoTheme && <button type="button" disabled={controlsLocked} onClick={() => { undoTheme(); keepFocus(); }}>Undo change</button>}
     {canRedoTheme && redoTheme && <button type="button" disabled={controlsLocked} onClick={() => { redoTheme(); keepFocus(); }}>Redo</button>}
-    {canReset && <button type="button" disabled={controlsLocked} onClick={resetLook}>{"Reset to this template's look"}</button>}
   </div>}>
-    <div className="studio-appearance-panel"><nav className="studio-appearance-entries" aria-label="Appearance sections">{ENTRIES.map(item => <button key={item.id} type="button" aria-pressed={entry === item.id} disabled={controlsLocked && item.id !== 'templates'} onClick={() => onEntryChange(item.id)}>{item.label}</button>)}</nav>
+    <div className="studio-appearance-panel">
       {appearanceLocked && <p className="studio-trial-lock" role="status">A template is being tried in the preview. Apply it or cancel before changing other appearance settings.</p>}
-      {entry === 'templates' && <TemplateRestylePanel profile={profile} tryingTemplateId={tryingTemplateId} onTryTemplate={onTryTemplate} disabled={disabled} />}
+      {entry === 'templates' && <>
+        {!appearanceLocked && <p className="studio-style-back"><button type="button" onClick={() => onEntryChange('styles')}>Back to styles</button></p>}
+        <TemplateRestylePanel profile={profile} tryingTemplateId={tryingTemplateId} onTryTemplate={onTryTemplate} disabled={disabled} />
+      </>}
       {entry !== 'templates' && <fieldset className="studio-appearance-fields" disabled={controlsLocked}>
-        {entry === 'quick-style' && <QuickStylePanel theme={theme} content={{ blocks: profile.blocks, avatarUrl: profile.avatarUrl }} onChangeTemplate={() => onEntryChange('templates')} onChange={patch => applyTheme({ ...theme, ...patch })} />}
-        {entry === 'more-options' && <MoreAppearanceOptions profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} />}
+        <StyleTemplateCard theme={theme} onChangeTemplate={() => onEntryChange('templates')} onResetLook={canReset ? resetLook : undefined} />
+        <StylesPanel profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} onNotice={onNotice} />
       </fieldset>}
-      <div id="studio-appearance-status" tabIndex={-1} className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good for the current colors.</p>}
+      <div id="studio-appearance-status" tabIndex={-1} className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good.</p>}
         {canFix && <button type="button" className="studio-fix-contrast" disabled={controlsLocked} onClick={fixReadability}>Fix automatically</button>}
-        {['image', 'blur', 'gradient'].includes(theme.bgStyle || '') && <p>Check text against every part of your background. An image overlay can improve readability.</p>}
+        {['image', 'blur', 'gradient', 'mesh'].includes(theme.bgStyle || '') && <p>Check text against every part of your background. An image overlay can improve readability.</p>}
       </div>
     </div>
   </Section>;

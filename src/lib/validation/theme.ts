@@ -1,5 +1,6 @@
 import type { ThemeConfig } from '../types';
-import { PRESENTATIONS } from '../themeTypes';
+import { MESH_MOTIONS, MESH_VARIANTS, PRESENTATIONS } from '../themeTypes';
+import { MESH_SCALE_MAX, MESH_SCALE_MIN, MESH_SEED_MAX, parseMeshColors } from '../meshBackground';
 import { choice, imageUrl, optionalRecord, text } from './values';
 import { resolveComposition } from '../templates/composition';
 
@@ -36,7 +37,7 @@ export function validateTheme(value: unknown): ThemeConfig {
   const fonts = ['geist', 'inter', 'playfair', 'space-grotesk', 'dm-serif', 'jetbrains', 'outfit', 'crimson', 'instrument-serif', 'fraunces', 'big-shoulders'] as const;
   result.fontFamily = choice(record.fontFamily, fonts, 'geist');
   result.titleFontFamily = choice(record.titleFontFamily, fonts, result.fontFamily);
-  result.bgStyle = choice(record.bgStyle, ['solid', 'gradient', 'image', 'blur'], 'solid');
+  result.bgStyle = choice(record.bgStyle, ['solid', 'gradient', 'image', 'blur', 'mesh'], 'solid');
   result.buttonStyle = choice(record.buttonStyle, ['fill', 'outline', 'glass', 'hard-shadow', 'soft-shadow'], 'fill');
   result.buttonShape = choice(record.buttonShape, ['pill', 'rounded', 'square', 'rounded-lg'], 'rounded');
   result.profileLayout = choice(record.profileLayout, ['centered', 'left-aligned', 'card'], 'centered');
@@ -57,6 +58,15 @@ export function validateTheme(value: unknown): ThemeConfig {
   }
   if (typeof record.bgBlur === 'number') result.bgBlur = Math.max(0, Math.min(BG_BLUR_MAX, record.bgBlur));
   if (typeof record.bgOverlayOpacity === 'number') result.bgOverlayOpacity = Math.max(0, Math.min(BG_OVERLAY_MAX, record.bgOverlayOpacity));
+  const meshColors = parseMeshColors(record.bgMeshColors);
+  if (meshColors.length) result.bgMeshColors = meshColors.join(',');
+  const meshVariant = MESH_VARIANTS.find(item => item === record.bgMeshVariant);
+  if (meshVariant) result.bgMeshVariant = meshVariant;
+  if (typeof record.bgMeshScale === 'number' && Number.isFinite(record.bgMeshScale)) result.bgMeshScale = Math.max(MESH_SCALE_MIN, Math.min(MESH_SCALE_MAX, record.bgMeshScale));
+  if (typeof record.bgMeshIntensity === 'number' && Number.isFinite(record.bgMeshIntensity)) result.bgMeshIntensity = Math.max(0, Math.min(1, record.bgMeshIntensity));
+  const meshMotion = MESH_MOTIONS.find(item => item === record.bgMeshMotion);
+  if (meshMotion) result.bgMeshMotion = meshMotion;
+  if (typeof record.bgMeshSeed === 'number' && Number.isFinite(record.bgMeshSeed)) result.bgMeshSeed = Math.max(0, Math.min(MESH_SEED_MAX, Math.round(record.bgMeshSeed)));
   if (record.themePresetId) result.themePresetId = text(record.themePresetId, 80);
   return result;
 }

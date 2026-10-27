@@ -1,0 +1,4 @@
+@media (prefers-reduced-motion: no-preference){
+  @keyframes flought-mesh-settle{from{opacity:.75;transform:scale(1.04) translate3d(0,-1.5%,0)}to{opacity:1;transform:none}}
+  :where(.profile-background,.engine-background)[data-bg-motion=settle]{animation:flought-mesh-settle 4s cubic-bezier(.45,0,.25,1) both}
+}

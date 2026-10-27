@@ -71,7 +71,7 @@ Flought chrome uses the frontmatter palette, from `:root` in `src/styles/globals
 
 Template palettes are creator-page colour, not brand colour. Examples as shipped: Frame `#121514` with silver `#D4CEBF`; Sound `#111313` with lime `#D7F34B`; Journal `#F8F5EC` with wine `#8B3338`; Table `#431D27` with ochre `#EDC878`; Persona `#F5F1E8` with rust `#8A3F2D`; Market `#F7F3E9` with vermilion `#A83C24`; Gather `#E9E7DC` with ink-teal `#173A38`; Resume `#F3F1E9` with brass `#79602F`.
 
-Avoid: purple-pink AI glow, orbs, ribbons, pastel mesh, tilted phone fans.
+Avoid in Flought's own brand and landing: purple-pink AI glow, orbs, ribbons, pastel mesh, tilted phone fans. Creator pages may choose the Mesh background option, which ships only curated, muted palettes (earthy and photographic, never neon or purple-pink); that colour belongs to the creator's page, not to Flought chrome.
 
 ## Typography
 
@@ -87,6 +87,7 @@ Avoid: purple-pink AI glow, orbs, ribbons, pastel mesh, tilted phone fans.
 - Template gallery at `#templates`: one column, two from 600px, three from 1024px; eight featured (Canvas, Persona, Journal, Frame, Sound, Motion, Corner, Practice), Browse all reveals eighteen; profession, style and search filters use the full catalog. `#examples` stays valid. One full preview loads on demand in a native modal dialog (Escape closes, focus returns to the opener). Preview links and forms are inactive and labelled as example.
 - Studio: mobile Edit/Preview switch with a sticky toolbar; fields two columns from 430px; editor plus sticky preview from 1024px. **Toolbar check: after any layout change, verify at 320px and 375px.** Below 400px the toolbar becomes a two-row grid with the status chip and Save/Publish sharing the second row; Save draft is a 44px icon button below 360px. No horizontal overflow at 320/375/1024/1440px.
 - Keep generic Studio button selectors low in specificity (the preview exclusion lives inside `:where(...)`), or they override primary and selected states.
+- Studio Appearance (`styles-panel.css`): group summary rows are 60px with a name, a current-value preview, a setting count and a chevron; one group open at a time. Structural selectors use `:where(...)`; buttons that must beat the generic Studio button rule carry `.studio-shell`. The readability panel is `position:sticky;bottom:12px` from 1024px (the window scrolls; no ancestor clips it) and an ordinary block below.
 
 ## Motion
 
