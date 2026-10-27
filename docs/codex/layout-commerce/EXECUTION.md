@@ -3,8 +3,8 @@
 | Slice | Scope | State |
 |---|---|---|
 | 0 | Schema, read validation, compatibility gate, authored SQL | Implemented; independent specification and quality reviews passed |
-| 1 | Price, disclosure, affiliate host and exact-destination helpers | In progress |
-| 2 | Product rendering for legacy and engine pages | Pending |
+| 1 | Price, disclosure, affiliate host and exact-destination helpers | Implemented; specification and independent quality review passed |
+| 2 | Product rendering for legacy and engine pages | Implemented; visual and independent review pending |
 | 3 | Studio product editor and mirrored display price | Pending |
 | 4 | Smart paste without remote fetching | Pending |
 | 5 | Page disclosure and editable disclosure text | Pending |
@@ -38,3 +38,4 @@
 - Fixed stale-generation 426 handling and the in-flight Reload Latest race.
 - Fixed fresh-draft reload recovery, canceled/Strict Mode handoff acknowledgment, advanced-server revision conflicts and optional storage denial.
 - Corrected an existing gift-code test to split CRLF and LF equally while retaining its permission assertions.
+- Utility review tightened tracking URL patterns to avoid company homepages and hid compare-at prices whenever the actual product price is hidden.
