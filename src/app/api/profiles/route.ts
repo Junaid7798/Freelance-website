@@ -7,6 +7,7 @@ import { getEditorProfile, isUsernameAvailable, saveEditorProfile } from '@/lib/
 import { requestOwner } from '@/lib/auth/identity';
 import { assertWritesEnabled, dataBackend } from '@/lib/server/config';
 import { studioWriterRejection } from '@/lib/server/studioWriter';
+import { assertLayoutCommerceWrite, layoutCommerceWritesEnabled, safeSourceHandle } from '@/lib/server/layoutCommerce';
 
 
 export async function GET(request: Request): Promise<Response> {
@@ -25,7 +26,7 @@ export async function GET(request: Request): Promise<Response> {
     const handle = url.searchParams.get('handle') ?? undefined;
     const result = await getEditorProfile(handle, owner);
     const recoveryScope = owner.startsWith('account:') ? owner : 'legacy';
-    return privateJson({ ...result, recoveryScope }, request, recoveryScope === 'legacy' && session.fresh ? session.token : undefined);
+    return privateJson({ ...result, recoveryScope, layoutCommerceWritesEnabled: layoutCommerceWritesEnabled() }, request, recoveryScope === 'legacy' && session.fresh ? session.token : undefined);
   } catch (error) { return apiError(error); }
 }
 
@@ -41,11 +42,13 @@ export async function POST(request: Request): Promise<Response> {
     try { profile = validateProfile(body.profile); }
     catch (error) { throw new HttpError(400, error instanceof Error ? error.message : 'Invalid profile.'); }
     if (!Number.isSafeInteger(body.revision) || Number(body.revision) < 0) throw new HttpError(400, 'Invalid profile revision.');
+    const sourceHandle = safeSourceHandle(body.sourceHandle);
     const session = ownerSession(request);
     const owner = await requestOwner(request, session.owner);
     const recoveryScope = owner.startsWith('account:') ? owner : 'legacy';
     if (dataBackend() === 'supabase' && body.expectedRecoveryScope !== recoveryScope) throw new HttpError(409, 'Your account changed. Reopen Studio before saving.');
+    await assertLayoutCommerceWrite(profile, owner, Number(body.revision), sourceHandle);
     const result = await saveEditorProfile(profile, owner, body.publish === true, Number(body.revision));
-    return privateJson({ ...result, recoveryScope }, request, recoveryScope === 'legacy' ? session.token : undefined);
+    return privateJson({ ...result, recoveryScope, layoutCommerceWritesEnabled: layoutCommerceWritesEnabled() }, request, recoveryScope === 'legacy' ? session.token : undefined);
   } catch (error) { return apiError(error); }
 }

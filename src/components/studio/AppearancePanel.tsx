@@ -12,9 +12,12 @@ import { Section } from './Fields';
 import { TemplateRestylePanel } from './TemplateRestylePanel';
 import { StyleTemplateCard } from './StyleTemplateCard';
 import { StylesPanel } from './StylesPanel';
+import { CustomLayoutControls } from './CustomLayoutControls';
 import './appearance.css';
+import './section-editor.css';
 
 interface AppearancePanelProps {
+  onLayoutChange?: (next: CreatorProfile, label?: string) => void; commerceEnabled?: boolean; undoLabel?: string; redoLabel?: string;
   profile: CreatorProfile; applyTheme: (next: ThemeConfig) => void; applyAppearance: (next: AppearanceSnapshot) => void;
   canUndoTheme: boolean; undoTheme: () => void; canRedoTheme?: boolean; redoTheme?: () => void; onNotice?: (message: string) => void; entry: AppearanceEntry; onEntryChange: (entry: AppearanceEntry) => void;
   tryingTemplateId: TemplateId | null; onTryTemplate: (id: TemplateId, trigger?: HTMLButtonElement) => void;
@@ -22,9 +25,9 @@ interface AppearancePanelProps {
   beginAppearanceEdit: () => void; endAppearanceEdit: () => void;
 }
 
-export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, canRedoTheme = false, redoTheme, onNotice, entry, onEntryChange, tryingTemplateId, onTryTemplate, appearanceLocked, disabled = false, editRequest, beginAppearanceEdit, endAppearanceEdit }: AppearancePanelProps): ReactElement {
+export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, canRedoTheme = false, redoTheme, onNotice, entry, onEntryChange, tryingTemplateId, onTryTemplate, appearanceLocked, disabled = false, editRequest, beginAppearanceEdit, endAppearanceEdit, onLayoutChange, commerceEnabled = false, undoLabel = 'Undo change', redoLabel = 'Redo' }: AppearancePanelProps): ReactElement {
   const theme = profile.themeConfig;
-  const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl });
+  const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl, pageLayout: profile.pageLayout });
   const contrast = { linkButtons: scope.buttons };
   const warnings = themeContrastWarnings(theme, contrast);
   const canFix = themeContrastIssues(theme, contrast).some(issue => issue.fixable);
@@ -47,8 +50,8 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
     onNotice?.("Restored this template's look. Your content and pictures are unchanged. Undo is available.");
   };
   return <Section title="Appearance" description="A starting point, a few choices, your own style." action={(canUndoTheme || canRedoTheme) && <div className="studio-history-actions">
-    {canUndoTheme && <button type="button" disabled={controlsLocked} onClick={() => { undoTheme(); keepFocus(); }}>Undo change</button>}
-    {canRedoTheme && redoTheme && <button type="button" disabled={controlsLocked} onClick={() => { redoTheme(); keepFocus(); }}>Redo</button>}
+    {canUndoTheme && <button type="button" disabled={controlsLocked} onClick={() => { undoTheme(); keepFocus(); }}>{undoLabel}</button>}
+    {canRedoTheme && redoTheme && <button type="button" disabled={controlsLocked} onClick={() => { redoTheme(); keepFocus(); }}>{redoLabel}</button>}
   </div>}>
     <div className="studio-appearance-panel">
       {appearanceLocked && <p className="studio-trial-lock" role="status">A template is being tried in the preview. Apply it or cancel before changing other appearance settings.</p>}
@@ -58,7 +61,8 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
       </>}
       {entry !== 'templates' && <fieldset className="studio-appearance-fields" disabled={controlsLocked}>
         <StyleTemplateCard theme={theme} onChangeTemplate={() => onEntryChange('templates')} onResetLook={canReset ? resetLook : undefined} />
-        <StylesPanel profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} onNotice={onNotice} />
+        <StylesPanel profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} onNotice={onNotice}
+          layoutControls={commerceEnabled && onLayoutChange ? <CustomLayoutControls profile={profile} onChange={onLayoutChange} /> : undefined} />
       </fieldset>}
       <div id="studio-appearance-status" tabIndex={-1} className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good.</p>}
         {canFix && <button type="button" className="studio-fix-contrast" disabled={controlsLocked} onClick={fixReadability}>Fix automatically</button>}

@@ -1,0 +1,22 @@
+.studio-custom-layout { display: grid; gap: 12px; margin-bottom: 20px; }
+.studio-custom-layout .studio-inline-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.studio-custom-layout legend { margin-bottom: 8px; font-weight: 600; }
+.studio-custom-layout button { min-height: 44px; padding: 10px 14px; }
+.studio-custom-layout button[aria-pressed="true"] { background: var(--studio-ink, #18251e); color: #fff; }
+.studio-custom-section { padding: 16px; border: 1px solid #d6ddd5; border-radius: 12px; background: #f4f6f1; scroll-margin-top: 100px; }
+.studio-custom-section-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.studio-custom-section-heading strong { flex: 1 1 100px; overflow-wrap: anywhere; }
+.studio-custom-section-heading > span { font-size: 12px; color: #566052; text-transform: capitalize; }
+.studio-custom-section-heading .studio-row-more { margin-left: auto; }
+.studio-custom-section details > summary { min-height: 44px; padding: 12px 0; cursor: pointer; font-size: 13px; font-weight: 600; }
+.studio-section-settings { display: grid; gap: 12px; padding-top: 4px; }
+.studio-section-settings input, .studio-section-settings select { min-width: 0; min-height: 44px; }
+.studio-section-settings > details { border-top: 1px solid #d6ddd5; }
+.studio-section-settings > details .studio-field { margin-bottom: 12px; }
+.studio-section-add { list-style: none; padding-top: 8px; }
+.studio-section-add > button { min-height: 44px; width: 100%; border: 1px dashed #95a18f; border-radius: 10px; }
+.studio-rows[data-custom-layout] .studio-menu { max-height: min(60vh, 480px); overflow-y: auto; }
+.studio-rows[data-custom-layout] [data-section-drop] { outline: 2px solid #426f45; outline-offset: 3px; }
+.studio-rows[data-custom-layout] .studio-menu-item { min-height: 44px; }
+.studio-rows[data-custom-layout] .studio-menu-item > span { min-width: 0; overflow-wrap: anywhere; }
+.studio-custom-section, .studio-section-settings, .studio-section-settings .studio-field { min-width: 0; }

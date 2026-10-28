@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import type { CreatorProfile, ThemeConfig } from '@/lib/types';
 import { applyThemePreset, FONT_OPTIONS, THEME_PRESETS } from '@/lib/themePresets';
 import { createBrandTheme } from '@/lib/brandTheme';
@@ -40,6 +40,7 @@ export function StartOver({ theme, applyTheme }: { theme: ThemeConfig; applyThem
 }
 
 interface GroupBodyProps {
+  layoutControls?: ReactNode;
   group: StyleGroupId; profile: CreatorProfile; scope: AppearanceScope; visible: StyleVisible;
   applyTheme: (theme: ThemeConfig) => void; beginAppearanceEdit: () => void; endAppearanceEdit: () => void;
   /** Randomize and lock state. Absent in tests and previews, where the colour fields then show no locks. */
@@ -47,7 +48,7 @@ interface GroupBodyProps {
 }
 
 /** The controls of one group. Each control component hides what `visible` does not allow. */
-export function GroupBody({ group, profile, scope, visible, applyTheme, beginAppearanceEdit, endAppearanceEdit, tools, onOpenColors }: GroupBodyProps): ReactElement | null {
+export function GroupBody({ group, profile, scope, visible, applyTheme, beginAppearanceEdit, endAppearanceEdit, tools, onOpenColors, layoutControls }: GroupBodyProps): ReactElement | null {
   const theme = profile.themeConfig;
   const onChange = (patch: Partial<ThemeConfig>): void => applyTheme({ ...theme, ...patch });
   const controls = { theme, onChange, beginAppearanceEdit, endAppearanceEdit, scope, visible };
@@ -57,7 +58,7 @@ export function GroupBody({ group, profile, scope, visible, applyTheme, beginApp
     case 'fonts': return <>{slot(visible, 'fonts-pairings', <FontPairings theme={theme} onChange={onChange} />)}<TypographyControls {...controls} /></>;
     case 'background': return <BackgroundControls theme={theme} onChange={onChange} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} visible={visible} linkButtons={scope.buttons} tools={tools} onOpenColors={onOpenColors} />;
     case 'header': return <HeaderControls {...controls} avatarUrl={profile.avatarUrl} archetypeId={profile.archetypeId} />;
-    case 'layout':
+    case 'layout': return <>{layoutControls}{!profile.pageLayout?.enabled && <SpacingControls {...controls} planStatus={profile.planStatus} planGrant={profile.planGrant} />}</>;
     case 'effects': return <SpacingControls {...controls} planStatus={profile.planStatus} planGrant={profile.planGrant} />;
     case 'buttons': return <><LinkControls {...controls} /><SocialControls {...controls} /></>;
     case 'start-over': return scope.updated ? null : <StartOver theme={theme} applyTheme={applyTheme} />;

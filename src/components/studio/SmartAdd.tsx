@@ -2,9 +2,10 @@ import { ClipboardEvent, FormEvent, ReactElement, useCallback, useRef, useState 
 import { Check } from '@phosphor-icons/react/dist/csr/Check';
 import type { BlockType, ProfileBlock } from '@/lib/types';
 import type { SocialLink } from '@/lib/socialTypes';
-import { BLOCK_TYPES, createBlock } from '@/lib/studio/model';
+import { BLOCK_TYPES, createBlock, createProductBlock } from '@/lib/studio/model';
 import { buildSmartBlock, classifyInput, smartHint, smartKind, smartTypeOptions, type SmartDraft, type SmartResult } from '@/lib/studio/smartAdd';
 import { BlockMenu, type BlockMenuItem } from './BlockMenu';
+import { ordinarySmartLink } from '@/lib/studio/smartProduct';
 
 type SocialResult = Extract<SmartResult, { status: 'social' }>;
 type Chip =
@@ -19,6 +20,7 @@ interface Props {
   onSocialToLink: (social: SocialLink, block: ProfileBlock) => void;
   /** Changes whenever content history does. A later step makes the chip's follow-up actions stale, so the chip goes away. */
   historyStamp?: number;
+  commerceEnabled?: boolean;
 }
 
 const START_TYPES: { type: BlockType; label: string }[] = [
@@ -32,7 +34,7 @@ const MORE_TYPES: { type: BlockType; label: string }[] = [
 const typeLabel = (type: BlockType): string => BLOCK_TYPES.find(item => item.type === type)?.label ?? 'Link';
 const sameSocial = (left: SocialLink, right: SocialLink): boolean => left.platform === right.platform && left.url === right.url;
 
-export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRetype, onSocialToLink, historyStamp = 0 }: Props): ReactElement {
+export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRetype, onSocialToLink, historyStamp = 0, commerceEnabled = false }: Props): ReactElement {
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState<SocialResult | null>(null);
@@ -49,12 +51,13 @@ export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRe
   const input = useRef<HTMLInputElement>(null);
   const chipRef = useRef<HTMLDivElement>(null);
   const atLimit = blocks.length >= limit;
-  const result = classifyInput(value, socials);
+  const result = classifyInput(value, socials, { products: commerceEnabled });
   const closeMenu = useCallback((): void => setMenuOpen(false), []);
   const focusInput = (): void => input.current?.focus();
   const focusChipMenu = (): void => { window.requestAnimationFrame(() => chipRef.current?.querySelector<HTMLElement>('button[aria-haspopup="menu"]')?.focus()); };
 
   const addDraft = (draft: SmartDraft): void => {
+    if (atLimit || draft.product && !commerceEnabled) return;
     let block: ProfileBlock;
     try { block = buildSmartBlock(draft, 0); } catch (failure) { setError(failure instanceof Error ? failure.message : "This can't be added."); return; }
     onAddBlock(block, Boolean(draft.focusDestination));
@@ -64,7 +67,7 @@ export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRe
     if (!draft.focusDestination) focusInput();
   };
   const run = (text: string): void => {
-    const next = classifyInput(text, socials);
+    const next = classifyInput(text, socials, { products: commerceEnabled });
     if (next.status === 'empty') return;
     if (next.status === 'error') { setError(next.message); setPending(null); return; }
     setError('');
@@ -75,7 +78,7 @@ export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRe
   const paste = (event: ClipboardEvent<HTMLInputElement>): void => {
     const text = event.clipboardData.getData('text').trim();
     if (atLimit || value.trim() || !text || /\s/.test(text)) return;
-    const next = classifyInput(text, socials);
+    const next = classifyInput(text, socials, { products: commerceEnabled });
     if (next.status === 'empty' || next.status === 'block' && next.source === 'text') return;
     event.preventDefault();
     if (next.status === 'error') { setValue(text); setError(next.message); setChip(null); return; }
@@ -97,7 +100,7 @@ export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRe
 
   const current = chip?.kind === 'block' ? blocks.find(block => block.id === chip.id) : undefined;
   const socialPresent = chip?.kind === 'social' && socials.some(item => sameSocial(item, chip.social));
-  const chipItems: BlockMenuItem[] = !chip ? [] : chip.kind === 'social'
+  const typeItems: BlockMenuItem[] = !chip ? [] : chip.kind === 'social'
     ? [{ id: 'link', label: 'Add as link instead', icon: <span className="studio-menu-spacer" />, disabled: false, onSelect: () => {
       onSocialToLink(chip.social, buildSmartBlock(chip.draft, 0));
       setChip(null); focusInput();
@@ -119,6 +122,12 @@ export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRe
         focusChipMenu();
       },
     }));
+  const chipItems: BlockMenuItem[] = chip?.kind === 'block' && current?.metadata?.product && commerceEnabled ? [{
+    id: 'ordinary-link', label: 'Use ordinary link', disabled: false, icon: <span className="studio-menu-spacer" />, onSelect: () => {
+      onRetype(ordinarySmartLink(current));
+      setChip(null); focusInput();
+    },
+  }, ...typeItems] : typeItems;
   const chipVisible = Boolean(chip) && (chip?.kind === 'social' ? socialPresent : Boolean(current));
   const chipKind = chip?.kind === 'social' ? 'social icons' : chip ? smartKind(chip.draft, chip.type) : '';
   const hintId = 'studio-smart-add-hint';
@@ -157,6 +166,7 @@ export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRe
     <div className="studio-start-types" role="group" aria-label="Start with a content type">
       <span className="studio-start-label">Or start with</span>
       <div className="studio-start-list">
+        {commerceEnabled && <button type="button" className="studio-product-start" disabled={atLimit} onClick={() => { if (atLimit) return; onAddBlock(createProductBlock(0), false); setChip(null); setPending(null); setError(''); }}>Product</button>}
         {START_TYPES.map(item => <button type="button" key={item.type} disabled={atLimit} onClick={() => addStarter(item.type)}>{item.label}</button>)}
         {moreTypes && MORE_TYPES.map(item => <button type="button" key={item.type} disabled={atLimit} onClick={() => addStarter(item.type)}>{item.label}</button>)}
         <button type="button" className="studio-start-more" aria-expanded={moreTypes} onClick={() => setMoreTypes(!moreTypes)}>{moreTypes ? 'Fewer types' : `More types (${MORE_TYPES.length})`}</button>

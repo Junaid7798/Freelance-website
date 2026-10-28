@@ -1,76 +1,27 @@
 'use client';
-
 import { flushSync } from 'react-dom';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import {
   cancelMessage, dropMessage, DRAG_START_DISTANCE, liftDrop, liftKey, liftStart, liftTo, moveMessage, pickupMessage, targetIndex,
   type Lift, type LiftKey,
 } from '@/lib/studio/reorderMachine';
-
-const GAP = 8;
+import { clearStyles, layout, slotOffset, scrollEdges, type Session } from './blockReorderSession';
 const EDGE = 64;
 const MIN_SPEED = 2;
 const MAX_SPEED = 16;
 const KEYS: readonly string[] = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
 
-interface Session {
-  mode: 'pointer' | 'keyboard'; lift: Lift; title: string; handle: HTMLElement;
-  pointerId: number; startX: number; startY: number; startScroll: number; clientY: number; active: boolean;
-  items: HTMLElement[]; tops: number[]; heights: number[]; raf: number; stopKeys: (() => void) | null;
-}
-
 interface Options {
   listRef: RefObject<HTMLOListElement | null>; count: number; titleAt: (index: number) => string; idAt: (index: number) => string;
-  collapse: () => void; onMove: (from: number, to: number) => void; announce: (message: string) => void;
+  resetKey?: string; collapse: () => void; onMove: (from: number, to: number) => void; announce: (message: string) => void;
 }
-
 export interface HandleProps {
   onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void; onPointerMove: (event: PointerEvent<HTMLButtonElement>) => void;
   onPointerUp: (event: PointerEvent<HTMLButtonElement>) => void; onPointerCancel: (event: PointerEvent<HTMLButtonElement>) => void;
   onLostPointerCapture: (event: PointerEvent<HTMLButtonElement>) => void;
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void; onBlur: () => void;
 }
-
 export interface BlockReorder { liftedId: string | null; reordering: boolean; handleProps: (index: number) => HandleProps; }
-
-function clearStyles(session: Session, animate: boolean): void {
-  session.items.forEach(item => {
-    if (!animate) item.style.transition = 'none';
-    item.style.transform = '';
-  });
-  if (!animate) {
-    void session.items[0]?.offsetHeight;
-    session.items.forEach(item => { item.style.transition = ''; });
-  }
-}
-
-function layout(session: Session, offset: number): void {
-  const { from, to } = session.lift;
-  const step = session.heights[from] + GAP;
-  session.items.forEach((item, index) => {
-    if (index === from) return;
-    let shift = 0;
-    if (to > from && index > from && index <= to) shift = -step;
-    if (to < from && index >= to && index < from) shift = step;
-    item.style.transform = shift ? `translateY(${shift}px)` : '';
-  });
-  session.items[from].style.transform = `translateY(${offset}px)`;
-}
-
-function slotOffset(session: Session): number {
-  const { from, to } = session.lift;
-  let offset = 0;
-  if (to > from) for (let index = from + 1; index <= to; index++) offset += session.heights[index] + GAP;
-  if (to < from) for (let index = to; index < from; index++) offset -= session.heights[index] + GAP;
-  return offset;
-}
-
-function scrollEdges(): { top: number; bottom: number } {
-  const nav = document.querySelector<HTMLElement>('.studio-tab-nav');
-  const mobileSwitch = document.querySelector<HTMLElement>('.studio-mobile-switch');
-  const switchShown = mobileSwitch && getComputedStyle(mobileSwitch).display !== 'none';
-  return { top: nav ? nav.getBoundingClientRect().bottom : 0, bottom: window.innerHeight - (switchShown ? 72 : 0) };
-}
 
 export function useBlockReorder(options: Options): BlockReorder {
   const optionsRef = useRef(options);
@@ -78,13 +29,11 @@ export function useBlockReorder(options: Options): BlockReorder {
   const [liftedId, setLiftedId] = useState<string | null>(null);
   const [reordering, setReordering] = useState(false);
   useEffect(() => { optionsRef.current = options; });
-
   const measure = useCallback((): Pick<Session, 'items' | 'tops' | 'heights'> => {
     const items = Array.from(optionsRef.current.listRef.current?.children ?? []) as HTMLElement[];
     const rects = items.map(item => item.getBoundingClientRect());
     return { items, tops: rects.map(rect => rect.top + window.scrollY), heights: rects.map(rect => rect.height) };
   }, []);
-
   const finish = useCallback((): void => {
     const current = session.current;
     if (!current) return;
@@ -94,11 +43,9 @@ export function useBlockReorder(options: Options): BlockReorder {
     setLiftedId(null);
     setReordering(false);
   }, []);
-
   const focusHandle = (id: string): void => {
     optionsRef.current.listRef.current?.querySelector<HTMLElement>(`[data-block-handle="${CSS.escape(id)}"]`)?.focus();
   };
-
   const cancel = useCallback((): void => {
     const current = session.current;
     if (!current) return;
@@ -108,7 +55,6 @@ export function useBlockReorder(options: Options): BlockReorder {
     optionsRef.current.announce(cancelMessage(title, lift));
     if (mode === 'pointer' && handle.isConnected) handle.focus();
   }, [finish]);
-
   const drop = useCallback((): void => {
     const current = session.current;
     if (!current) return;
@@ -122,16 +68,13 @@ export function useBlockReorder(options: Options): BlockReorder {
     optionsRef.current.announce(dropMessage(title, lift));
     focusHandle(lift.id);
   }, [finish]);
-
   const update = useCallback((next: Lift, offset: number): void => {
     const current = session.current;
     if (!current) return;
     current.lift = next;
     layout(current, offset);
   }, []);
-
   const pointerOffset = (current: Session): number => (current.clientY - current.startY) + (window.scrollY - current.startScroll);
-
   const refresh = useCallback((): void => {
     const current = session.current;
     if (!current?.active || current.mode !== 'pointer') return;
@@ -141,7 +84,6 @@ export function useBlockReorder(options: Options): BlockReorder {
     const mids = current.tops.map((top, index) => top + current.heights[index] / 2);
     update(liftTo(current.lift, targetIndex(from, center, mids)), offset);
   }, [update]);
-
   const tickRef = useRef<() => void>(() => {});
   useEffect(() => {
     tickRef.current = (): void => {
@@ -159,7 +101,6 @@ export function useBlockReorder(options: Options): BlockReorder {
       current.raf = requestAnimationFrame(() => tickRef.current());
     };
   }, [refresh]);
-
   const beginPointerDrag = useCallback((): void => {
     const current = session.current;
     if (!current) return;
@@ -179,7 +120,6 @@ export function useBlockReorder(options: Options): BlockReorder {
     current.raf = requestAnimationFrame(() => tickRef.current());
     refresh();
   }, [cancel, measure, refresh]);
-
   const handleProps = useCallback((index: number): HandleProps => ({
     onPointerDown: event => {
       if (session.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -245,8 +185,7 @@ export function useBlockReorder(options: Options): BlockReorder {
     },
     onBlur: () => { if (session.current?.mode === 'keyboard') cancel(); },
   }), [beginPointerDrag, cancel, drop, measure, refresh]);
-
+  useEffect(() => { cancel(); }, [options.resetKey, cancel]);
   useEffect(() => () => { const current = session.current; if (current) { cancelAnimationFrame(current.raf); current.stopKeys?.(); session.current = null; } }, []);
-
   return { liftedId, reordering, handleProps };
 }

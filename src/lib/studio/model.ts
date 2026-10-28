@@ -37,6 +37,10 @@ export function createBlock(type: BlockType, order: number): ProfileBlock {
     isActive: true, sortOrder: order, metadata };
 }
 
+export function createProductBlock(order: number): ProfileBlock {
+  return { ...createBlock('link', order), title: 'Product', isActive: false, metadata: { product: { v: 1, relationship: 'own' } } };
+}
+
 export function reorder<T>(items: T[], index: number, direction: -1 | 1): T[] {
   const target = index + direction;
   if (!Number.isInteger(index) || index < 0 || index >= items.length || target < 0 || target >= items.length) return items;

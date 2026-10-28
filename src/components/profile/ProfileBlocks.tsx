@@ -11,7 +11,7 @@ import { SocialLinks } from './SocialLinks';
 import { PreviewEditRegion } from './PreviewEditRegion';
 import { fullWidthGridCards, getPresentation, isGridCard, isVisualLink, pairHalves, resolveBlockShape } from './presentation';
 
-function BlockContent({ block, primary, ...props }: ProfileProps & { block: ProfileBlock; primary?: boolean }): ReactElement {
+export function BlockContent({ block, primary, ...props }: ProfileProps & { block: ProfileBlock; primary?: boolean }): ReactElement {
   switch (block.type) {
     case 'header_text': return <section className="profile-section-copy"><h2 className="profile-section-title">{block.title}</h2>{block.subtitle && <p>{block.subtitle}</p>}</section>;
     case 'lead_capture': return <LeadCapture {...props} block={block} />;

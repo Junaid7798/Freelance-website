@@ -6,6 +6,8 @@ import { parseMediaUrl } from '../mediaUrl';
 import { platformFromUrl, socialLabel } from '../socials';
 import { isSafeUrl } from '../urlSafety';
 import { createBlock } from './model';
+import type { ProductInfo } from '../productTypes';
+import { smartProduct } from './smartProduct';
 
 export const SMART_MAX_URL = 2048;
 export const SMART_MAX_TITLE = 150;
@@ -41,6 +43,7 @@ export interface SmartDraft {
   note?: string;
   /** A plain-text title has no destination yet, so its editor opens on Destination URL. */
   focusDestination?: boolean;
+  product?: ProductInfo;
 }
 
 export type SmartResult =
@@ -110,8 +113,10 @@ function linkDraft(title: string, url: string | undefined, extra: Partial<SmartD
   return { type: 'link', kind: 'link', title, linkTitle: title, url, input: url ? { title, url } : { title }, ...extra };
 }
 
-function classifyUrl(url: string, socials: SocialLink[]): SmartResult {
+function classifyUrl(url: string, socials: SocialLink[], products: boolean): SmartResult {
   const parsed = new URL(url);
+  const product = products ? smartProduct(url) : undefined;
+  if (product) return { status: 'block', source: 'url', draft: linkDraft(product.title, url, { kind: 'product', product: product.product, note: product.note }) };
   const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
   const platform = platformFromUrl(url);
   const media = parseMediaUrl(url);
@@ -140,7 +145,7 @@ function classifyUrl(url: string, socials: SocialLink[]): SmartResult {
 }
 
 /** Decides what a pasted or typed value should become. Pure: it never touches the network or the page. */
-export function classifyInput(raw: string, socials: SocialLink[] = []): SmartResult {
+export function classifyInput(raw: string, socials: SocialLink[] = [], options: { products?: boolean } = {}): SmartResult {
   const input = raw.trim();
   if (!input) return { status: 'empty' };
   const candidate = /\s/.test(input) ? null : toCandidate(input);
@@ -151,7 +156,7 @@ export function classifyInput(raw: string, socials: SocialLink[] = []): SmartRes
   if ('error' in candidate) return { status: 'error', message: candidate.error, source: 'text' };
   if (!isSafeUrl(candidate.url)) return { status: 'error', message: SMART_ERRORS.address, source: 'url' };
   if (candidate.url.length > SMART_MAX_URL) return { status: 'error', message: SMART_ERRORS.tooLong, source: 'url' };
-  return classifyUrl(candidate.url, socials);
+  return classifyUrl(candidate.url, socials, options.products === true);
 }
 
 /** Block types a smart-added block can be switched to: a link, a featured card and the detected type. */
@@ -167,6 +172,10 @@ export function smartKind(draft: SmartDraft, type: BlockType): string {
 /** Builds the block through createBlock and normalizeBlockInput, so it always validates. */
 export function buildSmartBlock(draft: SmartDraft, order: number, type: BlockType = draft.type): ProfileBlock {
   const base = createBlock(type, order);
+  if (draft.product && (type === 'link' || type === 'bento_card')) {
+    const block = normalizeBlockInput(base, draft.input);
+    return { ...block, metadata: { ...block.metadata, product: structuredClone(draft.product) } };
+  }
   if (type !== draft.type) return normalizeBlockInput(base, draft.url ? { title: draft.linkTitle, url: draft.url } : { title: draft.linkTitle });
   if (draft.prefilledMessage) base.metadata = { ...base.metadata, prefilledMessage: draft.prefilledMessage };
   return normalizeBlockInput(base, draft.input);

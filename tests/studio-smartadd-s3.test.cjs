@@ -279,6 +279,7 @@ test('the content panel wires smart-add, the type chips and the one-step add', (
   const ui = fs.readFileSync('src/components/studio/SmartAdd.tsx', 'utf8');
   const panel = fs.readFileSync('src/components/studio/ContentPanel.tsx', 'utf8');
   const page = fs.readFileSync('src/app/studio/page.tsx', 'utf8');
+  const controls = fs.readFileSync('src/components/studio/useStudioHistoryControls.ts', 'utf8');
   for (const copy of ['Add a link', 'Paste a link, or type a title', 'Add to social icons', 'Add as link', 'Cancel', 'Change type', 'Or start with', 'Added to social icons', 'is already in your social icons.', 'This looks like your']) assert.ok(ui.includes(copy), copy);
   for (const label of ['Section heading', 'Featured card', 'Video or music', 'Event', 'Newsletter signup', 'Location', 'Opening hours', 'WhatsApp chat', 'Audio track', 'Social icons']) assert.ok(ui.includes(`label: '${label}'`), label);
   assert.match(ui, /More types \(\$\{MORE_TYPES\.length\}\)/);
@@ -293,7 +294,7 @@ test('the content panel wires smart-add, the type chips and the one-step add', (
   assert.match(panel, /Your page is ready for its first link\./);
   assert.match(panel, /Paste one above, or pick a type to start\./);
   // Social icons ride the same history entry and reload the SocialEditor rows.
-  assert.match(page, /if \(next\.socials\) setSocialsBump/);
-  assert.match(page, /socialsRevision=\{state\.revision \+ contentHistory\.socialsEpoch \+ socialsBump\}/);
-  assert.match(page, /const amendContent/);
+  assert.match(controls, /if \(next\.socials\) setSocialsBump/);
+  assert.match(page, /socialsRevision=\{state\.revision \+ contentHistory\.socialsEpoch \+ controls\.socialsBump\}/);
+  assert.match(controls, /const amendContent/);
 });

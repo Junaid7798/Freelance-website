@@ -10,7 +10,7 @@ function routeHarness(backend, minimum) {
     '@/lib/validation/profile': { validateProfile: value => { calls.validation++; return value; } },
     '@/lib/auth/identity': { requestOwner: async () => { calls.owner++; return 'legacy-owner'; } },
     '@/lib/server/config': { dataBackend: () => backend, assertWritesEnabled() {} },
-    '@/lib/server/profiles': { saveEditorProfile: async (profile, _owner, published) => {
+    '@/lib/server/profiles': { getEditorProfile: async () => ({ profile: null, canEdit: true }), saveEditorProfile: async (profile, _owner, published) => {
       calls.writes++; return { profile, published, revision: 1, canEdit: true };
     } },
     __globals: { process: { env: minimum === undefined ? {} : { MIN_WRITER_VERSION: minimum } } },

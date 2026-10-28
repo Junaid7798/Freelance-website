@@ -24,12 +24,15 @@ export interface RowActions {
 }
 
 interface Props {
+  extraItems?: BlockMenuItem[];
+  reorderDisabled?: boolean;
   block: ProfileBlock; index: number; count: number; open: boolean; lifted: boolean; menuOpen: boolean; now: number | undefined; timezone: string;
   atLimit: boolean; handle: HandleProps; actions: RowActions; onMenuOpen: () => void; onMenuClose: () => void; children?: ReactNode;
 }
 
-export function BlockRow({ block, index, count, open, lifted, menuOpen, now, timezone, atLimit, handle, actions, onMenuOpen, onMenuClose, children }: Props): ReactElement {
+export function BlockRow({ block, index, count, open, lifted, menuOpen, now, timezone, atLimit, handle, actions, onMenuOpen, onMenuClose, children, extraItems = [], reorderDisabled = false }: Props): ReactElement {
   const title = block.title || 'Untitled';
+  const reorderDisabledHint = `studio-reorder-disabled-${block.id}`;
   const status = blockRowStatus(block, now, timezone);
   const typeLabel = BLOCK_TYPES.find(item => item.type === block.type)?.label ?? 'Link';
   const url = block.destinationUrl?.replace(/^https?:\/\//i, '');
@@ -42,11 +45,12 @@ export function BlockRow({ block, index, count, open, lifted, menuOpen, now, tim
     { id: 'down', label: 'Move down', icon: <ArrowDown size={18} />, disabled: last, onSelect: () => actions.move(index + 1) },
     { id: 'top', label: 'Move to top', icon: <ArrowLineUp size={18} />, disabled: first, onSelect: () => actions.move(0) },
     { id: 'bottom', label: 'Move to bottom', icon: <ArrowLineDown size={18} />, disabled: last, onSelect: () => actions.move(count - 1) },
+    ...extraItems,
     { id: 'delete', label: 'Delete', icon: <Trash size={18} />, disabled: false, danger: true, separatorBefore: true, onSelect: actions.remove },
   ];
   return <li className="studio-row-item" data-block-id={block.id} data-open={open || undefined} data-lifted={lifted || undefined} data-muted={status.muted || undefined}>
     <div className="studio-row">
-      <button type="button" className="studio-row-handle" data-block-handle={block.id} aria-label={`Reorder ${title}`} aria-describedby={REORDER_HINT_ID} aria-pressed={lifted} {...handle}>
+      <button type="button" className="studio-row-handle" data-block-handle={block.id} aria-label={`Reorder ${title}`} aria-describedby={reorderDisabled ? `${REORDER_HINT_ID} ${reorderDisabledHint}` : REORDER_HINT_ID} aria-pressed={lifted} disabled={reorderDisabled} {...handle}>
         <DotsSixVertical size={20} /></button>
       <button type="button" className="studio-row-select" data-block-select={block.id} aria-expanded={open} onClick={actions.toggleOpen}>
         <span className="studio-row-thumb">{thumbnail ?
@@ -62,6 +66,7 @@ export function BlockRow({ block, index, count, open, lifted, menuOpen, now, tim
         {block.isActive ? <Eye size={20} /> : <EyeSlash size={20} className="is-off" />}</button>
       <BlockMenu blockId={block.id} title={title} items={items} open={menuOpen} onOpen={onMenuOpen} onClose={onMenuClose} />
     </div>
+    {reorderDisabled && <span id={reorderDisabledHint} className="studio-sr-only">Apply or discard product details before reordering content.</span>}
     {children}
   </li>;
 }

@@ -209,16 +209,23 @@ test('row status reads visible, scheduled and hidden states in the profile time 
 
 test('the studio page wires content history in place of the old delete restore', () => {
   const page = fs.readFileSync('src/app/studio/page.tsx', 'utf8');
+  const controls = fs.readFileSync('src/components/studio/useStudioHistoryControls.ts', 'utf8');
+  const coordinator = fs.readFileSync('src/lib/studio/useStudioHistory.ts', 'utf8');
   assert.doesNotMatch(page, /deletedBlock|restoreDelete|DeletedBlockState/);
-  assert.match(page, /useContentHistory\(state\.profile, update, state\.recoveryScope\)/);
+  assert.match(page, /useStudioHistory\(state\.profile, update, historyScope\)/);
+  for (const field of ['state.recoveryScope', 'state.canEdit', 'state.layoutCommerceWritesEnabled']) {
+    assert.ok(page.split('const historyScope =')[1].split(';')[0].includes(field), field);
+  }
   assert.match(page, /studio-content\.css/);
-  const reset = page.match(/const resetHistories = [^\n]*/)[0];
-  assert.match(reset, /resetThemeHistory\(\)/);
-  assert.match(reset, /contentHistory\.reset\(\)/);
-  assert.match(page, /contentHistory\.reset\(\);\r?\n  \};\r?\n  const \[starterComplete/, 'Reload latest resets content history');
+  assert.match(controls, /resetHistories: [^\n]*contentHistory\.reset\(\)/);
+  assert.match(coordinator, /resetThemeHistory: reset/, 'Appearance and content reset the common timeline');
+  assert.match(coordinator, /contentHistory: \{[^\n]*reset \}/);
+  assert.match(page, /await reloadLatest\(\);\r?\n    resetHistories\(\);/, 'Reload latest resets content history');
   assert.match(page, /onReview=\{\(\) => \{[^}]*resetHistories\(\)[^}]*recover\(\)/, 'Recover resets content history');
   assert.match(page, /startNew[\s\S]*resetHistories\(\)/, 'New page resets content history');
-  assert.match(page, /target\?\.closest\('input,textarea,select/, 'shortcuts are ignored inside text fields');
+  assert.match(controls, /target\?\.closest\('input,textarea,select/, 'shortcuts are ignored inside text fields');
+  assert.match(controls, /active: preview\.tab === 'Content'/, 'shortcuts stay on the Content tab');
+  assert.match(controls, /studio-rows\[data-reordering\]/, 'shortcuts stay off during keyboard reorder');
 });
 
 test('the content panel uses the row grid, menu and reorder hook', () => {
@@ -226,6 +233,8 @@ test('the content panel uses the row grid, menu and reorder hook', () => {
   const row = fs.readFileSync('src/components/studio/BlockRow.tsx', 'utf8');
   const menu = fs.readFileSync('src/components/studio/BlockMenu.tsx', 'utf8');
   assert.match(panel, /useBlockReorder/);
+  assert.match(panel, /reorderDisabled=\{productDetailsPending\}/, 'the shared row renderer disables reorder for both layouts');
+  assert.match(panel, /custom \? <SectionRows[\s\S]*: blocks\.map\(\(block, index\) => renderBlock\(block, index\)\)/);
   assert.match(panel, /Your page is ready for its first link\./);
   assert.doesNotMatch(panel, /Add content|studio-add-menu/, 'the Add content button was replaced by smart-add in S3');
   for (const label of ['Duplicate', 'Move up', 'Move down', 'Move to top', 'Move to bottom', 'Delete']) assert.match(row, new RegExp(`label: '${label}'`));

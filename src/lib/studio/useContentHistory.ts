@@ -1,16 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CreatorProfile, ProfileBlock } from '@/lib/types';
-import type { SocialLink } from '@/lib/socialTypes';
+import type { CreatorProfile } from '@/lib/types';
 import {
-  appliedContent, contentHistoryOnProfileChange, EMPTY_CONTENT_HISTORY, recordContent, redoContent, redoLabel, resetContentHistory, undoContent, undoLabel,
-  type ContentAction, type ContentEntry, type ContentHistoryState,
+  appliedContent, applyContentToProfile, contentHistoryOnProfileChange, EMPTY_CONTENT_HISTORY, patchContent, recordContent, redoContent, redoLabel, resetContentHistory, undoContent, undoLabel,
+  type ContentAction, type ContentEntry, type ContentHistoryState, type ContentPatch,
 } from './contentHistory';
 
 export interface ContentHistoryApi {
   canUndo: boolean; canRedo: boolean; undoLabel: string; redoLabel: string; stamp: number; socialsEpoch: number;
-  commit: (action: ContentAction, title: string, next: { blocks: ProfileBlock[]; socials?: SocialLink[] }) => number;
+  commit: (action: ContentAction, title: string, next: ContentPatch) => number;
   undo: () => ContentEntry | null; redo: () => ContentEntry | null; reset: () => void;
 }
 
@@ -33,7 +32,7 @@ export function useContentHistory(profile: CreatorProfile | null, onChange: (pro
     const socialsChanged = next.socials !== undefined && JSON.stringify(next.socials) !== JSON.stringify(profile.socials);
     const recorded = recordContent(stateRef.current, profile, action, title, socialsChanged);
     write(recorded);
-    onChange({ ...profile, blocks: next.blocks, ...(socialsChanged ? { socials: next.socials } : {}) });
+    onChange(patchContent(profile, next));
     return recorded.stamp;
   }, [profile, onChange, write]);
 
@@ -43,7 +42,7 @@ export function useContentHistory(profile: CreatorProfile | null, onChange: (pro
     if (!result.entry) return null;
     write(result.state);
     const next = appliedContent(profile, result);
-    onChange({ ...profile, blocks: next.blocks, socials: next.socials });
+    onChange(applyContentToProfile(profile, next));
     return result.entry;
   }, [profile, onChange, write]);
 

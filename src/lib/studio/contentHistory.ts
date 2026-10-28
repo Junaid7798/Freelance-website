@@ -1,14 +1,17 @@
-import type { ProfileBlock } from '../types';
+import type { PageLayout, ProfileBlock } from '../types';
 import type { SocialLink } from '../socialTypes';
 import { themeHistoryOnProfileChange } from './themeHistoryReset';
 
 export const CONTENT_HISTORY_LIMIT = 20;
 
-export type ContentAction = 'add' | 'duplicate' | 'delete' | 'move' | 'hide' | 'show' | 'shape';
+export type ContentAction = 'add' | 'duplicate' | 'delete' | 'move' | 'hide' | 'show' | 'shape'
+  | 'layout' | 'section-add' | 'section-delete' | 'section-duplicate' | 'section-edit' | 'move-to-section' | 'span'
+  | 'template-change' | 'appearance-change';
 
-export interface ContentSnapshot { blocks: ProfileBlock[]; socials: SocialLink[]; }
+export interface ContentSnapshot { blocks: ProfileBlock[]; socials: SocialLink[]; pageLayout?: PageLayout; }
+export interface ContentPatch { blocks: ProfileBlock[]; socials?: SocialLink[]; pageLayout?: PageLayout; }
 // The snapshot is the content before the action (history) or before its undo (future).
-export interface ContentEntry { action: ContentAction; title: string; snapshot: ContentSnapshot; socialsChanged: boolean; }
+export interface ContentEntry { action: ContentAction; title: string; snapshot: ContentSnapshot; socialsChanged: boolean; groupId?: string; }
 export interface ContentHistoryState { history: ContentEntry[]; future: ContentEntry[]; stamp: number; socialsEpoch: number; }
 
 export const EMPTY_CONTENT_HISTORY: ContentHistoryState = { history: [], future: [], stamp: 0, socialsEpoch: 0 };
@@ -20,7 +23,7 @@ function pushEntry(list: ContentEntry[], entry: ContentEntry): ContentEntry[] {
 }
 
 export function contentSnapshot(source: ContentSnapshot): ContentSnapshot {
-  return structuredClone({ blocks: source.blocks, socials: source.socials });
+  return structuredClone({ blocks: source.blocks, socials: source.socials, ...(source.pageLayout !== undefined ? { pageLayout: source.pageLayout } : {}) });
 }
 
 export function recordContent(state: ContentHistoryState, current: ContentSnapshot, action: ContentAction, title: string, socialsChanged = false): ContentHistoryState {
@@ -64,7 +67,12 @@ export function resetContentHistory(state: ContentHistoryState): ContentHistoryS
 }
 
 export function contentActionText(action: ContentAction): string {
-  return action;
+  const labels: Partial<Record<ContentAction, string>> = {
+    layout: 'layout change', 'section-add': 'add section', 'section-delete': 'delete section',
+    'section-duplicate': 'duplicate section', 'section-edit': 'section settings', 'move-to-section': 'move to section',
+    span: 'block span', 'template-change': 'template change', 'appearance-change': 'appearance change',
+  };
+  return labels[action] ?? action;
 }
 
 export function undoLabel(state: ContentHistoryState): string {
@@ -77,14 +85,15 @@ export function redoLabel(state: ContentHistoryState): string {
   return entry ? `Redo ${contentActionText(entry.action)}` : 'Redo';
 }
 
-/** The snapshot's placement of a block (order, visibility, shape) laid over what the creator has typed since. */
+/** Restore arrangement while keeping the creator's current words, media and product details. */
 function withStructure(current: ProfileBlock, snapshot: ProfileBlock): ProfileBlock {
   const metadata = { ...current.metadata };
-  delete metadata.layout;
-  const layout = snapshot.metadata?.layout;
+  for (const key of ['layout', 'section', 'span'] as const) {
+    delete metadata[key];
+    Object.assign(metadata, snapshot.metadata?.[key] !== undefined ? { [key]: snapshot.metadata[key] } : {});
+  }
   const next: ProfileBlock = { ...current, sortOrder: snapshot.sortOrder, isActive: snapshot.isActive };
-  if (layout !== undefined) next.metadata = { ...metadata, layout };
-  else if (current.metadata) next.metadata = metadata;
+  if (current.metadata || Object.keys(metadata).length) next.metadata = metadata;
   return next;
 }
 
@@ -94,10 +103,30 @@ function withStructure(current: ProfileBlock, snapshot: ProfileBlock): ProfileBl
  */
 export function appliedContent(profile: ContentSnapshot, step: ContentStep): ContentSnapshot {
   if (!step.entry || !step.snapshot) return profile;
+  return restoreContentStructure(profile, step.snapshot, step.entry.socialsChanged);
+}
+
+export function restoreContentStructure(profile: ContentSnapshot, snapshot: ContentSnapshot, socialsChanged: boolean): ContentSnapshot {
   const present = new Map(profile.blocks.map(block => [block.id, block]));
-  const blocks = step.snapshot.blocks.map(block => {
+  const blocks = snapshot.blocks.map(block => {
     const current = present.get(block.id);
     return current ? withStructure(current, block) : block;
   });
-  return { blocks, socials: step.entry.socialsChanged ? step.snapshot.socials : profile.socials };
+  return { blocks, socials: socialsChanged ? snapshot.socials : profile.socials,
+    ...(snapshot.pageLayout !== undefined ? { pageLayout: structuredClone(snapshot.pageLayout) } : {}) };
+}
+
+export function applyContentToProfile<T extends ContentSnapshot>(profile: T, snapshot: ContentSnapshot): T {
+  const next = { ...profile, blocks: snapshot.blocks, socials: snapshot.socials };
+  if (snapshot.pageLayout !== undefined) next.pageLayout = snapshot.pageLayout;
+  else delete next.pageLayout;
+  return next;
+}
+
+export function patchContent<T extends ContentSnapshot>(profile: T, patch: ContentPatch): T {
+  const next = { ...profile, blocks: patch.blocks, socials: patch.socials ?? profile.socials };
+  if (!Object.hasOwn(patch, 'pageLayout')) return next;
+  if (patch.pageLayout !== undefined) next.pageLayout = patch.pageLayout;
+  else delete next.pageLayout;
+  return next;
 }

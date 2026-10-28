@@ -13,6 +13,8 @@ import { getPresentation } from './presentation';
 import { resolveComposition } from '@/lib/templates/composition';
 import { additionalCreatorFontVariables } from '@/lib/newCreatorFonts';
 import { EngineProfilePage } from './engine/EngineProfilePage';
+import { hasCompensatedProducts, ProductDisclosure } from './product/ProductDisclosure';
+import { CustomProfilePage } from './custom/CustomProfilePage';
 import './profile.css';
 import './compositions.css';
 import './preview-editing.css';
@@ -30,6 +32,7 @@ const DEFAULTS: Record<ArchetypeId, ThemeConfig> = {
 };
 
 export function ProfilePage({ profile, layout, preview = false, interactivePreview = false, editing }: ProfileProps & { layout: ArchetypeId }): ReactElement {
+  if (profile.pageLayout?.enabled) return <CustomProfilePage profile={profile} layout={layout} preview={preview} interactivePreview={interactivePreview} editing={editing} />;
   if (resolveComposition(profile.themeConfig.composition)) return <EngineProfilePage profile={profile} layout={layout} preview={preview} interactivePreview={interactivePreview} editing={editing} />;
   const theme: ThemeConfig = { bgStyle: 'solid', ...DEFAULTS[layout], ...profile.themeConfig };
   if (!theme.buttonStyle && theme.glassmorphism === false) theme.buttonStyle = 'fill';
@@ -59,7 +62,8 @@ export function ProfilePage({ profile, layout, preview = false, interactivePrevi
         {image && <div className="profile-overlay" aria-hidden style={{ backgroundColor: theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000', opacity: theme.bgOverlayOpacity ?? 0.42 }} />}
         <div className="profile-content">
           <ProfileHeader profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} editing={editor} />
-          <ProfileBlocks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} editing={editor} />
+          {hasCompensatedProducts(effectiveProfile) ? <><ProductDisclosure profile={effectiveProfile} /><ProfileBlocks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} editing={editor} /></>
+            : <ProfileBlocks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} editing={editor} />}
           {theme.socialPosition === 'below' && <div className="profile-bottom-socials"><SocialLinks profile={effectiveProfile} preview={preview} interactivePreview={interactivePreview} editing={editor} /></div>}
           {showsFloughtBadge(profile, theme.badgeEnabled) && <footer className="profile-footer" inert={editor ? true : undefined}>
             <a href={preview && !interactivePreview ? '#' : `/?ref=${encodeURIComponent(profile.username)}&archetype=${layout}`} aria-disabled={preview && !interactivePreview || undefined} tabIndex={preview && !interactivePreview ? -1 : undefined} onClick={(event) => { if (preview && !interactivePreview) event.preventDefault(); }}>Made with Flought</a>

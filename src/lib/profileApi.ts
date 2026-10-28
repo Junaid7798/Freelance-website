@@ -12,6 +12,7 @@ export interface EditorProfileResult {
   published: boolean;
   isPublishedVersion: boolean;
   canEdit: boolean;
+  layoutCommerceWritesEnabled: boolean;
   recoveryScope?: RecoveryScope;
 }
 
@@ -28,7 +29,8 @@ async function result(response: Response): Promise<EditorProfileResult> {
   const recoveryScope = parseRecoveryScope(data.recoveryScope) ?? undefined;
   if (data.recoveryScope !== undefined && !recoveryScope) throw new Error('The server returned an invalid recovery scope.');
   return { profile: data.profile ? validateProfile(data.profile) : null, revision: Number(data.revision) || 0,
-    published: data.published === true, isPublishedVersion: data.isPublishedVersion === true, canEdit: data.canEdit === true, recoveryScope };
+    published: data.published === true, isPublishedVersion: data.isPublishedVersion === true, canEdit: data.canEdit === true,
+    layoutCommerceWritesEnabled: data.layoutCommerceWritesEnabled === true, recoveryScope };
 }
 
 export async function loadEditorProfile(username?: string): Promise<EditorProfileResult> {
@@ -50,7 +52,7 @@ export async function checkHandleAvailability(handle: string, profileId: string,
   }
 }
 
-export async function saveRemoteProfile(profile: CreatorProfile, options: { publish: boolean; revision: number; expectedRecoveryScope?: RecoveryScope }): Promise<EditorProfileResult & { profile: CreatorProfile }> {
+export async function saveRemoteProfile(profile: CreatorProfile, options: { publish: boolean; revision: number; expectedRecoveryScope?: RecoveryScope; sourceHandle?: string }): Promise<EditorProfileResult & { profile: CreatorProfile }> {
   const saved = await result(await fetch('/api/profiles', { method: 'POST', headers: { 'Content-Type': 'application/json', [STUDIO_WRITER_HEADER]: String(STUDIO_WRITER_VERSION) }, body: JSON.stringify({ profile, ...options }) }));
   if (!saved.profile) throw new Error('The server did not return your saved profile.');
   return { ...saved, profile: saved.profile };

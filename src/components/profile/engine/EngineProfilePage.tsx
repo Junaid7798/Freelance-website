@@ -11,6 +11,7 @@ import { SocialLinks } from '../SocialLinks';
 import type { ProfileProps } from '../types';
 import { EngineBlocks } from './EngineBlocks';
 import { EngineHeader } from './EngineHeader';
+import { hasCompensatedProducts, ProductDisclosure } from '../product/ProductDisclosure';
 import { engineStyle, engineTheme, isFlagship } from './theme';
 import './engine.css';
 import './engine-shared.css';
@@ -48,7 +49,8 @@ export function EngineProfilePage({ profile, layout, preview = false, interactiv
       {photoBackground && <div className="engine-background-overlay" aria-hidden style={{ backgroundColor: theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000', opacity: theme.bgOverlayOpacity ?? 0.42 }} />}
       <div className="engine-content">
         <EngineHeader {...props} template={template} />
-        <EngineBlocks {...props} template={template} />
+        {hasCompensatedProducts(effectiveProfile) ? <><ProductDisclosure profile={effectiveProfile} /><EngineBlocks {...props} template={template} /></>
+          : <EngineBlocks {...props} template={template} />}
         {theme.socialPosition === 'below' && <div className="engine-bottom-socials"><SocialLinks {...props} /></div>}
         {showsFloughtBadge(profile, theme.badgeEnabled) && <footer className="engine-footer" inert={editor ? true : undefined}>
           <a href={preview && !interactivePreview ? '#' : `/?ref=${encodeURIComponent(profile.username)}&archetype=${layout}`} aria-disabled={preview && !interactivePreview || undefined}

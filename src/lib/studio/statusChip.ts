@@ -31,7 +31,6 @@ export function studioStatusChip(state: {
     const label = state.lastSaveAttempt === 'publish' ? 'Publish failed' : "Couldn't save draft";
     return { label, tone: 'error', live: true };
   }
-  if (state.published && state.liveHandle && !state.dirty) return { label: 'Published', tone: 'live', live: true };
   if (state.dirty || state.status === 'Unsaved changes') return { label: 'Unsaved changes', tone: 'neutral', live: false };
   if (state.status === 'Published') return { label: 'Published', tone: 'live', live: true };
   return { label: 'Draft saved', tone: 'neutral', live: false };

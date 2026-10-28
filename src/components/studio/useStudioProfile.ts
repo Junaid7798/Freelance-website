@@ -43,6 +43,7 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
   useEffect(() => {
     let cancelled = false;
     const currentGeneration = ++generation.current;
+    const opening = { profileId: latest.current?.id, scope: scopeRef.current, revision: revisionRef.current, editVersion: editVersion.current };
     const load = async (): Promise<void> => {
       try {
         await Promise.resolve();
@@ -54,6 +55,14 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
         const key = fresh ? 'new' : normalizeHandle(loadHandle || getActiveUsername(scope)) || 'new';
         const opened = await openStudioDraft({ requestedHandle: loadHandle, prefillHandle, layout, fresh, scope, retained: memory.current.get(`${scope}:${key}`) });
         if (cancelled || currentGeneration !== generation.current) return;
+        const editedDuringLoad = editVersion.current !== opening.editVersion && opening.scope === scope && scopeRef.current === scope
+          && opening.profileId === latest.current?.id && latest.current?.id === opened.state.profile?.id;
+        if (editedDuringLoad) {
+          const conflict = opened.state.saveConflict || opened.state.revision !== opening.revision;
+          opened.state = { ...opened.state, profile: latest.current, revision: opening.revision, saveConflict: conflict,
+            status: conflict ? 'Could not save' : 'Unsaved changes',
+            error: conflict ? 'This profile changed in another tab. Reload the latest saved version before saving again.' : opened.state.error };
+        }
         scopeRef.current = scope;
         recoveryKey.current = opened.key;
         latest.current = opened.state.profile;
@@ -127,7 +136,8 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
     const scope = scopeRef.current;
     if (scope) memory.current.delete(`${scope}:new`);
     generation.current++; recoveryKey.current = 'new'; latest.current = profile; editVersion.current++; revisionRef.current = 0; savedUsernameRef.current = normalizeHandle(profile.username) || '';
-    setState({ ...INITIAL, reloadRequired: reloadRequired.current, profile, recoveryScope: scope, canEdit: scope !== null, savedUsername: normalizeHandle(profile.username) || '' });
+    setState(previous => ({ ...INITIAL, reloadRequired: reloadRequired.current, profile, recoveryScope: scope, canEdit: scope !== null,
+      layoutCommerceWritesEnabled: previous.layoutCommerceWritesEnabled, savedUsername: normalizeHandle(profile.username) || '' }));
   };
   return { state, update, save, recover, createNew, reload: () => setLoadVersion(version => version + 1), reloadLatest, reloadPage };
 }

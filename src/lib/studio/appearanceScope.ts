@@ -1,9 +1,10 @@
-import type { ThemeConfig } from '../types';
+import type { PageLayout, ThemeConfig } from '../types';
 import { FLOUGHT_LIGHT_THEME } from '../brandTheme';
 import { usesLegacyTemplate } from '../templates/composition';
 import { currentTemplate } from './quickStyle';
 
 export interface AppearanceContent {
+  pageLayout?: PageLayout;
   blocks?: readonly { type: string; isSpotlight?: boolean; isActive?: boolean }[];
   avatarUrl?: string;
 }
@@ -23,6 +24,7 @@ export interface AppearanceScope {
 }
 
 export function appearanceScope(theme: ThemeConfig, content: AppearanceContent = {}): AppearanceScope {
+  if (content.pageLayout?.enabled) return { updated: false, motion: true, buttons: true, photo: true, blockShapes: false };
   if (usesLegacyTemplate(theme)) return { updated: false, motion: true, buttons: true, photo: true, blockShapes: !theme.contentLayout || theme.contentLayout === 'stack' };
   return {
     updated: true,

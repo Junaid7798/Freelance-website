@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import type { CreatorProfile, ThemeConfig } from '@/lib/types';
 import { FONT_OPTIONS, getBackgroundStyle, getButtonInlineStyle } from '@/lib/themePresets';
 import { hasPaidAddons } from '@/lib/planGrant';
@@ -48,6 +48,7 @@ function GroupPreview({ group, theme, scope, archetypeId }: { group: StyleGroup;
 }
 
 interface StylesPanelProps {
+  layoutControls?: ReactNode;
   profile: CreatorProfile; applyTheme: (theme: ThemeConfig) => void;
   beginAppearanceEdit: () => void; endAppearanceEdit: () => void; editRequest?: PreviewEditRequest | null; onNotice?: (message: string) => void;
 }
@@ -56,7 +57,7 @@ interface StylesPanelProps {
 interface ToolsState { profileId: string; locks: RandomizeLocks; harmony: Harmony | null }
 
 /** Find a setting, or open one of eight groups. Essentials first, depth one tap away, nothing removed. */
-export function StylesPanel({ profile, applyTheme, beginAppearanceEdit, endAppearanceEdit, editRequest, onNotice }: StylesPanelProps): ReactElement {
+export function StylesPanel({ profile, applyTheme, beginAppearanceEdit, endAppearanceEdit, editRequest, onNotice, layoutControls }: StylesPanelProps): ReactElement {
   const [state, setState] = useState<PanelState>({ group: null, expanded: false, handled: null, found: null });
   const [query, setQuery] = useState('');
   const [showAllResults, setShowAllResults] = useState(false);
@@ -64,7 +65,7 @@ export function StylesPanel({ profile, applyTheme, beginAppearanceEdit, endAppea
   const root = useRef<HTMLDivElement>(null);
   const focusedRequest = useRef<number | null>(null);
   const theme = profile.themeConfig;
-  const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl });
+  const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl, pageLayout: profile.pageLayout });
   const ctx: StyleContext = { canHideBadge: hasPaidAddons({ planStatus: profile.planStatus ?? 'free', planGrant: profile.planGrant }), planGrant: profile.planGrant };
   const coverRequestId = editRequest?.profileId === profile.id && editRequest.target.kind === 'cover' ? editRequest.requestId : null;
   // A click on the cover in the preview opens Header once; after that the creator's own choice wins.
@@ -160,7 +161,7 @@ export function StylesPanel({ profile, applyTheme, beginAppearanceEdit, endAppea
           </button></h3>
           {open && <div id={bodyId} className="studio-style-body" role="region" aria-labelledby={`studio-style-summary-${group.id}`}>
             <GroupBody group={group.id} profile={profile} scope={scope} visible={visible} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit}
-              tools={tools} onOpenColors={() => toggle('colors')} />
+              tools={tools} onOpenColors={() => toggle('colors')} layoutControls={layoutControls} />
             {rows.length > 0 && <ul className="studio-style-unavailable-list">{rows.map(row => <li key={row.reason} className="studio-style-unavailable">
               <strong>{row.labels.map((label, index) => <span key={row.ids[index]} data-style-id={row.ids[index]}>{label}{index < row.labels.length - 1 ? ', ' : ''}</span>)}</strong>
               <span>{row.reason}</span></li>)}</ul>}

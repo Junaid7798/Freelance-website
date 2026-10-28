@@ -11,6 +11,7 @@ import { INITIAL_EDITOR as INITIAL, errorText, type EditorState } from '@/lib/st
 import type { RecoveryScope } from '@/lib/browserRecoveryScope';
 import { STUDIO_RELOAD_MESSAGE } from '@/lib/studioWriter';
 import { markWriterReloadRecovery } from '@/lib/studio/writerReloadRecovery';
+import { assertDocumentSize } from '@/lib/studio/documentSize';
 
 interface SaveRuntime {
   latest: MutableRefObject<CreatorProfile | null>;
@@ -53,6 +54,13 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
         error: 'Choose an available handle in Settings using letters, numbers, dots, underscores or hyphens.' }));
       return false;
     }
+    const document = { ...profile, username };
+    const saveOptions = { publish, revision: revisionRef.current, expectedRecoveryScope: scope, sourceHandle: committed || undefined };
+    try { assertDocumentSize(document, saveOptions); }
+    catch (error) {
+      setState(previous => ({ ...previous, status: 'Could not save', lastSaveAttempt: publish ? 'publish' : 'draft', error: errorText(error) }));
+      return false;
+    }
     saving.current = true;
     const version = editVersion.current;
     const currentGeneration = generation.current;
@@ -65,7 +73,7 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       const verifiedScope = await resolveRecoveryScope();
       if (verifiedScope !== scope) throw new RecoveryIdentityError('Your account changed. Reopen Studio before saving this draft.');
       identityVerified = true;
-      const result = await saveRemoteProfile({ ...profile, username }, { publish, revision: revisionRef.current, expectedRecoveryScope: scope });
+      const result = await saveRemoteProfile(document, saveOptions);
       assertRecoveryScope(scope, result.recoveryScope);
       if (currentGeneration !== generation.current) return false;
       revisionRef.current = result.revision;
@@ -78,7 +86,8 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       savedUsernameRef.current = result.profile.username;
       setState(previous => ({ ...previous, profile: saved, revision: result.revision, savedUsername: result.profile.username,
         liveHandle: result.published ? result.profile.username : previous.liveHandle,
-        published: result.published, canEdit: result.canEdit, status: unsaved ? 'Unsaved changes' : publish ? 'Published' : 'Draft saved' }));
+        published: result.published, canEdit: result.canEdit, layoutCommerceWritesEnabled: result.layoutCommerceWritesEnabled === true,
+        status: unsaved ? 'Unsaved changes' : publish ? 'Published' : 'Draft saved' }));
       const cached = saveProfile(result.profile, scope);
       const renamed = oldKey !== 'new' && oldKey !== result.profile.username;
       if (renamed) removeProfile(oldKey, scope, result.profile.id);
@@ -160,6 +169,7 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       recoveryKey.current = loaded.profile.username || 'new';
       savedUsernameRef.current = normalizeHandle(loaded.profile.username) || '';
       setState({ ...INITIAL, profile: loaded.profile, revision: loaded.revision, published: loaded.published, canEdit: loaded.canEdit,
+        layoutCommerceWritesEnabled: loaded.layoutCommerceWritesEnabled === true,
         recoveryScope: scopeRef.current, savedUsername: loaded.profile.username,
         liveHandle: loaded.published ? loaded.profile.username : state.liveHandle,
         status: loaded.isPublishedVersion ? 'Published' : 'Draft saved', saveConflict: false, lastSaveAttempt: null,
