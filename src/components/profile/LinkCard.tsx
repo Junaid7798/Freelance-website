@@ -5,8 +5,12 @@ import { ProfileLink } from './ProfileLink';
 import { ProfileProps } from './types';
 import { LinkCardContent } from './LinkCardContent';
 import { cardTreatment, getPresentation, isVisualLink, resolveBlockShape } from './presentation';
+import { ProductCard } from './product/ProductCard';
 
 export function LinkCard({ profile, block, preview, interactivePreview, primary }: ProfileProps & { block: ProfileBlock; primary?: boolean }): ReactElement {
+  if ((block.type === 'link' || block.type === 'bento_card') && block.metadata?.product) {
+    return <ProductCard profile={profile} block={block} product={block.metadata.product} preview={preview} interactivePreview={interactivePreview} primary={primary} />;
+  }
   const metadata = block.metadata;
   const phone = metadata?.phone?.replace(/\D/g, '');
   const chat = phone ? `https://wa.me/${phone}${metadata?.prefilledMessage ? `?text=${encodeURIComponent(metadata.prefilledMessage)}` : ''}` : undefined;

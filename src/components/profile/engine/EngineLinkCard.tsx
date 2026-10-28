@@ -11,6 +11,7 @@ import { renderStage3Card } from './EngineStage3Card';
 import { renderStage4Card } from './EngineStage4Card';
 import type { FlagshipId } from './theme';
 import { useEngineImage } from './useEngineImage';
+import { ProductCard } from '../product/ProductCard';
 
 export interface EngineLinkProps extends ProfileProps {
   block: ProfileBlock;
@@ -102,7 +103,15 @@ function LinkContainer({ children, image, ...props }: EngineLinkProps & { childr
   return <ProfileLink {...attributes} profile={profile} preview={preview} interactivePreview={interactivePreview} destination={destination} linkId={block.id}>{children}</ProfileLink>;
 }
 
-export function EngineLinkCard(props: EngineLinkProps): ReactElement {
+function LegacyEngineLinkCard(props: EngineLinkProps): ReactElement {
   const image = useEngineImage(props.block.thumbnailUrl);
   return <LinkContainer {...props} image={image.source}><CardContent {...props} image={image.source} onImageError={image.onError} imageRef={image.imageRef} /></LinkContainer>;
+}
+
+export function EngineLinkCard(props: EngineLinkProps): ReactElement {
+  const { block } = props;
+  if ((block.type === 'link' || block.type === 'bento_card') && block.metadata?.product) {
+    return <ProductCard {...props} product={block.metadata.product} engine />;
+  }
+  return <LegacyEngineLinkCard {...props} />;
 }

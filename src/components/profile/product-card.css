@@ -1,0 +1,35 @@
+[data-product="true"] { min-width: 0; padding: 0; overflow: hidden; text-align: start; border: 1px solid var(--profile-line); border-radius: 14px; color: var(--profile-ink); background: var(--profile-surface, transparent); }
+[data-product="true"].profile-link-card, [data-product="true"].profile-link-card:hover { transform: none; filter: none; }
+[data-engine="2"] [data-product="true"].engine-link-card,
+[data-engine="2"] [data-product="true"].engine-link-card:hover { transform: none; filter: none; }
+[data-product="true"][data-primary] { outline: 1px solid currentColor; outline-offset: 3px; }
+[data-product="true"] .product-media { position: relative; min-width: 0; overflow: hidden; background: color-mix(in srgb, currentColor 4%, transparent); }
+[data-product="true"] .product-image { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
+[data-product="true"] .product-gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; border-top: 1px solid var(--profile-line); }
+[data-product="true"] .product-gallery-choice { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 3px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer; }
+[data-product="true"] .product-gallery-image { display: block; width: 100%; height: 100%; border-radius: 3px; object-fit: cover; }
+[data-product="true"] .product-gallery-choice[aria-pressed="true"] { border-color: currentColor; }
+[data-product="true"] .product-content { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; padding: 22px; color: inherit; text-decoration: none; }
+[data-product="true"] .product-eyebrow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; width: 100%; font-size: 12px; line-height: 1.5; letter-spacing: .04em; }
+[data-product="true"] .product-merchant { font-weight: 600; overflow-wrap: anywhere; }
+[data-product="true"] .product-relationship { margin-inline-start: auto; border-bottom: 1px solid currentColor; letter-spacing: 0; }
+[data-product="true"] .product-badge { max-width: 100%; padding: 4px 8px; border: 1px solid currentColor; border-radius: 4px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+[data-product="true"] .product-title { margin: 0; font-family: inherit; font-size: clamp(19px, 3.5cqi, 26px); font-weight: 500; line-height: 1.25; letter-spacing: -.025em; overflow-wrap: anywhere; }
+[data-product="true"] .product-description { margin: 0; max-width: 50ch; font-size: 15px; line-height: 1.6; opacity: .8; overflow-wrap: anywhere; }
+[data-product="true"] .product-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+[data-product="true"] .product-price { font-size: 18px; font-weight: 600; line-height: 1.4; }
+[data-product="true"] .product-compare-price { font-size: 13px; opacity: .65; }
+[data-product="true"] .product-availability { font-size: 12px; line-height: 1.5; }
+[data-product="true"][data-product-sold-out] .product-availability { border: 1px solid currentColor; border-radius: 4px; padding: 4px 8px; }
+[data-product="true"] .product-action { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 44px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--profile-line); font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+[data-product="true"] .product-action svg { flex-shrink: 0; }
+[data-product="true"] :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-product="true"] a.product-content:hover .product-action { text-decoration: underline; text-underline-offset: 4px; }
+  [data-product="true"] .product-gallery-choice:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+}
+@container (max-width: 340px) {
+  [data-product="true"] .product-content { padding: 18px; }
+}
+[data-engine="2"] [data-product="true"].engine-link-card { margin-block: 12px; padding: 0; }
+[data-engine="2"] [data-product="true"] .product-title { font-family: var(--engine-display-font); }
