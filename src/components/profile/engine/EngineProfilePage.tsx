@@ -12,6 +12,7 @@ import type { ProfileProps } from '../types';
 import { EngineBlocks } from './EngineBlocks';
 import { EngineHeader } from './EngineHeader';
 import { hasCompensatedProducts, ProductDisclosure } from '../product/ProductDisclosure';
+import { shopPresentationAttributes } from '@/lib/shop/presentation';
 import { engineStyle, engineTheme, isFlagship } from './theme';
 import './engine.css';
 import './engine-shared.css';
@@ -43,6 +44,7 @@ export function EngineProfilePage({ profile, layout, preview = false, interactiv
     style={{ containerType: 'inline-size', width: '100%', display: 'grid', height: preview ? '100%' : undefined, minHeight: preview ? '650px' : '100svh' }}>
     <article className={`engine-page engine-width-${theme.contentWidth || 'comfortable'} engine-density-${theme.density || 'comfortable'} engine-alignment-${theme.profileLayout || 'left-aligned'} engine-header-${theme.headerLayout || 'classic'}`}
       data-engine="2" data-template={template} data-content-layout={theme.contentLayout} data-preview={preview || undefined} data-editing={Boolean(editor) || undefined}
+      {...shopPresentationAttributes(theme)}
       style={engineStyle(theme)}>
       <div className="engine-background" aria-hidden style={{ ...getBackgroundStyle(theme), filter: theme.bgStyle === 'blur' || (theme.bgBlur && !mesh) ? `blur(${theme.bgBlur ?? 12}px)` : undefined }}
         data-bg-mesh={mesh ? theme.bgMeshVariant ?? 'mesh' : undefined} data-bg-motion={mesh && theme.bgMeshMotion === 'settle' ? 'settle' : undefined} />

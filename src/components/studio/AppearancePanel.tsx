@@ -13,6 +13,7 @@ import { TemplateRestylePanel } from './TemplateRestylePanel';
 import { StyleTemplateCard } from './StyleTemplateCard';
 import { StylesPanel } from './StylesPanel';
 import { CustomLayoutControls } from './CustomLayoutControls';
+import { ShopDisplayControls } from './ShopDisplayControls';
 import './appearance.css';
 import './section-editor.css';
 
@@ -65,7 +66,10 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
       {entry !== 'templates' && <fieldset className="studio-appearance-fields" disabled={controlsLocked}>
         <StyleTemplateCard theme={theme} onChangeTemplate={() => onEntryChange('templates')} onResetLook={canReset ? resetLook : undefined} />
         <StylesPanel profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} onNotice={onNotice}
-          layoutControls={commerceEnabled && onLayoutChange ? <CustomLayoutControls profile={profile} onChange={onLayoutChange} /> : undefined} />
+          layoutControls={commerceEnabled ? <>
+            {onLayoutChange ? <CustomLayoutControls profile={profile} onChange={onLayoutChange} /> : null}
+            <ShopDisplayControls theme={theme} applyTheme={applyTheme} />
+          </> : undefined} />
       </fieldset>}
       <div id="studio-appearance-status" tabIndex={-1} className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good.</p>}
         {canFix && <button type="button" className="studio-fix-contrast" disabled={controlsLocked} onClick={fixReadability}>Fix automatically</button>}

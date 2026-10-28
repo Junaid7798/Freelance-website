@@ -22,6 +22,10 @@ export interface ThemeConfig {
   composition?: TemplateCompositionId;
   presentation?: Presentation;
   contentLayout?: ContentLayout;
+  productView?: 'showcase' | 'compact' | 'price-list';
+  catalogImageMode?: 'auto' | 'hide';
+  catalogDensity?: 'comfortable' | 'compact';
+  catalogPosition?: 'before' | 'after';
   coverImageUrl?: string;
   showTitle?: boolean;
   showBio?: boolean;

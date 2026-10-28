@@ -18,6 +18,7 @@ import { resolveVisualDesign } from '@/lib/visualDesigns/registry';
 import { VisualProfileUnavailable } from './VisualProfileUnavailable';
 import { hasCompensatedProducts, ProductDisclosure } from './product/ProductDisclosure';
 import { CustomProfilePage } from './custom/CustomProfilePage';
+import { shopPresentationAttributes } from '@/lib/shop/presentation';
 import './profile.css';
 import './compositions.css';
 import './preview-editing.css';
@@ -64,7 +65,8 @@ export function ProfilePage({ profile, layout, preview = false, interactivePrevi
   return (
     <div className={`creator-font-scope profile-container${preview ? ' profile-preview' : ''} ${creatorFontVariables}${additionalCreatorFontVariables(theme)}`}>
       <article className={`profile-page profile-layout-${layout} profile-density-${theme.density || 'comfortable'} profile-width-${theme.contentWidth || 'comfortable'} profile-text-${theme.textSize || 'medium'} profile-effect-${theme.visualEffect || 'none'} ${theme.animateEntrance ? 'profile-entrance' : ''}`}
-        style={style} data-preview={preview || undefined} data-content-layout={theme.contentLayout} data-presentation={getPresentation(theme.presentation)} data-editing={Boolean(editor) || undefined}>
+        style={style} data-preview={preview || undefined} data-content-layout={theme.contentLayout} data-presentation={getPresentation(theme.presentation)} data-editing={Boolean(editor) || undefined}
+        {...shopPresentationAttributes(theme)}>
         <div className="profile-background" aria-hidden style={{ ...getBackgroundStyle(theme), filter: theme.bgStyle === 'blur' || (theme.bgBlur && !mesh) ? `blur(${theme.bgBlur ?? 12}px)` : undefined }}
           data-bg-mesh={mesh ? theme.bgMeshVariant ?? 'mesh' : undefined} data-bg-motion={mesh && theme.bgMeshMotion === 'settle' ? 'settle' : undefined} />
         {image && <div className="profile-overlay" aria-hidden style={{ backgroundColor: theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000', opacity: theme.bgOverlayOpacity ?? 0.42 }} />}

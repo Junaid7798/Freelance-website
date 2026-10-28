@@ -32,6 +32,26 @@ export function validateTheme(value: unknown): ThemeConfig {
   for (const key of ['bgImageUrl', 'logoUrl'] as const) if (record[key]) result[key] = imageUrl(record[key]);
   if (record.coverImageUrl !== undefined) result.coverImageUrl = imageUrl(record.coverImageUrl);
   if (record.contentLayout !== undefined) result.contentLayout = choice(record.contentLayout, ['stack', 'grid', 'editorial', 'directory', 'agenda'], 'stack');
+  if (record.productView !== undefined) {
+    const found = (['showcase', 'compact', 'price-list'] as const).find(option => option === record.productView);
+    if (!found) throw new Error('An unsupported option was selected.');
+    result.productView = found;
+  }
+  if (record.catalogImageMode !== undefined) {
+    const found = (['auto', 'hide'] as const).find(option => option === record.catalogImageMode);
+    if (!found) throw new Error('An unsupported option was selected.');
+    result.catalogImageMode = found;
+  }
+  if (record.catalogDensity !== undefined) {
+    const found = (['comfortable', 'compact'] as const).find(option => option === record.catalogDensity);
+    if (!found) throw new Error('An unsupported option was selected.');
+    result.catalogDensity = found;
+  }
+  if (record.catalogPosition !== undefined) {
+    const found = (['before', 'after'] as const).find(option => option === record.catalogPosition);
+    if (!found) throw new Error('An unsupported option was selected.');
+    result.catalogPosition = found;
+  }
   if (record.bgGradient) {
     const gradient = text(record.bgGradient, 500);
     if (!/^(linear|radial)-gradient\([#\w\s.,%()-]+\)$/.test(gradient)) throw new Error('Choose a valid gradient.');

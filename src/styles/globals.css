@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./shop-presentation.css";
 
 :root {
   --background: #fcfcf9;

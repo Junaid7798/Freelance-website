@@ -18,6 +18,7 @@ const controls = loadTs('src/components/studio/ThemeControls.tsx', noImage);
 const { BackgroundControls } = loadTs('src/components/studio/BackgroundControls.tsx', noImage);
 const { LayoutControls } = loadTs('src/components/studio/LayoutControls.tsx');
 const bodies = loadTs('src/components/studio/StyleGroupBodies.tsx', noImage);
+const { ShopDisplayControls } = loadTs('src/components/studio/ShopDisplayControls.tsx');
 const mesh = loadTs('src/components/studio/MeshControls.tsx', noImage);
 const tools = { locks: {}, harmony: null, onToggleLock() {}, onToggleMeshLock() {}, onRandomize() {} };
 
@@ -34,12 +35,15 @@ function dataIds(tree) {
 }
 function allControls(theme, scope) {
   const props = { theme, onChange() {}, scope };
+  const shop = ShopDisplayControls({ theme, applyTheme() {} });
   return [
     controls.HeaderControls({ ...props, avatarUrl: 'https://example.com/me.webp' }), controls.ColorControls(props), controls.TypographyControls(props),
     controls.LinkControls(props), controls.SocialControls(props), controls.SpacingControls(props), LayoutControls(props),
     BackgroundControls(props), mesh.MeshControls({ ...props, tools }), mesh.MeshAdvancedControls(props),
     bodies.GroupBody({ group: 'colors', profile: { themeConfig: theme }, scope, visible: () => true, applyTheme() {}, beginAppearanceEdit() {}, endAppearanceEdit() {}, tools }),
     bodies.GroupBody({ group: 'fonts', profile: { themeConfig: theme }, scope, visible: () => true, applyTheme() {}, beginAppearanceEdit() {}, endAppearanceEdit() {} }),
+    bodies.GroupBody({ group: 'layout', profile: { themeConfig: theme }, scope, visible: () => true, applyTheme() {}, beginAppearanceEdit() {}, endAppearanceEdit() {}, layoutControls: shop }),
+    shop,
     bodies.StartOver({ theme, applyTheme() {} }),
   ];
 }
@@ -78,7 +82,7 @@ test('every ThemeConfig key that has a control, and every former GROUP_KEYS key,
     Background: ['bgStyle', 'bgColor', 'bgGradient', 'bgImageUrl', 'bgFromBrand', 'bgBlur', 'bgOverlayOpacity', 'bgPosition'],
     ColorsAndFonts: ['bgColor', 'accentColor', 'titleColor', 'bioColor', 'fontFamily', 'titleFontFamily', 'textSize'],
     LinksAndSocials: ['buttonStyle', 'buttonShape', 'buttonColor', 'buttonTextColor', 'buttonBorderColor', 'socialIconStyle', 'socialIconColor', 'socialPosition'],
-    LayoutAndExtras: ['density', 'contentWidth', 'contentLayout', 'visualEffect', 'animateEntrance', 'badgeEnabled'],
+    LayoutAndExtras: ['density', 'contentWidth', 'contentLayout', 'visualEffect', 'animateEntrance', 'badgeEnabled', 'productView', 'catalogImageMode', 'catalogDensity', 'catalogPosition'],
   };
   const homes = { Header: ['header'], Background: ['background'], ColorsAndFonts: ['colors', 'fonts'], LinksAndSocials: ['buttons'], LayoutAndExtras: ['layout', 'effects'] };
   for (const [name, list] of Object.entries(former)) {
@@ -91,7 +95,7 @@ test('section reset keys come from the registry, include the mesh fields, and ke
   const background = groupResetKeys('background');
   for (const key of ['bgStyle', 'bgColor', 'bgGradient', 'bgImageUrl', 'bgFromBrand', 'bgBlur', 'bgOverlayOpacity', 'bgPosition', 'bgMeshColors', 'bgMeshVariant', 'bgMeshScale', 'bgMeshIntensity', 'bgMeshMotion', 'bgMeshSeed']) assert.ok(background.includes(key), key);
   assert.deepEqual(plain(groupResetKeys('colors').sort()), ['accentColor', 'bgColor', 'bioColor', 'titleColor']);
-  assert.deepEqual(plain(groupResetKeys('layout').sort()), ['contentLayout', 'contentWidth', 'density']);
+  assert.deepEqual(plain(groupResetKeys('layout').sort()), ['catalogDensity', 'catalogImageMode', 'catalogPosition', 'contentLayout', 'contentWidth', 'density', 'productView']);
   assert.ok(STYLE_GROUPS.filter(group => group.resettable).every(group => groupResetKeys(group.id).length > 0));
   const mesh = { bgStyle: 'mesh', bgColor: '#123456', bgMeshColors: '#aa0000,#00aa00', bgMeshVariant: 'haze', bgMeshScale: 1.5, bgMeshIntensity: 0.5, bgMeshMotion: 'settle', bgMeshSeed: 12 };
   const theme = { ...getTemplateDefinition('canvas').themeConfig, ...mesh, bgImageUrl: 'https://example.com/bg.webp' };

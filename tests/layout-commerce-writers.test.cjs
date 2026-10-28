@@ -55,6 +55,12 @@ test('rollback rejects protected additions, edits, removals and deletion of prod
       assert.equal((await view.post(changed)).status, 409);
       assert.equal(view.calls.writes, 0);
     }
+    const withShop = featured();
+    withShop.themeConfig = { ...withShop.themeConfig, productView: 'showcase' };
+    const strip = harness({ backend, previous: withShop });
+    const cleared = { ...withShop, themeConfig: { ...withShop.themeConfig } };
+    delete cleared.themeConfig.productView;
+    assert.equal((await strip.post(cleared)).status, 409);
     const view = harness({ backend, previous: base() });
     assert.equal((await view.post(featured())).status, 409);
   }
