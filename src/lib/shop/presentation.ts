@@ -23,3 +23,8 @@ export function descriptionNeedsExpansion(text: string | undefined): boolean {
   if (!value) return false;
   return value.length > 110 || value.includes('\n');
 }
+
+/** True when a clamped description is taller than the two lines the shop layout shows. */
+export function descriptionOverflows(node: { scrollHeight: number; clientHeight: number }): boolean {
+  return node.scrollHeight > node.clientHeight + 1;
+}

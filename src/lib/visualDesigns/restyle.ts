@@ -37,6 +37,10 @@ export function restyleWithVisualDesign(
   if (prior.socialPosition !== undefined) themeConfig.socialPosition = prior.socialPosition;
   if (prior.textSize !== undefined) themeConfig.textSize = prior.textSize;
   if (prior.headerLayout === 'hero' || prior.headerLayout === 'banner') themeConfig.headerLayout = prior.headerLayout;
+  if (prior.productView !== undefined) themeConfig.productView = prior.productView;
+  if (prior.catalogImageMode !== undefined) themeConfig.catalogImageMode = prior.catalogImageMode;
+  if (prior.catalogDensity !== undefined) themeConfig.catalogDensity = prior.catalogDensity;
+  if (prior.catalogPosition !== undefined) themeConfig.catalogPosition = prior.catalogPosition;
   for (const key of ['logoUrl', 'bgImageUrl', 'coverImageUrl'] as const) {
     if (prior[key] !== undefined) themeConfig[key] = prior[key];
   }

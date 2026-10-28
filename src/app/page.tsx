@@ -1,7 +1,6 @@
 import { Suspense, type ReactElement } from 'react';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { headers } from 'next/headers';
-import { ProfileClientView } from './[username]/ProfileClientView';
 import { getPublishedProfile } from '@/lib/server/profiles';
 import { resolvePublicHost } from '@/lib/server/domains';
 import { Navbar } from '@/components/Navbar';
@@ -39,6 +38,7 @@ async function HomeContent({ searchParams }: { searchParams: HomeQuery }): Promi
   if (resolved.kind === 'profile') {
     const profile = await getPublishedProfile(resolved.username);
     if (!profile) return <BrandedStatusPage {...disconnectedCopy} />;
+    const { ProfileClientView } = await import('./[username]/ProfileClientView');
     return <ProfileClientView username={resolved.username} flagship={profile} />;
   }
   return <div className="landing-page">

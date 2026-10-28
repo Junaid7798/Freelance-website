@@ -10,6 +10,8 @@ import { getVisualDesignDefinition } from '@/lib/visualDesigns/definitions';
 import type { ContentLayout } from '@/lib/themeTypes';
 import type { ArchetypeId } from '@/lib/types';
 import { SocialLinks } from '../SocialLinks';
+import { hasCompensatedProducts, ProductDisclosure } from '../product/ProductDisclosure';
+import { shopPresentationAttributes } from '@/lib/shop/presentation';
 import type { ProfileProps } from '../types';
 import { VisualBlocks } from './VisualBlocks';
 import { VisualHeader } from './VisualIdentity';
@@ -63,17 +65,19 @@ export function VisualProfilePage({ profile, layout, preview = false, interactiv
   const background = theme.bgStyle === 'image' || theme.bgStyle === 'blur';
   const backgroundStyle = getBackgroundStyle(theme);
   const props = { profile: effectiveProfile, preview, interactivePreview, editing: editor };
+  const blocks = <VisualBlocks {...props} designId={design.id} layout={contentLayout} />;
   return <div className={`creator-font-scope visual-font-scope ${creatorFontVariables}${additionalCreatorFontVariables(theme)}${preview ? ' visual-preview' : ''}`}>
     <article className={`visual-profile visual-${design.id.split(':')[0]} visual-width-${theme.contentWidth || 'comfortable'} visual-density-${theme.density || 'comfortable'} visual-text-${theme.textSize || 'medium'} visual-alignment-${theme.profileLayout || design.defaults.profileLayout}`}
       data-visual-design={design.id} data-content-layout={contentLayout} data-preview={preview || undefined}
       data-editing={Boolean(editor) || undefined} data-reduce-effects={reduceEffects || undefined}
       data-visual-photo-background={background || undefined}
-      data-visual-outline-actions={theme.buttonStyle === 'outline' || undefined} style={style}>
+      data-visual-outline-actions={theme.buttonStyle === 'outline' || undefined} style={style}
+      {...shopPresentationAttributes(theme)}>
       <div className="visual-background" aria-hidden style={backgroundStyle} />
       {background && <div className="visual-background-scrim" aria-hidden style={{ opacity: theme.bgOverlayOpacity ?? 0.42, backgroundColor: theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000' }} />}
       <div className="visual-content">
         <VisualHeader {...props} designId={design.id} />
-        <VisualBlocks {...props} designId={design.id} layout={contentLayout} />
+        {hasCompensatedProducts(effectiveProfile) ? <><ProductDisclosure profile={effectiveProfile} />{blocks}</> : blocks}
         {theme.socialPosition === 'below' && <div className="visual-bottom-socials"><SocialLinks {...props} /></div>}
         {showsFloughtBadge(profile, theme.badgeEnabled) && <footer className="visual-footer" inert={editor ? true : undefined}>
           <a href={preview && !interactivePreview ? '#' : `/?ref=${encodeURIComponent(profile.username)}&archetype=${layout}`}

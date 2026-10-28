@@ -16,11 +16,21 @@ interface ProductMediaProps {
 
 export function ProductMedia({ product, thumbnail, title, disabled, compactPrimary }: ProductMediaProps): ReactElement | null {
   const gallery = useProductGallery(product, thumbnail, title);
+  const [failedUrl, setFailedUrl] = useState<string | undefined>();
+  if (compactPrimary) {
+    const primary = gallery.images[0] || gallery.current;
+    if (!primary || failedUrl === primary.url) return null;
+    const fail = (): void => setFailedUrl(primary.url);
+    return <div className="product-media" data-media-role="compact-primary">
+      <SafeImage key={primary.url} src={primary.url} alt={primary.alt} width={144} height={144} className="product-image product-image-compact"
+        imageRef={node => { if (node?.complete && node.naturalWidth === 0) fail(); }} onError={fail} />
+    </div>;
+  }
   if (!gallery.current) return null;
-  const showGallery = !disabled && !compactPrimary && gallery.images.length > 1;
-  return <div className="product-media" data-media-role={compactPrimary ? 'compact-primary' : undefined}>
-    <SafeImage key={gallery.current.url} src={gallery.current.url} alt={gallery.current.alt} width={compactPrimary ? 144 : 960} height={compactPrimary ? 144 : 960}
-      className={compactPrimary ? 'product-image product-image-compact' : 'product-image'} imageRef={gallery.imageRef} onError={gallery.onError} />
+  const showGallery = !disabled && gallery.images.length > 1;
+  return <div className="product-media">
+    <SafeImage key={gallery.current.url} src={gallery.current.url} alt={gallery.current.alt} width={960} height={960}
+      className="product-image" imageRef={gallery.imageRef} onError={gallery.onError} />
     {showGallery && <div className="product-gallery" role="group" aria-label={`${title} images`}>
       {gallery.images.map((image, index) => <button key={image.url} type="button" className="product-gallery-choice"
         aria-label={`Show image ${index + 1}: ${image.alt}`} aria-pressed={gallery.current?.url === image.url}

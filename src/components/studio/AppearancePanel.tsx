@@ -29,7 +29,7 @@ interface AppearancePanelProps {
   beginAppearanceEdit: () => void; endAppearanceEdit: () => void;
 }
 
-export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, canRedoTheme = false, redoTheme, onNotice, entry, onEntryChange, tryingTemplateId, onTryTemplate, appearanceLocked, disabled = false, editRequest, beginAppearanceEdit, endAppearanceEdit, onLayoutChange, commerceEnabled = false, undoLabel = 'Undo change', redoLabel = 'Redo' }: AppearancePanelProps): ReactElement {
+export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, canRedoTheme = false, redoTheme, onNotice, entry, onEntryChange, tryingTemplateId, onTryTemplate, tryingVisualDesignRevision = null, tryingVisualDesignLayout = null, onTryVisualDesign, appearanceLocked, disabled = false, editRequest, beginAppearanceEdit, endAppearanceEdit, onLayoutChange, commerceEnabled = false, undoLabel = 'Undo change', redoLabel = 'Redo' }: AppearancePanelProps): ReactElement {
   const theme = profile.themeConfig;
   const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl, pageLayout: profile.pageLayout });
   const contrast = { linkButtons: scope.buttons };
@@ -61,7 +61,7 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
       {appearanceLocked && <p className="studio-trial-lock" role="status">A template is being tried in the preview. Apply it or cancel before changing other appearance settings.</p>}
       {entry === 'templates' && <>
         {!appearanceLocked && <p className="studio-style-back"><button type="button" onClick={() => onEntryChange('styles')}>Back to styles</button></p>}
-        <TemplateRestylePanel profile={profile} tryingTemplateId={tryingTemplateId} onTryTemplate={onTryTemplate} disabled={disabled} />
+        <TemplateRestylePanel profile={profile} tryingTemplateId={tryingTemplateId} onTryTemplate={onTryTemplate} tryingVisualDesignRevision={tryingVisualDesignRevision} tryingVisualDesignLayout={tryingVisualDesignLayout} onTryVisualDesign={onTryVisualDesign} disabled={disabled} />
       </>}
       {entry !== 'templates' && <fieldset className="studio-appearance-fields" disabled={controlsLocked}>
         <StyleTemplateCard theme={theme} onChangeTemplate={() => onEntryChange('templates')} onResetLook={canReset ? resetLook : undefined} />

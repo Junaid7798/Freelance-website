@@ -33,16 +33,23 @@ function product(overrides: Partial<ProductInfo> = {}): ProductInfo {
     ...overrides };
 }
 
-function blocks(subtitle: string, details?: Partial<ProductInfo>): CreatorProfile['blocks'] {
-  const shared = product(details);
-  return [
-    { id: 'one', type: 'link', title: 'Studio vessel', subtitle, destinationUrl: EXAMPLE, sortOrder: 0, isActive: true,
-      metadata: { product: shared }, thumbnailUrl: '/showcase/original-v2/market-product-v2.webp' },
-    { id: 'two', type: 'link', title: 'Printed study', subtitle: 'Archival stock with soft colour.', destinationUrl: EXAMPLE, sortOrder: 1, isActive: true,
-      metadata: { product: { ...shared, relationship: 'affiliate' } }, thumbnailUrl: '/showcase/premium/market-work-1.webp' },
-    { id: 'three', type: 'link', title: 'Edition print', subtitle: 'Small batch, illustrative only.', destinationUrl: EXAMPLE, sortOrder: 2, isActive: true,
-      metadata: { product: { ...shared, relationship: 'sponsored' } }, thumbnailUrl: '/showcase/premium/market-work-2.webp' },
+function blocks(subtitle: string, hideImages = false): CreatorProfile['blocks'] {
+  const pictures = [
+    { url: '/showcase/original-v2/market-product-v2.webp', alt: 'A framed geometric print' },
+    { url: '/showcase/premium/market-work-1.webp', alt: 'A printed study on paper' },
+    { url: '/showcase/premium/market-work-2.webp', alt: 'A small edition print' },
   ];
+  const rows = [
+    { id: 'one', title: 'Framed print', subtitle, relationship: 'own' as const, sortOrder: 0 },
+    { id: 'two', title: 'Printed study', subtitle: 'Archival stock with soft colour.', relationship: 'affiliate' as const, sortOrder: 1 },
+    { id: 'three', title: 'Edition print', subtitle: 'Small batch, illustrative only.', relationship: 'sponsored' as const, sortOrder: 2 },
+  ];
+  return rows.map((row, index) => {
+    const picture = hideImages ? undefined : pictures[index];
+    return { id: row.id, type: 'link' as const, title: row.title, subtitle: row.subtitle, destinationUrl: EXAMPLE, sortOrder: row.sortOrder, isActive: true,
+      metadata: { product: product({ relationship: row.relationship, images: picture ? [picture] : undefined }) },
+      thumbnailUrl: picture?.url ?? '' };
+  });
 }
 
 const longCopy = 'A detailed illustrative description that stays readable across compact and price-list layouts, with a second sentence so the preview can expand it.';
@@ -70,8 +77,7 @@ export function shopPreviewShelf(missingImages = false): CreatorProfile {
     buttonColor: '#FFFFFF', buttonTextColor: palette.ink, buttonBorderColor: '#D5DBD6', productView: 'compact', catalogImageMode: 'auto', catalogDensity: 'compact' };
   delete profile.themeConfig.composition;
   delete profile.themeConfig.designRevision;
-  profile.blocks = blocks('Row layout with a single primary thumbnail.', missingImages ? { images: undefined } : undefined);
-  if (missingImages) profile.blocks.forEach(block => { block.thumbnailUrl = ''; });
+  profile.blocks = blocks('Row layout with a single primary thumbnail.', missingImages);
   return profile;
 }
 

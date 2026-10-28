@@ -58,7 +58,16 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
   const contextRef = useRef({ key, profileId: profile?.id ?? null, canEdit, saving });
   const [visualRestyle, setVisualRestyle] = useState<((revision: VisualDesignRevision, profile: CreatorProfile, layout: ContentLayout) => CreatorProfile) | null>(null);
   useEffect(() => { live.current = { key, profile }; contextRef.current = { key, profileId: profile?.id ?? null, canEdit, saving }; }, [key, profile, canEdit, saving]);
-  useEffect(() => { requestNumber.current++; visualLoadRequest.current++; positions.current = { edit: 0, preview: 0 }; trigger.current = null; return () => { requestNumber.current++; invalidateVisualLoadRequest(visualLoadRequest); }; }, [key]);
+  useEffect(() => {
+    invalidateVisualLoadRequest(requestNumber);
+    invalidateVisualLoadRequest(visualLoadRequest);
+    positions.current = { edit: 0, preview: 0 };
+    trigger.current = null;
+    return () => {
+      invalidateVisualLoadRequest(requestNumber);
+      invalidateVisualLoadRequest(visualLoadRequest);
+    };
+  }, [key]);
   if (state.key !== key) setState(initialController(key, initialSettings));
   const current = state.key === key ? state : initialController(key, initialSettings);
   const templateId = current.trial?.kind === 'template' ? current.trial.templateId : null;

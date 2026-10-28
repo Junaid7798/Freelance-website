@@ -22,7 +22,7 @@ interface Props {
   onLayoutChoiceChange?: (choice: TemplateLayoutChoice) => void; undoLabel?: string;
 }
 
-export function StudioPreview({ profile, templateId, visualDesignRevision, visualDesignLayout: _visualDesignLayout, visualDesignLoading = false, compareCurrent, mode, editing, canUndo, saving, canEdit, onModeChange, onCompare, onApply, onCancel, onUndo, blockNote, layoutChoice = 'template', customLayoutActive = false, layoutWritesEnabled = true, onLayoutChoiceChange, undoLabel = 'Undo appearance change' }: Props): ReactElement {
+export function StudioPreview({ profile, templateId, visualDesignRevision, visualDesignLoading = false, compareCurrent, mode, editing, canUndo, saving, canEdit, onModeChange, onCompare, onApply, onCancel, onUndo, blockNote, layoutChoice = 'template', customLayoutActive = false, layoutWritesEnabled = true, onLayoutChoiceChange, undoLabel = 'Undo appearance change' }: Props): ReactElement {
   const template = getTemplateMetadata(templateId);
   const visualDesign = getVisualDesignMetadata(visualDesignRevision);
   const trialName = template?.name || visualDesign?.name;

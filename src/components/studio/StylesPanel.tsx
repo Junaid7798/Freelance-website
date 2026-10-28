@@ -3,7 +3,7 @@ import type { CreatorProfile, ThemeConfig } from '@/lib/types';
 import { FONT_OPTIONS, getBackgroundStyle, getButtonInlineStyle } from '@/lib/themePresets';
 import { hasPaidAddons } from '@/lib/planGrant';
 import { appearanceScope } from '@/lib/studio/appearanceScope';
-import { resetThemeSection } from '@/lib/studio/themeReset';
+import { resetAppearanceSection } from '@/lib/studio/themeReset';
 import type { PreviewEditRequest } from '@/lib/studio/previewEditing';
 import {
   STYLE_GROUPS, groupResetKeys, hasAdvanced, hasEssential, isStyleVisible, searchStyleSettings, settingAvailability, settingsOf, styleGroup, styleSetting, unavailableRows,
@@ -120,7 +120,7 @@ export function StylesPanel({ profile, applyTheme, beginAppearanceEdit, endAppea
   const status = !trimmed ? '' : matches.length
     ? `${matches.length} ${matches.length === 1 ? 'setting matches' : 'settings match'} "${trimmed}"`
     : `No settings match "${trimmed}". Try color, font, cover or buttons.`;
-  const reset = (group: StyleGroupId): void => applyTheme(resetThemeSection(theme, groupResetKeys(group)));
+  const reset = (group: StyleGroupId): void => applyTheme(resetAppearanceSection(theme, groupResetKeys(group)));
 
   return <div className="studio-styles" ref={root}>
     <div className="studio-style-search">
