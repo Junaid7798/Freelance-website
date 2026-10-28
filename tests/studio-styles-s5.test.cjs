@@ -70,7 +70,7 @@ test('every ThemeConfig key that has a control, and every former GROUP_KEYS key,
   const keys = [...body.matchAll(/^\s{2}(\w+)\??:/gm)].map(match => match[1]);
   assert.ok(keys.length > 40);
   // Set by templates and renderers, with no control of their own.
-  const noControl = new Set(['composition', 'presentation', 'glassmorphism']);
+  const noControl = new Set(['composition', 'presentation', 'glassmorphism', 'designRevision', 'reduceEffects']);
   const owned = new Set(STYLE_SETTINGS.flatMap(item => item.themeKeys));
   assert.deepEqual(plain(keys.filter(key => !noControl.has(key) && !owned.has(key))), []);
   const former = {

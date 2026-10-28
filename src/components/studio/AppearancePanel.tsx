@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+﻿import type { ReactElement } from 'react';
 import type { CreatorProfile, ThemeConfig } from '@/lib/types';
 import type { AppearanceSnapshot } from '@/lib/studio/themeHistory';
 import type { AppearanceEntry } from '@/lib/studio/studioTypes';
@@ -21,6 +21,9 @@ interface AppearancePanelProps {
   profile: CreatorProfile; applyTheme: (next: ThemeConfig) => void; applyAppearance: (next: AppearanceSnapshot) => void;
   canUndoTheme: boolean; undoTheme: () => void; canRedoTheme?: boolean; redoTheme?: () => void; onNotice?: (message: string) => void; entry: AppearanceEntry; onEntryChange: (entry: AppearanceEntry) => void;
   tryingTemplateId: TemplateId | null; onTryTemplate: (id: TemplateId, trigger?: HTMLButtonElement) => void;
+  tryingVisualDesignRevision?: import('@/lib/visualDesigns/registry').VisualDesignRevision | null;
+  tryingVisualDesignLayout?: import('@/lib/themeTypes').ContentLayout | null;
+  onTryVisualDesign?: (revision: import('@/lib/visualDesigns/registry').VisualDesignRevision, layout: import('@/lib/themeTypes').ContentLayout, trigger?: HTMLButtonElement) => void;
   appearanceLocked: boolean; disabled?: boolean; editRequest?: PreviewEditRequest | null;
   beginAppearanceEdit: () => void; endAppearanceEdit: () => void;
 }

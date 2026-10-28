@@ -1,4 +1,4 @@
-const assert = require('node:assert/strict');
+﻿const assert = require('node:assert/strict');
 const test = require('node:test');
 const fs = require('node:fs');
 const React = require('react');
@@ -268,11 +268,14 @@ test('navbar routes render a focusable main landmark', async () => {
   }
 });
 
-test('home page is static markup with exactly one main landmark', () => {
+test('home page uses a non-landmark Suspense fallback and one main on the landing branch', () => {
   const source = fs.readFileSync('src/app/page.tsx', 'utf8');
-  assert.doesNotMatch(source, /next\/headers|Suspense|resolvePublicHost|getPublishedProfile/);
-  assert.equal((source.match(/<main/g) || []).length, 1);
-  assert.match(source, /id="main-content"/);
+  assert.match(source, /fallback=\{<FloughtLoading/);
+  assert.doesNotMatch(source, /fallback=\{<main/);
+  const landingMain = source.slice(source.indexOf('return <div className="landing-page">'));
+  assert.equal((landingMain.match(/<main/g) || []).length, 1);
+  assert.match(landingMain, /id="main-content"/);
+  assert.match(source, /BrandedStatusPage/);
 });
 
 test('ProfileClientView exposes one main for public pages and none in preview', () => {

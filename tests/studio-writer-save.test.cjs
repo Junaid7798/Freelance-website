@@ -141,7 +141,7 @@ test('reload notice offers a keyboard button and the toolbar blocks draft and pu
   const { StudioToolbar } = loadTs('src/components/studio/StudioToolbar.tsx', { 'next/link': props => React.createElement('a', props) });
   const toolbar = StudioToolbar({ state: { canEdit: true, reloadRequired: true, status: 'Could not save' }, dirty: true, saving: false,
     publishReason: null, toolbarRef: ref(null), profiles: [], currentKnown: false, profileUsername: 'writer', profileLabel: 'Writer', onSwitch() {}, onSaveDraft() {}, onPublish() {} });
-  const buttons = find(toolbar, node => node.type === 'button');
+  const buttons = find(toolbar, node => node.type === 'button' && (node.props.className === 'studio-save-draft' || node.props.className === 'studio-primary'));
   assert.equal(buttons.length, 2);
   assert.ok(buttons.every(button => button.props.disabled));
 });

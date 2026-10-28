@@ -37,6 +37,8 @@ export interface ContentHistoryControls {
   stamp?: number;
 }
 
+export interface DeletedBlockState { block: ProfileBlock; index: number; profileId: string; }
+
 interface Props {
   beginContentEdit?: () => void; endContentEdit?: () => void;
   profile: CreatorProfile; onChange: (profile: CreatorProfile) => void;

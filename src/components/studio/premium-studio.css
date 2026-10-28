@@ -1,4 +1,4 @@
-.studio-shell{--studio-bg:var(--background,#FCFCF9);--studio-text:var(--text-primary,#171B24);--studio-accent:var(--brand-accent,#3155E7);--studio-overlay:var(--surface-overlay,#F0F2F7)}
+﻿.studio-shell{--studio-bg:var(--background,#FCFCF9);--studio-text:var(--text-primary,#171B24);--studio-accent:var(--brand-accent,#3155E7);--studio-overlay:var(--surface-overlay,#F0F2F7)}
 .studio-shell button.studio-primary{color:var(--on-accent,#FFF)}
 .studio-shell button.studio-primary:hover{background:var(--brand-accent-hover,#2346C8);border-color:var(--brand-accent-hover,#2346C8)}
 .studio-status-chip.tone-progress{background:var(--brand-accent-soft,#EDF1FF);color:var(--brand-accent,#3155E7);border-color:var(--studio-line)}

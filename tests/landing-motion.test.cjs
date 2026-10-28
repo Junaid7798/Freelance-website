@@ -15,14 +15,14 @@ function sourceFiles(directory) {
   });
 }
 
-test('the animation library is only ever loaded through the lazy motion entry', () => {
+test('landing motion uses reveal observers instead of eager anime imports', () => {
   const importers = sourceFiles('src').filter(file => /from 'animejs'/.test(fs.readFileSync(file, 'utf8'))).map(file => file.replaceAll('\\', '/'));
   assert.deepEqual(importers.sort(), ['src/components/landing/motion/effects.ts', 'src/components/landing/motion/hero.ts']);
   const loader = fs.readFileSync('src/components/landing/LandingMotion.tsx', 'utf8');
-  assert.match(loader, /import\('\.\/motion\/engine'\)/);
-  assert.doesNotMatch(loader, /^import .*motion\//m);
-  assert.match(loader, /requestIdleCallback/);
+  assert.match(loader, /IntersectionObserver/);
   assert.match(loader, /prefers-reduced-motion: reduce/);
+  assert.match(loader, /data-reveal/);
+  assert.doesNotMatch(loader, /from 'animejs'/);
 });
 
 test('the hero stage is complete without scripts: one eager poster, four deferred frames, honest alternatives', () => {

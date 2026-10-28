@@ -11,7 +11,7 @@ export async function resolveRecoveryScope(): Promise<RecoveryScope> {
   if (!response.ok || !isRecord(data)) throw new Error('Could not verify your account. Try opening Studio again.');
   if (data.enabled === false) return 'legacy';
   if (data.enabled !== true || !isRecord(data.user)) throw new Error('Sign in to open your account drafts.');
-  if (data.user.confirmed !== true) throw new Error('Confirm your email to open your account drafts.');
+  if (data.user.confirmed !== true && data.user.accessAllowed !== true) throw new Error('Confirm your email to open your account drafts.');
   const scope = parseRecoveryScope('account:' + String(data.user.id));
   if (!scope) throw new Error('Could not verify your account. Try opening Studio again.');
   return scope;

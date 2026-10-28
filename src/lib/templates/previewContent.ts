@@ -87,13 +87,13 @@ export const TEMPLATE_PREVIEWS: Record<TemplateId, TemplatePreviewContent> = {
   },
   learn: {
     displayName: 'Field Notes School', bio: 'Practical workshops for curious people. Learn by looking, making, and trying again.',
-    avatarUrl: '/showcase/premium/learn-avatar.webp',
+    avatarUrl: '/showcase/premium/learn-avatar.webp', coverImageUrl: '/showcase/premium/learn-work-1.webp',
     blocks: {
       'course-overview': { title: 'A better way to notice', subtitle: 'A four-part workshop on visual observation and keeping a creative practice.' },
-      'lesson-one': { title: '01 / Start with what is here', subtitle: 'A simple observation exercise.' },
-      'lesson-two': { title: '02 / Follow a small curiosity', subtitle: 'Build a collection of useful questions.' },
+      'lesson-one': { title: 'Start with what is here', subtitle: 'A simple observation exercise.' },
+      'lesson-two': { title: 'Follow a small curiosity', subtitle: 'Build a collection of useful questions.' },
       enroll: { title: 'Start noticing more', subtitle: 'Explore the workshop & reserve your place.' },
-      trailer: { title: 'A little look inside the workshop', thumbnailUrl: '/showcase/premium/learn-work-1.webp', metadata: { embedType: 'youtube' } },
+      trailer: { title: 'A little look inside the workshop', thumbnailUrl: '/showcase/premium/club-work-1.webp', metadata: { embedType: 'youtube' } },
     },
   },
   index: {
@@ -118,7 +118,7 @@ export const TEMPLATE_PREVIEWS: Record<TemplateId, TemplatePreviewContent> = {
     avatarUrl: '/showcase/premium/club-avatar.webp', coverImageUrl: '/showcase/premium/club-cover.webp',
     blocks: {
       join: { title: 'There’s a place for you here', subtitle: 'Come make something. Meet your people.' },
-      meetup: { title: 'The next Sunday session', subtitle: 'Bring a project. Leave with a new idea.', thumbnailUrl: '/showcase/premium/club-work-1.webp' },
+      meetup: { title: 'The next Sunday session', subtitle: 'Bring a project. Leave with a new idea.', thumbnailUrl: '/showcase/premium/gather-cover.webp' },
       'community-guide': { title: 'Good company starts with care', subtitle: 'A few shared values for our little community.' },
     },
   },

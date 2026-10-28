@@ -18,6 +18,7 @@ function templateOf(theme: ThemeConfig): ReturnType<typeof getTemplateMetadata> 
 }
 
 export function resetThemeSection(theme: ThemeConfig, keys: (keyof ThemeConfig)[]): ThemeConfig {
+  if (theme.designRevision) return { ...theme };
   const preset = THEME_PRESETS.find(item => item.id === theme.themePresetId);
   const template = templateOf(theme);
   const base: ThemeConfig = template ? getTemplateDefinition(template.id, usesLegacyTemplate(theme) ? 'legacy' : 'current').themeConfig : { ...createBrandTheme(), ...preset?.config };

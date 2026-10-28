@@ -13,7 +13,8 @@ const BUCKET = 'profile-media';
 async function privateAsset(id: string): Promise<AssetMetadata | null> {
   const client = await accountClient();
   const user = await verifiedAccount(client, false);
-  if (user?.confirmed) {
+  if (user && !user.accessAllowed) throw new HttpError(403, 'Confirm your email before opening account media.');
+  if (user?.accessAllowed) {
     const { data, error } = await client.rpc('account_get_asset', { p_id: id });
     databaseError(error);
     return assetMetadata(data, id);

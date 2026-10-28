@@ -25,6 +25,7 @@ export function applyThemePreset(theme: ThemeConfig, preset: ThemePreset): Theme
   delete next.bgMeshIntensity;
   delete next.bgMeshMotion;
   delete next.bgMeshSeed;
+  delete next.designRevision;
   return { ...next, ...preset.config, themePresetId: preset.id };
 }
 

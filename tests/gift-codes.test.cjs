@@ -6,6 +6,12 @@ const { loadTs } = require('./helpers.cjs');
 
 const migration = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261021170000_gift_codes.sql'), 'utf8');
 
+function assertConnectGrant(source) {
+  const connectGrant = source.split(/\r?\n/).find((line) => line.includes('grant execute on function public.account_connect_hostname'));
+  assert.match(connectGrant, /to authenticated;$/);
+  assert.doesNotMatch(connectGrant, /anon/);
+}
+
 test('gift codes are one-year Pro grants and are not callable by visitors', () => {
   assert.match(migration, /duration_days = 365/);
   assert.match(migration, /source = 'manual'/);
@@ -30,9 +36,17 @@ test('gift codes are one-year Pro grants and are not callable by visitors', () =
   const endGift = migration.slice(migration.indexOf('function public.admin_end_gifted_plan'), migration.indexOf('revoke all on function public.admin_end_gifted_plan'));
   assert.match(endGift, /source = 'manual'/);
   assert.doesNotMatch(endGift, /trial/);
-  const connectGrant = limits.split(/\r?\n/).find((line) => line.includes('grant execute on function public.account_connect_hostname'));
-  assert.match(connectGrant, /to authenticated;$/);
-  assert.doesNotMatch(connectGrant, /anon/);
+  assertConnectGrant(limits);
+});
+
+test('hostname grant checks accept LF and CRLF while rejecting visitor and service grants', () => {
+  for (const newline of ['\n', '\r\n']) {
+    const migrationWithGrant = (role) => ['begin;', `grant execute on function public.account_connect_hostname(text, text) to ${role};`, 'commit;'].join(newline);
+    assert.doesNotThrow(() => assertConnectGrant(migrationWithGrant('authenticated')));
+    for (const role of ['anon', 'service_role', 'authenticated, anon', 'authenticated, service_role']) {
+      assert.throws(() => assertConnectGrant(migrationWithGrant(role)), assert.AssertionError);
+    }
+  }
 });
 
 test('a gift keeps the Flought name and a paid plan can hide it', () => {

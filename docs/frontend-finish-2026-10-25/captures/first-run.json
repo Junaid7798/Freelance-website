@@ -1,0 +1,13 @@
+{
+  "milliseconds": 2170,
+  "steps": [
+    "Choose Sound in the production hero",
+    "Create your page",
+    "Enter name and handle",
+    "Enter one external release URL",
+    "Save private draft and confirm Studio Draft saved"
+  ],
+  "advancedOptionsOpened": false,
+  "published": false,
+  "note": "Scripted local production check with deterministic input, not a human usability study; browser/asset cache warm."
+}

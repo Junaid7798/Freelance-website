@@ -13,6 +13,9 @@ export const BG_OVERLAY_DEFAULT = 0.42;
 export function validateTheme(value: unknown): ThemeConfig {
   const record = optionalRecord(value);
   const result: ThemeConfig = {};
+  if (typeof record.designRevision === 'string' && /^[a-z][a-z0-9-]{0,39}:v[1-9]\d{0,3}$/.test(record.designRevision)) {
+    result.designRevision = record.designRevision;
+  }
   const composition = resolveComposition(record.composition);
   if (composition) result.composition = composition.id;
   const presentation = PRESENTATIONS.find(item => item === record.presentation);
@@ -24,7 +27,7 @@ export function validateTheme(value: unknown): ThemeConfig {
     if (!/^(#[a-f0-9]{3,8}|rgba?\([\d\s.,%]+\)|transparent)$/i.test(color)) throw new Error('Use a valid hex or RGB color.');
     result[key] = color;
   }
-  const flags = ['glassmorphism', 'badgeEnabled', 'showVerifiedBadge', 'animateEntrance', 'showTitle', 'showBio'] as const;
+  const flags = ['glassmorphism', 'badgeEnabled', 'showVerifiedBadge', 'animateEntrance', 'showTitle', 'showBio', 'reduceEffects'] as const;
   for (const key of flags) if (typeof record[key] === 'boolean') result[key] = record[key];
   for (const key of ['bgImageUrl', 'logoUrl'] as const) if (record[key]) result[key] = imageUrl(record[key]);
   if (record.coverImageUrl !== undefined) result.coverImageUrl = imageUrl(record.coverImageUrl);

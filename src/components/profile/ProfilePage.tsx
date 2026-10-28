@@ -1,6 +1,7 @@
 'use client';
 
 import type { CSSProperties, ReactElement } from 'react';
+import dynamic from 'next/dynamic';
 import { ArchetypeId, ThemeConfig } from '@/lib/types';
 import { creatorFontVariables } from '@/lib/fonts';
 import { getBackgroundStyle, getFontFamily, isLightTheme } from '@/lib/themePresets';
@@ -13,6 +14,8 @@ import { getPresentation } from './presentation';
 import { resolveComposition } from '@/lib/templates/composition';
 import { additionalCreatorFontVariables } from '@/lib/newCreatorFonts';
 import { EngineProfilePage } from './engine/EngineProfilePage';
+import { resolveVisualDesign } from '@/lib/visualDesigns/registry';
+import { VisualProfileUnavailable } from './VisualProfileUnavailable';
 import { hasCompensatedProducts, ProductDisclosure } from './product/ProductDisclosure';
 import { CustomProfilePage } from './custom/CustomProfilePage';
 import './profile.css';
@@ -24,6 +27,10 @@ import './presentation-cards.css';
 import './block-shapes.css';
 import './background-mesh.css';
 
+const VisualProfilePage = dynamic(() => import('./visual/VisualProfilePage').then(module => module.VisualProfilePage).catch(() => VisualProfileUnavailable), {
+  loading: () => <p role="status">Loading visual profile…</p>,
+});
+
 const DEFAULTS: Record<ArchetypeId, ThemeConfig> = {
   bento: { accentColor: '#c4a574', fontFamily: 'geist', bgColor: '#121418' },
   editorial: { accentColor: '#c4a574', fontFamily: 'crimson', titleFontFamily: 'playfair', headerLayout: 'hero', profileLayout: 'left-aligned', bgColor: '#151413' },
@@ -33,6 +40,7 @@ const DEFAULTS: Record<ArchetypeId, ThemeConfig> = {
 
 export function ProfilePage({ profile, layout, preview = false, interactivePreview = false, editing }: ProfileProps & { layout: ArchetypeId }): ReactElement {
   if (profile.pageLayout?.enabled) return <CustomProfilePage profile={profile} layout={layout} preview={preview} interactivePreview={interactivePreview} editing={editing} />;
+  if (resolveVisualDesign(profile.themeConfig.designRevision)) return <VisualProfilePage profile={profile} layout={layout} preview={preview} interactivePreview={interactivePreview} editing={editing} />;
   if (resolveComposition(profile.themeConfig.composition)) return <EngineProfilePage profile={profile} layout={layout} preview={preview} interactivePreview={interactivePreview} editing={editing} />;
   const theme: ThemeConfig = { bgStyle: 'solid', ...DEFAULTS[layout], ...profile.themeConfig };
   if (!theme.buttonStyle && theme.glassmorphism === false) theme.buttonStyle = 'fill';

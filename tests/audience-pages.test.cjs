@@ -12,7 +12,7 @@ const SLUGS = ['influencers', 'musicians', 'visual-makers'];
 
 const audiences = loadTs('src/lib/audiences.ts');
 const { TEMPLATES } = loadTs('src/lib/templates/catalog.ts');
-const { PRICE_CENTS, formatUsdCents, EARLY_CUSTOMER_CAP } = loadTs('src/lib/pricing/catalog.ts');
+const { PRICE_CENTS, formatUsdCents } = loadTs('src/lib/pricing/catalog.ts');
 
 test('exactly three audience routes exist, each with its own static page', () => {
   assert.deepEqual([...audiences.AUDIENCE_SLUGS], SLUGS);
@@ -81,12 +81,12 @@ test('page content names real templates and a complete structure', () => {
   assert.equal(audiences.audienceStudioHref('musicians', 'sound'), '/studio?new=1&template=sound&audience=musicians');
 });
 
-test('no page source offers a Free plan, lifetime access or a pre-sale, or invents proof', () => {
+test('audience sources avoid unsupported offers and fabricated customer proof', () => {
   const files = ['src/lib/audiences.ts', 'src/lib/audienceMetadata.ts', 'src/components/audience/AudiencePage.tsx', 'src/components/audience/WaitlistForm.tsx',
     'src/components/audience/TemplatePreviewButton.tsx', 'src/components/audience/audience.css', ...SLUGS.map((slug) => `src/app/for/${slug}/page.tsx`)];
   for (const file of files) {
     const source = read(file);
-    assert.doesNotMatch(source, /free plan|lifetime|pre-?sale|founding member|testimonial|\bfree to start\b/i, file);
+    assert.doesNotMatch(source, /lifetime|pre-?sale|founding member|testimonial/i, file);
     assert.doesNotMatch(source, /\b\d[\d,]*\s*(creators|users|customers|artists)\b/i, `${file} states a count`);
   }
 });
@@ -96,22 +96,26 @@ test('prices come from the pricing catalog, never from the page source', () => {
     assert.doesNotMatch(read(file), /\$\d/, `${file} hard-codes a price`);
   }
   assert.match(read('src/components/audience/AudiencePage.tsx'), /formatUsdCents\(PRICE_CENTS\.proMonthly\)/);
-  assert.match(read('src/components/audience/AudiencePage.tsx'), /EARLY_CUSTOMER_CAP/);
 });
 
 function withDefault(component) { component.default = component; return component; }
 
-function render(slug) {
+function render(slug, offer = { checkoutOpen: false, analyticsAvailable: false, freeLinkLimit: 15, freeSubscriberLimit: 25 }) {
   const mocks = {
     'next/image': withDefault((props) => React.createElement('img', { src: props.src, alt: props.alt, width: props.width, height: props.height })),
     'next/link': withDefault((props) => React.createElement('a', { href: props.href, className: props.className, 'aria-label': props['aria-label'] }, props.children)),
     '@/components/Navbar': { Navbar: () => React.createElement('nav') },
     '@/components/Footer': { Footer: () => React.createElement('footer') },
+    '@/lib/server/publicOffer': { getPublicOffer: () => offer },
     '@/components/audience/TemplatePreviewButton': { TemplatePreviewButton: (props) => React.createElement('button', { type: 'button', 'data-template': props.templateId }, 'Scroll the live page') },
     './TemplatePreviewButton': { TemplatePreviewButton: (props) => React.createElement('button', { type: 'button', 'data-template': props.templateId }, 'Scroll the live page') },
   };
   const { AudiencePage } = loadTs('src/components/audience/AudiencePage.tsx', mocks);
   return renderToStaticMarkup(React.createElement(AudiencePage, { content: audiences.AUDIENCE_PAGES[slug] }));
+}
+
+function planSection(html) {
+  return html.slice(html.indexOf('id="plans"'), html.indexOf('id="faq"'));
 }
 
 test('the rendered pages carry catalog prices, real template captures, a tagged CTA and an accessible waitlist form', () => {
@@ -122,8 +126,6 @@ test('the rendered pages carry catalog prices, real template captures, a tagged 
     assert.ok(html.includes(page.headline[0]));
     assert.ok(html.includes(formatUsdCents(PRICE_CENTS.proMonthly)));
     assert.ok(html.includes(formatUsdCents(PRICE_CENTS.proAnnual)));
-    assert.ok(html.includes(formatUsdCents(PRICE_CENTS.proAnnualEarly)));
-    assert.ok(html.includes(`first ${EARLY_CUSTOMER_CAP} annual customers`));
     for (const entry of page.templates) {
       assert.ok(html.includes(`/templates/${entry.id}.webp`), `${slug} shows the ${entry.id} capture`);
       assert.ok(html.includes(`href="/studio?new=1&amp;template=${entry.id}&amp;audience=${slug}"`), `${slug} links ${entry.id} with the audience tag`);
@@ -141,6 +143,31 @@ test('the rendered pages carry catalog prices, real template captures, a tagged 
     assert.match(html, /Linktree/);
     assert.match(html, /application\/ld\+json/);
   }
+});
+
+test('audience plan section reflects checkout, current limits and analytics availability', () => {
+  const offline = render('influencers', { checkoutOpen: false, analyticsAvailable: false, freeLinkLimit: 15, freeSubscriberLimit: 25 });
+  const offlinePlan = planSection(offline);
+  assert.match(offlinePlan, /Free pages are available now with up to 15 links and 25 subscribers/);
+  assert.match(offlinePlan, /All 18 templates and customization/);
+  assert.match(offlinePlan, /Pro tools and paid checkout are coming soon/);
+  assert.doesNotMatch(offlinePlan, /14-day trial|Traffic analytics|Custom domain/);
+  for (const slug of SLUGS) {
+    const html = render(slug, { checkoutOpen: false, analyticsAvailable: false, freeLinkLimit: 15, freeSubscriberLimit: 25 });
+    assert.match(html, /Start on Free with up to 15 links and 25 subscribers/);
+    assert.doesNotMatch(html, /14 days of Pro|14-day trial|Try Pro for 14 days|Custom domain/);
+  }
+
+  const onlineWithoutAnalytics = render('musicians', { checkoutOpen: true, analyticsAvailable: false, freeLinkLimit: 5, freeSubscriberLimit: 5 });
+  const onlinePlanWithoutAnalytics = planSection(onlineWithoutAnalytics);
+  assert.match(onlinePlanWithoutAnalytics, /Try Pro for 14 days/);
+  assert.match(onlinePlanWithoutAnalytics, /After the trial, Free includes up to 5 links and 5 subscribers/);
+  assert.doesNotMatch(onlinePlanWithoutAnalytics, /Traffic analytics|Custom domain/);
+
+  const onlineWithAnalytics = render('visual-makers', { checkoutOpen: true, analyticsAvailable: true, freeLinkLimit: 5, freeSubscriberLimit: 5 });
+  const onlinePlanWithAnalytics = planSection(onlineWithAnalytics);
+  assert.match(onlinePlanWithAnalytics, /Traffic analytics/);
+  assert.doesNotMatch(onlinePlanWithAnalytics, /Custom domain/);
 });
 
 test('the homepage bundle does not import the audience pages', () => {

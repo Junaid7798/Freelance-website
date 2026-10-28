@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "created": "2026-10-25",
+  "project": "Flought original templates, stage 4",
+  "newImageGeneration": "None. The environment for this stage had no image-generation tool, so no new imagery was created and no stock photography, hotlinks or external references were used.",
+  "reuse": {
+    "source": "Existing fictional generated demonstration images already shipped under /showcase/premium (generation prompts and provenance: docs/PREMIUM_GENERATED_ASSETS_2026-10-22.json) and /showcase/original-v2 (docs/original-templates-2026-10-24/STAGE3_ASSETS.json).",
+    "usage": "Gallery/preview demonstrations only. Starters never include any of these URLs; each template declares optional owner image fields instead.",
+    "identity": "All depicted people, products and places are fictional generated demonstrations."
+  },
+  "reassigned": [
+    { "url": "/showcase/premium/club-work-1.webp", "from": "Club meetup", "to": "Learn introductory video poster", "reason": "A makers' workshop table reads as a workshop for Learn; the existing rule that no image serves two templates is retained (tests/premium-template-authoring.test.cjs)." },
+    { "url": "/showcase/premium/gather-cover.webp", "from": "unused (Gather uses original-v2/gather-cover-v2.webp)", "to": "Club meetup", "reason": "A community gathering hall suits a club meetup." },
+    { "url": "/showcase/premium/learn-work-1.webp", "from": "Learn video poster", "to": "Learn cover photograph", "reason": "Separate cover and block roles." }
+  ],
+  "roles": {
+    "canvas": { "avatar": "canvas-avatar", "blocks": ["canvas-work-1", "canvas-work-2"] },
+    "learn": { "avatar": "learn-avatar", "cover": "learn-work-1", "blocks": ["club-work-1"] },
+    "index": { "avatar": "index-avatar", "blocks": ["index-work-1"] },
+    "press": { "avatar": "press-avatar", "cover": "press-cover", "blocks": [] },
+    "motion": { "avatar": "motion-avatar", "cover": "motion-cover", "blocks": ["motion-work-1", "motion-work-2"] },
+    "relay": { "avatar": "relay-avatar", "blocks": ["relay-work-1", "relay-work-2"] },
+    "corner": { "avatar": "corner-avatar", "cover": "corner-cover", "blocks": ["corner-work-1"] },
+    "launch": { "avatar": "launch-avatar", "cover": "launch-cover", "blocks": ["launch-work-1"] },
+    "club": { "avatar": "club-avatar", "cover": "club-cover", "blocks": ["gather-cover"] },
+    "practice": { "avatar": "practice-avatar", "blocks": ["practice-work-1"] }
+  },
+  "thumbnails": "Gallery and picker thumbnails (public/templates/*.webp, 780x1300) are encoded from actual-engine captures; see STAGE4_THUMBNAILS.json."
+}

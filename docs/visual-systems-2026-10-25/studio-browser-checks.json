@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "own details and one destination saved privately",
+    "trial comparison and cancel preserve live content edits; save/publish blocked",
+    "apply and atomic undo preserve block IDs/order and edited bio",
+    "four quick controls work with one open chooser",
+    "failed draft save retains edits and retry succeeds",
+    "saved draft remains absent from public route; Publish never invoked",
+    "six viewport widths, mobile Edit/Preview and click-to-edit focus"
+  ],
+  "pageErrors": [],
+  "firstRunSeconds": 3.019
+}

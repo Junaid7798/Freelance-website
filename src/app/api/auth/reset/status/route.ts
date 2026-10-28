@@ -10,7 +10,7 @@ export async function GET(request: Request): Promise<Response> {
     if (dataBackend() === 'sqlite') return privateJson({ enabled: false, ready: false }, request);
     const { data, error } = await (await accountClient()).auth.getUser();
     if (error || !data.user) return privateJson({ enabled: true, ready: false }, request);
-    const ready = await hasRecoveryProof(data.user.id);
+    const ready = await hasRecoveryProof();
     return privateJson({ enabled: true, ready, email: ready ? data.user.email || '' : '' }, request);
   } catch (error) { return apiError(error); }
 }

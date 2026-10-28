@@ -1,0 +1,85 @@
+{
+  "provenance": "Actual shared-engine buildHeroExample renders, captured through CUA at 390 logical CSS px with browser zoom 2. Identity/content is identical across all four styles. Existing fictional generated imagery is reused. No website screenshot was AI-generated.",
+  "files": [
+    {
+      "id": "persona",
+      "source": "docs/frontend-finish-2026-10-25/captures/hero-profile-persona.jpg",
+      "output": "public/showcase/hero/persona.webp",
+      "width": 780,
+      "height": 1300,
+      "bytes": 40232,
+      "sourceSha256": "89e96e42798445f1ab2928af0eaf6a72d0c503d8b20aa99cfe2175b38d965884",
+      "sha256": "28a954e49c8d53159471fd53bea2d453a0be839f2be1b4adba1625cb262be1ca"
+    },
+    {
+      "id": "persona-compact",
+      "source": "docs/frontend-finish-2026-10-25/captures/hero-profile-persona.jpg",
+      "output": "public/showcase/hero/persona-compact.webp",
+      "width": 780,
+      "height": 900,
+      "top": 1864,
+      "bytes": 57244,
+      "sha256": "1b365ea130a2dd2ad1f05d9a4f231735451d3585d22553f34fa9292b4e62973d"
+    },
+    {
+      "id": "frame",
+      "source": "docs/frontend-finish-2026-10-25/captures/hero-profile-frame.jpg",
+      "output": "public/showcase/hero/frame.webp",
+      "width": 780,
+      "height": 1300,
+      "bytes": 81862,
+      "sourceSha256": "899f474775df86b31fe318e7c4d350797ae64130042d1e67baefacbb5ac6b40d",
+      "sha256": "94114093e543155ab4df74980545385a7939ea891867480b901a85cd96c074ce"
+    },
+    {
+      "id": "frame-compact",
+      "source": "docs/frontend-finish-2026-10-25/captures/hero-profile-frame.jpg",
+      "output": "public/showcase/hero/frame-compact.webp",
+      "width": 780,
+      "height": 900,
+      "top": 1493,
+      "bytes": 55874,
+      "sha256": "8325d139fde6a1fb8a60fde2043b3a6d8f65526887a740863a73e3ee5638fec1"
+    },
+    {
+      "id": "journal",
+      "source": "docs/frontend-finish-2026-10-25/captures/hero-profile-journal.jpg",
+      "output": "public/showcase/hero/journal.webp",
+      "width": 780,
+      "height": 1300,
+      "bytes": 49716,
+      "sourceSha256": "7744b0791bd45c00b256660f77376315f82c36541352ec85b695f7072f539a1e",
+      "sha256": "2a3b713b4d0ae6c2954134d0e1d27df703977098e2864b72d923b627a9fb48bd"
+    },
+    {
+      "id": "journal-compact",
+      "source": "docs/frontend-finish-2026-10-25/captures/hero-profile-journal.jpg",
+      "output": "public/showcase/hero/journal-compact.webp",
+      "width": 780,
+      "height": 900,
+      "top": 702,
+      "bytes": 51372,
+      "sha256": "acb9683c8aff055b2edde24fa5ea401eeafa068bc4fc773a74cf31e59d8ada9b"
+    },
+    {
+      "id": "sound",
+      "source": "docs/frontend-finish-2026-10-25/captures/hero-profile-sound.jpg",
+      "output": "public/showcase/hero/sound.webp",
+      "width": 780,
+      "height": 1300,
+      "bytes": 63214,
+      "sourceSha256": "a14dae49bd38445a903a8b6493481b33680a7baf2a21e6e69a20d2b7196ce59c",
+      "sha256": "34f58307aebac0612790b692d00bc62c20a8377c5c05b0964bd442ad95f3ea81"
+    },
+    {
+      "id": "sound-compact",
+      "source": "docs/frontend-finish-2026-10-25/captures/hero-profile-sound.jpg",
+      "output": "public/showcase/hero/sound-compact.webp",
+      "width": 780,
+      "height": 900,
+      "top": 786,
+      "bytes": 63522,
+      "sha256": "0337d78623aab9dc858a8bf21c9c76c3a0aa9fa5ed769255a67b4353902bcf35"
+    }
+  ]
+}

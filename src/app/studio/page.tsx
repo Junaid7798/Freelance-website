@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { ReactElement, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -136,6 +136,7 @@ function StudioContent(): ReactElement {
 
   return <main id="main-content" tabIndex={-1} className="studio-shell" data-mobile-view={mobileView}>
     <StudioToolbar toolbarRef={toolbarRef} state={state} dirty={dirty} saving={saving} publishReason={publishReason} trialActive={preview.trialActive}
+      view={mobileView} onChangeView={preview.changeView}
       profiles={profiles} currentKnown={currentKnown} profileUsername={profile.username}
       profileLabel={`${profile.displayName || 'New page'}${profile.username ? ` · @${profile.username}` : ''}`}
       onSwitch={switchProfile} onSaveDraft={() => void saveDraft(false)} onPublish={() => { reportFunnel('publish_click', audience); void saveDraft(true); }} />
@@ -155,14 +156,14 @@ function StudioContent(): ReactElement {
             onSwitchToStack={() => { if (!preview.trialActive) applyTheme({ ...profile.themeConfig, contentLayout: 'stack' }); }} />}
           {tab === 'Appearance' && <AppearancePanel key={profile.id} profile={profile} applyAppearance={next => { if (!preview.trialActive) applyAppearance(next); }} applyTheme={next => { if (!preview.trialActive) applyTheme(next); }} canUndoTheme={controls.canUndo} undoTheme={controls.undo} canRedoTheme={controls.canRedo} redoTheme={controls.redo} onNotice={preview.reportNotice}
             onLayoutChange={controls.onLayoutChange} commerceEnabled={state.layoutCommerceWritesEnabled} undoLabel={appearance.undoLabel} redoLabel={appearance.redoLabel}
-            entry={preview.entry} onEntryChange={preview.setEntry} tryingTemplateId={preview.tryingTemplateId} onTryTemplate={preview.tryTemplate} appearanceLocked={preview.trialActive} editRequest={preview.editRequest} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} disabled={saving} />}
+            entry={preview.entry} onEntryChange={preview.setEntry} tryingTemplateId={preview.tryingTemplateId} onTryTemplate={preview.tryTemplate} tryingVisualDesignRevision={preview.tryingVisualDesignRevision} tryingVisualDesignLayout={preview.tryingVisualDesignLayout} onTryVisualDesign={(revision, layout, source) => { void preview.tryVisualDesign(revision, layout, source); }} appearanceLocked={preview.trialActive} editRequest={preview.editRequest} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} disabled={saving} />}
           {tab === 'Settings' && <SettingsPanel key={profile.id} profile={profile} onChange={controls.updateProfile} savedUsername={state.savedUsername} disabled={saving || !state.canEdit} commerceEnabled={state.layoutCommerceWritesEnabled}
             requestedCheckout={params.get('checkout')} published={state.published} onSaveHandle={() => saveDraft(false, true)} onHandleAvailabilityChange={onHandleAvailabilityChange} />}
         </fieldset>
         <ShareActions state={state} copied={copied} dirty={dirty} onCopy={() => void copyLink()} />
         {shareError && <p className="studio-error" role="alert">{shareError}</p>}
       </div>
-      <StudioPreview profile={preview.previewProfile || profile} templateId={preview.tryingTemplateId} compareCurrent={preview.compareCurrent} mode={preview.previewMode}
+      <StudioPreview profile={preview.previewProfile || profile} templateId={preview.tryingTemplateId} visualDesignRevision={preview.tryingVisualDesignRevision} visualDesignLayout={preview.tryingVisualDesignLayout} visualDesignLoading={preview.visualDesignLoading} compareCurrent={preview.compareCurrent} mode={preview.previewMode}
         editing={state.canEdit && !saving ? { onEdit: preview.requestEdit, selectedTarget: preview.selectedTarget, annotate: true } : undefined}
         blockNote={controls.blockNote} layoutChoice={preview.layoutChoice} customLayoutActive={preview.customLayoutActive} layoutWritesEnabled={state.layoutCommerceWritesEnabled} onLayoutChoiceChange={preview.setLayoutChoice}
         canUndo={controls.canUndo} undoLabel={appearance.undoLabel} saving={saving} canEdit={state.canEdit} onModeChange={preview.setMode} onCompare={preview.setCompareCurrent}

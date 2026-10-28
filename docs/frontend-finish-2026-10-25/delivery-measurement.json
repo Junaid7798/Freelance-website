@@ -1,0 +1,102 @@
+{
+  "hardLimitGzipBytes": 209647,
+  "prerenderedGzipBytes": 206600,
+  "servedGzipBytes": 206600,
+  "headroomGzipBytes": 3047,
+  "cssGzipBytes": 15242,
+  "instrumentFonts": [
+    {
+      "source": "../media/fc0a7394b875fa43-s.2ytmazkdrg7t9.woff2",
+      "style": "italic",
+      "subset": "latin-ext",
+      "bytes": 8444
+    },
+    {
+      "source": "../media/7ebf22b5a21034f8-s.3j3877k49yy0l.woff2",
+      "style": "italic",
+      "subset": "latin",
+      "bytes": 15684
+    },
+    {
+      "source": "../media/ccf27e5a7366fb23-s.1icgra-w5i50b.woff2",
+      "style": "normal",
+      "subset": "latin-ext",
+      "bytes": 7828
+    },
+    {
+      "source": "../media/e41d5df559864f9e-s.1g73gv09-xcb6.woff2",
+      "style": "normal",
+      "subset": "latin",
+      "bytes": 15040
+    }
+  ],
+  "fontNote": "No font preload declarations. CSS references are asset inventory, not observed transfer; the Latin italic face supplies the landing headline.",
+  "privateDraftPublicRoute": {
+    "status": 404,
+    "contentExposed": false,
+    "noindex": true
+  },
+  "scripts": [
+    {
+      "resource": "/_next/static/chunks/0om590q-tq0l9.js",
+      "bytes": 13492,
+      "gzipBytes": 3741
+    },
+    {
+      "resource": "/_next/static/chunks/3oou8raeyuv9d.js",
+      "bytes": 31322,
+      "gzipBytes": 8401
+    },
+    {
+      "resource": "/_next/static/chunks/1s37vwjm584j-.js",
+      "bytes": 229627,
+      "gzipBytes": 71926
+    },
+    {
+      "resource": "/_next/static/chunks/0yj2f5g44dq0a.js",
+      "bytes": 159075,
+      "gzipBytes": 44271
+    },
+    {
+      "resource": "/_next/static/chunks/turbopack-2c3mg3r-05n1w.js",
+      "bytes": 11255,
+      "gzipBytes": 4390
+    },
+    {
+      "resource": "/_next/static/chunks/3k2yiq-x7ibmp.js",
+      "bytes": 2035,
+      "gzipBytes": 1048
+    },
+    {
+      "resource": "/_next/static/chunks/1tq6ppe__m8m-.js",
+      "bytes": 14090,
+      "gzipBytes": 3602
+    },
+    {
+      "resource": "/_next/static/chunks/1usvtib8eyqy1.js",
+      "bytes": 8978,
+      "gzipBytes": 3711
+    },
+    {
+      "resource": "/_next/static/chunks/1igdjg9noqh3w.js",
+      "bytes": 1492,
+      "gzipBytes": 418
+    },
+    {
+      "resource": "/_next/static/chunks/3pg293_j2pa9u.js",
+      "bytes": 43338,
+      "gzipBytes": 14853
+    },
+    {
+      "resource": "/_next/static/chunks/1j5j9_1lx7qyx.js",
+      "bytes": 30840,
+      "gzipBytes": 10612
+    },
+    {
+      "resource": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "bytes": 112594,
+      "gzipBytes": 39627
+    }
+  ],
+  "note": "Local gzip sizes, not field Web Vitals. External services disabled; no Publish action was performed."
+}

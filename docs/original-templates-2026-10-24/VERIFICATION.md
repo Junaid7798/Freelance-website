@@ -122,3 +122,75 @@ Accepted trade-offs, not defects: Market uses contained product images on a mat 
 ## Reproduction
 
 `npm test`, `npm run typecheck`, `npx eslint --ignore-pattern ".claude/**"`, `npm run build`, `node scripts/measure-home.mjs --budget --baseline=docs/original-templates-2026-10-24/baseline-resources.json docs/original-templates-2026-10-24/stage3-resources.json`, `node docs/original-templates-2026-10-24/measure-fonts.mjs` and `node docs/original-templates-2026-10-24/verify-preservation.mjs`. Do not pass `stage2-resources.json` as the output path: the script overwrites it. The temporary harness source is archived as `visual-check-page-stage3.tsx.txt`; restore it to `src/app/studio/visual-check/page.tsx` to repeat the captures under `npm run dev`, then remove it and clear only `.next/dev/types` before building.
+
+---
+
+# Stage 4 verification - 25 October 2026
+
+Canvas, Learn, Index, Press, Motion (batch 1, `74bf4ba`) and Relay, Corner, Launch, Club, Practice (batch 2) are implemented as ten more opt-in composition revisions (`<id>:v2`), completing all eighteen templates. Each has its own header and card anatomy (`EngineStage4Header.tsx`, `EngineStage4Card.tsx`, `stage4Layout.ts`), a scoped stylesheet, coordinated defaults (`thirdBatchDefinitions.ts`), tailored palette/font recommendations (`COMPOSITION_*_RECIPES`; the template default plus two curated choices, as in Stage 3), declared optional owner imagery and a thumbnail encoded from an actual engine render. Absent `composition` still renders the legacy design. No package, migration, block type, payment or deployment change.
+
+| Template | Dialect | Own anatomy |
+|---|---|---|
+| Canvas | Gallery plates: staggered 7/5 pairs, side-by-side solo plates, numbered tags | `engine-plate`, `engine-canvas-row` |
+| Learn | Course syllabus: spine of numbered lesson nodes, enrol panel | `engine-lesson`, `engine-enroll` |
+| Index | Monospace directory table with entry ledger and grouped counts | `engine-index-row`, ledger |
+| Press | Ink masthead plate, standfirst, drop-cap biography, press-kit slab, clippings | `engine-press-kit`, `engine-clipping` |
+| Motion | Widescreen title card, letterboxed features, centred credit lines | `engine-feature`, `engine-credit` |
+| Relay | Ultramarine broadcast: episode art panel, episode rows, action tiles | `engine-episode`, `engine-episode-row`, `engine-relay-tile` |
+| Corner | Shopfront: awning band, arched window photograph, postcard and chips | `engine-postcard`, `engine-chip` |
+| Launch | Product announcement: nav bar, hero statement, one pill action, signup panel | `engine-launch-cta`, `engine-launch-feature` |
+| Club | Sticker poster: thick outlines and hard shadows, tickets and cards | `engine-club-join`, `engine-ticket`, `engine-club-card` |
+| Practice | Consultancy letterhead: statement bio, portrait, plum action, definition rows | `engine-practice-cta`, `engine-service` |
+
+## Scripted results
+
+| Check | Result |
+|---|---|
+| Full Node test suite | 605 tests, 604 pass. The one failure (`gift codes are one-year Pro grants...`) is environmental: this Windows checkout has `core.autocrlf=true`, so migration SQL has CRLF endings and a `;$` regex fails. It touches no file in this change |
+| New tests | `engine-stage3-approved` (frozen Stage 3 output), `engine-stage4-configuration` (7), `engine-stage4-renderer` (13): registration, no silent upgrade, tailored contrast-checked recommendations, declared-image-only starters, restyle preservation, distinct anatomy, sparse states, cover roles, layouts/order/schedules, Canvas plate planning, Index grouping, Learn numbering, long names, owned appearance choices, preview form/edit behaviour, strictly scoped CSS |
+| Frozen output | Stage 2 and Stage 3 approved markup (published/preview/interactive/editing) unchanged; legacy golden SHA-256 `11e0f3e8...22eb24` unchanged (blob hash; the CRLF working copy hashes differently, as with every checkout on this machine) |
+| Typecheck, ESLint (`npx eslint --ignore-pattern ".claude/**"`) | Passed |
+| Production build | Passed, 54 generated pages (`NEXT_PUBLIC_SITE_URL=http://localhost:3098`, temporary `FLOUGHT_DATA_DIR`; the temporary harness route is absent) |
+| Homepage JS | 205,514 gzip bytes (cap 209,647; 4,133 below; baseline 205,387; Stage 3 205,497) |
+| Homepage CSS | 15,117 gzip bytes (unchanged: the engine stylesheets load with the profile engine, not the homepage) |
+| Homepage fonts | 11 existing WOFF2 files, 146,464 raw bytes; zero creator-family files (`stage4-fonts.json`); the full build emits the same 10 creator-family files |
+| Images | Thumbnails 780x1300 WebP, 30-114 KB each; no new demonstration images (see `STAGE4_ASSETS.json`) |
+| Resource record | `stage4-resources.json` |
+
+Lazy-loading the new compositions was not needed.
+
+## Actual-browser design review
+
+`captures/stage4/manifest.json` records 110 headless Chrome captures (`capture-stage4.py`, dev harness on port 3099): each of the ten templates finished, one-useful-item minimum and different-creator long content at 375/1440px, a failed-image state at 375px, and creator content at 320/430/768/1024px. Each capture records horizontal overflow, failed images, font readiness, controls under 44px and computed text contrast (WCAG ratio from computed colours and effective backgrounds, large-text threshold applied). Final run: no overflow, no failed images, fonts loaded, no controls under 44px, no failing text. I looked at the finished state of every template at 375 and 1440px, the minimum and creator states of every template, and the 320px creator states of Launch, Club and Practice; failed-image captures were checked by the script (no failed `img` remains) rather than by eye.
+
+Defects found and corrected in review passes (Stage 4 files only):
+
+- Canvas: a lone image plate rendered as a stacked full-width tile, losing the gallery rhythm. Isolated plates now sit beside their caption and alternate sides; the plate mat was a cold lavender and is now a neutral warm tint; very long names scale down.
+- Press: the editorial layout's offsets and double rules leaked into the clippings; a drop cap and two columns were applied to one-line section text; long names took six lines; a hairline gap separated the masthead and cover. Each is fixed (drop cap/columns only for long copy; long name/bio markers).
+- Index: section counts fell onto their own line; the avatar did not align to the right edge; headings after the first lacked a rule.
+- Motion: duplicate rules above the first block and an off-centre "Open media" link; outline buttons failed palette contrast so the default button is now filled amber.
+- Relay: the legacy directory layout (inherited as default) turned tiles and episodes into plain rows, so the default is now stack; episode rows crushed long titles at 375px (price and arrow now wrap under the copy).
+- Corner: the awning stopped at the content column; it now bleeds to the page width.
+- Launch: centred alignment centred the nav name; the signup icon was stranded when the title wrapped; long bios made the nav column unreadable at 320px (bio moved to a full-width tagline); feature cards squeezed long titles at 375px.
+- Club: panels looked muddy (green tint over peach), the two grid cards had unequal heights with a hollow card (the guide card now anchors its action to the bottom), join/card corner radii disagreed and the handle chip wrapped at 320px.
+- Practice: an action arrow dropped below the image on mobile; the statement bio was too tightly tracked.
+- Learn: a pre-existing preview title carried its own "01 /" ordinal, duplicating the design's numbering; preview titles no longer include it.
+
+Accepted trade-offs, not defects: Index and Motion keep generous empty space at 1440px; Corner's awning is decorative; Learn relies on typography and the lesson spine rather than imagery; the Learn video poster and Club meetup photographs are existing fictional images reassigned to keep one-image-per-role (a test enforces it).
+
+## Honest quality assessment
+
+Strongest: Press (masthead plate and press-kit slab), Corner (arched window, awning, postcards), Club (sticker poster), Motion (title card and credits), Launch, Relay. Good but quieter: Canvas, Practice, Index. Weakest: Learn - structurally distinct (spine, enrol panel) but at 1440px it is a fairly conventional single column; Index at 1440px is correct but spare. These are my judgments from the captures, not owner acceptance.
+
+## Not verified
+
+- No physical device, real screen reader or human usability session. Screen-reader behaviour was checked only through markup and tests.
+- The harness renders in preview mode, so real link activation, tracking, lead capture and media playback were not exercised (covered by renderer tests and unchanged shared code). Relay's episode artwork is rendered by the engine beside the shared media embed; the live embed itself was not exercised.
+- Forced reduced-motion emulation and manual file upload/crop were not performed. Studio trial/apply/undo/publish-privacy flows were not re-run for Stage 4 in a production Studio session, and the gallery/picker were not exercised in a browser (thumbnails were checked as images).
+- All eighteen thumbnails (the ten new and the eight earlier) were re-encoded from the same pipeline; the landing hero is unchanged and still pending Stage 5.
+- `verify-preservation.mjs` compares 51 protected files from the original machine and is not meaningful in this clean worktree; only the golden blob hash was compared.
+- Arbitrary creator-chosen colours remain subject to Studio contrast feedback. Owner visual acceptance of Stage 4 is outstanding.
+
+## Reproduction
+
+Restore `visual-check-page-stage3.tsx.txt` (unchanged for this stage) to `src/app/studio/visual-check/page.tsx`, run `npm run dev -- --port 3099`, then `python docs/original-templates-2026-10-24/captures/stage4/capture-stage4.py canvas,learn,index,press,motion,relay,corner,launch,club,practice`. Thumbnails: `python docs/original-templates-2026-10-24/capture-thumbnails-stage4.py <pngDir> <ids>` then `node docs/original-templates-2026-10-24/produce-stage4-thumbnails.mjs <pngDir> <ids>`. Remove the route, clear only `.next/dev/types`, then `npm run build` (with `NEXT_PUBLIC_SITE_URL` and an absolute `FLOUGHT_DATA_DIR` set), `node scripts/measure-home.mjs --budget --baseline=docs/original-templates-2026-10-24/baseline-resources.json docs/original-templates-2026-10-24/stage4-resources.json` and `node docs/original-templates-2026-10-24/measure-fonts.mjs stage4-resources.json stage4-fonts.json`.

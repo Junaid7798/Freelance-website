@@ -17,6 +17,8 @@ export type MeshMotion = typeof MESH_MOTIONS[number];
 export type VisualEffect = 'none' | 'sparkle' | 'gradient-shift' | 'glow';
 
 export interface ThemeConfig {
+  designRevision?: string;
+  reduceEffects?: boolean;
   composition?: TemplateCompositionId;
   presentation?: Presentation;
   contentLayout?: ContentLayout;

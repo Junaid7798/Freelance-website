@@ -1,0 +1,472 @@
+[
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "finished",
+    "capture": "relief-v1-stack-finished-375.jpg",
+    "width": 375,
+    "scrollWidth": 375,
+    "height": 1751,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "finished",
+    "capture": "relief-v1-stack-finished-1440.jpg",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "height": 2003,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "minimum",
+    "capture": "relief-v1-stack-minimum-375.jpg",
+    "width": 375,
+    "scrollWidth": 375,
+    "height": 812,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary"
+    ],
+    "failedImages": [],
+    "text": "A@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Ma"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "minimum",
+    "capture": "relief-v1-stack-minimum-1440.jpg",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "height": 1000,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary"
+    ],
+    "failedImages": [],
+    "text": "A@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Ma"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "creator",
+    "capture": "relief-v1-stack-creator-375.jpg",
+    "width": 375,
+    "scrollWidth": 375,
+    "height": 3324,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-long-0",
+      "own-long-1",
+      "own-long-2",
+      "own-long-3",
+      "own-long-4",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneJamie Rivera \u2014 independent designer, maker and curious observerThoughtful work for everyday spaces. I make objects, collect stories and look for sma"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "creator",
+    "capture": "relief-v1-stack-creator-1440.jpg",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "height": 3433,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-long-0",
+      "own-long-1",
+      "own-long-2",
+      "own-long-3",
+      "own-long-4",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneJamie Rivera \u2014 independent designer, maker and curious observerThoughtful work for everyday spaces. I make objects, collect stories and look for sma"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "directory",
+    "state": "finished",
+    "capture": "relief-v1-directory-finished-375.jpg",
+    "width": 375,
+    "scrollWidth": 375,
+    "height": 1687,
+    "revision": "relief:v1",
+    "layout": "directory",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "directory",
+    "state": "finished",
+    "capture": "relief-v1-directory-finished-1440.jpg",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "height": 1955,
+    "revision": "relief:v1",
+    "layout": "directory",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "directory",
+    "state": "minimum",
+    "capture": "relief-v1-directory-minimum-375.jpg",
+    "width": 375,
+    "scrollWidth": 375,
+    "height": 812,
+    "revision": "relief:v1",
+    "layout": "directory",
+    "blocks": [
+      "own-primary"
+    ],
+    "failedImages": [],
+    "text": "A@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Ma"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "directory",
+    "state": "minimum",
+    "capture": "relief-v1-directory-minimum-1440.jpg",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "height": 1000,
+    "revision": "relief:v1",
+    "layout": "directory",
+    "blocks": [
+      "own-primary"
+    ],
+    "failedImages": [],
+    "text": "A@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Ma"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "directory",
+    "state": "creator",
+    "capture": "relief-v1-directory-creator-375.jpg",
+    "width": 375,
+    "scrollWidth": 375,
+    "height": 3180,
+    "revision": "relief:v1",
+    "layout": "directory",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-long-0",
+      "own-long-1",
+      "own-long-2",
+      "own-long-3",
+      "own-long-4",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneJamie Rivera \u2014 independent designer, maker and curious observerThoughtful work for everyday spaces. I make objects, collect stories and look for sma"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "directory",
+    "state": "creator",
+    "capture": "relief-v1-directory-creator-1440.jpg",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "height": 3305,
+    "revision": "relief:v1",
+    "layout": "directory",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-long-0",
+      "own-long-1",
+      "own-long-2",
+      "own-long-3",
+      "own-long-4",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneJamie Rivera \u2014 independent designer, maker and curious observerThoughtful work for everyday spaces. I make objects, collect stories and look for sma"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "finished",
+    "capture": "relief-v1-stack-finished-320.jpg",
+    "width": 320,
+    "scrollWidth": 320,
+    "height": 1818,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "finished",
+    "capture": "relief-v1-stack-finished-430.jpg",
+    "width": 430,
+    "scrollWidth": 430,
+    "height": 1716,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "finished",
+    "capture": "relief-v1-stack-finished-768.jpg",
+    "width": 768,
+    "scrollWidth": 768,
+    "height": 1959,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "finished",
+    "capture": "relief-v1-stack-finished-1024.jpg",
+    "width": 1024,
+    "scrollWidth": 1024,
+    "height": 1997,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "no-images",
+    "capture": "relief-v1-stack-no-images-375.jpg",
+    "width": 375,
+    "scrollWidth": 375,
+    "height": 1568,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "A@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Go"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "no-images",
+    "capture": "relief-v1-stack-no-images-1440.jpg",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "height": 1652,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "A@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Go"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "broken",
+    "capture": "relief-v1-stack-broken-375.jpg",
+    "width": 375,
+    "scrollWidth": 375,
+    "height": 1931,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [
+      "http://localhost:3101/api/assets/missing-visual-pilot-image",
+      "http://localhost:3101/api/assets/missing-visual-pilot-image",
+      "http://localhost:3101/api/assets/missing-visual-pilot-image"
+    ],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "broken",
+    "capture": "relief-v1-stack-broken-1440.jpg",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "height": 2277,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [
+      "http://localhost:3101/api/assets/missing-visual-pilot-image",
+      "http://localhost:3101/api/assets/missing-visual-pilot-image",
+      "http://localhost:3101/api/assets/missing-visual-pilot-image"
+    ],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "reduced",
+    "capture": "relief-v1-stack-reduced-375.jpg",
+    "width": 375,
+    "scrollWidth": 375,
+    "height": 1751,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  },
+  {
+    "design": "relief:v1",
+    "requestedLayout": "stack",
+    "state": "reduced",
+    "capture": "relief-v1-stack-reduced-1440.jpg",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "height": 2003,
+    "revision": "relief:v1",
+    "layout": "stack",
+    "blocks": [
+      "own-primary",
+      "own-project",
+      "own-notes",
+      "own-heading",
+      "own-shop",
+      "own-signup"
+    ],
+    "failedImages": [],
+    "text": "@avery-stoneAvery StoneIndependent work. Everyday discoveries. A few things worth sharing.Let\u2019s make something goodA project, a question, a new possibility.\u2197Goo"
+  }
+]

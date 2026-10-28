@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { getButtonInlineStyle } from '@/lib/themePresets';
 import { ProfileBlock } from '@/lib/types';
 import { ProfileLink } from './ProfileLink';
@@ -7,7 +7,7 @@ import { LinkCardContent } from './LinkCardContent';
 import { cardTreatment, getPresentation, isVisualLink, resolveBlockShape } from './presentation';
 import { ProductCard } from './product/ProductCard';
 
-export function LinkCard({ profile, block, preview, interactivePreview, primary }: ProfileProps & { block: ProfileBlock; primary?: boolean }): ReactElement {
+export function LinkCard({ profile, block, preview, interactivePreview, primary, children }: ProfileProps & { block: ProfileBlock; primary?: boolean; children?: ReactNode }): ReactElement {
   if ((block.type === 'link' || block.type === 'bento_card') && block.metadata?.product) {
     return <ProductCard profile={profile} block={block} product={block.metadata.product} preview={preview} interactivePreview={interactivePreview} primary={primary} />;
   }
@@ -23,7 +23,7 @@ export function LinkCard({ profile, block, preview, interactivePreview, primary 
   const presentation = getPresentation(profile.themeConfig.presentation);
   const base = presentation ? cardTreatment(presentation, block) : undefined;
   const treatment = shape && base ? (shape === 'feature' && isVisualLink(block) ? 'image' : base === 'image' ? 'row' : base) : base;
-  const content = <LinkCardContent block={block} soldOut={soldOut} wide={wideCard} treatment={treatment} />;
+  const content = children === undefined ? <LinkCardContent block={block} soldOut={soldOut} wide={wideCard} treatment={treatment} /> : children;
   const className = `profile-card profile-link-card ${block.isSpotlight ? 'profile-spotlight' : ''} ${wideCard ? 'profile-featured' : ''}`;
   const style = getButtonInlineStyle(profile.themeConfig);
   const attributes = { 'data-card-treatment': treatment, 'data-primary': primary || undefined };

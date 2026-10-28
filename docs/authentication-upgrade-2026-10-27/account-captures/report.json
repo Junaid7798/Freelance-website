@@ -1,0 +1,175 @@
+{
+  "result": "mocked UI checks complete",
+  "issues": [],
+  "authCalls": [
+    {
+      "path": "/api/account",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/auth/sign-in",
+      "method": "POST",
+      "body": {
+        "email": "a.long.creator.address+account-preview@example.test",
+        "password": "mock-password-123",
+        "next": "/studio?new=1&template=persona"
+      }
+    },
+    {
+      "path": "/api/account",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/auth/sign-up",
+      "method": "POST",
+      "body": {
+        "email": "a.long.creator.address+account-preview@example.test",
+        "password": "mock-password-123",
+        "next": "/studio?new=1&template=persona"
+      }
+    },
+    {
+      "path": "/api/auth/sign-up",
+      "method": "POST",
+      "body": {
+        "email": "a.long.creator.address+account-preview@example.test",
+        "password": "mock-password-123",
+        "next": "/studio?new=1&template=persona"
+      }
+    },
+    {
+      "path": "/api/auth/resend",
+      "method": "POST",
+      "body": {
+        "email": "a.long.creator.address+account-preview@example.test",
+        "next": "/studio?new=1&template=persona"
+      }
+    },
+    {
+      "path": "/api/auth/reset",
+      "method": "POST",
+      "body": {
+        "email": "a.long.creator.address+account-preview@example.test",
+        "next": "/studio?new=1&template=persona"
+      }
+    },
+    {
+      "path": "/api/auth/confirm-email",
+      "method": "POST",
+      "body": {
+        "token_hash": "synthetic-token",
+        "type": "signup",
+        "next": "/studio?new=1&template=persona"
+      }
+    },
+    {
+      "path": "/api/account",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/auth/reset/status",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/auth/reset/confirm",
+      "method": "POST",
+      "body": {
+        "password": "mock-password-234",
+        "confirm": "mock-password-234"
+      }
+    },
+    {
+      "path": "/api/account",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/account",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/billing/subscriptions",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/auth/reset",
+      "method": "POST",
+      "body": {
+        "email": "a.long.creator.address+account-preview@example.test",
+        "next": "/studio?new=1&template=persona",
+        "secureAccount": true
+      }
+    },
+    {
+      "path": "/api/account",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/account/claim",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/billing/subscriptions",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/auth/password/change",
+      "method": "POST",
+      "body": {
+        "currentPassword": "mock-password-old",
+        "password": "mock-password-new",
+        "confirm": "mock-password-new"
+      }
+    },
+    {
+      "path": "/api/auth/sign-out",
+      "method": "POST",
+      "body": {
+        "scope": "local"
+      }
+    },
+    {
+      "path": "/api/account",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/account/claim",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/billing/subscriptions",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/auth/sign-out",
+      "method": "POST",
+      "body": {
+        "scope": "global"
+      }
+    },
+    {
+      "path": "/api/account",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "path": "/api/account",
+      "method": "GET",
+      "body": {}
+    }
+  ],
+  "providerContacted": false,
+  "sqliteOffstate": "FLOUGHT ACCOUNT\n\nWelcome back\n\nAccount sign-in is not available in this environment yet. Your browser work is still here.\n\nYOUR PAGE, YOUR WAY\nILLUSTRATIVE PREVIEW\n\nA home for everything you make."
+}

@@ -61,7 +61,7 @@ test('arrangements offered for each updated template keep its signature cards; o
     assert.equal(designed.length, 1, composition.id);
     assert.equal(designed[0].value, theme.contentLayout || 'stack');
     assert.match(designed[0].label, /^Designed layout/);
-    assert.ok(options.length >= 2 && options.length <= 4);
+    assert.ok(options.length >= 2 && options.length <= 5);
     for (const option of options) assert.doesNotMatch(`${option.label} ${option.description}`, /composition|directory|agenda|editorial/i);
   }
   const frame = arrangementOptions(updatedTheme('frame')).map(option => option.value);

@@ -35,7 +35,6 @@ const PRO_FEATURES = [
   'Scheduled links',
   'Meta, TikTok, and GA4 pixels',
   'SEO title, description, and share image',
-  'Custom domain',
 ] as const;
 
 export const PRICING_CATALOG = {

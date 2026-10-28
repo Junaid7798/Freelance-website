@@ -14,6 +14,7 @@ import { configureStarterBlocks } from './starterConfiguration';
 import { TEMPLATE_PREVIEWS } from './previewContent';
 import { flagshipDefinition } from './flagshipDefinitions';
 import { secondBatchDefinition } from './secondBatchDefinitions';
+import { thirdBatchDefinition } from './thirdBatchDefinitions';
 import { LEGACY_TEMPLATE_THEMES } from './legacyThemes';
 import { configureStarterTheme } from './starterTheme';
 import { flagshipPreviewBlock } from './flagshipPreviewOverrides';
@@ -21,6 +22,7 @@ import type { TemplateId } from './catalog';
 import type { TemplateDefinition, TemplateStarterBlock, TemplateStarterInput } from './types';
 
 export { setupInputFromFields } from './starterConfiguration';
+export type { TemplateStarterInput } from './types';
 
 const DEFINITIONS = [...CREATOR_DEFINITIONS, ...EDITORIAL_DEFINITIONS, ...ARTIST_DEFINITIONS, ...BUSINESS_DEFINITIONS,
   ...COMMERCE_DEFINITIONS, ...COMMUNITY_DEFINITIONS, ...LEARNING_DEFINITIONS, ...PROFESSIONAL_DEFINITIONS];
@@ -30,7 +32,7 @@ export function getTemplateDefinition(id: TemplateId, version: 'legacy' | 'curre
   if (!definition) throw new Error('Choose one of the available templates.');
   const copy = structuredClone(definition);
   copy.starterBlocks = copy.starterBlocks.map((block, index) => ({ ...block, sortOrder: index }));
-  return version === 'legacy' ? { ...copy, themeConfig: structuredClone(LEGACY_TEMPLATE_THEMES[id]) } : secondBatchDefinition(flagshipDefinition(copy));
+  return version === 'legacy' ? { ...copy, themeConfig: structuredClone(LEGACY_TEMPLATE_THEMES[id]) } : thirdBatchDefinition(secondBatchDefinition(flagshipDefinition(copy)));
 }
 
 function assertFreshDraft(profile: CreatorProfile): void {
