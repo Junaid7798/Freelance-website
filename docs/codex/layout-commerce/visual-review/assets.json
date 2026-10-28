@@ -1,0 +1,506 @@
+{
+  "date": "2026-10-28",
+  "note": "WebP review copies of actual browser PNG captures. Original PNGs remain local and ignored; no source images or creator assets are modified.",
+  "assets": [
+    {
+      "source": "analytics-error-1440.png",
+      "reviewCopy": "analytics-error-1440.webp",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "rawBytes": 75485,
+      "reviewBytes": 37118
+    },
+    {
+      "source": "analytics-error-375.png",
+      "reviewCopy": "analytics-error-375.webp",
+      "dimensions": [
+        375,
+        1127
+      ],
+      "rawBytes": 62640,
+      "reviewBytes": 30382
+    },
+    {
+      "source": "analytics-loading-1440.png",
+      "reviewCopy": "analytics-loading-1440.webp",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "rawBytes": 74079,
+      "reviewBytes": 36506
+    },
+    {
+      "source": "analytics-loading-375.png",
+      "reviewCopy": "analytics-loading-375.webp",
+      "dimensions": [
+        375,
+        1131
+      ],
+      "rawBytes": 61299,
+      "reviewBytes": 29430
+    },
+    {
+      "source": "analytics-ready-1440.png",
+      "reviewCopy": "analytics-ready-1440.webp",
+      "dimensions": [
+        1440,
+        1586
+      ],
+      "rawBytes": 137024,
+      "reviewBytes": 70612
+    },
+    {
+      "source": "analytics-ready-375.png",
+      "reviewCopy": "analytics-ready-375.webp",
+      "dimensions": [
+        375,
+        2312
+      ],
+      "rawBytes": 124677,
+      "reviewBytes": 61674
+    },
+    {
+      "source": "commerce-custom-missing-images-375.png",
+      "reviewCopy": "commerce-custom-missing-images-375.webp",
+      "dimensions": [
+        375,
+        1696
+      ],
+      "rawBytes": 96148,
+      "reviewBytes": 46594
+    },
+    {
+      "source": "commerce-custom-reduced-motion-375.png",
+      "reviewCopy": "commerce-custom-reduced-motion-375.webp",
+      "dimensions": [
+        375,
+        2651
+      ],
+      "rawBytes": 446115,
+      "reviewBytes": 81674
+    },
+    {
+      "source": "commerce-visual-custom-dark-finished-1440.png",
+      "reviewCopy": "commerce-visual-custom-dark-finished-1440.webp",
+      "dimensions": [
+        1440,
+        2126
+      ],
+      "rawBytes": 708943,
+      "reviewBytes": 113454
+    },
+    {
+      "source": "commerce-visual-custom-dark-finished-375.png",
+      "reviewCopy": "commerce-visual-custom-dark-finished-375.webp",
+      "dimensions": [
+        375,
+        2651
+      ],
+      "rawBytes": 452585,
+      "reviewBytes": 84674
+    },
+    {
+      "source": "commerce-visual-custom-dark-long-1440.png",
+      "reviewCopy": "commerce-visual-custom-dark-long-1440.webp",
+      "dimensions": [
+        1440,
+        2766
+      ],
+      "rawBytes": 919132,
+      "reviewBytes": 198434
+    },
+    {
+      "source": "commerce-visual-custom-dark-long-375.png",
+      "reviewCopy": "commerce-visual-custom-dark-long-375.webp",
+      "dimensions": [
+        375,
+        3593
+      ],
+      "rawBytes": 542424,
+      "reviewBytes": 141794
+    },
+    {
+      "source": "commerce-visual-custom-dark-minimal-1440.png",
+      "reviewCopy": "commerce-visual-custom-dark-minimal-1440.webp",
+      "dimensions": [
+        1440,
+        1623
+      ],
+      "rawBytes": 982161,
+      "reviewBytes": 72878
+    },
+    {
+      "source": "commerce-visual-custom-dark-minimal-375.png",
+      "reviewCopy": "commerce-visual-custom-dark-minimal-375.webp",
+      "dimensions": [
+        375,
+        1227
+      ],
+      "rawBytes": 239846,
+      "reviewBytes": 35230
+    },
+    {
+      "source": "commerce-visual-custom-light-finished-1440.png",
+      "reviewCopy": "commerce-visual-custom-light-finished-1440.webp",
+      "dimensions": [
+        1440,
+        2126
+      ],
+      "rawBytes": 709654,
+      "reviewBytes": 111974
+    },
+    {
+      "source": "commerce-visual-custom-light-finished-375.png",
+      "reviewCopy": "commerce-visual-custom-light-finished-375.webp",
+      "dimensions": [
+        375,
+        2651
+      ],
+      "rawBytes": 449022,
+      "reviewBytes": 82812
+    },
+    {
+      "source": "commerce-visual-custom-light-long-1440.png",
+      "reviewCopy": "commerce-visual-custom-light-long-1440.webp",
+      "dimensions": [
+        1440,
+        2766
+      ],
+      "rawBytes": 918782,
+      "reviewBytes": 198056
+    },
+    {
+      "source": "commerce-visual-custom-light-long-375.png",
+      "reviewCopy": "commerce-visual-custom-light-long-375.webp",
+      "dimensions": [
+        375,
+        3593
+      ],
+      "rawBytes": 538407,
+      "reviewBytes": 141692
+    },
+    {
+      "source": "commerce-visual-custom-light-minimal-1440.png",
+      "reviewCopy": "commerce-visual-custom-light-minimal-1440.webp",
+      "dimensions": [
+        1440,
+        1623
+      ],
+      "rawBytes": 987418,
+      "reviewBytes": 71440
+    },
+    {
+      "source": "commerce-visual-custom-light-minimal-375.png",
+      "reviewCopy": "commerce-visual-custom-light-minimal-375.webp",
+      "dimensions": [
+        375,
+        1227
+      ],
+      "rawBytes": 237933,
+      "reviewBytes": 32894
+    },
+    {
+      "source": "commerce-visual-engine-dark-finished-1440.png",
+      "reviewCopy": "commerce-visual-engine-dark-finished-1440.webp",
+      "dimensions": [
+        1440,
+        7350
+      ],
+      "rawBytes": 3506025,
+      "reviewBytes": 280616
+    },
+    {
+      "source": "commerce-visual-engine-dark-finished-375.png",
+      "reviewCopy": "commerce-visual-engine-dark-finished-375.webp",
+      "dimensions": [
+        375,
+        4028
+      ],
+      "rawBytes": 988393,
+      "reviewBytes": 128536
+    },
+    {
+      "source": "commerce-visual-engine-dark-long-1440.png",
+      "reviewCopy": "commerce-visual-engine-dark-long-1440.webp",
+      "dimensions": [
+        1440,
+        7873
+      ],
+      "rawBytes": 3638160,
+      "reviewBytes": 377212
+    },
+    {
+      "source": "commerce-visual-engine-dark-long-375.png",
+      "reviewCopy": "commerce-visual-engine-dark-long-375.webp",
+      "dimensions": [
+        375,
+        4866
+      ],
+      "rawBytes": 897052,
+      "reviewBytes": 192322
+    },
+    {
+      "source": "commerce-visual-engine-dark-minimal-1440.png",
+      "reviewCopy": "commerce-visual-engine-dark-minimal-1440.webp",
+      "dimensions": [
+        1440,
+        1895
+      ],
+      "rawBytes": 1170020,
+      "reviewBytes": 95354
+    },
+    {
+      "source": "commerce-visual-engine-dark-minimal-375.png",
+      "reviewCopy": "commerce-visual-engine-dark-minimal-375.webp",
+      "dimensions": [
+        375,
+        1149
+      ],
+      "rawBytes": 205203,
+      "reviewBytes": 33566
+    },
+    {
+      "source": "commerce-visual-engine-light-finished-1440.png",
+      "reviewCopy": "commerce-visual-engine-light-finished-1440.webp",
+      "dimensions": [
+        1440,
+        7350
+      ],
+      "rawBytes": 3506297,
+      "reviewBytes": 276348
+    },
+    {
+      "source": "commerce-visual-engine-light-finished-375.png",
+      "reviewCopy": "commerce-visual-engine-light-finished-375.webp",
+      "dimensions": [
+        375,
+        4028
+      ],
+      "rawBytes": 983060,
+      "reviewBytes": 123220
+    },
+    {
+      "source": "commerce-visual-engine-light-long-1440.png",
+      "reviewCopy": "commerce-visual-engine-light-long-1440.webp",
+      "dimensions": [
+        1440,
+        7873
+      ],
+      "rawBytes": 3630036,
+      "reviewBytes": 366650
+    },
+    {
+      "source": "commerce-visual-engine-light-long-375.png",
+      "reviewCopy": "commerce-visual-engine-light-long-375.webp",
+      "dimensions": [
+        375,
+        4866
+      ],
+      "rawBytes": 889799,
+      "reviewBytes": 184188
+    },
+    {
+      "source": "commerce-visual-engine-light-minimal-1440.png",
+      "reviewCopy": "commerce-visual-engine-light-minimal-1440.webp",
+      "dimensions": [
+        1440,
+        1895
+      ],
+      "rawBytes": 1169301,
+      "reviewBytes": 93124
+    },
+    {
+      "source": "commerce-visual-engine-light-minimal-375.png",
+      "reviewCopy": "commerce-visual-engine-light-minimal-375.webp",
+      "dimensions": [
+        375,
+        1149
+      ],
+      "rawBytes": 204662,
+      "reviewBytes": 31522
+    },
+    {
+      "source": "commerce-visual-legacy-dark-finished-1440.png",
+      "reviewCopy": "commerce-visual-legacy-dark-finished-1440.webp",
+      "dimensions": [
+        1440,
+        4602
+      ],
+      "rawBytes": 2190588,
+      "reviewBytes": 163942
+    },
+    {
+      "source": "commerce-visual-legacy-dark-finished-375.png",
+      "reviewCopy": "commerce-visual-legacy-dark-finished-375.webp",
+      "dimensions": [
+        375,
+        4002
+      ],
+      "rawBytes": 997132,
+      "reviewBytes": 126028
+    },
+    {
+      "source": "commerce-visual-legacy-dark-long-1440.png",
+      "reviewCopy": "commerce-visual-legacy-dark-long-1440.webp",
+      "dimensions": [
+        1440,
+        5407
+      ],
+      "rawBytes": 2155968,
+      "reviewBytes": 237374
+    },
+    {
+      "source": "commerce-visual-legacy-dark-long-375.png",
+      "reviewCopy": "commerce-visual-legacy-dark-long-375.webp",
+      "dimensions": [
+        375,
+        4840
+      ],
+      "rawBytes": 909193,
+      "reviewBytes": 186738
+    },
+    {
+      "source": "commerce-visual-legacy-dark-minimal-1440.png",
+      "reviewCopy": "commerce-visual-legacy-dark-minimal-1440.webp",
+      "dimensions": [
+        1440,
+        1339
+      ],
+      "rawBytes": 516177,
+      "reviewBytes": 44422
+    },
+    {
+      "source": "commerce-visual-legacy-dark-minimal-375.png",
+      "reviewCopy": "commerce-visual-legacy-dark-minimal-375.webp",
+      "dimensions": [
+        375,
+        1163
+      ],
+      "rawBytes": 210352,
+      "reviewBytes": 33640
+    },
+    {
+      "source": "commerce-visual-legacy-light-finished-1440.png",
+      "reviewCopy": "commerce-visual-legacy-light-finished-1440.webp",
+      "dimensions": [
+        1440,
+        4602
+      ],
+      "rawBytes": 2118877,
+      "reviewBytes": 162152
+    },
+    {
+      "source": "commerce-visual-legacy-light-finished-375.png",
+      "reviewCopy": "commerce-visual-legacy-light-finished-375.webp",
+      "dimensions": [
+        375,
+        4002
+      ],
+      "rawBytes": 994128,
+      "reviewBytes": 123166
+    },
+    {
+      "source": "commerce-visual-legacy-light-long-1440.png",
+      "reviewCopy": "commerce-visual-legacy-light-long-1440.webp",
+      "dimensions": [
+        1440,
+        5407
+      ],
+      "rawBytes": 2084586,
+      "reviewBytes": 236208
+    },
+    {
+      "source": "commerce-visual-legacy-light-long-375.png",
+      "reviewCopy": "commerce-visual-legacy-light-long-375.webp",
+      "dimensions": [
+        375,
+        4840
+      ],
+      "rawBytes": 905971,
+      "reviewBytes": 185030
+    },
+    {
+      "source": "commerce-visual-legacy-light-minimal-1440.png",
+      "reviewCopy": "commerce-visual-legacy-light-minimal-1440.webp",
+      "dimensions": [
+        1440,
+        1339
+      ],
+      "rawBytes": 520829,
+      "reviewBytes": 43014
+    },
+    {
+      "source": "commerce-visual-legacy-light-minimal-375.png",
+      "reviewCopy": "commerce-visual-legacy-light-minimal-375.webp",
+      "dimensions": [
+        375,
+        1163
+      ],
+      "rawBytes": 209055,
+      "reviewBytes": 31206
+    },
+    {
+      "source": "studio-sections-1024.png",
+      "reviewCopy": "studio-sections-1024.webp",
+      "dimensions": [
+        1024,
+        2982
+      ],
+      "rawBytes": 234325,
+      "reviewBytes": 91930
+    },
+    {
+      "source": "studio-sections-1440.png",
+      "reviewCopy": "studio-sections-1440.webp",
+      "dimensions": [
+        1440,
+        2971
+      ],
+      "rawBytes": 239744,
+      "reviewBytes": 98578
+    },
+    {
+      "source": "studio-sections-320.png",
+      "reviewCopy": "studio-sections-320.webp",
+      "dimensions": [
+        320,
+        3438
+      ],
+      "rawBytes": 166089,
+      "reviewBytes": 71226
+    },
+    {
+      "source": "studio-sections-375.png",
+      "reviewCopy": "studio-sections-375.webp",
+      "dimensions": [
+        375,
+        3252
+      ],
+      "rawBytes": 172489,
+      "reviewBytes": 74770
+    },
+    {
+      "source": "studio-sections-430.png",
+      "reviewCopy": "studio-sections-430.webp",
+      "dimensions": [
+        430,
+        3199
+      ],
+      "rawBytes": 173776,
+      "reviewBytes": 77148
+    },
+    {
+      "source": "studio-sections-768.png",
+      "reviewCopy": "studio-sections-768.webp",
+      "dimensions": [
+        768,
+        2999
+      ],
+      "rawBytes": 183288,
+      "reviewBytes": 79478
+    }
+  ]
+}

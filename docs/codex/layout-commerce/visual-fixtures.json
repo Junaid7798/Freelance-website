@@ -1,0 +1,4394 @@
+[
+  {
+    "handle": "commerce-visual-legacy-light-finished",
+    "mode": "legacy",
+    "dark": false,
+    "state": "finished",
+    "profile": {
+      "id": "commerce-visual-legacy-light-finished",
+      "username": "commerce-visual-legacy-light-finished",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "Soft edges",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "Evening light",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "Another way of seeing",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "A small edition",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#3155E7",
+        "bgColor": "#FCFCF9",
+        "buttonColor": "#FFFFFF",
+        "buttonTextColor": "#171B24",
+        "buttonBorderColor": "#DEE2EB",
+        "titleColor": "#171B24",
+        "bioColor": "#596173",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-legacy-light-minimal",
+    "mode": "legacy",
+    "dark": false,
+    "state": "minimal",
+    "profile": {
+      "id": "commerce-visual-legacy-light-minimal",
+      "username": "commerce-visual-legacy-light-minimal",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork"
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#3155E7",
+        "bgColor": "#FCFCF9",
+        "buttonColor": "#FFFFFF",
+        "buttonTextColor": "#171B24",
+        "buttonBorderColor": "#DEE2EB",
+        "titleColor": "#171B24",
+        "bioColor": "#596173",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-legacy-light-long",
+    "mode": "legacy",
+    "dark": false,
+    "state": "long",
+    "profile": {
+      "id": "commerce-visual-legacy-light-long",
+      "username": "commerce-visual-legacy-light-long",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#3155E7",
+        "bgColor": "#FCFCF9",
+        "buttonColor": "#FFFFFF",
+        "buttonTextColor": "#171B24",
+        "buttonBorderColor": "#DEE2EB",
+        "titleColor": "#171B24",
+        "bioColor": "#596173",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-legacy-dark-finished",
+    "mode": "legacy",
+    "dark": true,
+    "state": "finished",
+    "profile": {
+      "id": "commerce-visual-legacy-dark-finished",
+      "username": "commerce-visual-legacy-dark-finished",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "Soft edges",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "Evening light",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "Another way of seeing",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "A small edition",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#D4ECC4",
+        "bgColor": "#14201B",
+        "buttonColor": "#203128",
+        "buttonTextColor": "#F8FAF5",
+        "buttonBorderColor": "#58705E",
+        "titleColor": "#F8FAF5",
+        "bioColor": "#CFD8CD",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-legacy-dark-minimal",
+    "mode": "legacy",
+    "dark": true,
+    "state": "minimal",
+    "profile": {
+      "id": "commerce-visual-legacy-dark-minimal",
+      "username": "commerce-visual-legacy-dark-minimal",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork"
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#D4ECC4",
+        "bgColor": "#14201B",
+        "buttonColor": "#203128",
+        "buttonTextColor": "#F8FAF5",
+        "buttonBorderColor": "#58705E",
+        "titleColor": "#F8FAF5",
+        "bioColor": "#CFD8CD",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-legacy-dark-long",
+    "mode": "legacy",
+    "dark": true,
+    "state": "long",
+    "profile": {
+      "id": "commerce-visual-legacy-dark-long",
+      "username": "commerce-visual-legacy-dark-long",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#D4ECC4",
+        "bgColor": "#14201B",
+        "buttonColor": "#203128",
+        "buttonTextColor": "#F8FAF5",
+        "buttonBorderColor": "#58705E",
+        "titleColor": "#F8FAF5",
+        "bioColor": "#CFD8CD",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-engine-light-finished",
+    "mode": "engine",
+    "dark": false,
+    "state": "finished",
+    "profile": {
+      "id": "commerce-visual-engine-light-finished",
+      "username": "commerce-visual-engine-light-finished",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "Soft edges",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "Evening light",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "Another way of seeing",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "A small edition",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "composition": "market:v2",
+        "presentation": "commerce",
+        "accentColor": "#A83C24",
+        "bgColor": "#F7F3E9",
+        "buttonColor": "#A83C24",
+        "buttonTextColor": "#FFFFFF",
+        "buttonBorderColor": "#A83C24",
+        "titleColor": "#232823",
+        "bioColor": "#5F655A",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#A83C24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": false,
+        "showTitle": true,
+        "showBio": true,
+        "contentLayout": "grid",
+        "fontFamily": "inter",
+        "titleFontFamily": "space-grotesk",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "square",
+        "profileLayout": "left-aligned",
+        "avatarShape": "square",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "small",
+        "density": "comfortable",
+        "contentWidth": "wide",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "template-market"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-engine-light-minimal",
+    "mode": "engine",
+    "dark": false,
+    "state": "minimal",
+    "profile": {
+      "id": "commerce-visual-engine-light-minimal",
+      "username": "commerce-visual-engine-light-minimal",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork"
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "composition": "market:v2",
+        "presentation": "commerce",
+        "accentColor": "#A83C24",
+        "bgColor": "#F7F3E9",
+        "buttonColor": "#A83C24",
+        "buttonTextColor": "#FFFFFF",
+        "buttonBorderColor": "#A83C24",
+        "titleColor": "#232823",
+        "bioColor": "#5F655A",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#A83C24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": false,
+        "showTitle": true,
+        "showBio": true,
+        "contentLayout": "grid",
+        "fontFamily": "inter",
+        "titleFontFamily": "space-grotesk",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "square",
+        "profileLayout": "left-aligned",
+        "avatarShape": "square",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "small",
+        "density": "comfortable",
+        "contentWidth": "wide",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "template-market"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-engine-light-long",
+    "mode": "engine",
+    "dark": false,
+    "state": "long",
+    "profile": {
+      "id": "commerce-visual-engine-light-long",
+      "username": "commerce-visual-engine-light-long",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "composition": "market:v2",
+        "presentation": "commerce",
+        "accentColor": "#A83C24",
+        "bgColor": "#F7F3E9",
+        "buttonColor": "#A83C24",
+        "buttonTextColor": "#FFFFFF",
+        "buttonBorderColor": "#A83C24",
+        "titleColor": "#232823",
+        "bioColor": "#5F655A",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#A83C24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": false,
+        "showTitle": true,
+        "showBio": true,
+        "contentLayout": "grid",
+        "fontFamily": "inter",
+        "titleFontFamily": "space-grotesk",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "square",
+        "profileLayout": "left-aligned",
+        "avatarShape": "square",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "small",
+        "density": "comfortable",
+        "contentWidth": "wide",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "template-market"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-engine-dark-finished",
+    "mode": "engine",
+    "dark": true,
+    "state": "finished",
+    "profile": {
+      "id": "commerce-visual-engine-dark-finished",
+      "username": "commerce-visual-engine-dark-finished",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "Soft edges",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "Evening light",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "Another way of seeing",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "A small edition",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "composition": "market:v2",
+        "presentation": "commerce",
+        "accentColor": "#D4ECC4",
+        "bgColor": "#14201B",
+        "buttonColor": "#203128",
+        "buttonTextColor": "#F8FAF5",
+        "buttonBorderColor": "#58705E",
+        "titleColor": "#F8FAF5",
+        "bioColor": "#CFD8CD",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#A83C24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": false,
+        "showTitle": true,
+        "showBio": true,
+        "contentLayout": "grid",
+        "fontFamily": "inter",
+        "titleFontFamily": "space-grotesk",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "square",
+        "profileLayout": "left-aligned",
+        "avatarShape": "square",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "small",
+        "density": "comfortable",
+        "contentWidth": "wide",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "template-market"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-engine-dark-minimal",
+    "mode": "engine",
+    "dark": true,
+    "state": "minimal",
+    "profile": {
+      "id": "commerce-visual-engine-dark-minimal",
+      "username": "commerce-visual-engine-dark-minimal",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork"
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "composition": "market:v2",
+        "presentation": "commerce",
+        "accentColor": "#D4ECC4",
+        "bgColor": "#14201B",
+        "buttonColor": "#203128",
+        "buttonTextColor": "#F8FAF5",
+        "buttonBorderColor": "#58705E",
+        "titleColor": "#F8FAF5",
+        "bioColor": "#CFD8CD",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#A83C24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": false,
+        "showTitle": true,
+        "showBio": true,
+        "contentLayout": "grid",
+        "fontFamily": "inter",
+        "titleFontFamily": "space-grotesk",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "square",
+        "profileLayout": "left-aligned",
+        "avatarShape": "square",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "small",
+        "density": "comfortable",
+        "contentWidth": "wide",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "template-market"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-engine-dark-long",
+    "mode": "engine",
+    "dark": true,
+    "state": "long",
+    "profile": {
+      "id": "commerce-visual-engine-dark-long",
+      "username": "commerce-visual-engine-dark-long",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "composition": "market:v2",
+        "presentation": "commerce",
+        "accentColor": "#D4ECC4",
+        "bgColor": "#14201B",
+        "buttonColor": "#203128",
+        "buttonTextColor": "#F8FAF5",
+        "buttonBorderColor": "#58705E",
+        "titleColor": "#F8FAF5",
+        "bioColor": "#CFD8CD",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#A83C24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": false,
+        "showTitle": true,
+        "showBio": true,
+        "contentLayout": "grid",
+        "fontFamily": "inter",
+        "titleFontFamily": "space-grotesk",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "square",
+        "profileLayout": "left-aligned",
+        "avatarShape": "square",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "small",
+        "density": "comfortable",
+        "contentWidth": "wide",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "template-market"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": ""
+    }
+  },
+  {
+    "handle": "commerce-visual-custom-light-finished",
+    "mode": "custom",
+    "dark": false,
+    "state": "finished",
+    "profile": {
+      "id": "commerce-visual-custom-light-finished",
+      "username": "commerce-visual-custom-light-finished",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "Soft edges",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "Evening light",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "Another way of seeing",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "second",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "A small edition",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "second",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#3155E7",
+        "bgColor": "#FCFCF9",
+        "buttonColor": "#FFFFFF",
+        "buttonTextColor": "#171B24",
+        "buttonBorderColor": "#DEE2EB",
+        "titleColor": "#171B24",
+        "bioColor": "#596173",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": "",
+      "pageLayout": {
+        "version": 1,
+        "enabled": true,
+        "sections": [
+          {
+            "id": "first",
+            "arrangement": "grid",
+            "columns": 4,
+            "mobileColumns": 2,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "none",
+            "width": "full-bleed"
+          },
+          {
+            "id": "second",
+            "arrangement": "carousel",
+            "columns": 2,
+            "mobileColumns": 1,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "inverse",
+            "width": "full-bleed"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "handle": "commerce-visual-custom-light-minimal",
+    "mode": "custom",
+    "dark": false,
+    "state": "minimal",
+    "profile": {
+      "id": "commerce-visual-custom-light-minimal",
+      "username": "commerce-visual-custom-light-minimal",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork"
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#3155E7",
+        "bgColor": "#FCFCF9",
+        "buttonColor": "#FFFFFF",
+        "buttonTextColor": "#171B24",
+        "buttonBorderColor": "#DEE2EB",
+        "titleColor": "#171B24",
+        "bioColor": "#596173",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": "",
+      "pageLayout": {
+        "version": 1,
+        "enabled": true,
+        "sections": [
+          {
+            "id": "first",
+            "arrangement": "grid",
+            "columns": 4,
+            "mobileColumns": 2,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "none",
+            "width": "full-bleed"
+          },
+          {
+            "id": "second",
+            "arrangement": "carousel",
+            "columns": 2,
+            "mobileColumns": 1,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "inverse",
+            "width": "full-bleed"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "handle": "commerce-visual-custom-light-long",
+    "mode": "custom",
+    "dark": false,
+    "state": "long",
+    "profile": {
+      "id": "commerce-visual-custom-light-long",
+      "username": "commerce-visual-custom-light-long",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "second",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "second",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#3155E7",
+        "bgColor": "#FCFCF9",
+        "buttonColor": "#FFFFFF",
+        "buttonTextColor": "#171B24",
+        "buttonBorderColor": "#DEE2EB",
+        "titleColor": "#171B24",
+        "bioColor": "#596173",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": "",
+      "pageLayout": {
+        "version": 1,
+        "enabled": true,
+        "sections": [
+          {
+            "id": "first",
+            "arrangement": "grid",
+            "columns": 4,
+            "mobileColumns": 2,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "none",
+            "width": "full-bleed"
+          },
+          {
+            "id": "second",
+            "arrangement": "carousel",
+            "columns": 2,
+            "mobileColumns": 1,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "inverse",
+            "width": "full-bleed"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "handle": "commerce-visual-custom-dark-finished",
+    "mode": "custom",
+    "dark": true,
+    "state": "finished",
+    "profile": {
+      "id": "commerce-visual-custom-dark-finished",
+      "username": "commerce-visual-custom-dark-finished",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "Soft edges",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "Evening light",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "Another way of seeing",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "second",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "A small edition",
+          "subtitle": "Archival paper, carefully selected colours. An illustrative item.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "second",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#D4ECC4",
+        "bgColor": "#14201B",
+        "buttonColor": "#203128",
+        "buttonTextColor": "#F8FAF5",
+        "buttonBorderColor": "#58705E",
+        "titleColor": "#F8FAF5",
+        "bioColor": "#CFD8CD",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": "",
+      "pageLayout": {
+        "version": 1,
+        "enabled": true,
+        "sections": [
+          {
+            "id": "first",
+            "arrangement": "grid",
+            "columns": 4,
+            "mobileColumns": 2,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "none",
+            "width": "full-bleed"
+          },
+          {
+            "id": "second",
+            "arrangement": "carousel",
+            "columns": 2,
+            "mobileColumns": 1,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "inverse",
+            "width": "full-bleed"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "handle": "commerce-visual-custom-dark-minimal",
+    "mode": "custom",
+    "dark": true,
+    "state": "minimal",
+    "profile": {
+      "id": "commerce-visual-custom-dark-minimal",
+      "username": "commerce-visual-custom-dark-minimal",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "A study in colour",
+          "subtitle": "",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork"
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#D4ECC4",
+        "bgColor": "#14201B",
+        "buttonColor": "#203128",
+        "buttonTextColor": "#F8FAF5",
+        "buttonBorderColor": "#58705E",
+        "titleColor": "#F8FAF5",
+        "bioColor": "#CFD8CD",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": "",
+      "pageLayout": {
+        "version": 1,
+        "enabled": true,
+        "sections": [
+          {
+            "id": "first",
+            "arrangement": "grid",
+            "columns": 4,
+            "mobileColumns": 2,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "none",
+            "width": "full-bleed"
+          },
+          {
+            "id": "second",
+            "arrangement": "carousel",
+            "columns": 2,
+            "mobileColumns": 1,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "inverse",
+            "width": "full-bleed"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "handle": "commerce-visual-custom-dark-long",
+    "mode": "custom",
+    "dark": true,
+    "state": "long",
+    "profile": {
+      "id": "commerce-visual-custom-dark-long",
+      "username": "commerce-visual-custom-dark-long",
+      "displayName": "Studio objects",
+      "bio": "Illustrative local showcase. Each destination opens an external shop.",
+      "avatarUrl": "/showcase/premium/market-avatar.webp",
+      "archetypeId": "bento",
+      "planStatus": "free",
+      "planGrant": "free",
+      "trialEndsAt": "",
+      "isVerified": false,
+      "timezone": "UTC",
+      "socials": [],
+      "blocks": [
+        {
+          "id": "product-0",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/0?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 0,
+          "metadata": {
+            "badgeText": "Small edition",
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "affiliate",
+              "price": {
+                "amount": 2400,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-1",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/1?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 1,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "sponsored",
+              "price": {
+                "amount": 3000,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 5400,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-2",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/2?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/market-work-2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 2,
+          "metadata": {
+            "section": "first",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 3600,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6000,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-3",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/3?tag=illustrative",
+          "thumbnailUrl": "/showcase/premium/canvas-work-1.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 3,
+          "metadata": {
+            "section": "second",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4200,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 6600,
+                "currency": "USD"
+              },
+              "availability": "in_stock",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "product-4",
+          "type": "link",
+          "title": "An exceptionally considered printed study with a very long unbroken destination name",
+          "subtitle": "A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout. A detailed description that remains readable across every layout.",
+          "destinationUrl": "https://example.com/products/4?tag=illustrative",
+          "thumbnailUrl": "/showcase/original-v2/market-product-v2.webp",
+          "isActive": true,
+          "isSpotlight": false,
+          "sortOrder": 4,
+          "metadata": {
+            "section": "second",
+            "product": {
+              "v": 1,
+              "relationship": "own",
+              "price": {
+                "amount": 4800,
+                "currency": "USD"
+              },
+              "compareAt": {
+                "amount": 7200,
+                "currency": "USD"
+              },
+              "availability": "sold_out",
+              "merchant": "The independent studio",
+              "cta": "Explore this piece",
+              "imageAlt": "Illustrative artwork",
+              "images": [
+                {
+                  "url": "/showcase/original-v2/market-product-v2.webp",
+                  "alt": "Illustrative artwork, view 1"
+                },
+                {
+                  "url": "/showcase/premium/market-work-1.webp",
+                  "alt": "Illustrative artwork, view 2"
+                },
+                {
+                  "url": "/showcase/premium/market-work-2.webp",
+                  "alt": "Illustrative artwork, view 3"
+                },
+                {
+                  "url": "/showcase/premium/canvas-work-1.webp",
+                  "alt": "Illustrative artwork, view 4"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "themeConfig": {
+        "accentColor": "#D4ECC4",
+        "bgColor": "#14201B",
+        "buttonColor": "#203128",
+        "buttonTextColor": "#F8FAF5",
+        "buttonBorderColor": "#58705E",
+        "titleColor": "#F8FAF5",
+        "bioColor": "#CFD8CD",
+        "avatarBorderColor": "#DEE2EB",
+        "socialIconColor": "#171B24",
+        "badgeEnabled": true,
+        "showVerifiedBadge": true,
+        "animateEntrance": true,
+        "showTitle": true,
+        "showBio": true,
+        "fontFamily": "geist",
+        "titleFontFamily": "geist",
+        "bgStyle": "solid",
+        "buttonStyle": "fill",
+        "buttonShape": "rounded",
+        "profileLayout": "centered",
+        "avatarShape": "circle",
+        "socialIconStyle": "minimal",
+        "visualEffect": "none",
+        "headerLayout": "classic",
+        "avatarSize": "medium",
+        "density": "comfortable",
+        "contentWidth": "comfortable",
+        "socialPosition": "above",
+        "textSize": "medium",
+        "themePresetId": "flought-light"
+      },
+      "pixelConfig": {},
+      "seoConfig": {
+        "metaTitle": "",
+        "metaDescription": "",
+        "ogImageUrl": "",
+        "appendUtmParams": true
+      },
+      "importedFrom": "",
+      "pageLayout": {
+        "version": 1,
+        "enabled": true,
+        "sections": [
+          {
+            "id": "first",
+            "arrangement": "grid",
+            "columns": 4,
+            "mobileColumns": 2,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "none",
+            "width": "full-bleed"
+          },
+          {
+            "id": "second",
+            "arrangement": "carousel",
+            "columns": 2,
+            "mobileColumns": 1,
+            "aspect": "square",
+            "gap": "normal",
+            "align": "start",
+            "spaceAbove": "m",
+            "surface": "inverse",
+            "width": "full-bleed"
+          }
+        ]
+      }
+    }
+  }
+]

@@ -13,11 +13,11 @@ Source: the owner's revised `CUSTOM_LAYOUT_AND_PRODUCTS_PLAN.md`, copied to [PLA
 - The owner authorized independent Codex reviews for all local stages; their Opus review follows delivery. This replaces the plan's intermediate Opus stop gates.
 - Record local evidence separately from staging/provider/human/device verification. Passing tests does not establish visual acceptance.
 
-## Current slice
+## Current delivery
 
-Slice 0: optional types and lenient validators, inactive compatibility gate, and additive cleaner migration.
+Slices 0–11 are implemented locally: compatible schemas/readers, product details and galleries, exact compensated destinations and disclosure, custom sections, Studio controls, chronological undo, template layout choices, smart paste and Pro product click reporting. See the execution record and handoff for final command results, screenshot evidence and external release gates.
 
-`STUDIO_WRITER_VERSION` is 1. `MIN_WRITER_VERSION` defaults to 0 and has not been enabled in any environment. Missing old headers count as 0. Invalid configured minimums fail closed. Before the first new writer ships, minimum 1 must reject stale tabs for draft saves and publication.
+`STUDIO_WRITER_VERSION` is 1. `MIN_WRITER_VERSION` defaults to 0 and `LAYOUT_COMMERCE_WRITES_ENABLED` to false. Production has not been changed. The isolated local preview explicitly sets minimum 1 and enables writers in its own process. Missing old headers count as 0; invalid configured minimums fail closed. Before the first new writer ships, minimum 1 must reject stale tabs for draft saves and publication.
 
 Updated clients show a blocking Reload Studio action after HTTP 426, retain account-scoped recovery and cancel queued writes. Existing version-0 JavaScript cannot display the new component; its old error UI receives explicit instructions to reload, while the server rejects mutation.
 
@@ -33,6 +33,12 @@ New product/layout controls remain unavailable until readers, the writer gate an
 - Slice-0 database: 50 migrations applied unchanged to disposable local PostgreSQL 18.6; 14/14 scenarios pass, including `80-layout-commerce.sql`. This does not test Supabase Auth/PostgREST/storage.
 - Every slice: tests, typecheck and lint. Rendering slices also require production build, served and prerendered homepage JavaScript below 209,647 gzip bytes, and separate CSS/font accounting.
 - Visual coverage: 320, 375, 430, 768, 1024 and 1440px; light/dark, finished/minimal/long content, keyboard and reduced motion.
-- Writer error UI requires 320/375px browser verification before handoff.
+- Writer error UI was exercised at all six widths during slice 0. The integrated browser flow additionally verifies a real stale-writer rejection, private publication boundaries and failed-save recovery on isolated SQLite.
+
+## Reproducing the local review
+
+Run `local-preview.ps1 -TaskAction dev -EnableCommerce` for port 3103, or build then start for port 3102. The script clears Supabase configuration in the child process and uses an absolute isolated persistent data directory. It never edits `.env.local` or deletes data.
+
+`node docs/codex/layout-commerce/seed-visual.mjs` seeds only the eighteen named local fictional fixtures. The Python Playwright scripts capture actual public pages and Studio; analytics presentation uses explicitly mocked APIs. `pack-evidence.py` produces compressed WebP review copies. Raw PNGs remain local and ignored. These scripts require the available Python Playwright/Pillow runtime; no application dependency was added.
 
 Read [EXECUTION.md](EXECUTION.md) for the latest checkpoint and remaining work.

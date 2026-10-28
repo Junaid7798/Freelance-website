@@ -3,9 +3,9 @@
   "shell": {
     "files": [
       {
-        "url": "/_next/static/chunks/25g-3m4c2-q8e.css",
-        "bytes": 24105,
-        "gzipBytes": 5796
+        "url": "/_next/static/chunks/2lc08i27-wxu5.css",
+        "bytes": 24565,
+        "gzipBytes": 5858
       },
       {
         "url": "/_next/static/chunks/3j7p9xxua-uq3.css",
@@ -73,9 +73,9 @@
         "gzipBytes": 3711
       },
       {
-        "url": "/_next/static/chunks/2pefuykqsqqjn.js",
+        "url": "/_next/static/chunks/3ct2ssf8_yqew.js",
         "bytes": 17150,
-        "gzipBytes": 5741
+        "gzipBytes": 5738
       },
       {
         "url": "/_next/static/chunks/1qwwieu4c6glm.js",
@@ -93,15 +93,15 @@
         "gzipBytes": 39627
       }
     ],
-    "jsGzipBytes": 201431,
-    "cssGzipBytes": 17173
+    "jsGzipBytes": 201428,
+    "cssGzipBytes": 17235
   },
   "served": {
     "files": [
       {
-        "url": "/_next/static/chunks/25g-3m4c2-q8e.css",
-        "bytes": 24105,
-        "gzipBytes": 5796
+        "url": "/_next/static/chunks/2lc08i27-wxu5.css",
+        "bytes": 24565,
+        "gzipBytes": 5858
       },
       {
         "url": "/_next/static/chunks/3j7p9xxua-uq3.css",
@@ -169,9 +169,9 @@
         "gzipBytes": 3711
       },
       {
-        "url": "/_next/static/chunks/2pefuykqsqqjn.js",
+        "url": "/_next/static/chunks/3ct2ssf8_yqew.js",
         "bytes": 17150,
-        "gzipBytes": 5741
+        "gzipBytes": 5738
       },
       {
         "url": "/_next/static/chunks/1qwwieu4c6glm.js",
@@ -189,10 +189,10 @@
         "gzipBytes": 39627
       }
     ],
-    "jsGzipBytes": 201431,
-    "cssGzipBytes": 17173
+    "jsGzipBytes": 201428,
+    "cssGzipBytes": 17235
   },
-  "headroomGzipBytes": 8216,
+  "headroomGzipBytes": 8219,
   "cssReferencedFonts": [
     {
       "file": "static/media/fef07dbb0973bf53-s.3p2_lha1f2xer.woff2",

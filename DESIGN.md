@@ -119,7 +119,7 @@ Eighteen templates, ids stable: Canvas, Persona, Journal, Frame, Sound, Motion, 
 | `gather:v2` | Cultural poster, condensed event identity, date rail, RSVP, supplied agenda |
 | `resume:v2` | Personal dossier, numbered entries, selected work |
 
-The other ten (Canvas, Motion, Relay, Corner, Learn, Index, Press, Club, Practice, Launch) still render the legacy presentation; redesign is Approved, not built (Stage 4). Existing saved pages never upgrade automatically: new drafts and explicit Apply opt in, and older saved themes show Previous design. Gallery thumbnails, picker imagery and the landing hero for the eight new designs are not yet regenerated. The planned hero (Stage 5) is an editorial masthead over one upright actual-render page with manual style choice (Persona, Frame, Journal, Sound) and no tilted fan, floating capsule nav or auto-cycling.
+This checkout registers eleven explicit v2 compositions, including Canvas, Motion and Press. Other template designs use their authored presentation families. These are separate concepts: a presentation family is not an engine composition revision. Existing saved pages never upgrade automatically. Historical stage captures and bundle figures below must not be read as current layout/product acceptance; use the current execution record.
 
 Every template needs reviewed finished, minimal (one useful item) and different-creator long-content states at 375 and 1440px (320/430/768/1024 for edge cases). More templates or passing functional tests do not equal visual acceptance. Starters accept only the selected template's declared user fields.
 
@@ -150,3 +150,19 @@ WCAG 2.2 AA. Visible keyboard focus everywhere (global `:focus-visible` is a `2p
 - Don't apply brand styles inside creator previews or published pages.
 - Don't turn sample content into customer claims, and don't add pinned scenes, perpetual animation or typefaces as incidental polish.
 - Don't add landing-bundle weight casually: homepage JS cap is 209,647 gzip bytes (205,497 at Stage 3).
+
+## Custom sections and products
+
+Custom is an explicit, independent layout mode. It retains the saved template/composition and uses the creator's colors, typography, background, header and buttons. Its renderer is scoped to `data-custom="1"`; the existing legacy CSS and frozen rendered hashes remain unchanged. Turning it off retains every section and block assignment.
+
+Sections use List, Grid or native Carousel, with one to four desktop columns and one or two mobile columns determined by the preview container. The shell is capped at 760px. Headings, forms, players, hours and social strips occupy full rows. A solitary card occupies a full row; stored grid spans remain intact when the section changes arrangement or column count. Section names are editor-only; visible headings remain ordinary content blocks.
+
+Content groups section settings inline, with essentials first and a collapsed detailed set. Deleting a section moves its blocks into a neighbor. Duplicating refuses the entire operation at the section/block limit. Pointer, keyboard and explicit Move to section actions share the same structural mutation. Focus follows moved content; empty section headers remain usable destinations.
+
+Products are existing link/card blocks with explicit metadata. The image, gallery choices and destination have separate interaction roles. Gallery choices are at least 44px and wrap at narrow widths. Editing makes visitor navigation inert. Sold-out items retain their information without a destination action; missing imagery has no empty image placeholder. Affiliate and sponsored labels remain visible independently of optional price, image or availability validity.
+
+Section inverse surfaces adapt transparent-card ink without changing the stored theme; filled cards retain their selected button colors. Carousel controls retain readable ink against their own surface. Carousels use native overflow and scroll snap, no autoplay, with reduced-motion scrolling applied immediately.
+
+Template trials use the latest content and offer Use template layout or Keep my layout when custom is enabled. Apply commits styling and layout atomically; Cancel retains content edits. A paused writer forces Keep my layout. Pending product details and uploads must be applied or discarded before structural changes or saving. Content and appearance actions share chronological undo ordering to prevent one control from partially undoing a compound action.
+
+Product statistics are a separate Pro view using existing clicks. Show unknown values explicitly, explain current-page grouping and keep the purchase disclaimer visible. Disclosure tools are available on every plan. Legal wording remains a draft pending review, not an assertion that the implemented labels alone satisfy every jurisdiction.
