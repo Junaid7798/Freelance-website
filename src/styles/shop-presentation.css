@@ -3,12 +3,13 @@
 .profile-page[data-shop-view="price-list"] .profile-title,
 .engine-page[data-shop-view="price-list"] .engine-name { font-weight: 400; }
 [data-product="true"][data-shop-view="compact"].profile-link-card,
-[data-product="true"][data-shop-view="compact"].engine-link-card { display: flex; flex-wrap: wrap; align-items: flex-start; }
-[data-product="true"][data-shop-view="compact"] .product-image-compact { width: 72px; height: 72px; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
-[data-product="true"][data-shop-view="compact"] .product-media[data-media-role="compact-primary"] { flex: 0 0 72px; width: 72px; height: 72px; margin: 12px 0 0 12px; padding: 0; background: transparent; overflow: hidden; border-radius: 10px; }
-[data-product="true"][data-shop-view="compact"] .product-content { flex: 1 1 11rem; min-width: min(100%, 11rem); padding: 12px; }
-[data-product="true"][data-shop-view="compact"] .product-content-trailing,
+[data-product="true"][data-shop-view="compact"].engine-link-card,
+[data-product="true"][data-shop-view="price-list"][data-shop-images="auto"] { display: flex; flex-wrap: wrap; align-items: flex-start; }
+[data-product="true"]:is([data-shop-view="compact"], [data-shop-view="price-list"]) .product-image-compact { width: 72px; height: 72px; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+[data-product="true"]:is([data-shop-view="compact"], [data-shop-view="price-list"]) .product-media[data-media-role="compact-primary"] { flex: 0 0 72px; width: 72px; height: 72px; margin: 12px 0 0 12px; padding: 0; background: transparent; overflow: hidden; border-radius: 10px; }
+[data-product="true"]:is([data-shop-view="compact"], [data-shop-view="price-list"]) .product-content { flex: 1 1 11rem; min-width: min(100%, 11rem); padding: 12px; }
 [data-product="true"][data-shop-view="compact"] .product-extra-images { flex: 1 0 100%; }
+[data-product="true"] .product-shop-action { display: block; width: 100%; color: inherit; text-decoration: none; }
 [data-product="true"][data-shop-view="compact"] .product-compact-header,
 [data-product="true"][data-shop-view="price-list"] .product-price-list-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; width: 100%; }
 [data-product="true"][data-shop-view="compact"] .product-compact-header .product-title,

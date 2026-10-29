@@ -8,8 +8,7 @@ import { Footer } from '@/components/Footer';
 import { FloughtLoading } from '@/components/FloughtLoading';
 import { exportLeadsToCsv, getStoredLeads } from '@/lib/leads';
 import type { StoredLead } from '@/lib/leads';
-import { getActiveUsername } from '@/lib/storage';
-import { loadEditorProfile } from '@/lib/profileApi';
+import { loadAudienceProfile } from './loadAudienceProfile';
 import type { PlanStatus } from '@/lib/coreTypes';
 import { TrafficAnalytics } from './TrafficAnalytics';
 
@@ -28,7 +27,7 @@ export default function AnalyticsPage(): ReactNode {
   useEffect(() => {
     let active = true;
     const requestId = ++profileLoad.current;
-    loadEditorProfile(getActiveUsername() || undefined).then(async ({ profile, canEdit }) => {
+    loadAudienceProfile().then(async ({ profile, canEdit }) => {
       if (!profile || !canEdit) {
         if (active && requestId === profileLoad.current) { setMissingProfile(true); setLoading(false); }
         return null;
@@ -51,7 +50,7 @@ export default function AnalyticsPage(): ReactNode {
     const requestId = ++profileLoad.current;
     setAudience(null); setBusy(true); setError(''); setMessage('');
     try {
-      const editor = await loadEditorProfile(handle.trim() || undefined);
+      const editor = await loadAudienceProfile(handle.trim() || undefined);
       if (!editor.profile || !editor.canEdit) throw new Error('This browser does not own that profile.');
       const leads = await getStoredLeads(editor.profile.username);
       if (requestId !== profileLoad.current) return;
@@ -91,7 +90,7 @@ export default function AnalyticsPage(): ReactNode {
         <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">Open Studio and save a page to see its audience here.</p>
         <Link href="/studio" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-amber)] px-5 font-semibold text-white">Open Studio</Link>
       </section>}
-      {!loading && !missingProfile && <section aria-labelledby="subscribers-heading" className="space-y-6 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-raised)] p-5 sm:p-7">
+      {!loading && <section aria-labelledby="subscribers-heading" className="space-y-6 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-raised)] p-5 sm:p-7">
         <h2 id="subscribers-heading" className="text-xl font-medium">Subscribers {audience ? '(' + audience.leads.length + ')' : ''}</h2>
         <form onSubmit={(event) => { event.preventDefault(); void loadAudience(); }} className="flex flex-wrap items-end gap-3">
           <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">Profile handle<input value={handle} onChange={(event) => setHandle(event.target.value)} placeholder="your-handle" className="min-h-11 min-w-0 w-full rounded-lg border border-[var(--surface-border)] bg-[var(--background)] px-3 placeholder:text-[var(--text-secondary)]" /></label>

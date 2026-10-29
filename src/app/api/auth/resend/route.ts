@@ -5,6 +5,7 @@ import { dataBackend, siteOrigin } from '@/lib/server/config';
 import { apiError, assertSameOrigin, clientAddress, HttpError, privateJson, readJson } from '@/lib/server/http';
 import { assertAuthRateLimit } from '@/lib/server/limits';
 import { sendResend } from '@/lib/server/mail/send';
+import { accountEmail } from '@/lib/server/mail/accountEmail';
 import { authSignupReady } from '@/lib/auth/readiness';
 import { padAuthRequestDuration } from '@/lib/auth/resetTiming';
 
@@ -34,7 +35,7 @@ export async function POST(request: Request): Promise<Response> {
       } else if (data === 'confirmed') {
         const signInUrl = new URL('/account', siteOrigin());
         if (next !== '/account') signInUrl.searchParams.set('next', next);
-        await sendResend({ to: email, idempotencyKey: `auth-signin-reminder:${email}:${new Date().toISOString().slice(0, 10)}`, subject: 'Sign in to Flought', text: `If you have a Flought account, sign in at ${signInUrl.toString()}. If you forgot your password, use “Forgot password” on the account page.` });
+        await sendResend({ to: email, idempotencyKey: `auth-signin-reminder:${email}:${new Date().toISOString().slice(0, 10)}`, ...accountEmail('signin', signInUrl.toString()) });
       }
     } catch {
       console.error(JSON.stringify({ scope: 'auth-resend', delivery: 'failed' }));

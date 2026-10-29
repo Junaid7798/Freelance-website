@@ -6,6 +6,7 @@ import { apiError, assertSameOrigin, clientAddress, HttpError, privateJson, read
 import { assertAuthRateLimit } from '@/lib/server/limits';
 import { publicSiteOrigin } from '@/lib/urlSafety';
 import { sendResend } from '@/lib/server/mail/send';
+import { accountEmail } from '@/lib/server/mail/accountEmail';
 import { authSignupReady } from '@/lib/auth/readiness';
 import { padAuthRequestDuration } from '@/lib/auth/resetTiming';
 
@@ -35,14 +36,14 @@ export async function POST(request: Request): Promise<Response> {
         confirmUrl.searchParams.set('token_hash', generated.data.properties.hashed_token);
         confirmUrl.searchParams.set('type', 'signup');
         confirmUrl.searchParams.set('next', next);
-        await sendResend({ to: credentials.email, idempotencyKey: `auth-signup:${generated.data.user.id}:${generated.data.properties.hashed_token}`, subject: 'Confirm your Flought account', text: `Confirm your email to finish creating your Flought account: ${confirmUrl.toString()}\n\nIf you did not request this, you can ignore this message.` });
+        await sendResend({ to: credentials.email, idempotencyKey: `auth-signup:${generated.data.user.id}:${generated.data.properties.hashed_token}`, ...accountEmail('signup', confirmUrl.toString()) });
       } else if (data === 'unconfirmed') {
         const { error: resendError } = await publicDataClient().auth.resend({ type: 'signup', email: credentials.email, options: { emailRedirectTo: redirectTo } });
         if (resendError) throw resendError;
       } else {
         const signInUrl = new URL('/account', publicSiteOrigin());
         if (next !== '/account') signInUrl.searchParams.set('next', next);
-        await sendResend({ to: credentials.email, idempotencyKey: `auth-signin-reminder:${credentials.email}:${new Date().toISOString().slice(0, 10)}`, subject: 'Sign in to Flought', text: `Someone requested a Flought account. If this is you, sign in at ${signInUrl.toString()}. If you forgot your password, use “Forgot password” on the account page.` });
+        await sendResend({ to: credentials.email, idempotencyKey: `auth-signin-reminder:${credentials.email}:${new Date().toISOString().slice(0, 10)}`, ...accountEmail('signin', signInUrl.toString()) });
       }
     } catch {
       console.error(JSON.stringify({ scope: 'auth-sign-up', delivery: 'failed' }));

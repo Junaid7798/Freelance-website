@@ -43,21 +43,23 @@ export function ProductCard({ profile, block, product, preview, interactivePrevi
   const actionable = Boolean(block.destinationUrl) && !soldOut;
   const content = <ProductDetails block={block} product={product} actionable={actionable}
     theme={theme} editing={editing} showDescription={!shopCopy} omitAction={shopCopy} />;
-  const trailing = shopCopy ? <div className="product-content product-content-trailing"><ProductDescriptionExpand text={block.subtitle!.trim()}
-    controlId={`product-description-${block.id}`} initiallyExpandable={descriptionNeedsExpansion(block.subtitle)} /></div> : null;
   const className = engine ? 'engine-link-card' : 'profile-card profile-link-card';
   const images = galleryImages(product, block.thumbnailUrl, title);
   return <article className={className} data-product="true" data-product-editing={editing || undefined}
     data-primary={primary || block.isSpotlight || undefined} data-product-sold-out={soldOut || undefined}
     {...shopPresentationAttributes(theme)}
     style={{ ...(engine ? {} : getButtonInlineStyle(theme)), padding: 0 }}>
-    {showMedia && <ProductMedia product={product} thumbnail={block.thumbnailUrl} title={title} disabled={editing} compactPrimary={compact} />}
-    {soldOut || !block.destinationUrl || editing || shopCopy ? <div className="product-content">{content}</div> :
+    {showMedia && <ProductMedia product={product} thumbnail={block.thumbnailUrl} title={title} disabled={editing} compactPrimary={compact || theme.productView === 'price-list'} />}
+    {shopCopy ? <div className="product-content product-shop-main">
+      {content}
+      <ProductDescriptionExpand text={block.subtitle!.trim()} controlId={`product-description-${block.id}`}
+        initiallyExpandable={descriptionNeedsExpansion(block.subtitle)} />
+      {actionable && <ProfileLink className="product-shop-action" profile={profile} preview={preview} interactivePreview={interactivePreview}
+        aria-label={`${product.cta || (product.availability === 'pre_order' ? 'Pre-order' : 'View product')}: ${title}`}
+        destination={block.destinationUrl} linkId={block.id} sponsored={sponsored} preserveDestination={sponsored}><ProductAction product={product} /></ProfileLink>}
+    </div> : soldOut || !block.destinationUrl || editing ? <div className="product-content">{content}</div> :
       <ProfileLink className="product-content" profile={profile} preview={preview} interactivePreview={interactivePreview}
         destination={block.destinationUrl} linkId={block.id} sponsored={sponsored} preserveDestination={sponsored}>{content}</ProfileLink>}
-    {trailing}
-    {shopCopy && actionable && <ProfileLink className="product-content" profile={profile} preview={preview} interactivePreview={interactivePreview}
-      destination={block.destinationUrl} linkId={block.id} sponsored={sponsored} preserveDestination={sponsored}><ProductAction product={product} /></ProfileLink>}
     {compact && showMedia && !editing && images.length > 1 && <ProductExtraImages images={images} title={title} />}
   </article>;
 }

@@ -28,11 +28,19 @@ import './resume.css';
 import './canvas.css';
 import './motion.css';
 import './press.css';
+import './learn.css';
+import './index.css';
+import './relay.css';
+import './corner.css';
+import './launch.css';
+import './club.css';
+import './practice.css';
 import '../background-mesh.css';
 
 export function EngineProfilePage({ profile, layout, preview = false, interactivePreview = false, editing }: ProfileProps & { layout: ArchetypeId }): ReactElement {
   const composition = resolveComposition(profile.themeConfig.composition);
-  if (!composition || !isFlagship(composition.templateId)) return <></>;
+  // ProfilePage sends only renderable compositions here; a direct caller gets an explicit notice rather than an empty page.
+  if (!composition || !isFlagship(composition.templateId)) return <main className="engine-unavailable" role="status" data-engine-unavailable><p>This page layout is unavailable.</p></main>;
   const template = composition.templateId;
   const theme = engineTheme(template, profile.themeConfig);
   const effectiveProfile = { ...profile, archetypeId: layout, themeConfig: theme };

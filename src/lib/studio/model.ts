@@ -1,5 +1,6 @@
 import { ArchetypeId, BlockMetadata, BlockType, CreatorProfile, ProfileBlock } from '../types';
 import { createBrandTheme } from '../brandTheme';
+import type { ProductRelationship } from '../productTypes';
 
 export const BLOCK_TYPES: { type: BlockType; label: string; description: string }[] = [
   { type: 'link', label: 'Link', description: 'A destination worth sharing' },
@@ -37,8 +38,9 @@ export function createBlock(type: BlockType, order: number): ProfileBlock {
     isActive: true, sortOrder: order, metadata };
 }
 
-export function createProductBlock(order: number): ProfileBlock {
-  return { ...createBlock('link', order), title: 'Product', isActive: false, metadata: { product: { v: 1, relationship: 'own' } } };
+export function createProductBlock(order: number, relationship: ProductRelationship): ProfileBlock {
+  if (!['own', 'affiliate', 'sponsored'].includes(relationship)) throw new Error('Choose a product relationship.');
+  return { ...createBlock('link', order), title: 'Product', isActive: false, metadata: { product: { v: 1, relationship } } };
 }
 
 export function reorder<T>(items: T[], index: number, direction: -1 | 1): T[] {

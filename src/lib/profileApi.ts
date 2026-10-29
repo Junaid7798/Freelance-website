@@ -13,6 +13,8 @@ export interface EditorProfileResult {
   isPublishedVersion: boolean;
   canEdit: boolean;
   layoutCommerceWritesEnabled: boolean;
+  /** True only when this server accepts freeform (version 2) layouts. Missing or malformed means false. */
+  builderLayout: boolean;
   recoveryScope?: RecoveryScope;
 }
 
@@ -30,7 +32,7 @@ async function result(response: Response): Promise<EditorProfileResult> {
   if (data.recoveryScope !== undefined && !recoveryScope) throw new Error('The server returned an invalid recovery scope.');
   return { profile: data.profile ? validateProfile(data.profile) : null, revision: Number(data.revision) || 0,
     published: data.published === true, isPublishedVersion: data.isPublishedVersion === true, canEdit: data.canEdit === true,
-    layoutCommerceWritesEnabled: data.layoutCommerceWritesEnabled === true, recoveryScope };
+    layoutCommerceWritesEnabled: data.layoutCommerceWritesEnabled === true, builderLayout: data.builderLayout === true, recoveryScope };
 }
 
 export async function loadEditorProfile(username?: string): Promise<EditorProfileResult> {

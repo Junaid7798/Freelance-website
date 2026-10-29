@@ -53,6 +53,22 @@ for (const [label, themePatch] of [['price-list', { productView: 'price-list' }]
   });
 }
 
+test('price-list Auto shows an available thumbnail without changing legacy or hidden pages', () => {
+  const themed = { ...profile, themeConfig: { ...profile.themeConfig, productView: 'price-list', catalogImageMode: 'auto' } };
+  const html = renderToStaticMarkup(React.createElement(EngineLinkCard, { profile: themed, block: block(), template: 'frame', firstVisual: true, ordinal: 1 }));
+  assert.match(html, /product-image-compact/);
+  assert.match(html, /front\.webp/);
+  const empty = renderToStaticMarkup(React.createElement(EngineLinkCard, { profile: themed, block: block({ v: 1, relationship: 'own' }), template: 'frame', firstVisual: true, ordinal: 1 }));
+  assert.doesNotMatch(empty, /<img\b|product-media/);
+});
+
+test('legacy price-list image control reports Hide until Auto is chosen', () => {
+  const { ShopDisplayControls } = loadTs('src/components/studio/ShopDisplayControls.tsx');
+  const html = renderToStaticMarkup(React.createElement(ShopDisplayControls, { theme: { productView: 'price-list' }, applyTheme() {} }));
+  assert.match(html, /aria-pressed="true"[^>]*>Hide/);
+  assert.match(html, /aria-pressed="false"[^>]*>Auto/);
+});
+
 test('missing price emits no empty price element', () => {
   const themed = { ...profile, themeConfig: { ...profile.themeConfig, productView: 'price-list' } };
   const html = renderToStaticMarkup(React.createElement(LinkCard, { profile: themed, block: block({ v: 1, relationship: 'own' }), template: 'frame', firstVisual: true, ordinal: 1 }));

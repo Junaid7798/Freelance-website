@@ -1,3 +1,5 @@
+import type { CreatorAppearance } from './creatorAppearanceTypes';
+
 export type LayoutArrangement = 'list' | 'grid' | 'carousel';
 export type LayoutAspect = 'auto' | 'square' | 'portrait' | 'landscape';
 export type LayoutGap = 'tight' | 'normal' | 'roomy';
@@ -20,8 +22,12 @@ export interface LayoutSection {
   width: LayoutWidth;
 }
 
-export interface PageLayout {
-  version: 1;
+interface PageLayoutBase {
   enabled: boolean;
   sections: LayoutSection[];
 }
+
+export type PageLayout =
+  | (PageLayoutBase & { version: 1; canvas?: never })
+  | (PageLayoutBase & { version: 2; canvas: CreatorCanvas; appearance?: CreatorAppearance });
+import type { CreatorCanvas } from './creatorCanvasTypes';

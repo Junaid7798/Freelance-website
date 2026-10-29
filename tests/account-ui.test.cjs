@@ -56,10 +56,38 @@ test('account creation follows server readiness and legacy recovery stays bound 
 
 test('email confirmation keeps token hashes inert until an explicit POST', () => {
   const source = fs.readFileSync('src/app/account/confirm/page.tsx', 'utf8');
-  assert.match(source, /type !== 'signup' && type !== 'recovery'/);
+  assert.match(source, /type !== 'signup' && type !== 'email' && type !== 'recovery'/);
   assert.match(source, /fetch\('\/api\/auth\/confirm-email', \{ method: 'POST'/);
   assert.match(source, /window\.location\.assign\(safeAuthReturn\(result\.next\)\)/);
   assert.doesNotMatch(source, /fetch\([^\n]*method: 'GET'[^\n]*token_hash/);
+});
+
+test('confirmation screen accepts each supported token purpose without redeeming it on render', () => {
+  let search = '';
+  let requests = 0;
+  const pageModule = loadTs('src/app/account/confirm/page.tsx', {
+    react: { ...React, useSyncExternalStore: (_subscribe, read) => read() },
+    'next/link': ({ href, children }) => React.createElement('a', { href }, children),
+    '@/components/brand/BrandIdentity': { BrandIdentity: () => React.createElement('span') },
+    __globals: {
+      window: { location: { get search() { return search; } } },
+      fetch: async () => { requests++; throw new Error('Render must not redeem a token'); },
+    },
+  });
+  const Page = pageModule.default;
+  for (const purpose of ['signup', 'email', 'recovery']) {
+    search = `?token_hash=opaque&type=${purpose}&next=%2Fstudio`;
+    const markup = renderToStaticMarkup(React.createElement(Page));
+    assert.doesNotMatch(markup, /This email link is incomplete/, purpose);
+    assert.match(markup, /<button[^>]*class="account-primary"/, purpose);
+  }
+  for (const invalid of ['?token_hash=opaque&type=invite', '?type=email']) {
+    search = invalid;
+    const markup = renderToStaticMarkup(React.createElement(Page));
+    assert.match(markup, /This email link is incomplete/);
+    assert.doesNotMatch(markup, /<button/);
+  }
+  assert.equal(requests, 0);
 });
 
 test('FloughtLoading exposes status semantics without a main landmark', () => {

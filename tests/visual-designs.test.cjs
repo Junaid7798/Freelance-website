@@ -108,7 +108,8 @@ test('all purposes can start safely with each design without importing example c
     assert.equal(profile.displayName, 'My own page');
     assert.equal(profile.themeConfig.designRevision, revision);
     assert.equal(profile.themeConfig.contentLayout, definition.defaultLayout);
-    assert.ok(profile.blocks.length > 0);
+    if (id === 'shelf' || id === 'ledger') assert.equal(profile.blocks.length, 0);
+    else assert.ok(profile.blocks.length > 0);
     assert.doesNotMatch(JSON.stringify(profile), /example\.com|\/showcase\/|Ari Lane|Noa Ellis|Sol Sessions|Sunday Studio/);
     const unsupported = applyVisualDesignStarter(revision, id, source, {}, 'agenda');
     assert.equal(unsupported.themeConfig.contentLayout, definition.defaultLayout);

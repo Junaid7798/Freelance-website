@@ -40,6 +40,23 @@ test('paused layout writes keep the stored Custom layout through trial and Apply
   assert.equal(f.profile().pageLayout, layout);
 });
 
+test('shop templates preserve custom layout and product contents through apply and undo', () => {
+  for (const id of ['market', 'shelf', 'ledger']) {
+    const f = fixture();
+    const before = structuredClone(f.profile());
+    f.render().preview.tryTemplate(id);
+    assert.equal(f.render().preview.layoutChoice, 'keep');
+    f.render().preview.setLayoutChoice('template');
+    assert.equal(f.render().preview.layoutChoice, 'keep');
+    f.render().preview.applyTrial();
+    assert.deepEqual(f.profile().pageLayout, before.pageLayout);
+    assert.deepEqual(f.profile().blocks, before.blocks);
+    f.render().history.contentHistory.undo();
+    assert.deepEqual(f.profile().pageLayout, before.pageLayout);
+    assert.deepEqual(f.profile().blocks, before.blocks);
+  }
+});
+
 test('Custom trial offers template/keep immediately without changing canonical content', () => {
   const f = fixture();
   const original = f.profile();

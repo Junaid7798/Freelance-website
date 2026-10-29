@@ -12,8 +12,8 @@ const productBlock = extra => ({ id: 'item', type: 'link', title: 'My item', sor
 
 test('manual Product creates an isolated inactive link without example data', () => {
   assert.equal(typeof model.createProductBlock, 'function');
-  const first = model.createProductBlock(3);
-  const second = model.createProductBlock(0);
+  const first = model.createProductBlock(3, 'own');
+  const second = model.createProductBlock(0, 'affiliate');
   assert.equal(first.type, 'link');
   assert.equal(first.title, 'Product');
   assert.equal(first.sortOrder, 3);
@@ -23,6 +23,9 @@ test('manual Product creates an isolated inactive link without example data', ()
   assert.notEqual(first.id, second.id);
   first.metadata.product.merchant = 'My shop';
   assert.equal(second.metadata.product.merchant, undefined);
+  assert.equal(second.metadata.product.relationship, 'affiliate');
+  assert.equal(model.createProductBlock(0, 'sponsored').metadata.product.relationship, 'sponsored');
+  assert.throws(() => model.createProductBlock(0), /relationship/i);
   assert.equal(model.createBlock('link', 0).title, 'Link');
   assert.equal(model.createBlock('link', 0).metadata.product, undefined);
 });

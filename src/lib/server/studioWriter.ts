@@ -8,6 +8,11 @@ function parseWriterVersion(value: string): number | null {
   return Number.isSafeInteger(version) ? version : null;
 }
 
+/** The writer version a request declares; absent or malformed headers count as version 0. */
+export function requestStudioWriterVersion(request: Request): number {
+  return parseWriterVersion(request.headers.get(STUDIO_WRITER_HEADER) ?? '0') ?? 0;
+}
+
 export function studioWriterRejection(request: Request): Response | null {
   const minimum = minimumStudioWriterVersion();
   if (minimum === null) return Response.json({ error: 'Studio saving is temporarily unavailable. Please try again later.' },

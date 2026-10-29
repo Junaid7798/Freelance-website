@@ -82,10 +82,10 @@ test('manual Product choice requires capability and uses the existing block limi
   const html = props => renderToStaticMarkup(React.createElement(SmartAdd, { ...base, ...props }));
   assert.doesNotMatch(html({}), />Product</);
   assert.match(html({ commerceEnabled: true }), />Product</);
-  assert.match(html({ commerceEnabled: true, blocks: Array.from({ length: 60 }, (_, i) => ({ ...block(), id: String(i) })) }), /disabled="">Product</);
+  assert.match(html({ commerceEnabled: true, blocks: Array.from({ length: 60 }, (_, i) => ({ ...block(), id: String(i) })) }), /disabled=""[^>]*>Product</);
 });
 
-test('Product add uses one existing add action, counts as a link, and refuses a full page', () => {
+test('Product add requires an explicit relationship, supports cancellation, and refuses a full page', () => {
   const state = studioHookHarness();
   const { SmartAdd } = loadTs('src/components/studio/SmartAdd.tsx', { ...globals, react: state.react });
   const { countLinkBlocks } = loadTs('src/lib/studio/funnelSignals.ts');
@@ -93,13 +93,27 @@ test('Product add uses one existing add action, counts as a link, and refuses a 
   const props = { blocks: [], socials: [], limit: 60, commerceEnabled: true, onAddBlock: (...args) => added.push(args), onAddSocial() {}, onRetype() {}, onSocialToLink() {} };
   const render = () => state.render(() => SmartAdd(props));
   find(render(), element => element.props.children === 'Product').props.onClick();
-  assert.equal(added.length, 1);
-  assert.equal(added[0][0].metadata.product.relationship, 'own');
+  assert.equal(added.length, 0);
+  find(render(), element => element.props.children === 'Cancel').props.onClick();
+  assert.equal(added.length, 0);
+  assert.equal(find(render(), element => element.type === 'fieldset'), undefined);
+  for (const [label, relationship] of [['My own product', 'own'], ['Affiliate commission', 'affiliate'], ['Paid or gifted', 'sponsored']]) {
+    find(render(), element => element.props.children === 'Product').props.onClick();
+    find(render(), element => element.props.children === label).props.onClick();
+    assert.equal(added.at(-1)[0].metadata.product.relationship, relationship);
+    assert.equal(added.at(-1)[0].isActive, false);
+    assert.equal(find(render(), element => element.type === 'fieldset'), undefined);
+  }
   assert.equal(added[0][1], false);
   assert.equal(countLinkBlocks([added[0][0]]), 1);
-  props.blocks = Array.from({ length: 60 }, block);
   find(render(), element => element.props.children === 'Product').props.onClick();
-  assert.equal(added.length, 1);
+  find(render(), element => element.type === 'fieldset').props.onKeyDown({ key: 'Escape', preventDefault() {} });
+  assert.equal(find(render(), element => element.type === 'fieldset'), undefined);
+  find(render(), element => element.props.children === 'Product').props.onClick();
+  props.blocks = Array.from({ length: 60 }, block);
+  assert.equal(find(render(), element => element.type === 'fieldset'), undefined);
+  find(render(), element => element.props.children === 'Product').props.onClick();
+  assert.equal(added.length, 3);
 });
 
 test('discard and unmount unregister pending product transactions', () => {

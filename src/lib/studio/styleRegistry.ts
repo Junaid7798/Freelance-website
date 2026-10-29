@@ -115,7 +115,6 @@ export const STYLE_SETTINGS: readonly StyleSetting[] = [
   setting('layout-shop-view', 'Product view', 'layout', 'advanced', ['productView'], ['showcase', 'compact', 'price list', 'shop']),
   setting('layout-shop-images', 'Product images', 'layout', 'advanced', ['catalogImageMode'], ['auto', 'hide', 'shop images']),
   setting('layout-shop-density', 'Shop density', 'layout', 'advanced', ['catalogDensity'], ['comfortable', 'compact', 'shop']),
-  setting('layout-shop-position', 'Catalog position', 'layout', 'advanced', ['catalogPosition'], ['before', 'after', 'catalog']),
 
   setting('buttons-style', 'Button style', 'buttons', 'essential', ['buttonStyle'], ['links', 'link style', 'fill', 'outline', 'glass', 'shadow', 'solid'], needsButtons),
   setting('buttons-corners', 'Corners', 'buttons', 'advanced', ['buttonShape'], ['button corners', 'radius', 'rounded', 'pill', 'square', 'links'], needsButtons),

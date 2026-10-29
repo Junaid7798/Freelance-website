@@ -10,6 +10,28 @@ const block = (type, extras = {}) => ({ id: 'p', type, title: 'Item', ...extras 
 const section = (extras = {}) => ({ id: 'featured', ...extras });
 const layout = (sections = [section()], extras = {}) => ({ version: 1, enabled: true, sections, ...extras });
 
+test('future layout versions fail closed instead of being silently discarded', () => {
+  assert.throws(() => validateProfile({ ...base, pageLayout: { version: 3, enabled: true, sections: [section()] } }), /newer layout/);
+  assert.ok(validateProfile({ ...base, pageLayout: layout() }).pageLayout);
+  assert.equal('pageLayout' in validateProfile(base), false);
+});
+
+test('builder layouts are retained only when their references and fields are valid', () => {
+  const canvas = { version: 1, sections: [{ sectionId: 'featured', elements: [] }] };
+  const pageLayout = { version: 2, enabled: true, sections: [section()], canvas };
+  const result = validateProfile({ ...base, pageLayout });
+  assert.equal(result.pageLayout.version, 2);
+  assert.deepEqual(plain(result.pageLayout.canvas), canvas);
+  assert.throws(() => validateProfile({ ...base, pageLayout: { ...pageLayout, canvas: { ...canvas, sections: [{ sectionId: 'missing', elements: [] }] } } }), /missing or moved/);
+  assert.throws(() => validateProfile({ ...base, pageLayout: { ...pageLayout, sections: [section({ columns: 7 })] } }), /Invalid builder layout/);
+  assert.throws(() => validateProfile({ ...base, pageLayout: { ...pageLayout, sections: [section({ unknownSetting: true })] } }), /Invalid builder layout/);
+  assert.throws(() => validateProfile({ ...base, pageLayout: { ...pageLayout, version: 1 } }), /Invalid builder layout version/);
+  assert.throws(() => validateProfile({ ...base, blocks: [block('link', { metadata: { section: 'bad id' } })], pageLayout }), /Invalid builder section reference/);
+  assert.throws(() => validateProfile({ ...base, blocks: [block('link', { metadata: { section: 'missing' } })], pageLayout }), /Invalid builder section reference/);
+  assert.throws(() => validateProfile({ ...base, blocks: [block('link', { id: ' one ' })], pageLayout }), /Invalid builder block identifier/);
+  assert.throws(() => validateProfile({ ...base, blocks: [block('link', { id: 'x'.repeat(101) })], pageLayout }), /at most 100 characters/);
+});
+
 test('page layout normalizes defaults and retains unique valid sections only', () => {
   const result = validateProfile({ ...base, pageLayout: layout([section(), section({ name: 'duplicate' }), { id: 'bad id' }, section({ id: 'secondary' })]) });
   assert.deepEqual(plain(result.pageLayout), {

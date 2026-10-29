@@ -12,7 +12,7 @@ export function ProductDescriptionExpand({ text, disabled, controlId, initiallyE
   useEffect(() => {
     const node = copy.current;
     if (!node || open) return;
-    const measure = (): void => setOverflows(current => current || descriptionOverflows(node));
+    const measure = (): void => setOverflows(descriptionOverflows(node));
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(node);

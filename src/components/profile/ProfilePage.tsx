@@ -14,6 +14,7 @@ import { getPresentation } from './presentation';
 import { resolveComposition } from '@/lib/templates/composition';
 import { additionalCreatorFontVariables } from '@/lib/newCreatorFonts';
 import { EngineProfilePage } from './engine/EngineProfilePage';
+import { isFlagship } from './engine/theme';
 import { resolveVisualDesign } from '@/lib/visualDesigns/registry';
 import { VisualProfileUnavailable } from './VisualProfileUnavailable';
 import { hasCompensatedProducts, ProductDisclosure } from './product/ProductDisclosure';
@@ -42,7 +43,9 @@ const DEFAULTS: Record<ArchetypeId, ThemeConfig> = {
 export function ProfilePage({ profile, layout, preview = false, interactivePreview = false, editing }: ProfileProps & { layout: ArchetypeId }): ReactElement {
   if (profile.pageLayout?.enabled) return <CustomProfilePage profile={profile} layout={layout} preview={preview} interactivePreview={interactivePreview} editing={editing} />;
   if (resolveVisualDesign(profile.themeConfig.designRevision)) return <VisualProfilePage profile={profile} layout={layout} preview={preview} interactivePreview={interactivePreview} editing={editing} />;
-  if (resolveComposition(profile.themeConfig.composition)) return <EngineProfilePage profile={profile} layout={layout} preview={preview} interactivePreview={interactivePreview} editing={editing} />;
+  // A registered composition without an engine renderer falls through to the legacy page instead of an empty one.
+  const composition = resolveComposition(profile.themeConfig.composition);
+  if (composition && isFlagship(composition.templateId)) return <EngineProfilePage profile={profile} layout={layout} preview={preview} interactivePreview={interactivePreview} editing={editing} />;
   const theme: ThemeConfig = { bgStyle: 'solid', ...DEFAULTS[layout], ...profile.themeConfig };
   if (!theme.buttonStyle && theme.glassmorphism === false) theme.buttonStyle = 'fill';
   const light = isLightTheme(theme);

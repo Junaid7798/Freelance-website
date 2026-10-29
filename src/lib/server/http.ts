@@ -5,7 +5,7 @@ const COOKIE = 'flought_owner';
 const MAX_JSON_BYTES = 512_000;
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string, public retryAfterSeconds?: number) { super(message); }
+  constructor(public status: number, message: string, public retryAfterSeconds?: number, public code?: string) { super(message); }
 }
 
 export function ownerSession(request: Request): { token: string; owner: string; fresh: boolean } {
@@ -107,7 +107,7 @@ export function apiError(error: unknown): Response {
   if (error instanceof HttpError) {
     const headers = new Headers({ 'Cache-Control': 'no-store' });
     if (error.retryAfterSeconds) headers.set('Retry-After', String(error.retryAfterSeconds));
-    return Response.json({ error: error.message }, { status: error.status, headers });
+    return Response.json({ error: error.message, ...(error.code ? { code: error.code, message: error.message } : {}) }, { status: error.status, headers });
   }
   console.error('Flought request failed:', error instanceof Error ? error.message : 'Unknown error');
   return Response.json({ error: 'Could not save your changes. Please retry.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });

@@ -19,6 +19,8 @@ export interface StudioHistoryApi {
   contentHistory: ContentHistoryApi;
   appearance: StudioAppearanceHistoryApi;
   applyTemplateTransaction: (next: AppearanceSnapshot, layoutChoice: 'template' | 'keep') => void;
+  /** Applies a whole converted profile (blocks, layout, styling and theme including composition) as ONE undo step. Returns whether it was applied. */
+  applyConversionTransaction: (next: CreatorProfile) => boolean;
   beginContentEdit: () => void;
   endContentEdit: () => void;
 }
@@ -118,6 +120,14 @@ export function useStudioHistory(profile: CreatorProfile | null, onChange: (next
     write(recordStudioHistory(stateRef.current, before, { action: 'template-change', title: 'template', content, appearance }));
     publish({ ...before, ...appearanceSnapshot(next), ...(content && before.pageLayout ? { pageLayout: { ...before.pageLayout, enabled: false } } : {}) });
   }, [current, finish, write, publish]);
+  const applyConversionTransaction = useCallback<StudioHistoryApi['applyConversionTransaction']>(next => {
+    const before = current();
+    if (!before || next.id !== before.id) return false;
+    finish();
+    // Content and theme history are separate lanes elsewhere; here one entry carries both so a single undo restores the exact prior profile.
+    write(recordStudioHistory(stateRef.current, before, { action: 'template-change', title: 'template conversion', content: true, appearance: true }));
+    return publish(next);
+  }, [current, finish, write, publish]);
   const step = useCallback((from: 'history' | 'future'): ContentEntry | null => {
     const before = current();
     if (!before) return null;
@@ -143,6 +153,6 @@ export function useStudioHistory(profile: CreatorProfile | null, onChange: (next
     contentHistory: { canUndo, canRedo, undoLabel, redoLabel, stamp: state.stamp, socialsEpoch: state.socialsEpoch, commit, undo, redo, reset },
     appearance: { canUndoTheme: canUndo, canRedoTheme: canRedo, undoTheme: undo, redoTheme: redo, undoLabel, redoLabel,
       applyTheme, applyAppearance, beginAppearanceEdit, endAppearanceEdit, resetThemeHistory: reset },
-    applyTemplateTransaction, beginContentEdit, endContentEdit,
+    applyTemplateTransaction, applyConversionTransaction, beginContentEdit, endContentEdit,
   };
 }

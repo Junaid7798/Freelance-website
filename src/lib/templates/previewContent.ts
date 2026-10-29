@@ -4,6 +4,8 @@ import { FLAGSHIP_PREVIEWS } from './flagshipPreviews';
 
 export const TEMPLATE_PREVIEWS: Record<TemplateId, TemplatePreviewContent> = {
   ...FLAGSHIP_PREVIEWS,
+  shelf: { displayName: 'Small Form Studio', bio: 'Objects and editions for everyday spaces.', avatarUrl: '/showcase/premium/shelf-mark.webp', coverImageUrl: '' },
+  ledger: { displayName: 'Paper & Field', bio: 'A short list of thoughtfully made goods.', avatarUrl: '/showcase/premium/ledger-mark.webp', coverImageUrl: '' },
   canvas: {
     displayName: 'Ari Lane', bio: 'Independent designer. Objects, interfaces, and the ideas between them.',
     avatarUrl: '/showcase/premium/canvas-avatar.webp',

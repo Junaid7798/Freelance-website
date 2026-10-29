@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react';
 import { SafeImage } from '@/components/SafeImage';
 import type { Stage3CardProps } from './EngineStage3Card';
+import { renderThirdBatchCard } from './EngineThirdBatchCard';
+import type { Stage4CardProps } from './Stage4CardParts';
 
 function Ordinal({ value, className, counted }: { value: number; className: string; counted?: boolean }): ReactElement | null {
   // Press numbers its clippings with a CSS counter so the press kit above them does not take number one.
@@ -46,8 +48,10 @@ function pressCard(props: Stage3CardProps): ReactElement {
   </div>;
 }
 
-/** Cards for the Canvas, Motion and Press compositions. Plain-row arrangements fall through to the shared row. */
-export function renderStage4Card(props: Stage3CardProps): ReactElement | null {
+/** Cards for the Canvas, Motion, Press and third-batch compositions. Plain-row arrangements fall through to the shared row. */
+export function renderStage4Card(props: Stage3CardProps & Pick<Stage4CardProps, 'plan'>): ReactElement | null {
+  const thirdBatch = renderThirdBatchCard(props);
+  if (thirdBatch) return thirdBatch;
   if (props.compact || !['link', 'bento_card'].includes(props.block.type)) return null;
   if (props.template === 'canvas') return canvasCard(props);
   if (props.template === 'motion') return motionCard(props);

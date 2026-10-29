@@ -15,7 +15,7 @@ function text(tree) {
   return tree && typeof tree === 'object' ? React.Children.toArray(tree.props?.children).map(text).join('') : '';
 }
 
-function pickerHarness(templateId, saveResult = true, visualDesignSelection) {
+function pickerHarness(templateId, saveResult = true, visualDesignSelection, commerceEnabled = true) {
   const slots = [];
   let index = 0;
   let profile = createBlankProfile('my-page');
@@ -29,7 +29,7 @@ function pickerHarness(templateId, saveResult = true, visualDesignSelection) {
   };
   const { TemplatePicker } = loadTs('src/components/studio/TemplatePicker.tsx', { react,
     './HandleField': { HandleField: () => null }, './ImageUpload': { ImageUpload: () => null }, __globals: globals });
-  const render = () => { index = 0; return TemplatePicker({ profile, initialTemplate: templateId, visualDesignSelection, savedUsername: '', skipCards: false, saving: false,
+  const render = () => { index = 0; return TemplatePicker({ profile, initialTemplate: templateId, visualDesignSelection, savedUsername: '', skipCards: false, saving: false, commerceEnabled,
     onSave: async () => { saves++; return nextSaveResult; }, onApply: next => { profile = next; }, onStarterSaved: handle => { completed = handle; } }); };
   const find = label => { const found = elements(render(), node => node.props?.label === label)[0]; assert.ok(found, `Field ${label}`); return found; };
   const click = label => { const found = elements(render(), node => node.type === 'button' && text(node).includes(label))[0]; assert.ok(found, `Button ${label}`); return found.props.onClick(); };

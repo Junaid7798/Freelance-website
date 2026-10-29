@@ -12,17 +12,19 @@ import { StudioToolbar } from '@/components/studio/StudioToolbar';
 import { StudioPreview } from '@/components/studio/StudioPreview';
 import { useStudioPreviewController } from '@/components/studio/useStudioPreviewController';
 import { useStudioHistoryControls } from '@/components/studio/useStudioHistoryControls';
+import { studioCanvasEditing } from '@/components/studio/studioCanvasEditing';
 import { EditorNotices, hasStarterContent, needsAccountSignIn, retryAction, ShareActions, StartShell, studioHandleHref } from '@/components/studio/StudioPageChrome';
 import { TemplatePicker, readPickerDone } from '@/components/studio/TemplatePicker';
 import { HandleAvailability, publishHandleReason } from '@/components/studio/HandleField';
 import { useStudioProfile } from '@/components/studio/useStudioProfile';
+import { reconcileBuilderLayout } from '@/lib/studio/reconcileAppearance';
 import { getSwitcherProfiles } from '@/lib/switcherProfiles';
 import { useStudioHistory } from '@/lib/studio/useStudioHistory';
 import { useStudioToolbarHeight } from '@/lib/studio/useStudioToolbarHeight';
 import { normalizeHandle } from '@/lib/handles';
 import { reportFunnel } from '@/lib/funnelClient';
 import { audienceFromParam, countLinkBlocks, firstLinkAdded } from '@/lib/studio/funnelSignals';
-import { getTemplateMetadata } from '@/lib/templates/catalog';
+import { getTemplateMetadata, type TemplateId } from '@/lib/templates/catalog';
 import { safeAuthReturn } from '@/lib/auth/redirects';
 import { LAYOUTS } from '@/lib/studio/model';
 import type { EditorTab } from '@/lib/studio/studioTypes';
@@ -44,12 +46,14 @@ function StudioContent(): ReactElement {
   const { state, update, save, recover, createNew, reload, reloadLatest, reloadPage } = useStudioProfile(params.get('handle'), layout, fresh, renamedTo => router.replace(`/studio?handle=${encodeURIComponent(renamedTo)}`));
   const historyScope = `${state.recoveryScope ?? ''}/${state.canEdit}/${state.layoutCommerceWritesEnabled}`;
   const studioHistory = useStudioHistory(state.profile, update, historyScope);
-  const { contentHistory, appearance, applyTemplateTransaction } = studioHistory;
+  const { contentHistory, appearance, applyTemplateTransaction, applyConversionTransaction } = studioHistory;
   const { applyTheme, applyAppearance, beginAppearanceEdit, endAppearanceEdit } = appearance;
   const saving = state.status === 'Saving draft…' || state.status === 'Publishing…';
-  const preview = useStudioPreviewController({ profile: state.profile, scope: state.recoveryScope, canEdit: state.canEdit, saving, commerceEnabled: state.layoutCommerceWritesEnabled, initialSettings: Boolean(params.get('checkout')), applyAppearance, endAppearanceEdit, applyTemplateTransaction });
+  const preview = useStudioPreviewController({ profile: state.profile, scope: state.recoveryScope, canEdit: state.canEdit, saving, commerceEnabled: state.layoutCommerceWritesEnabled, builderLayout: state.builderLayout, initialSettings: Boolean(params.get('checkout')), applyAppearance, endAppearanceEdit, applyTemplateTransaction, applyConversionTransaction });
   const controls = useStudioHistoryControls({ profile: state.profile, history: studioHistory, preview, saving, canEdit: state.canEdit, commerceEnabled: state.layoutCommerceWritesEnabled });
   const { resetHistories } = controls;
+  const canvasEditing = studioCanvasEditing({ profile: state.profile, enabled: state.canEdit && !saving && !preview.trialActive, commerceEnabled: state.layoutCommerceWritesEnabled, builderLayout: state.builderLayout,
+    session: state.recoveryScope ?? '', commit: controls.commitContent, onPendingChange: controls.onProductPendingChange, onNotice: preview.reportNotice });
   const { tab, mobileView } = preview;
   const toolbarRef = useStudioToolbarHeight();
   const audience = audienceFromParam(params.get('audience'));
@@ -86,6 +90,14 @@ function StudioContent(): ReactElement {
     setPickerSessionDone(profileId ? readPickerDone(profileId) : false);
   }
 
+  // A conversion rewrites sections, styling and theme at once, so unfinished product or placement details must be applied or discarded first.
+  const pendingBlocksConversion = (): boolean => {
+    if (!controls.hasPendingProducts()) return false;
+    preview.reportNotice('Apply or discard your pending product or placement details before converting a template. Finish any image upload first.');
+    return true;
+  };
+  const convertTemplate = (id: TemplateId, source?: HTMLButtonElement): void => { if (!pendingBlocksConversion()) preview.tryConversion(id, source); };
+  const applyPreview = (): void => { if (!(preview.conversion && pendingBlocksConversion())) preview.applyTrial(); };
   const saveDraft = (publish: boolean, renameHandle = false): Promise<boolean> => {
     if (preview.trialActive) return Promise.resolve(false);
     if (controls.hasPendingProducts()) {
@@ -126,9 +138,9 @@ function StudioContent(): ReactElement {
   const starterAlreadyApplied = starterComplete || pickerSessionDone || hasStarterContent(profile);
   const showStarterPicker = fresh && state.canEdit && !state.reloadRequired && (!starterAlreadyApplied || starterInProgress);
   if (showStarterPicker) return <StartShell>
-    <TemplatePicker profile={profile} savedUsername={state.savedUsername} skipCards={skipStarterCards} initialTemplate={selectedTemplate} saving={saving} saveError={state.error}
-      onSave={() => save(false)} onApply={(next, nextTab) => { setStarterInProgress(true); update(next); resetHistories(); preview.setTab(nextTab); }}
-      onStarterSaved={username => { setStarterComplete(true); setStarterInProgress(false); router.replace(studioHandleHref(username, audience)); }} />
+    <TemplatePicker profile={profile} savedUsername={state.savedUsername} skipCards={skipStarterCards} initialTemplate={selectedTemplate} saving={saving} commerceEnabled={state.layoutCommerceWritesEnabled} saveError={state.error}
+      onSave={() => save(false)} onApply={(next, nextTab) => { setStarterInProgress(true); update(reconcileBuilderLayout(next)); resetHistories(); preview.setTab(nextTab); }}
+      onStarterSaved={(username, shop) => { setStarterComplete(true); setStarterInProgress(false); if (shop && state.layoutCommerceWritesEnabled) preview.reportNotice('Your private draft is ready. In Content, choose Product to add your first item.'); router.replace(studioHandleHref(username, audience)); }} />
   </StartShell>;
   const handle = normalizeHandle(profile.username);
   const profiles = getSwitcherProfiles(state.recoveryScope);
@@ -150,13 +162,13 @@ function StudioContent(): ReactElement {
           onReview={() => { preview.resetPreview(); resetHistories(); recover(); }} onUndoDelete={controls.undo} />
         <nav className="studio-tab-nav" aria-label="Editor sections">{TABS.map(item => <button type="button" key={item} aria-pressed={tab === item} onClick={() => preview.setTab(item)}>{item}</button>)}</nav>
         <fieldset className="studio-editor-fields" disabled={!state.canEdit}>
-          {tab === 'Content' && <ContentPanel key={profile.id} profile={profile} socialsRevision={state.revision + contentHistory.socialsEpoch + controls.socialsBump} onChange={controls.updateProfile} onCommit={controls.commitContent} onAmend={controls.amendContent} onReveal={controls.requestReveal} commerceEnabled={state.layoutCommerceWritesEnabled} onProductPendingChange={controls.onProductPendingChange}
+          {tab === 'Content' && <ContentPanel key={profile.id} profile={profile} socialsRevision={state.revision + contentHistory.socialsEpoch + controls.socialsBump} onChange={controls.updateProfile} onCommit={controls.commitContent} onAmend={controls.amendContent} onReveal={controls.requestReveal} commerceEnabled={state.layoutCommerceWritesEnabled} builderLayout={state.builderLayout} onProductPendingChange={controls.onProductPendingChange}
             beginContentEdit={studioHistory.beginContentEdit} endContentEdit={studioHistory.endContentEdit}
             history={{ canUndo: controls.canUndo, canRedo: controls.canRedo, undoLabel: contentHistory.undoLabel, redoLabel: contentHistory.redoLabel, stamp: contentHistory.stamp, onUndo: controls.undo, onRedo: controls.redo }} editRequest={preview.editRequest} onMissingTarget={preview.reportNotice} selectedBlockId={preview.selectedBlockId} onSelectBlock={controls.selectBlock}
             onSwitchToStack={() => { if (!preview.trialActive) applyTheme({ ...profile.themeConfig, contentLayout: 'stack' }); }} />}
           {tab === 'Appearance' && <AppearancePanel key={profile.id} profile={profile} applyAppearance={next => { if (!preview.trialActive) applyAppearance(next); }} applyTheme={next => { if (!preview.trialActive) applyTheme(next); }} canUndoTheme={controls.canUndo} undoTheme={controls.undo} canRedoTheme={controls.canRedo} redoTheme={controls.redo} onNotice={preview.reportNotice}
-            onLayoutChange={controls.onLayoutChange} commerceEnabled={state.layoutCommerceWritesEnabled} undoLabel={appearance.undoLabel} redoLabel={appearance.redoLabel}
-            entry={preview.entry} onEntryChange={preview.setEntry} tryingTemplateId={preview.tryingTemplateId} onTryTemplate={preview.tryTemplate} tryingVisualDesignRevision={preview.tryingVisualDesignRevision} tryingVisualDesignLayout={preview.tryingVisualDesignLayout} onTryVisualDesign={(revision, layout, source) => { void preview.tryVisualDesign(revision, layout, source); }} appearanceLocked={preview.trialActive} editRequest={preview.editRequest} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} disabled={saving} />}
+            onLayoutChange={controls.onLayoutChange} commerceEnabled={state.layoutCommerceWritesEnabled} builderLayout={state.builderLayout} undoLabel={appearance.undoLabel} redoLabel={appearance.redoLabel}
+            entry={preview.entry} onEntryChange={preview.setEntry} tryingTemplateId={preview.tryingTemplateId} onTryTemplate={preview.tryTemplate} onConvertTemplate={convertTemplate} tryingVisualDesignRevision={preview.tryingVisualDesignRevision} tryingVisualDesignLayout={preview.tryingVisualDesignLayout} onTryVisualDesign={(revision, layout, source) => { void preview.tryVisualDesign(revision, layout, source); }} appearanceLocked={preview.trialActive} editRequest={preview.editRequest} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} disabled={saving} />}
           {tab === 'Settings' && <SettingsPanel key={profile.id} profile={profile} onChange={controls.updateProfile} savedUsername={state.savedUsername} disabled={saving || !state.canEdit} commerceEnabled={state.layoutCommerceWritesEnabled}
             requestedCheckout={params.get('checkout')} published={state.published} onSaveHandle={() => saveDraft(false, true)} onHandleAvailabilityChange={onHandleAvailabilityChange} />}
         </fieldset>
@@ -164,10 +176,10 @@ function StudioContent(): ReactElement {
         {shareError && <p className="studio-error" role="alert">{shareError}</p>}
       </div>
       <StudioPreview profile={preview.previewProfile || profile} templateId={preview.tryingTemplateId} visualDesignRevision={preview.tryingVisualDesignRevision} visualDesignLayout={preview.tryingVisualDesignLayout} visualDesignLoading={preview.visualDesignLoading} compareCurrent={preview.compareCurrent} mode={preview.previewMode}
-        editing={state.canEdit && !saving ? { onEdit: preview.requestEdit, selectedTarget: preview.selectedTarget, annotate: true } : undefined}
-        blockNote={controls.blockNote} layoutChoice={preview.layoutChoice} customLayoutActive={preview.customLayoutActive} layoutWritesEnabled={state.layoutCommerceWritesEnabled} onLayoutChoiceChange={preview.setLayoutChoice}
+        editing={state.canEdit && !saving ? { onEdit: preview.requestEdit, selectedTarget: preview.selectedTarget, annotate: true, ...canvasEditing } : undefined}
+        blockNote={controls.blockNote} layoutChoice={preview.layoutChoice} customLayoutActive={preview.customLayoutActive} layoutWritesEnabled={state.layoutCommerceWritesEnabled} onLayoutChoiceChange={preview.setLayoutChoice} conversion={preview.conversion} onConversionChoiceChange={preview.setConversionChoice}
         canUndo={controls.canUndo} undoLabel={appearance.undoLabel} saving={saving} canEdit={state.canEdit} onModeChange={preview.setMode} onCompare={preview.setCompareCurrent}
-        onApply={preview.applyTrial} onCancel={preview.cancelTrial} onUndo={controls.undo} />
+        onApply={applyPreview} onCancel={preview.cancelTrial} onUndo={controls.undo} />
     </div>
     <nav className="studio-mobile-switch" aria-label="Studio view"><button type="button" aria-pressed={mobileView === 'edit'} onClick={() => preview.changeView('edit')}>Edit</button><button type="button" aria-pressed={mobileView === 'preview'} onClick={() => preview.changeView('preview')}>Preview</button></nav>
   </main>;

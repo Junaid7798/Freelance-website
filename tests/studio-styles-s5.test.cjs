@@ -74,7 +74,7 @@ test('every ThemeConfig key that has a control, and every former GROUP_KEYS key,
   const keys = [...body.matchAll(/^\s{2}(\w+)\??:/gm)].map(match => match[1]);
   assert.ok(keys.length > 40);
   // Set by templates and renderers, with no control of their own.
-  const noControl = new Set(['composition', 'presentation', 'glassmorphism', 'designRevision', 'reduceEffects']);
+  const noControl = new Set(['composition', 'presentation', 'glassmorphism', 'designRevision', 'reduceEffects', 'catalogPosition']);
   const owned = new Set(STYLE_SETTINGS.flatMap(item => item.themeKeys));
   assert.deepEqual(plain(keys.filter(key => !noControl.has(key) && !owned.has(key))), []);
   const former = {
@@ -82,7 +82,7 @@ test('every ThemeConfig key that has a control, and every former GROUP_KEYS key,
     Background: ['bgStyle', 'bgColor', 'bgGradient', 'bgImageUrl', 'bgFromBrand', 'bgBlur', 'bgOverlayOpacity', 'bgPosition'],
     ColorsAndFonts: ['bgColor', 'accentColor', 'titleColor', 'bioColor', 'fontFamily', 'titleFontFamily', 'textSize'],
     LinksAndSocials: ['buttonStyle', 'buttonShape', 'buttonColor', 'buttonTextColor', 'buttonBorderColor', 'socialIconStyle', 'socialIconColor', 'socialPosition'],
-    LayoutAndExtras: ['density', 'contentWidth', 'contentLayout', 'visualEffect', 'animateEntrance', 'badgeEnabled', 'productView', 'catalogImageMode', 'catalogDensity', 'catalogPosition'],
+    LayoutAndExtras: ['density', 'contentWidth', 'contentLayout', 'visualEffect', 'animateEntrance', 'badgeEnabled', 'productView', 'catalogImageMode', 'catalogDensity'],
   };
   const homes = { Header: ['header'], Background: ['background'], ColorsAndFonts: ['colors', 'fonts'], LinksAndSocials: ['buttons'], LayoutAndExtras: ['layout', 'effects'] };
   for (const [name, list] of Object.entries(former)) {
@@ -95,7 +95,7 @@ test('section reset keys come from the registry, include the mesh fields, and ke
   const background = groupResetKeys('background');
   for (const key of ['bgStyle', 'bgColor', 'bgGradient', 'bgImageUrl', 'bgFromBrand', 'bgBlur', 'bgOverlayOpacity', 'bgPosition', 'bgMeshColors', 'bgMeshVariant', 'bgMeshScale', 'bgMeshIntensity', 'bgMeshMotion', 'bgMeshSeed']) assert.ok(background.includes(key), key);
   assert.deepEqual(plain(groupResetKeys('colors').sort()), ['accentColor', 'bgColor', 'bioColor', 'titleColor']);
-  assert.deepEqual(plain(groupResetKeys('layout').sort()), ['catalogDensity', 'catalogImageMode', 'catalogPosition', 'contentLayout', 'contentWidth', 'density', 'productView']);
+  assert.deepEqual(plain(groupResetKeys('layout').sort()), ['catalogDensity', 'catalogImageMode', 'contentLayout', 'contentWidth', 'density', 'productView']);
   assert.ok(STYLE_GROUPS.filter(group => group.resettable).every(group => groupResetKeys(group.id).length > 0));
   const mesh = { bgStyle: 'mesh', bgColor: '#123456', bgMeshColors: '#aa0000,#00aa00', bgMeshVariant: 'haze', bgMeshScale: 1.5, bgMeshIntensity: 0.5, bgMeshMotion: 'settle', bgMeshSeed: 12 };
   const theme = { ...getTemplateDefinition('canvas').themeConfig, ...mesh, bgImageUrl: 'https://example.com/bg.webp' };

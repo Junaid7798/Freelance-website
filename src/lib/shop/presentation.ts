@@ -11,7 +11,7 @@ export function shopPresentationAttributes(theme: ThemeConfig): Record<string, s
 }
 
 export function productImagesHidden(theme: ThemeConfig): boolean {
-  return theme.catalogImageMode === 'hide' || theme.productView === 'price-list';
+  return theme.catalogImageMode === 'hide' || (theme.catalogImageMode === undefined && theme.productView === 'price-list');
 }
 
 export function shopPresentationActive(theme: ThemeConfig): boolean {

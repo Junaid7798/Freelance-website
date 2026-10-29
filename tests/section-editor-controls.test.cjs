@@ -58,6 +58,16 @@ test('section settings expose essentials and all advanced choices without changi
   assert.deepEqual(plain(changes[1]), { name: 'Work' });
 });
 
+test('section starting points apply a single layout change without replacing content or imagery', () => {
+  const hooks = studioHookHarness();
+  const { SectionSettings } = loadTs('src/components/studio/SectionSettings.tsx', { react: hooks.react });
+  const changes = [];
+  const tree = hooks.render(() => SectionSettings({ section: section('a'), onChange: patch => changes.push(patch) }));
+  elements(tree, node => node.type === 'button' && node.props.children === 'Two-column grid')[0].props.onClick();
+  assert.equal(changes.length, 1);
+  assert.deepEqual(plain(changes[0]), { arrangement: 'grid', columns: 2, mobileColumns: 1, gap: 'normal', surface: 'none', width: 'content' });
+});
+
 test('section names keep spaces while typing and follow stored names after blur or undo', () => {
   const hooks = studioHookHarness();
   const { SectionSettings } = loadTs('src/components/studio/SectionSettings.tsx', { react: hooks.react });

@@ -1,0 +1,19 @@
+.freeform-section-v2 { position: relative; display: flex; flex-direction: column; gap: var(--custom-gap, 16px); min-width: 0; isolation: isolate; overflow: visible; }
+/* Mirrors the container query below so editing code reads the breakpoint the browser actually applies. */
+.freeform-section-v2 { --freeform-viewport: mobile; }
+.freeform-section-v2 > .freeform-section-v2-item { min-width: 0; overflow-wrap: anywhere; }
+.freeform-section-v2 > .freeform-section-v2-space { display: none; flex: none; }
+.freeform-section-v2[data-positioning="measured"][data-mobile-positioning="true"] > .freeform-section-v2-space { display: block; height: var(--freeform-mobile-space); }
+.freeform-section-v2[data-positioning="measured"] > [data-mobile-placement="true"] {
+  position: absolute; left: var(--freeform-mobile-x); top: var(--freeform-mobile-y); width: var(--freeform-mobile-width);
+  min-height: var(--freeform-mobile-height); transform: rotate(var(--freeform-mobile-rotation)); z-index: var(--freeform-mobile-layer); transform-origin: center;
+}
+@container (min-width: 640px) {
+  .freeform-section-v2 { --freeform-viewport: desktop; }
+  .freeform-section-v2[data-positioning="measured"] > .freeform-section-v2-space { display: none; }
+  .freeform-section-v2[data-positioning="measured"][data-desktop-positioning="true"] > .freeform-section-v2-space { display: block; height: var(--freeform-desktop-space); }
+  .freeform-section-v2[data-positioning="measured"] > [data-desktop-placement="true"] {
+    position: absolute; left: var(--freeform-desktop-x); top: var(--freeform-desktop-y); width: var(--freeform-desktop-width);
+    min-height: var(--freeform-desktop-height); transform: rotate(var(--freeform-desktop-rotation)); z-index: var(--freeform-desktop-layer); transform-origin: center;
+  }
+}

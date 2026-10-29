@@ -2,6 +2,7 @@ import { ClipboardEvent, FormEvent, ReactElement, useCallback, useRef, useState 
 import { Check } from '@phosphor-icons/react/dist/csr/Check';
 import type { BlockType, ProfileBlock } from '@/lib/types';
 import type { SocialLink } from '@/lib/socialTypes';
+import type { ProductRelationship } from '@/lib/productTypes';
 import { BLOCK_TYPES, createBlock, createProductBlock } from '@/lib/studio/model';
 import { buildSmartBlock, classifyInput, smartHint, smartKind, smartTypeOptions, type SmartDraft, type SmartResult } from '@/lib/studio/smartAdd';
 import { BlockMenu, type BlockMenuItem } from './BlockMenu';
@@ -41,6 +42,7 @@ export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRe
   const [chip, setChip] = useState<Chip | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreTypes, setMoreTypes] = useState(false);
+  const [productChoice, setProductChoice] = useState(false);
   const [seenStamp, setSeenStamp] = useState(historyStamp);
   const [ownStep, setOwnStep] = useState(false);
   // The add itself is one history step and keeps its chip; any other step (hide, move, undo, ...) ends it.
@@ -50,6 +52,7 @@ export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRe
   }
   const input = useRef<HTMLInputElement>(null);
   const chipRef = useRef<HTMLDivElement>(null);
+  const productButton = useRef<HTMLButtonElement>(null);
   const atLimit = blocks.length >= limit;
   const result = classifyInput(value, socials, { products: commerceEnabled });
   const closeMenu = useCallback((): void => setMenuOpen(false), []);
@@ -96,6 +99,12 @@ export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRe
     const block = createBlock(type, 0);
     onAddBlock(block, false);
     setChip(null); setPending(null); setError('');
+  };
+  const closeProductChoice = (): void => { setProductChoice(false); productButton.current?.focus(); };
+  const addProduct = (relationship: ProductRelationship): void => {
+    if (atLimit || !commerceEnabled) return;
+    onAddBlock(createProductBlock(0, relationship), false);
+    setProductChoice(false); setChip(null); setPending(null); setError('');
   };
 
   const current = chip?.kind === 'block' ? blocks.find(block => block.id === chip.id) : undefined;
@@ -166,11 +175,21 @@ export function SmartAdd({ blocks, socials, limit, onAddBlock, onAddSocial, onRe
     <div className="studio-start-types" role="group" aria-label="Start with a content type">
       <span className="studio-start-label">Or start with</span>
       <div className="studio-start-list">
-        {commerceEnabled && <button type="button" className="studio-product-start" disabled={atLimit} onClick={() => { if (atLimit) return; onAddBlock(createProductBlock(0), false); setChip(null); setPending(null); setError(''); }}>Product</button>}
+        {commerceEnabled && <button ref={productButton} type="button" className="studio-product-start" disabled={atLimit} aria-expanded={productChoice && !atLimit} aria-controls="studio-product-choice" onClick={() => { if (!atLimit) setProductChoice(!productChoice); }}>Product</button>}
         {START_TYPES.map(item => <button type="button" key={item.type} disabled={atLimit} onClick={() => addStarter(item.type)}>{item.label}</button>)}
         {moreTypes && MORE_TYPES.map(item => <button type="button" key={item.type} disabled={atLimit} onClick={() => addStarter(item.type)}>{item.label}</button>)}
         <button type="button" className="studio-start-more" aria-expanded={moreTypes} onClick={() => setMoreTypes(!moreTypes)}>{moreTypes ? 'Fewer types' : `More types (${MORE_TYPES.length})`}</button>
       </div>
+      {commerceEnabled && productChoice && !atLimit && <fieldset id="studio-product-choice" className="studio-smart-add-choice" onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); closeProductChoice(); } }}>
+        <legend>How are you connected to this product?</legend>
+        <p>Choose before adding. You can change this later.</p>
+        <div>
+          <button type="button" autoFocus onClick={() => addProduct('own')}>My own product</button>
+          <button type="button" onClick={() => addProduct('affiliate')}>Affiliate commission</button>
+          <button type="button" onClick={() => addProduct('sponsored')}>Paid or gifted</button>
+          <button type="button" onClick={closeProductChoice}>Cancel</button>
+        </div>
+      </fieldset>}
     </div>
   </div>;
 }

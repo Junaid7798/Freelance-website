@@ -9,7 +9,7 @@ const block = (id, section) => ({ id, type: 'link', title: id, isActive: true, s
 
 function fixture(sectionCount = 2, blocks = [block('one', 'a'), block('two', 'b')]) {
   const hooks = studioHookHarness(), commits = [], selected = [], moves = [], gestures = [];
-  const { SectionRows } = loadTs('src/components/studio/SectionRows.tsx', { react: hooks.react,
+  const { SectionRows } = loadTs('src/components/studio/SectionRows.tsx', { react: { ...hooks.react, useId: () => 'new-section-layout' },
     __globals: { crypto, structuredClone, requestAnimationFrame: callback => callback() } });
   const profile = { id: 'profile', blocks,
     pageLayout: { version: 1, enabled: true, sections: Array.from({ length: sectionCount }, (_, i) => section(String.fromCharCode(97 + i))) } };

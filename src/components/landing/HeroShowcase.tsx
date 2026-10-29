@@ -2,11 +2,13 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
-import { templateStudioHref } from '@/lib/templates/catalog';
+import { lazy, Suspense, useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { HERO_IDENTITY, HERO_STYLES, readHeroTemplate, type HeroTemplateId } from '@/lib/templates/heroSelection';
-import { TemplatePreviewDialog } from './TemplatePreviewDialog';
 import { LandingIcon } from './LandingIcon';
+
+const TemplatePreviewDialog = lazy(() => import('./TemplatePreviewDialog')
+  .then(module => ({ default: module.TemplatePreviewDialog }))
+  .catch(() => ({ default: ({ onClose }: { onClose: () => void }) => <div role="alert">The preview could not load. <button type="button" onClick={onClose}>Close</button></div> })));
 
 export function HeroShowcase({ initialTemplate = 'persona', copy }: { readonly initialTemplate?: HeroTemplateId; readonly copy: ReactNode }): ReactElement {
   const [selected, setSelected] = useState<HeroTemplateId>(initialTemplate);
@@ -22,7 +24,7 @@ export function HeroShowcase({ initialTemplate = 'persona', copy }: { readonly i
     <div className="hero-layout">
       <div className="hero-story">
         {copy}
-        <Link className="landing-button hero-create" href={templateStudioHref(selected)} prefetch={false}>Create your page <LandingIcon /></Link>
+        <Link className="landing-button hero-create" href={`/studio?new=1&template=${selected}`} prefetch={false}>Create your page <LandingIcon /></Link>
         <p className="hero-private-note">Start privately. Publish when it feels right.</p>
       </div>
       <section className="hero-canvas" aria-label="Preview a Flought page design">
@@ -47,6 +49,6 @@ export function HeroShowcase({ initialTemplate = 'persona', copy }: { readonly i
         </div>
       </section>
     </div>
-    {previewOpen && <TemplatePreviewDialog templateId={selected} example="hero" onClose={() => setPreviewOpen(false)} />}
+    {previewOpen && <Suspense fallback={<p role="status">Loading preview…</p>}><TemplatePreviewDialog templateId={selected} example="hero" onClose={() => setPreviewOpen(false)} /></Suspense>}
   </div>;
 }

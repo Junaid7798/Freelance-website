@@ -26,10 +26,10 @@ test('layout commerce migration validates new objects and bounded sections', () 
   assert.match(sql, /jsonb_typeof\(p_profile -> 'commerce'\) is distinct from 'object'/);
 });
 
-test('layout commerce cleaner is the only new effective cleaner and keeps legacy migration untouched', () => {
+test('layout commerce and builder cleaners retain the legacy migration', () => {
   const original = fs.readFileSync('supabase/migrations/20261019000410_validation.sql', 'utf8');
   assert.doesNotMatch(original, /'pageLayout'|'commerce'/);
   const definitions = fs.readdirSync('supabase/migrations').filter(name => name.endsWith('.sql'))
     .filter(name => /create (?:or replace )?function private\.clean_profile\(/i.test(fs.readFileSync(path.join('supabase/migrations', name), 'utf8')));
-  assert.deepEqual(definitions.sort(), ['20261019000410_validation.sql', path.basename(migration)]);
+  assert.deepEqual(definitions.sort(), ['20261019000410_validation.sql', path.basename(migration), '20261029000100_builder_layout_reader.sql']);
 });

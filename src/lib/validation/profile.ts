@@ -3,6 +3,8 @@ import { isRecord, normalizeHandle } from '../handles';
 import { validateBlocks } from './blocks';
 import { validateTheme } from './theme';
 import { validatePageLayout } from './pageLayout';
+import { canvasReferencesMatchProfile } from './canvasReferences';
+import { appearanceReferencesMatchProfile } from './appearanceReferences';
 import { choice, imageUrl, optionalRecord, text, timezone, url } from './values';
 
 const PLATFORMS = ['instagram', 'twitter', 'tiktok', 'youtube', 'snapchat', 'facebook', 'threads', 'linkedin', 'pinterest', 'whatsapp', 'telegram', 'discord', 'twitch', 'reddit', 'github', 'spotify', 'soundcloud', 'amazon', 'shopify', 'etsy', 'paypal', 'stripe', 'shop'] as const;
@@ -32,7 +34,30 @@ export function validateProfile(value: unknown): CreatorProfile {
     return { platform: choice(item.platform, PLATFORMS, 'shop'), url: url(item.url), handle: text(item.handle, 100) };
   });
   const seo = optionalRecord(value.seoConfig);
+  if (isRecord(value.pageLayout) && typeof value.pageLayout.version === 'number' && value.pageLayout.version > 2) {
+    throw new Error('This page uses a newer layout. Update Flought Studio before editing or saving it.');
+  }
+  if (isRecord(value.pageLayout) && value.pageLayout.version !== 2 && (Object.hasOwn(value.pageLayout, 'canvas') || Object.hasOwn(value.pageLayout, 'appearance'))) {
+    throw new Error('Invalid builder layout version.');
+  }
   const pageLayout = value.pageLayout === undefined ? undefined : validatePageLayout(value.pageLayout);
+  if (isRecord(value.pageLayout) && value.pageLayout.version === 2 && !pageLayout) throw new Error('Invalid builder layout.');
+  const blocks = validateBlocks(value.blocks);
+  if (pageLayout?.version === 2 && Array.isArray(value.blocks)) {
+    const sectionIds = new Set(pageLayout.sections.map(section => section.id));
+    for (const [index, raw] of value.blocks.entries()) {
+      if (!isRecord(raw) || raw.id !== blocks[index].id) throw new Error('Invalid builder block identifier.');
+      if (!isRecord(raw.metadata) || !Object.hasOwn(raw.metadata, 'section')) continue;
+      const section = blocks[index].metadata?.section;
+      if (raw.metadata.section !== section || !section || !sectionIds.has(section)) throw new Error('Invalid builder section reference.');
+    }
+  }
+  if (pageLayout?.version === 2 && pageLayout.canvas && !canvasReferencesMatchProfile(pageLayout.canvas, { pageLayout: { ...pageLayout, enabled: true }, blocks })) {
+    throw new Error('The builder layout refers to content that is missing or moved.');
+  }
+  if (pageLayout?.version === 2 && pageLayout.appearance && !appearanceReferencesMatchProfile(pageLayout.appearance, { pageLayout, blocks })) {
+    throw new Error('The builder styling refers to content that is missing.');
+  }
   const commerce = validateCommerce(value.commerce);
   return {
     id: text(value.id, 100, username), username, displayName,
@@ -41,7 +66,7 @@ export function validateProfile(value: unknown): CreatorProfile {
     planStatus: choice(value.planStatus === 'lifetime' ? 'pro' : value.planStatus, ['trial', 'free', 'pro'], 'free'),
     planGrant: value.planGrant === 'paid' || value.planGrant === 'trial' || value.planGrant === 'gift' || value.planGrant === 'free' ? value.planGrant : undefined,
     trialEndsAt: text(value.trialEndsAt, 50), isVerified: value.isVerified === true,
-    timezone: timezone(value.timezone), socials, blocks: validateBlocks(value.blocks),
+    timezone: timezone(value.timezone), socials, blocks,
     themeConfig: validateTheme(value.themeConfig), pixelConfig: pixels(value.pixelConfig),
     seoConfig: { metaTitle: text(seo.metaTitle, 150), metaDescription: text(seo.metaDescription, 320), ogImageUrl: imageUrl(seo.ogImageUrl), appendUtmParams: seo.appendUtmParams !== false },
     importedFrom: text(value.importedFrom, 2048),

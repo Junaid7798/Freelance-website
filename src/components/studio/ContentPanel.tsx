@@ -4,13 +4,15 @@ import { ArrowUUpLeft } from '@phosphor-icons/react/dist/csr/ArrowUUpLeft';
 import { ArrowUUpRight } from '@phosphor-icons/react/dist/csr/ArrowUUpRight';
 import { CaretDown } from '@phosphor-icons/react/dist/csr/CaretDown';
 import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple';
-import { CreatorProfile, ProfileBlock, type LayoutSection } from '@/lib/types';
+import { CreatorProfile, ProfileBlock, type LayoutSection, type PageLayout } from '@/lib/types';
 import type { BlockLayout } from '@/lib/blockTypes';
 import { SHAPE_OPTIONS, shapeGate, shownShape } from '@/lib/studio/blockShapes';
 import { duplicateBlock, moveBlock, orderBlocks } from '@/lib/studio/model';
+import { keepBlockStructure } from '@/lib/studio/retypeBlock';
 import type { SocialLink } from '@/lib/socialTypes';
 import type { ContentAction, ContentPatch } from '@/lib/studio/contentHistory';
 import { moveToSection, normalizeSections } from '@/lib/studio/pageLayout';
+import { copyBlockAppearance } from '@/lib/studio/reconcileAppearance';
 import { isCustomCard } from '@/components/profile/custom/layout';
 import { REORDER_HINT } from '@/lib/studio/reorderMachine';
 import { useScheduleNow } from '@/lib/schedule';
@@ -29,6 +31,9 @@ import { SectionRows } from './SectionRows';
 import { useSectionBlockReorder } from './useSectionBlockReorder';
 import { useSectionEditRequest } from './useSectionEditRequest';
 import { usePendingProductGuard } from './usePendingProductGuard';
+import { CanvasBlockPlacementControls } from './CanvasBlockPlacementControls';
+import { BlockStyleControls } from './BlockStyleLazy';
+import { useCanvasDraftGuard } from './useCanvasDraftGuard';
 import './section-editor.css';
 
 export interface ContentHistoryControls {
@@ -42,26 +47,26 @@ export interface DeletedBlockState { block: ProfileBlock; index: number; profile
 interface Props {
   beginContentEdit?: () => void; endContentEdit?: () => void;
   profile: CreatorProfile; onChange: (profile: CreatorProfile) => void;
-  onCommit: (action: ContentAction, title: string, next: ContentPatch) => void; history: ContentHistoryControls; socialsRevision: number;
+  onCommit: (action: ContentAction, title: string, next: ContentPatch) => boolean | void; history: ContentHistoryControls; socialsRevision: number;
   /** Replaces blocks and social icons without a history entry, for follow-ups that belong to the add that just happened. */
   onAmend?: (next: { blocks: ProfileBlock[]; socials: SocialLink[] }) => void; onReveal?: (blockId: string) => void;
   editRequest?: PreviewEditRequest | null; onMissingTarget?: (notice: string) => void;
   selectedBlockId?: string | null; onSelectBlock?: (blockId: string | null) => void;
   /** Sets the arrangement to Stack as one appearance undo step. */
   onSwitchToStack?: () => void;
-  commerceEnabled?: boolean; onProductPendingChange?: ProductPendingChange;
+  commerceEnabled?: boolean; builderLayout?: boolean; onProductPendingChange?: ProductPendingChange;
 }
 
 type FocusTarget = { kind: 'select' | 'more'; id: string } | { kind: 'add' };
 
 const MAX_BLOCKS = 60;
 const titleOf = (block: ProfileBlock): string => block.title || 'Untitled';
-export function ContentPanel({ profile: storedProfile, onChange, onCommit, onAmend, onReveal = () => {}, history, socialsRevision, editRequest, onMissingTarget = () => {}, selectedBlockId, onSelectBlock, onSwitchToStack, commerceEnabled = false, onProductPendingChange, beginContentEdit, endContentEdit }: Props): ReactElement {
+export function ContentPanel({ profile: storedProfile, onChange, onCommit, onAmend, onReveal = () => {}, history, socialsRevision, editRequest, onMissingTarget = () => {}, selectedBlockId, onSelectBlock, onSwitchToStack, commerceEnabled = false, builderLayout = false, onProductPendingChange, beginContentEdit, endContentEdit }: Props): ReactElement {
   const custom = Boolean(commerceEnabled && storedProfile.pageLayout?.enabled);
   const profile = custom ? normalizeSections(storedProfile) : storedProfile;
   const [localSelected, setLocalSelected] = useState<string | null>(null);
-  const selected = selectedBlockId === undefined ? localSelected : selectedBlockId;
-  const setSelected = (id: string | null): void => onSelectBlock ? onSelectBlock(id) : setLocalSelected(id);
+  const { selected, hasPending: hasCanvasDraft, onPendingChange: reportCanvasDraft } = useCanvasDraftGuard(profile.id, selectedBlockId === undefined ? localSelected : selectedBlockId, onProductPendingChange);
+  const setSelected = (id: string | null): void => { if (hasCanvasDraft()) { setAnnouncement('Apply or cancel placement before changing content.'); return; } if (onSelectBlock) onSelectBlock(id); else setLocalSelected(id); };
   const { identityOpen, setIdentityOpen, headingRef, nameRef, bioRef, avatarRef, socialsRef, blockRef } = useContentEditRequest(profile, selected, editRequest, onMissingTarget);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
@@ -75,12 +80,12 @@ export function ContentPanel({ profile: storedProfile, onChange, onCommit, onAme
   const now = useScheduleNow(blocks);
   const timezone = profile.timezone || 'UTC';
   const closeMenu = useCallback((): void => setOpenMenu(null), []);
-  const guardStructure = (action: () => void): void => { if (!runIfClear(action)) setAnnouncement('Apply or discard product details before changing content.'); };
+  const guardStructure = (action: () => void): void => { if (hasCanvasDraft()) { setAnnouncement('Apply or cancel placement before changing content.'); return; } if (!runIfClear(action)) setAnnouncement('Apply or discard product details before changing content.'); };
   const normalizeBlocks = (next: ProfileBlock[]): ProfileBlock[] => custom ? normalizeSections({ ...profile, blocks: orderBlocks(next) }).blocks : orderBlocks(next);
   const changeBlocks = (next: ProfileBlock[]): void => onChange({ ...profile, blocks: normalizeBlocks(next) });
-  const commitBlocks = (action: ContentAction, title: string, next: ProfileBlock[], focus?: FocusTarget): void => {
+  const commitBlocks = (action: ContentAction, title: string, next: ProfileBlock[], focus?: FocusTarget, pageLayout?: PageLayout): void => {
     pendingFocus.current = focus ?? null;
-    onCommit(action, title, { blocks: normalizeBlocks(next) });
+    onCommit(action, title, { blocks: normalizeBlocks(next), ...(pageLayout ? { pageLayout } : {}) });
   };
   const changeBlock = (id: string, patch: Partial<ProfileBlock>): void => changeBlocks(blocks.map(block => {
     if (block.id === id) return { ...block, ...patch };
@@ -113,7 +118,7 @@ export function ContentPanel({ profile: storedProfile, onChange, onCommit, onAme
   const duplicate = (block: ProfileBlock): void => guardStructure(() => {
     const next = duplicateBlock(blocks, block.id);
     const copy = next[blocks.findIndex(item => item.id === block.id) + 1];
-    if (copy) { commitBlocks('duplicate', titleOf(block), next, { kind: 'select', id: copy.id }); onReveal(copy.id); }
+    if (copy) { commitBlocks('duplicate', titleOf(block), next, { kind: 'select', id: copy.id }, copyBlockAppearance(profile.pageLayout, block.id, copy.id)); onReveal(copy.id); }
   });
   const remove = (block: ProfileBlock, index: number): void => guardStructure(() => {
     const neighbour = blocks[index + 1] ?? blocks[index - 1];
@@ -129,7 +134,7 @@ export function ContentPanel({ profile: storedProfile, onChange, onCommit, onAme
     setSelected(block.id);
   });
   const addSocial = (social: SocialLink, label: string): void => guardStructure(() => onCommit('add', label, { blocks, socials: [...profile.socials, social] }));
-  const retype = (block: ProfileBlock): void => changeBlocks(blocks.map(item => item.id === block.id ? block : item));
+  const retype = (block: ProfileBlock): void => changeBlocks(blocks.map(item => item.id === block.id ? keepBlockStructure(item, block) : item));
   const socialToLink = (social: SocialLink, block: ProfileBlock): void => guardStructure(() => {
     const at = profile.socials.map((item, index) => item.platform === social.platform && item.url === social.url ? index : -1).filter(index => index >= 0).pop();
     const socials = at === undefined ? profile.socials : profile.socials.filter((_, index) => index !== at);
@@ -154,6 +159,8 @@ export function ContentPanel({ profile: storedProfile, onChange, onCommit, onAme
     handle={reorder.handleProps(index)} onMenuOpen={() => setOpenMenu(block.id)} onMenuClose={closeMenu}
     actions={{ duplicate: () => duplicate(block), move: to => moveTo(index, to), remove: () => remove(block, index), toggleVisible: () => setVisible(block, !block.isActive), toggleOpen: () => setSelected(selected === block.id ? null : block.id) }}>
     {selected === block.id && <div ref={blockRef}>
+      {custom && builderLayout && profile.pageLayout?.version === 2 && <CanvasBlockPlacementControls key={block.id} profile={profile} block={block} onCommit={(...args) => { let accepted = true; return runIfClear(() => { accepted = onCommit(...args) !== false; }) && accepted; }} onError={setAnnouncement} onPendingChange={(scope, pending) => reportCanvasDraft(scope, pending, block.id)} />}
+      {custom && builderLayout && profile.pageLayout?.version === 2 && <BlockStyleControls key={`style-${block.id}`} profile={profile} block={block} onCommit={(...args) => { let accepted = true; return runIfClear(() => { accepted = onCommit(...args) !== false; }) && accepted; }} onError={setAnnouncement} />}
       {section?.arrangement === 'grid' && isCustomCard(block) && <Select label="Grid span" value={String(block.metadata?.span ?? 1)} options={[1, 2, 3, 4].map(value => ({ value: String(value), label: `${value} ${value === 1 ? 'column' : 'columns'}` }))} onChange={value => commitBlocks('span', titleOf(block), blocks.map(item => item.id === block.id ? { ...item, metadata: { ...item.metadata, span: Number(value) as 1 | 2 | 3 | 4 } } : item))} />}
       <BlockEditor customLayout={custom} block={block} timezone={timezone} onChange={patch => editBlock(block, patch)} shapes={custom ? undefined : { gate: shapeGate(profile.themeConfig), onShape: layout => setShape(block, layout), onSwitchToStack }} commerceEnabled={commerceEnabled} profileId={profile.id} onProductPendingChange={reportProductPending} />
     </div>}
@@ -194,7 +201,7 @@ export function ContentPanel({ profile: storedProfile, onChange, onCommit, onAme
       {blocks.length === 0 && <div className="studio-content-empty"><LinkSimple size={28} /><h3>Your page is ready for its first link.</h3><p>Paste one above, or pick a type to start.</p><Link href="/">Import an existing page</Link></div>}
       <p id={REORDER_HINT_ID} className="studio-sr-only">{REORDER_HINT}</p>
       <div className="studio-sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
-      <ol ref={listRef} className="studio-rows" data-custom-layout={custom || undefined} data-reordering={reorder.reordering || undefined}>{custom ? <SectionRows profile={profile} onCommit={(...args) => guardStructure(() => onCommit(...args))} renderBlock={renderBlock} onMove={(block, id) => guardStructure(() => { pendingFocus.current = { kind: 'more', id: block.id }; commitMove(block, id); })} onSelectSection={setSelectedSection} beginEdit={beginContentEdit} endEdit={endContentEdit} /> : blocks.map((block, index) => renderBlock(block, index))}</ol>
+      <ol ref={listRef} className="studio-rows" data-custom-layout={custom || undefined} data-reordering={reorder.reordering || undefined}>{custom ? <SectionRows profile={profile} onCommit={(...args) => guardStructure(() => onCommit(...args))} renderBlock={renderBlock} onMove={(block, id) => guardStructure(() => { pendingFocus.current = { kind: 'more', id: block.id }; commitMove(block, id); })} onSelectSection={setSelectedSection} beginEdit={beginContentEdit} endEdit={endContentEdit} styling={builderLayout} /> : blocks.map((block, index) => renderBlock(block, index))}</ol>
     </Section>
     <Section title="Social icons" description="Your networks and shops, in the order you choose."><div ref={socialsRef}><SocialEditor socials={profile.socials} profileId={profile.id} socialsRevision={socialsRevision} onChange={socials => onChange({ ...profile, socials })} /></div></Section>
   </>;

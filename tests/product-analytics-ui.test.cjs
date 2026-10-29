@@ -64,8 +64,7 @@ test('loading another audience clears traffic and refreshes the selected publish
     react: harness.react,
     '@/components/Navbar': { Navbar: () => null }, '@/components/Footer': { Footer: () => null },
     '@/components/FloughtLoading': { FloughtLoading: () => null },
-    '@/lib/storage': { getActiveUsername: () => 'alice' },
-    '@/lib/profileApi': { loadEditorProfile: (handle) => new Promise((resolve) => pending.set(handle, resolve)) },
+    './loadAudienceProfile': { loadAudienceProfile: (handle = 'alice') => new Promise((resolve) => pending.set(handle, resolve)) },
     '@/lib/leads': { getStoredLeads: async () => [], exportLeadsToCsv: async () => 0 },
     './TrafficAnalytics': { TrafficAnalytics },
   });

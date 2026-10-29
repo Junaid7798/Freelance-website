@@ -2,6 +2,7 @@ import type { CreatorProfile, ProfileBlock } from '../types';
 import type { LayoutSection } from '../pageLayoutTypes';
 import { validatePageLayout } from '../validation/pageLayout';
 import { activeLayout, createSection, MAX_LAYOUT_SECTIONS, normalizeSections } from './sectionOrder';
+import { moveCanvasBlock } from './canvasSections';
 
 export { normalizeSections, normalizeSectionOrder } from './sectionOrder';
 export { addSection, duplicateSection, deleteSection, moveSection, updateSection } from './sectionMutations';
@@ -12,6 +13,7 @@ export type LayoutSeedMode = 'headings' | 'blank';
 const MAX_SECTION_NAME_LENGTH = 40;
 
 export function seedPageLayout(profile: CreatorProfile, mode: LayoutSeedMode = 'headings'): CreatorProfile {
+  if (profile.pageLayout?.version === 2 && mode === 'blank') return profile;
   const stored = validatePageLayout(profile.pageLayout);
   if (mode === 'headings' && stored) {
     return normalizeSections({ ...profile, pageLayout: { ...stored, enabled: true } });
@@ -43,5 +45,6 @@ export function moveToSection(profile: CreatorProfile, blockId: string, sectionI
   const assigned = { ...moved, metadata: { ...moved.metadata, section: sectionId } };
   target.splice(index, 0, assigned);
   const blocks = layout.sections.flatMap(section => section.id === sectionId ? target : remaining.filter(block => block.metadata?.section === section.id));
-  return normalizeSections({ ...normalized, blocks });
+  const pageLayout = layout.version === 2 ? { ...layout, canvas: moveCanvasBlock(layout.canvas, blockId, sectionId) } : layout;
+  return normalizeSections({ ...normalized, blocks, pageLayout });
 }

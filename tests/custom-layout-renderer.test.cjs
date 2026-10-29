@@ -14,6 +14,17 @@ const profile = (blocks = [], sections = [section('first')], extra = {}) => ({ .
   pageLayout: { version: 1, enabled: true, sections }, ...extra });
 const render = (value, props = {}) => renderToStaticMarkup(React.createElement(ProfilePage, { profile: value, layout: 'bento', ...props }));
 
+test('builder canvas renders existing blocks in source order with a safe server fallback', () => {
+  const value = profile([block('one'), block('two')]);
+  value.pageLayout = { version: 2, enabled: true, sections: [section('first')], canvas: { version: 1, sections: [{ sectionId: 'first', elements: [{ blockId: 'two', desktop: { xPercent: 0, yPx: 20, widthPercent: 100, minHeightPx: 60, rotation: 0, layer: 1 } }] }] } };
+  const html = render(value);
+  assert.match(html, /freeform-section-v2/);
+  assert.match(html, /data-positioning="flow"/);
+  assert.ok(html.indexOf('Visible one') < html.indexOf('Visible two'));
+  assert.match(html, /data-desktop-placement="true"/);
+  assert.doesNotMatch(render(profile()), /freeform-section-v2/);
+});
+
 test('custom is the first opt-in branch, preserves section/block order and never mutates input', () => {
   const value = profile([block('second', 'link', { section: 'second' }), block('fallback'), block('unknown', 'link', { section: 'absent' }), block('last', 'link', { section: 'first' })],
     [section('first'), section('second')]);

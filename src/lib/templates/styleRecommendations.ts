@@ -5,6 +5,8 @@ export type PaletteRecipe = readonly [name: string, background: string, ink: str
 export type FontRecipe = readonly [name: string, heading: FontId, body: FontId];
 
 export const PALETTE_RECIPES: Record<TemplateId, readonly [PaletteRecipe, PaletteRecipe]> = {
+  shelf: [['Plum stock', '#F4EEF5', '#332137', '#645169', '#793D87', '#EAE0EE', '#332137'], ['Forest shelf', '#F6F1E7', '#1F3D32', '#3E5348', '#2F6B4F', '#EDE6D6', '#1F3D32']],
+  ledger: [['Olive ledger', '#F2F1E3', '#30351E', '#5A6044', '#4B632E', '#E6E7D2', '#30351E'], ['Cool ledger', '#F3F6F6', '#1E4D4A', '#3E5553', '#1E6B66', '#F3F6F6', '#1E4D4A']],
   canvas: [
     ['Gallery white', '#F7F6F1', '#242622', '#64685E', '#3C593A', '#E8EDDD', '#242622'],
     ['Electric violet', '#EEE9FF', '#2F2053', '#66557E', '#653DD1', '#DCD0FF', '#2F2053'],
@@ -80,6 +82,8 @@ export const PALETTE_RECIPES: Record<TemplateId, readonly [PaletteRecipe, Palett
 };
 
 export const FONT_RECIPES: Record<TemplateId, readonly [FontRecipe, FontRecipe]> = {
+  shelf: [['Calm shop', 'outfit', 'inter'], ['Quiet serif', 'fraunces', 'geist']],
+  ledger: [['Reference serif', 'crimson', 'outfit'], ['Bookshop list', 'playfair', 'inter']],
   canvas: [['Studio grotesk', 'outfit', 'geist'], ['Character study', 'dm-serif', 'inter']],
   persona: [['Personal journal', 'playfair', 'outfit'], ['Easygoing', 'outfit', 'inter']],
   journal: [['Literary notes', 'dm-serif', 'crimson'], ['Modern essay', 'space-grotesk', 'inter']],

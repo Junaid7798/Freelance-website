@@ -1,53 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
-const React = require('react');
-const { renderToStaticMarkup } = require('react-dom/server');
-const { loadTs } = require('./helpers.cjs');
 
-const { HeroStage, HERO_FRAMES } = loadTs('src/components/landing/HeroStage.tsx', { './stage.css': {} });
-
-function sourceFiles(directory) {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-    const full = path.join(directory, entry.name);
-    return entry.isDirectory() ? sourceFiles(full) : /\.(ts|tsx)$/.test(entry.name) ? [full] : [];
-  });
-}
-
-test('landing motion uses reveal observers instead of eager anime imports', () => {
-  const importers = sourceFiles('src').filter(file => /from 'animejs'/.test(fs.readFileSync(file, 'utf8'))).map(file => file.replaceAll('\\', '/'));
-  assert.deepEqual(importers.sort(), ['src/components/landing/motion/effects.ts', 'src/components/landing/motion/hero.ts']);
+test('landing reveal respects reduced motion and remains visible without animation', () => {
   const loader = fs.readFileSync('src/components/landing/LandingMotion.tsx', 'utf8');
+  const css = fs.readFileSync('src/components/landing/landing-motion.css', 'utf8');
   assert.match(loader, /IntersectionObserver/);
   assert.match(loader, /prefers-reduced-motion: reduce/);
   assert.match(loader, /data-reveal/);
-  assert.doesNotMatch(loader, /from 'animejs'/);
-});
-
-test('the hero stage is complete without scripts: one eager poster, four deferred frames, honest alternatives', () => {
-  const html = renderToStaticMarkup(React.createElement(HeroStage));
-  assert.equal(HERO_FRAMES.length, 5);
-  assert.equal((html.match(/<img /g) || []).length, 5);
-  assert.equal((html.match(/ src="/g) || []).length, 1, 'only the first frame has a src');
-  assert.match(html, /src="\/hero\/persona-start\.webp"/);
-  assert.match(html, /fetchPriority="high"|fetchpriority="high"/i);
-  for (const frame of HERO_FRAMES) {
-    assert.match(html, new RegExp(`data-src="/hero/${frame.id}\\.webp"`));
-    assert.ok(fs.existsSync(`public/hero/${frame.id}.webp`), `${frame.id} capture exists`);
-  }
-  assert.ok(fs.existsSync('public/hero/persona-start.webp'));
-  assert.equal((html.match(/aria-hidden="true"/g) || []).length >= 5, true, 'inactive frames and glows are hidden from assistive technology');
-  assert.match(html, /data-stage-pause/);
-  assert.match(html, /href="\/studio\?new=1&amp;template=persona"/);
-  assert.match(html, /aria-label="Choose a template to preview"/);
-});
-
-test('every moving thing on the landing page respects reduced motion and the stage can be paused', () => {
-  const hero = fs.readFileSync('src/components/landing/motion/hero.ts', 'utf8');
-  assert.match(hero, /document\.hidden/);
-  assert.match(hero, /IntersectionObserver/);
-  assert.match(hero, /data-stage-pause/);
-  const css = fs.readFileSync('src/components/landing/stage.css', 'utf8');
-  assert.match(css, /\.landing-page:not\(\[data-motion=on\]\) \.stage-controls\{display:none\}/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /\[data-reveal\]\{opacity:1;transform:none\}/);
 });

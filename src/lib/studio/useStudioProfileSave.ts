@@ -86,7 +86,7 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       savedUsernameRef.current = result.profile.username;
       setState(previous => ({ ...previous, profile: saved, revision: result.revision, savedUsername: result.profile.username,
         liveHandle: result.published ? result.profile.username : previous.liveHandle,
-        published: result.published, canEdit: result.canEdit, layoutCommerceWritesEnabled: result.layoutCommerceWritesEnabled === true,
+        published: result.published, canEdit: result.canEdit, layoutCommerceWritesEnabled: result.layoutCommerceWritesEnabled === true, builderLayout: result.builderLayout === true,
         status: unsaved ? 'Unsaved changes' : publish ? 'Published' : 'Draft saved' }));
       const cached = saveProfile(result.profile, scope);
       const renamed = oldKey !== 'new' && oldKey !== result.profile.username;
@@ -169,7 +169,7 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       recoveryKey.current = loaded.profile.username || 'new';
       savedUsernameRef.current = normalizeHandle(loaded.profile.username) || '';
       setState({ ...INITIAL, profile: loaded.profile, revision: loaded.revision, published: loaded.published, canEdit: loaded.canEdit,
-        layoutCommerceWritesEnabled: loaded.layoutCommerceWritesEnabled === true,
+        layoutCommerceWritesEnabled: loaded.layoutCommerceWritesEnabled === true, builderLayout: loaded.builderLayout === true,
         recoveryScope: scopeRef.current, savedUsername: loaded.profile.username,
         liveHandle: loaded.published ? loaded.profile.username : state.liveHandle,
         status: loaded.isPublishedVersion ? 'Published' : 'Draft saved', saveConflict: false, lastSaveAttempt: null,

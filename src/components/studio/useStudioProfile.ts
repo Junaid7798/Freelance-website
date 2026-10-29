@@ -5,7 +5,7 @@ import { ArchetypeId, CreatorProfile } from '@/lib/types';
 import { getActiveUsername } from '@/lib/profileDraftStorage';
 import { normalizeHandle } from '@/lib/handles';
 import { createBlankProfile } from '@/lib/studio/model';
-import { writeRecovery } from '@/lib/studio/recovery';
+import { recoveryNotice, writeRecovery } from '@/lib/studio/recovery';
 import { resolveRecoveryScope } from '@/lib/studio/accountScope';
 import { openStudioDraft } from '@/lib/studio/openDraft';
 import { useStudioProfileSave, type SaveOptions } from '@/lib/studio/useStudioProfileSave';
@@ -127,8 +127,9 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
 
   const recover = (): void => {
     if (!state.recovery) return;
+    const notice = recoveryNotice(latest.current, state.recovery);
     update(state.recovery);
-    setState(previous => ({ ...previous, recovery: null, notice: 'Recovered your browser draft. Review it before saving.' }));
+    setState(previous => ({ ...previous, recovery: null, notice }));
   };
   const createNew = (source?: CreatorProfile, handle = ''): void => {
     const blank = createBlankProfile(normalizeHandle(handle) || '');
@@ -137,7 +138,7 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
     if (scope) memory.current.delete(`${scope}:new`);
     generation.current++; recoveryKey.current = 'new'; latest.current = profile; editVersion.current++; revisionRef.current = 0; savedUsernameRef.current = normalizeHandle(profile.username) || '';
     setState(previous => ({ ...INITIAL, reloadRequired: reloadRequired.current, profile, recoveryScope: scope, canEdit: scope !== null,
-      layoutCommerceWritesEnabled: previous.layoutCommerceWritesEnabled, savedUsername: normalizeHandle(profile.username) || '' }));
+      layoutCommerceWritesEnabled: previous.layoutCommerceWritesEnabled, builderLayout: previous.builderLayout, savedUsername: normalizeHandle(profile.username) || '' }));
   };
   return { state, update, save, recover, createNew, reload: () => setLoadVersion(version => version + 1), reloadLatest, reloadPage };
 }

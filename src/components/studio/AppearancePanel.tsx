@@ -8,6 +8,7 @@ import { fixThemeContrast, themeContrastIssues, themeContrastWarnings } from '@/
 import { appearanceScope } from '@/lib/studio/appearanceScope';
 import { canResetToTemplateLook, resetToTemplateLook } from '@/lib/studio/themeReset';
 import { currentTemplate } from '@/lib/studio/quickStyle';
+import { canConvertProfile } from '@/lib/templates/conversion';
 import { Section } from './Fields';
 import { TemplateRestylePanel } from './TemplateRestylePanel';
 import { StyleTemplateCard } from './StyleTemplateCard';
@@ -18,10 +19,11 @@ import './appearance.css';
 import './section-editor.css';
 
 interface AppearancePanelProps {
-  onLayoutChange?: (next: CreatorProfile, label?: string) => void; commerceEnabled?: boolean; undoLabel?: string; redoLabel?: string;
+  onLayoutChange?: (next: CreatorProfile, label?: string) => boolean | void; commerceEnabled?: boolean; builderLayout?: boolean; undoLabel?: string; redoLabel?: string;
   profile: CreatorProfile; applyTheme: (next: ThemeConfig) => void; applyAppearance: (next: AppearanceSnapshot) => void;
   canUndoTheme: boolean; undoTheme: () => void; canRedoTheme?: boolean; redoTheme?: () => void; onNotice?: (message: string) => void; entry: AppearanceEntry; onEntryChange: (entry: AppearanceEntry) => void;
   tryingTemplateId: TemplateId | null; onTryTemplate: (id: TemplateId, trigger?: HTMLButtonElement) => void;
+  onConvertTemplate?: (id: TemplateId, trigger?: HTMLButtonElement) => void;
   tryingVisualDesignRevision?: import('@/lib/visualDesigns/registry').VisualDesignRevision | null;
   tryingVisualDesignLayout?: import('@/lib/themeTypes').ContentLayout | null;
   onTryVisualDesign?: (revision: import('@/lib/visualDesigns/registry').VisualDesignRevision, layout: import('@/lib/themeTypes').ContentLayout, trigger?: HTMLButtonElement) => void;
@@ -29,7 +31,7 @@ interface AppearancePanelProps {
   beginAppearanceEdit: () => void; endAppearanceEdit: () => void;
 }
 
-export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, canRedoTheme = false, redoTheme, onNotice, entry, onEntryChange, tryingTemplateId, onTryTemplate, tryingVisualDesignRevision = null, tryingVisualDesignLayout = null, onTryVisualDesign, appearanceLocked, disabled = false, editRequest, beginAppearanceEdit, endAppearanceEdit, onLayoutChange, commerceEnabled = false, undoLabel = 'Undo change', redoLabel = 'Redo' }: AppearancePanelProps): ReactElement {
+export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, canRedoTheme = false, redoTheme, onNotice, entry, onEntryChange, tryingTemplateId, onTryTemplate, onConvertTemplate, tryingVisualDesignRevision = null, tryingVisualDesignLayout = null, onTryVisualDesign, appearanceLocked, disabled = false, editRequest, beginAppearanceEdit, endAppearanceEdit, onLayoutChange, commerceEnabled = false, builderLayout = false, undoLabel = 'Undo change', redoLabel = 'Redo' }: AppearancePanelProps): ReactElement {
   const theme = profile.themeConfig;
   const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl, pageLayout: profile.pageLayout });
   const contrast = { linkButtons: scope.buttons };
@@ -61,13 +63,14 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
       {appearanceLocked && <p className="studio-trial-lock" role="status">A template is being tried in the preview. Apply it or cancel before changing other appearance settings.</p>}
       {entry === 'templates' && <>
         {!appearanceLocked && <p className="studio-style-back"><button type="button" onClick={() => onEntryChange('styles')}>Back to styles</button></p>}
-        <TemplateRestylePanel profile={profile} tryingTemplateId={tryingTemplateId} onTryTemplate={onTryTemplate} tryingVisualDesignRevision={tryingVisualDesignRevision} tryingVisualDesignLayout={tryingVisualDesignLayout} onTryVisualDesign={onTryVisualDesign} disabled={disabled} />
+        <TemplateRestylePanel profile={profile} tryingTemplateId={tryingTemplateId} onTryTemplate={onTryTemplate} tryingVisualDesignRevision={tryingVisualDesignRevision} tryingVisualDesignLayout={tryingVisualDesignLayout} onTryVisualDesign={onTryVisualDesign} disabled={disabled} commerceEnabled={commerceEnabled}
+          onConvert={onConvertTemplate && canConvertProfile(profile, { layoutWrites: commerceEnabled, builderLayout }) ? onConvertTemplate : undefined} />
       </>}
       {entry !== 'templates' && <fieldset className="studio-appearance-fields" disabled={controlsLocked}>
         <StyleTemplateCard theme={theme} onChangeTemplate={() => onEntryChange('templates')} onResetLook={canReset ? resetLook : undefined} />
         <StylesPanel profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} onNotice={onNotice}
           layoutControls={commerceEnabled ? <>
-            {onLayoutChange ? <CustomLayoutControls profile={profile} onChange={onLayoutChange} /> : null}
+            {onLayoutChange ? <CustomLayoutControls profile={profile} onChange={onLayoutChange} builderLayout={builderLayout} onNotice={onNotice} /> : null}
             <ShopDisplayControls theme={theme} applyTheme={applyTheme} />
           </> : undefined} />
       </fieldset>}

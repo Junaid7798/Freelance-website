@@ -6,7 +6,7 @@ import { BrandIdentity } from '@/components/brand/BrandIdentity';
 import { safeAuthReturn } from '@/lib/auth/redirects';
 import '@/components/account/account.css';
 
-type ConfirmType = 'signup' | 'recovery';
+type ConfirmType = 'signup' | 'email' | 'recovery';
 interface ConfirmRequest { token_hash: string; type: ConfirmType; next: string }
 
 function subscribeToLocation(onChange: () => void): () => void {
@@ -18,7 +18,7 @@ function readRequest(search: string): ConfirmRequest | null {
   const params = new URLSearchParams(search);
   const tokenHash = params.get('token_hash') || '';
   const type = params.get('type');
-  if (!tokenHash || (type !== 'signup' && type !== 'recovery')) return null;
+  if (!tokenHash || (type !== 'signup' && type !== 'email' && type !== 'recovery')) return null;
   return { token_hash: tokenHash, type, next: safeAuthReturn(params.get('next')) };
 }
 

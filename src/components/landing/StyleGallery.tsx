@@ -5,9 +5,15 @@ import { useSearchParams } from 'next/navigation';
 import { VISUAL_DESIGNS } from '@/lib/visualDesigns/registry';
 import type { VisualDesignRevision } from '@/lib/visualDesigns/registry';
 import { getVisualDesignSelection } from '@/lib/visualDesigns/selection';
-import { FEATURED_TEMPLATES, templateStudioHref } from '@/lib/templates/catalog';
 import { LandingIcon } from './LandingIcon';
 import './gallery.css';
+
+const PURPOSE_SHORTCUTS = [
+  ['canvas', 'Canvas', 'A portfolio with a point of view'], ['persona', 'Persona', 'A home for all your sides'],
+  ['journal', 'Journal', 'Room for your words'], ['frame', 'Frame', 'Let the photographs speak'],
+  ['sound', 'Sound', 'Your next release starts here'], ['motion', 'Motion', 'A screen for your stories'],
+  ['corner', 'Corner', 'A welcome before the visit'], ['practice', 'Practice', 'Make the next step simple'],
+] as const;
 
 function GalleryLoadError({ kind }: { kind: string }): ReactElement {
   return <div className="template-empty" role="alert"><p>The {kind} could not load.</p><button type="button" onClick={() => window.location.reload()}>Try again</button></div>;
@@ -48,9 +54,9 @@ export function StyleGallery(): ReactElement {
       <p className="gallery-note">Four styles. Two layouts each. Your content stays yours when you switch.</p>
     </section>
     <section id="examples" className="landing-container original-template-index" aria-labelledby="original-template-index-title" data-reveal>
-      <div><p className="landing-eyebrow">A head start for what you do</p><h2 id="original-template-index-title">Your purpose.<br /><em>Your starting point.</em></h2><p>Eighteen ready-made templates for work, creativity and everyday life.</p>
+      <div><p className="landing-eyebrow">A head start for what you do</p><h2 id="original-template-index-title">Your purpose.<br /><em>Your starting point.</em></h2><p>Twenty ready-made templates for work, creativity and everyday life.</p>
         <button className="landing-text-link" type="button" onClick={() => setBrowseOriginals(true)}>Explore original templates <LandingIcon kind="down" /></button></div>
-      <div className="purpose-shortcuts" aria-label="Featured purpose templates">{FEATURED_TEMPLATES.map(template => <a key={template.id} href={templateStudioHref(template.id)}><span>{template.name}</span><small>{template.purpose}</small><LandingIcon /></a>)}</div>
+      <div className="purpose-shortcuts" aria-label="Featured purpose templates">{PURPOSE_SHORTCUTS.map(([id, name, purpose]) => <a key={id} href={`/studio?new=1&template=${id}`}><span>{name}</span><small>{purpose}</small><LandingIcon /></a>)}</div>
     </section>
     <Suspense fallback={<p className="preview-message" role="status">Loading preview…</p>}>{selectedDesign && <VisualDesignConfigurator revision={selectedDesign} purpose={visualSelection.kind === 'design' && visualSelection.revision === selectedDesign ? visualSelection.purposeId : undefined} layout={visualSelection.kind === 'design' && visualSelection.revision === selectedDesign ? visualSelection.layout : undefined} onClose={() => { setSelectedDesignOverride(null); setDismissedQueryDesign(true); }} />}{showOriginals && <OriginalTemplateGallery />}</Suspense>
   </>;

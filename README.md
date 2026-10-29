@@ -65,7 +65,7 @@ Creator designs opt into Portrait, Portfolio, Publication, Media, Hospitality, C
 
 Local generated WebP demonstration assets have separate avatar, cover/background and block-image roles. They never populate a user's starter or replace creator uploads. Native SVG marks and HTML text remain separate from generated photographs. The hero uses a single 550ms desktop entrance with a short stagger; selection transitions are brief, scrolling stays native, and reduced motion removes movement.
 
-All eighteen template thumbnails and the three actual Studio demonstration captures are refreshed. Independent AI-assisted screenshot review accepted all 54 finished, minimal and different-creator states after the consolidated layout corrections. See [the design system](DESIGN.md), [delivery evidence](docs/PREMIUM_VISUAL_DELIVERY_2026-10-23.md), [independent review](docs/PREMIUM_VISUAL_REVIEW_2026-10-23.md) and [capture provenance](docs/PREMIUM_CAPTURE_ASSETS_2026-10-23.json) for the scope and limits of that acceptance.
+All eighteen template thumbnails and the three actual Studio demonstration captures are refreshed. Independent AI-assisted screenshot review accepted all 54 finished, minimal and different-creator states after the consolidated layout corrections. See [the design system](DESIGN.md), [delivery evidence](docs/archive/completed-reviews-2026-10/PREMIUM_VISUAL_DELIVERY_2026-10-23.md), [independent review](docs/archive/completed-reviews-2026-10/PREMIUM_VISUAL_REVIEW_2026-10-23.md) and [capture provenance](docs/PREMIUM_CAPTURE_ASSETS_2026-10-23.json) for the scope and limits of that acceptance.
 
 `src/styles/globals.css` is the editable Tailwind/global stylesheet. `src/app/globals.css` is generated and minified.
 
@@ -83,14 +83,14 @@ Traffic charts may be labelled illustrations where sample data is shown; paid tr
 
 Planning/review records:
 
-- [Purposeful templates delivery and verification](docs/PURPOSEFUL_TEMPLATES_DELIVERY_2026-10-22.md)
-- [Premium visual redesign execution](docs/PREMIUM_VISUAL_IMPLEMENTATION_2026-10-22.md)
-- [Premium visual delivery and limits](docs/PREMIUM_VISUAL_DELIVERY_2026-10-23.md)
-- [Independent template visual review](docs/PREMIUM_VISUAL_REVIEW_2026-10-23.md)
+- [Purposeful templates delivery and verification](docs/archive/completed-reviews-2026-10/PURPOSEFUL_TEMPLATES_DELIVERY_2026-10-22.md)
+- [Premium visual redesign execution](docs/archive/completed-reviews-2026-10/PREMIUM_VISUAL_IMPLEMENTATION_2026-10-22.md)
+- [Premium visual delivery and limits](docs/archive/completed-reviews-2026-10/PREMIUM_VISUAL_DELIVERY_2026-10-23.md)
+- [Independent template visual review](docs/archive/completed-reviews-2026-10/PREMIUM_VISUAL_REVIEW_2026-10-23.md)
 - [Generated-image prompts and provenance](docs/PREMIUM_GENERATED_ASSETS_2026-10-22.json)
-- [Purposeful templates execution plan](docs/PURPOSEFUL_TEMPLATES_PLAN_2026-10-22.md)
+- [Purposeful templates execution plan](docs/archive/completed-reviews-2026-10/PURPOSEFUL_TEMPLATES_PLAN_2026-10-22.md)
 - [Pricing](docs/PRICING.md)
-- [Original code review](docs/CODE_REVIEW_2026-10-19.md)
-- [Frontend/customization plan](docs/FRONTEND_UI_CUSTOMIZATION_PLAN_2026-10-19.md)
-- [Implementation status](docs/IMPLEMENTATION_STATUS_2026-10-19.md)
+- [Original code review](docs/archive/completed-reviews-2026-10/CODE_REVIEW_2026-10-19.md)
+- [Frontend/customization plan](docs/archive/completed-reviews-2026-10/FRONTEND_UI_CUSTOMIZATION_PLAN_2026-10-19.md)
+- [Implementation status](docs/archive/completed-reviews-2026-10/IMPLEMENTATION_STATUS_2026-10-19.md)
 - [Session history](docs/SESSION.md) (older entries in [SESSION.md](SESSION.md))

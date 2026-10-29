@@ -41,10 +41,20 @@ test('writer gate rejects old, absent and malformed versions before validation o
 });
 
 test('default minimum permits version zero and compatible future writers reach the repository', async () => {
-  for (const [minimum, writer] of [[undefined, null], ['0', '0'], ['1', '1'], ['1', '2'], ['1', '9007199254740991']]) {
+  for (const [minimum, writer] of [[undefined, null], ['0', '0'], ['1', '1'], ['1', '2'], ['2', '2'], ['1', '9007199254740991']]) {
     const view = routeHarness('sqlite', minimum);
     assert.equal((await view.post(writer)).status, 200);
     assert.equal(view.calls.writes, 1);
+  }
+});
+
+test('a version two rollout rejects prior writers before validation and mutation on both backends', async () => {
+  for (const backend of ['sqlite', 'supabase']) {
+    const view = routeHarness(backend, '2');
+    for (const writer of [null, '0', '1']) {
+      for (const publish of [false, true]) assert.equal((await view.post(writer, publish)).status, 426);
+    }
+    assert.deepEqual(view.calls, { validation: 0, owner: 0, writes: 0 });
   }
 });
 
@@ -72,5 +82,5 @@ test('draft and publish requests send the current writer header and parse reload
       return true;
     });
   }
-  for (const options of seen) assert.equal(options.headers['X-Flought-Writer'], '1');
+  for (const options of seen) assert.equal(options.headers['X-Flought-Writer'], '2');
 });

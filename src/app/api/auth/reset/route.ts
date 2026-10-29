@@ -7,6 +7,7 @@ import { apiError, assertSameOrigin, clientAddress, HttpError, privateJson, read
 import { assertAuthRateLimit } from '@/lib/server/limits';
 import { publicSiteOrigin } from '@/lib/urlSafety';
 import { sendResend } from '@/lib/server/mail/send';
+import { accountEmail } from '@/lib/server/mail/accountEmail';
 import { authMailReady } from '@/lib/auth/readiness';
 
 export async function POST(request: Request): Promise<Response> {
@@ -38,7 +39,7 @@ export async function POST(request: Request): Promise<Response> {
       confirmUrl.searchParams.set('token_hash', generated.data.properties.hashed_token);
       confirmUrl.searchParams.set('type', 'recovery');
       confirmUrl.searchParams.set('next', '/account/reset');
-      await sendResend({ to: email, idempotencyKey: `auth-recovery:${generated.data.user.id}:${generated.data.properties.hashed_token}`, subject: 'Reset your Flought password', text: `Use this link to verify your email and choose a new password: ${confirmUrl.toString()}\n\nIf you did not request this, you can ignore this message.` });
+      await sendResend({ to: email, idempotencyKey: `auth-recovery:${generated.data.user.id}:${generated.data.properties.hashed_token}`, ...accountEmail('recovery', confirmUrl.toString()) });
     }
     await padResetRequestDuration(started);
     return privateJson({ success: true, message: ACCOUNT_RESET_REQUEST_SUCCESS }, request);

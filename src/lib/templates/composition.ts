@@ -9,6 +9,8 @@ export interface TemplateComposition {
 }
 
 export const COMPOSITIONS: readonly TemplateComposition[] = [
+  { id: 'shelf:v2', templateId: 'shelf', presentation: 'commerce' },
+  { id: 'ledger:v2', templateId: 'ledger', presentation: 'commerce' },
   { id: 'frame:v2', templateId: 'frame', presentation: 'portfolio' },
   { id: 'sound:v2', templateId: 'sound', presentation: 'media' },
   { id: 'journal:v2', templateId: 'journal', presentation: 'publication' },

@@ -101,7 +101,8 @@ test('all templates accept their essentials as user content and keep the complet
       field.type === 'date' ? '2027-05-21' : field.type === 'price' ? '$12' : field.type === 'image' ? 'https://creator.test/own-image.webp' : field.type === 'media' ? 'https://youtu.be/AbCdEf12345'
         : !field.type || field.type === 'url' ? `https://creator.test/${field.key}` : 'My own details']));
     const profile = applyTemplateStarter(id, createBlankProfile('owner'), { blockValues: setupInputFromFields(definition.quickStartFields, values) });
-    assert.ok(profile.blocks.some(item => item.isActive), `${id} must produce a useful configured section`);
+    if (id === 'shelf' || id === 'ledger') assert.equal(profile.blocks.length, 0, `${id} starts without using product allowance`);
+    else assert.ok(profile.blocks.some(item => item.isActive), `${id} must produce a useful configured section`);
     assert.ok(profile.blocks.filter(item => ['link', 'bento_card'].includes(item.type)).length <= 15);
     assert.ok(profile.blocks.filter(item => item.type === 'lead_capture').length <= 1);
     assert.equal(profile.themeConfig.contentLayout, definition.themeConfig.contentLayout);

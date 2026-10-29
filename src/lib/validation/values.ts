@@ -7,6 +7,17 @@ export function text(value: unknown, maximum: number, fallback = ''): string {
   return value.trim();
 }
 
+/** PostgreSQL jsonb rejects U+0000 and unpaired surrogates, which JSON.stringify emits as \u0000 and \udXXX escapes. */
+export function isJsonbSafeText(value: string): boolean {
+  return !/\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(value);
+}
+
+/** Cuts at a UTF-16 length without leaving half of a surrogate pair behind. */
+export function truncateText(value: string, maximum: number): string {
+  const cut = value.slice(0, maximum);
+  return cut.length < value.length && /[\uD800-\uDBFF]$/.test(cut) ? cut.slice(0, -1) : cut;
+}
+
 export function url(value: unknown): string {
   const raw = text(value, 2048);
   if (!raw) return '';

@@ -83,21 +83,32 @@ test('auth returns carry only approved template creation fields', () => {
 test('Studio sign-up and sign-in preserve the sanitized creation return', async () => {
   const requests = [];
   const assigned = [];
+  const safeReturn = '/studio?handle=my-page&new=1&template=motion';
   for (const mode of ['create', 'return']) {
     const state = hookHarness();
     const { StudioStart } = loadTs('src/components/studio/StudioStart.tsx', { react: state.hooks, __globals: {
-      fetch: async (url, options) => { requests.push({ url, body: JSON.parse(options.body) }); return { ok: true, json: async () => ({ ok: true }) }; },
+      fetch: async (url, options) => { requests.push({ url, body: JSON.parse(options.body) }); return { ok: true, status: mode === 'create' ? 202 : 200, json: async () => ({ success: true }) }; },
       window: { location: { assign: value => assigned.push(value) } },
     } });
     const render = () => state.render(() => StudioStart({ returnTo: '/studio?new=1&template=motion&handle=my-page&secret=x' }));
     if (mode === 'return') button(render(), 'I already have one').props.onClick();
     elements(render(), node => node.type === 'form')[0].props.onSubmit({ preventDefault() {} });
     await new Promise(resolve => setImmediate(resolve));
+    if (mode === 'create') {
+      assert.deepEqual(assigned, []);
+      assert.match(content(render()), /Check your email for the next step/);
+      assert.equal(elements(render(), node => node.props?.role === 'status').length, 1);
+      const accountLink = elements(render(), node => node.type === 'a')[0];
+      assert.equal(new URL(accountLink.props.href, 'https://flought.test').searchParams.get('next'), safeReturn);
+    }
   }
   assert.equal(requests[0].url, '/api/auth/sign-up');
   assert.equal(requests[1].url, '/api/auth/sign-in');
-  assert.deepEqual(assigned, ['/studio?handle=my-page&new=1&template=motion', '/studio?handle=my-page&new=1&template=motion']);
-  assert.equal(requests[0].body.returnTo, assigned[0]);
+  assert.deepEqual(assigned, [safeReturn]);
+  for (const request of requests) {
+    assert.equal(request.body.next, safeReturn);
+    assert.equal(request.body.returnTo, undefined);
+  }
 });
 
 test('appearance undo restores layout and theme together and keeps content edits', () => {

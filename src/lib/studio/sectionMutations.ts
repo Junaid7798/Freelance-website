@@ -1,8 +1,10 @@
 import type { CreatorProfile, ProfileBlock } from '../types';
-import type { LayoutSection } from '../pageLayoutTypes';
+import type { LayoutSection, PageLayout } from '../pageLayoutTypes';
 import { validatePageLayout } from '../validation/pageLayout';
 import { duplicateBlock } from './model';
 import { activeLayout, createSection, MAX_LAYOUT_SECTIONS, normalizeSections } from './sectionOrder';
+import { deleteCanvasSection, duplicateCanvasSection } from './canvasSections';
+import { copySectionAppearance, reconcileAppearanceWithBlocks } from './reconcileAppearance';
 
 const MAX_BLOCKS = 60;
 const MAX_TITLE_LENGTH = 150;
@@ -18,8 +20,8 @@ function failure(profile: CreatorProfile, error: string): SectionMutationResult 
 }
 
 function success(profile: CreatorProfile, sections: LayoutSection[], sectionId?: string, blocks = profile.blocks): SectionMutationResult {
-  const pageLayout = { version: 1 as const, enabled: true, sections };
-  return { ok: true, profile: normalizeSections({ ...profile, blocks, pageLayout }), sectionId };
+  const pageLayout = profile.pageLayout?.version === 2 ? { ...profile.pageLayout, enabled: true, sections } : { version: 1 as const, enabled: true, sections };
+  return { ok: true, profile: reconcileAppearanceWithBlocks(normalizeSections({ ...profile, blocks, pageLayout })), sectionId };
 }
 
 export function addSection(profile: CreatorProfile, afterSectionId?: string): SectionMutationResult {
@@ -54,7 +56,12 @@ export function duplicateSection(profile: CreatorProfile, sectionId: string): Se
   const copy = { ...layout.sections[index], id: crypto.randomUUID() };
   const sections = [...layout.sections];
   sections.splice(index + 1, 0, copy);
-  return success(normalized, sections, copy.id, [...normalized.blocks, ...originals.map(block => copySectionBlock(block, copy.id))]);
+  const copiedBlocks = originals.map(block => copySectionBlock(block, copy.id));
+  const blockIds = new Map(originals.map((block, index) => [block.id, copiedBlocks[index].id]));
+  const withCanvas = normalized.pageLayout?.version === 2 ? { ...normalized, pageLayout: { ...normalized.pageLayout,
+    canvas: duplicateCanvasSection(normalized.pageLayout.canvas, sectionId, copy.id, blockIds),
+    ...(normalized.pageLayout.appearance ? { appearance: copySectionAppearance(normalized.pageLayout.appearance, sectionId, copy.id, blockIds) } : {}) } } : normalized;
+  return success(withCanvas, sections, copy.id, [...normalized.blocks, ...copiedBlocks]);
 }
 
 export function deleteSection(profile: CreatorProfile, sectionId: string): SectionMutationResult {
@@ -66,7 +73,9 @@ export function deleteSection(profile: CreatorProfile, sectionId: string): Secti
   const target = layout.sections[index === 0 ? 1 : index - 1].id;
   const normalized = normalizeSections(profile);
   const blocks = normalized.blocks.map(block => block.metadata?.section === sectionId ? { ...block, metadata: { ...block.metadata, section: target } } : block);
-  return success(normalized, layout.sections.filter(section => section.id !== sectionId), target, blocks);
+  const withCanvas = normalized.pageLayout?.version === 2 ? { ...normalized, pageLayout: { ...normalized.pageLayout,
+    canvas: deleteCanvasSection(normalized.pageLayout.canvas, sectionId, target) } } : normalized;
+  return success(withCanvas, layout.sections.filter(section => section.id !== sectionId), target, blocks);
 }
 
 export function moveSection(profile: CreatorProfile, sectionId: string, direction: -1 | 1): SectionMutationResult {
@@ -86,7 +95,9 @@ export function updateSection(profile: CreatorProfile, sectionId: string, patch:
   if (!layout) return failure(profile, 'Custom layout is not enabled');
   if (!layout.sections.some(section => section.id === sectionId)) return failure(profile, 'Section not found');
   const proposed = layout.sections.map(section => section.id === sectionId ? { ...section, ...patch, id: section.id } : section);
-  const validated = validatePageLayout({ ...layout, sections: proposed });
+  let validated: PageLayout | undefined;
+  try { validated = validatePageLayout({ ...layout, sections: proposed }); }
+  catch (error) { return failure(profile, error instanceof Error ? error.message : 'Invalid section settings'); }
   if (!validated) return failure(profile, 'Invalid section settings');
   return success(profile, validated.sections, sectionId);
 }

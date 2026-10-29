@@ -16,12 +16,9 @@ export function ShopDisplayControls({ theme, applyTheme }: Props): ReactElement 
     {row('layout-shop-view', 'Product view', theme.productView ?? 'showcase', [
       { value: 'showcase', label: 'Showcase' }, { value: 'compact', label: 'Compact rows' }, { value: 'price-list', label: 'Price list' },
     ], productView => patch({ productView }))}
-    {row('layout-shop-images', 'Images', theme.catalogImageMode ?? 'auto', [{ value: 'auto', label: 'Auto' }, { value: 'hide', label: 'Hide' }],
+    {row('layout-shop-images', 'Images', theme.catalogImageMode ?? (theme.productView === 'price-list' ? 'hide' : 'auto'), [{ value: 'auto', label: 'Auto' }, { value: 'hide', label: 'Hide' }],
       catalogImageMode => patch({ catalogImageMode }))}
     {row('layout-shop-density', 'Density', theme.catalogDensity ?? 'comfortable', [{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }],
       catalogDensity => patch({ catalogDensity }))}
-    {row('layout-shop-position', 'Catalog position', theme.catalogPosition ?? 'before', [{ value: 'before', label: 'Before page content' }, { value: 'after', label: 'After page content' }],
-      catalogPosition => patch({ catalogPosition }))}
-    <p className="studio-hint">Catalog position is saved for the later shop catalog and does not move these products.</p>
   </div>;
 }

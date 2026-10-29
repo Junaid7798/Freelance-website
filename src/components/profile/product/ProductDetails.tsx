@@ -59,6 +59,7 @@ export function ProductDetails({ block, product, actionable, theme, editing = fa
         <h2 className="product-title">{title}</h2>
         {price && <span className="product-price">{price}</span>}
       </div>
+      {compareAt && <p className="product-prices"><s className="product-compare-price">{compareAt}</s></p>}
       {description}
       {availability && <span className="product-availability">{availability}</span>}
       {action}

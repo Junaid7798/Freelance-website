@@ -6,7 +6,7 @@ export const CONTENT_HISTORY_LIMIT = 20;
 
 export type ContentAction = 'add' | 'duplicate' | 'delete' | 'move' | 'hide' | 'show' | 'shape'
   | 'layout' | 'section-add' | 'section-delete' | 'section-duplicate' | 'section-edit' | 'move-to-section' | 'span'
-  | 'template-change' | 'appearance-change';
+  | 'template-change' | 'appearance-change' | 'style';
 
 export interface ContentSnapshot { blocks: ProfileBlock[]; socials: SocialLink[]; pageLayout?: PageLayout; }
 export interface ContentPatch { blocks: ProfileBlock[]; socials?: SocialLink[]; pageLayout?: PageLayout; }
@@ -70,7 +70,7 @@ export function contentActionText(action: ContentAction): string {
   const labels: Partial<Record<ContentAction, string>> = {
     layout: 'layout change', 'section-add': 'add section', 'section-delete': 'delete section',
     'section-duplicate': 'duplicate section', 'section-edit': 'section settings', 'move-to-section': 'move to section',
-    span: 'block span', 'template-change': 'template change', 'appearance-change': 'appearance change',
+    span: 'block span', 'template-change': 'template change', 'appearance-change': 'appearance change', style: 'style change',
   };
   return labels[action] ?? action;
 }
@@ -93,7 +93,8 @@ function withStructure(current: ProfileBlock, snapshot: ProfileBlock): ProfileBl
     Object.assign(metadata, snapshot.metadata?.[key] !== undefined ? { [key]: snapshot.metadata[key] } : {});
   }
   const next: ProfileBlock = { ...current, sortOrder: snapshot.sortOrder, isActive: snapshot.isActive };
-  if (current.metadata || Object.keys(metadata).length) next.metadata = metadata;
+  if (Object.keys(metadata).length || (current.metadata && snapshot.metadata)) next.metadata = metadata;
+  else delete next.metadata;
   return next;
 }
 

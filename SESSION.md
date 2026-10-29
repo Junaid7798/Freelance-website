@@ -316,3 +316,191 @@ Owner asked for no compromise on quality, free automation, and an outstanding an
 - Verification: 715/715 tests, typecheck, lint, production build (61 pages) and `db:test` 14/14 on local PostgreSQL 18.6. Mocked account checks at 320, 375, 430, 768, 1024 and 1440px found no overflow or undersized targets. Homepage JavaScript is 208,811 gzip bytes for shell and served HTML, 836 under the 209,647 cap. CSS is 16,893 gzip bytes.
 - Not done: staging mail, OAuth, identity collisions, legacy cohort seed/finalize, Supabase Site URL change to `https://flought.com`, production migrations and deployment. No provider setting was changed in this pass.
 - Handoff: `docs/authentication-upgrade-2026-10-27/HANDOFF.md`. Local preview remains at http://localhost:3100/ with isolated `.data/authentication-verification` and signup, Google and checkout disabled.
+
+## 2026-10-29 — Shelf and Ledger gallery thumbnails
+
+- Completed: captured actual Shelf and Ledger gallery previews as 390×650 WebP thumbnails, with the capture method and PNG evidence recorded in `docs/codex/layout-commerce/SHELF_LEDGER_CAPTURE.md`.
+- Verified: Shelf and Ledger gallery dialogs at 320, 375, 430, 768, 1024 and 1440px after the mobile gallery track fix; document, dialog canvas and renderer had no horizontal overflow. At 320px, Escape closed each dialog and restored focus to its opener. Market passed the same checks through 768px; at 1024px and 1440px the Market preview button was not present, so those two checks could not be completed. No tests or dependencies were added for this asset-only work.
+- Decision: used the Original Templates dialog (`buildTemplatePreview` → `ArchetypeView`) so thumbnails represent the actual renderer. The separate shop route seed wrote an index into `docs/codex/layout-commerce/shop-preview-fixtures.json`; it is not needed by these gallery captures. QA data remains under the isolated `.data/layout-commerce-verification` directory.
+- Remaining: none for thumbnail capture. The preview server started for the final captures was stopped afterward.
+
+## 2026-10-29 — Simple shop template implementation
+
+- Created isolated branch `codex/simple-shop-templates` from `8c39ac7`, leaving the unfinished catalog worktree untouched. Implemented Shelf and Ledger using existing product blocks and shop views, blank private starters, explicit product relationship choice, presentation-only switching, capability-aware availability and mobile/desktop styling. Hid the no-op catalog-position control. Added original local illustrations and actual-render gallery thumbnails.
+- Final verification: 1,074 integrated tests passed; an additional homepage shortcut parity test passed separately. Typecheck, lint and production build passed. Shell JS measured 207,036 gzip bytes (2,611 below the limit); CSS 17,589. Frozen legacy goldens passed. The final production preview restart was rejected by automatic command review as blocked by policy; served-bundle and final production-browser checks were not performed.
+- Shelf and Ledger passed scripted gallery checks at 320, 375, 430, 768, 1024 and 1440px, plus Escape/focus restoration at 320px. Market passed through 768px, while 1024/1440 preview checks could not be completed. No screen-reader, physical-device, human usability or final end-to-end create/publish/undo browser acceptance is claimed. The thumbnail worker's temporary fixture index was removed after its earlier entry; isolated QA data remains preserved.
+- Remaining: investigate wider Market preview and perform final end-to-end browser checks, served bundle measurement and review. Product editing requires the existing layout/commerce capability; no production flag, remote SQL, dependency, push or deployment was changed. Changes remain uncommitted. See `docs/codex/layout-commerce/SIMPLE_SHOP_HANDOFF.md` for details.
+
+## 2026-10-29 — Final simple shop verification
+
+- The final complete run passed 1,075/1,075 tests, typecheck, lint and production build. The final homepage shell is 207,074 gzip JS bytes (2,573 below the cap), with 17,728 gzip CSS bytes. The lazy hero preview has an error fallback; featured shortcut metadata has a parity test. Served HTML and final production-browser checks remain unverified after the automatic preview-server rejection documented above.
+
+## 2026-10-29 — Working-tree and cleanup review
+
+- Reviewed the simple-shop worktree without changing application code. Branch `codex/simple-shop-templates` remains at committed base `8c39ac7` with the shop implementation and assets uncommitted; the last fetched `origin/main` is an ancestor 26 commits behind this HEAD. The unfinished catalog work remains separately in its own dirty worktree.
+- Traced likely cleanup candidates: the old landing `HeroStage` and its motion engine have no application imports (the component and motion sources are still referenced by legacy tests); `animejs` is imported only by that disconnected motion subtree. Cleanup requires updating its tests and tracing associated assets, and would reduce repository/install footprint rather than the measured initial homepage bundle. Preserved stored `catalogPosition` because validation, ownership checks and visual restyling still consume it.
+- Found a customization clarity issue: Images Auto still hides images when Price list is selected. The shop feature also remains gated by existing writer and capability settings. Existing remaining browser, deployment and service checks are in `docs/codex/layout-commerce/SIMPLE_SHOP_HANDOFF.md`.
+- Re-measured the existing build shell at 207,074 gzip JS bytes and 17,728 gzip CSS bytes; referenced CSS lists 15 font files totaling 193,460 raw bytes. This inventory is not observed font transfer. Served HTML remains unmeasured after the preview start was blocked by policy; no tests or build were rerun for this review.
+
+## 2026-10-29 — Simple shop integration and cleanup
+
+- Implemented explicit Images: Auto for Price list with compact thumbnails and preserved text-only legacy pages; new Ledger defaults to Hide. Removed the disconnected landing prototype/motion engine and its unused animejs dependency while preserving existing compatibility fields and unrelated catalog work.
+- Verified 1,075/1,075 tests, typecheck, lint and production build; local disposable PostgreSQL applied 55 migrations and passed 15/15 scenarios. Homepage shell is 207,071 gzip JS bytes and 17,739 gzip CSS bytes; 15 CSS-referenced font assets total 193,460 raw bytes, not measured transfer. No frozen hashes were regenerated.
+- Remaining: final served-bundle and browser end-to-end/Market desktop/price-list viewport checks, human/device/screen-reader and live Supabase validation. The prior automatic preview-start rejection was not bypassed; local commits, push, remote SQL and deployment remain undone. `docs/codex/layout-commerce/SIMPLE_SHOP_HANDOFF.md` contains the detailed continuation.
+
+## 2026-10-29 — Continuation status
+
+- Rechecked the working tree and whitespace validation; restored only the build-generated `src/app/globals.css` to its pre-build state. The authored `src/styles/globals.css` changes remain intact.
+- No existing in-app browser tab or running preview was available for the outstanding browser checks. The earlier preview-start policy rejection remains in effect and was not bypassed. Final browser verification and served-bundle measurement remain open; no commits or remote actions were made.
+
+## 2026-10-29 — Production-readiness inventory
+
+- Inventoried application routes and checked unfinished markers and existing release handoffs. The user clarified that unfinished application pages, not creator-owned private drafts, are in scope. The repository has no definitive list of draft application routes; the inventory is not a complete page-by-page functional or visual audit. Conditional paid-offer messaging remains intentional while checkout is closed.
+- Confirmed the authentication work is in this branch's ancestry and recorded the integrated release gates in `docs/codex/layout-commerce/PRODUCTION_READINESS_2026-10-29.md`. The user confirmed that dedicated Supabase staging is not yet available. Real auth, Google, SMTP, migration and rollout checks remain open; draft commerce legal guidance needs review before publication.
+- No application code, creator data, live service, deployment or separate catalog worktree was changed. Final browser checks and served-bundle measurement remain blocked by the earlier automatic preview-start rejection; the local work remains uncommitted. Previous test and build results are unchanged, not rerun during this inventory.
+
+## 2026-10-29 — Independent reviews and analytics correction
+
+- Two agents independently reviewed application routes and the shop integration. Fixed analytics selecting the legacy browser handle for signed-in accounts: the server supplies the owner scope, stale automatic selections fall back to the latest owned profile, scope changes are rejected, and manual selection remains available with no profile. Anonymous and legacy owner behavior remains supported.
+- Full verification after the fix: 1,082 tests, typecheck, lint and production build passed. The homepage shell measured 207,071 gzip JS bytes and 17,739 gzip CSS bytes; 15 CSS-referenced fonts total 193,460 raw bytes, not measured transfer. The prior 15/15 disposable PostgreSQL scenarios were not repeated for this analytics-only change. The build still logs the existing admin funnel prerender bailout.
+- Production readiness remains open: final browser and served-bundle checks need an authorized preview; dedicated staging and real auth/SMTP/Google and migration rollout checks remain unavailable. Legal review, human/device/screen-reader checks, local commits, push and deployment remain pending. No creator drafts or remote services were changed.
+
+## 2026-10-29 — Release-readiness continuation
+
+- Independent route and release reviews identified and fixed three local issues: Studio signup now sends the sanitized `next` context and shows the generic pending-email state rather than assuming a session; the inert confirmation page accepts the `email` purpose already accepted by the callback; and the paid launch preflight no longer treats false flags or invalid billing prerequisites as ready. Tests cover these behaviors.
+- Marked historical account and October 24 rollout documents as superseded for this integrated release, and corrected the deployment guidance to require staged auth migrations and real email proof. Remote `main` was verified at `c5f5149`, an ancestor of this branch. Checkout remains closed; its future release must fix a latent issue where authentication strips the selected checkout period.
+- Verification after these corrections: 1,090 tests, typecheck, lint and production build passed. The homepage shell is 207,071 gzip JS bytes and 17,739 gzip CSS bytes; 15 CSS-referenced font files total 193,460 raw bytes, not measured transfer. The prior 15/15 disposable PostgreSQL scenarios were not rerun. Existing admin-funnel prerender bailout diagnostics remain.
+- Not production ready: dedicated staging and SMTP remain unavailable; real Google collision and legacy-account resolution are required by the user before release. Reconcile deployed migration history and rehearse coordinated cutover and rollback, then complete legal, browser, served-bundle, human/device/screen-reader checks. The previous preview-start automatic review rejection was not bypassed. No local commit, push, remote SQL, provider setting or deployment was made; separate catalog and creator drafts remain untouched.
+
+## 2026-10-29 — Connected-service inventory
+
+- User reported connecting Supabase, Resend and Vercel. Their plugin skills are installed but no corresponding MCP actions were exposed in this session. Supabase and Vercel CLIs are installed and authenticated; Resend CLI and its API key were not available in the process environment. No credentials were printed or copied.
+- Read-only Supabase CLI project listing showed two projects, neither the Flought project reference recorded in existing operations notes. Do not use either as staging without identifying it. The user was asked to verify account access and staging availability.
+- Read-only Vercel CLI inspection found the Flought project and a Ready production deployment aliased to flought.com. Current production environment listing shows `DODO_CHECKOUT_ENABLED`, `FLOUGHT_PRO_READY` and `LIVE_CHECKOUT_ENABLED` set to `true`, contrary to the planned closed-checkout assumption; the running deployment's effective settings were not independently established. Production and Preview list the same Supabase URL. Do not run staging writes against that shared target. No live configuration, project, deployment, data or local application code was changed.
+- Staging, Google safety, migration cutover, final browser and served-bundle checks remain open; release is blocked. The previously rejected preview-server start was not retried or bypassed.
+
+## 2026-10-29 — Supabase dashboard verification
+
+- Supabase and Vercel plugins are reported enabled and installed, but no service MCP actions are exposed in this session. The Supabase CLI's separately authenticated account cannot see the production project; this does not prove the MCP account lacks access.
+- Read-only inspection of the user's existing Chrome Supabase session confirmed project `mvtrkjbrpouciqwrxost` is Flought production and healthy. The overview showed no project branches and no backups and reported last migration `20261025000200_renewal_reminders_and_cancel`; verify migration history and a usable backup before rollout.
+- Production Auth has email confirmation enabled and Google disabled. Custom SMTP is enabled with Resend host; actual delivery is not verified. Site URL is `https://www.flought.com` and the only listed redirect is its `/auth/callback`; the planned apex configuration remains pending. No settings, data or credentials were changed.
+
+## 2026-10-29 — Connected MCP release checks
+
+- Supabase and Resend MCP actions became available. Read-only project and migration checks confirmed Flought production and a separate restore-drill project, no production branches, and 42 migration-history entries ending with renewal/cancellation, before the auth and commerce upgrades. The history uses server-assigned versions and embedded source names, so a complete reconciliation is still required.
+- User chose Junaid's Org and approved a new `flought-staging` project at the Supabase-quoted $0/month. Creation was rejected because the account already has two active free projects. No project was paused, deleted or changed; the user was asked how to obtain separate staging.
+- Resend reports `flought.com` verified for sending, but no separate `mail.flought.com` domain while the app's default sender uses that subdomain; sender authorization and real delivery remain unverified. No email was sent. Production advisors reported SECURITY DEFINER exposure warnings, disabled leaked-password protection, unindexed foreign keys and unused indexes; review intended access and workload before modifying anything.
+- Independent review ran 28 targeted tests with no new signup/analytics defects. Staging, real Google and SMTP tests, migration cutover, browser and served-bundle checks, legal review, local commits and production release remain pending. No remote configuration, data, SQL, deployment or creator draft was changed.
+- The user asked why staging was needed; explained that it isolates migration and account-security testing from live users. Read-only metadata shows the existing restore-drill project has records and an older migration history; it must not be repurposed or overwritten without the user's explicit decision. Independent SQL review found advisor-reported definer grants consistent with intended repository contracts, but deployed definitions and real authorization behavior remain unverified; leaked-password protection remains disabled.
+- At the user's request, read-only aggregate inspection of the restore drill found two Auth users, one profile, one published profile and zero leads, with 30 older migration-history entries. It is a distinct project, but its existing contents and stale schema require a preservation and migration plan before any use for staging. No record contents were read or changed.
+
+## 2026-10-29 — Owner-authorized prelaunch testing direction
+
+- Owner clarified there are no real customers, authorized tests on the production project, accepted the free-plan backup limitation before paid launch, and confirmed its existing three accounts and two profiles are disposable test data. Preserve these until launch cleanup and do not assume new, unidentified records are disposable.
+- Live read-only aggregates: three Auth users, two provider-confirmed, two profiles, one publication, zero leads, waitlist entries and payments. Production's `private.confirmed_user()` currently checks only `email_confirmed_at`. Independent cutover review identified the need to pause signup before setting the cohort cutoff because old code auto-confirms new accounts. Preserve the documented foundation → cohort seed/finalize → gates → matching app sequence, then verify real confirmation/recovery/session/Google behavior. Google remains disabled.
+- Added a sanitized account-options link to Studio's initial sign-in screen so users can reach recovery and the gated Google flow. Verification: 1,091 tests, typecheck, lint and production build passed; homepage shell 207,071 gzip JS bytes and CSS 17,739 gzip bytes. The existing admin-funnel prerender bailout remains. No real email was sent and no remote settings, SQL, records, push or deployment were changed. A test mailbox was requested for future delivery tests.
+- Still open: complete and verify the coordinated production cutover, actual email and Google checks, final browser and served-bundle verification, legal/offer decisions, release commits and deployment. The previous automatic preview-start rejection remains in force and was not bypassed.
+
+## 2026-10-29 — Resend sender verification
+
+- Owner supplied a test mailbox for confirmation and recovery checks. A single direct Resend delivery test from the app's default `notices@mail.flought.com` sender was rejected with 403 because that subdomain is not verified in the connected Resend account; no message was sent. This tests the MCP connection's account, not necessarily the application's Vercel API key or Supabase SMTP account.
+- Created `mail.flought.com` as an unverified sending domain in the connected Resend account, with click and open tracking off. Existing Cloudflare DNS already has a different DKIM value and an MX pointing to `ap-northeast-1`, whereas the new Resend entry requests a new DKIM value and `us-east-1` MX. SPF and CNAME appear present. Do not replace conflicting DNS records until the owner confirms which Resend account and SMTP credentials the application uses; replacing them could disrupt the previous sender. No DNS or production app settings were changed.
+- Actual app signup and recovery delivery remain untested until the coordinated authentication cutover and verified sender are ready. No emails were delivered, and no credentials or verification codes were requested.
+
+## 2026-10-29 — Cloudflare DNS inspection
+
+- User connected Cloudflare. No Cloudflare connector actions were exposed in this session; accessed the existing signed-in dashboard read-only and confirmed the `flought.com` zone and its 15 records.
+- Existing `resend._domainkey.mail` TXT and `send.mail` MX conflict with the newly created connected-Resend domain: DKIM is a different key and MX points at `ap-northeast-1` instead of `us-east-1`. Existing SPF and DNS-only `rsend.mail` CNAME match the new request. Root-domain Resend records and website DNS remain separate.
+- Asked the owner whether Vercel and Supabase use the connected Resend account; changing the two conflicting records before resolving the account could disrupt another sender. No DNS records, credentials or service settings were modified. Verification and delivery remain pending.
+
+## 2026-10-29 — Resend DNS update
+
+- Owner confirmed to use the connected Resend account. Updated Cloudflare's existing `send.mail` MX from `feedback-smtp.ap-northeast-1.amazonses.com` to `feedback-smtp.us-east-1.amazonses.com` (priority 10), and replaced the `resend._domainkey.mail` TXT public key with the connected Resend domain's requested key. Existing SPF and CNAME were retained; no website records were changed.
+- Started Resend verification. Public DNS resolver returned the new MX and DKIM values. Resend reports the MX, SPF and CNAME verified, while DKIM and the domain remain pending. No second delivery attempt was made while verification is pending. The prior rejected test sent no email. Check status later and, once verified, send the previously authorized test and confirm delivery; actual signup/recovery flows still need their cutover.
+
+## 2026-10-29 — Resend delivery test
+
+- Resend now reports `mail.flought.com` and all four DNS checks verified. Sent the owner-authorized direct transactional test from the configured default sender to the owner's supplied mailbox; Resend reports `delivered`. This verifies the connected Resend account and receiving mail server, not inbox placement or the application's Supabase SMTP/API credentials.
+- Actual signup and password-recovery delivery, Google login, authentication migration cutover, browser acceptance and production release remain pending. No database or application configuration was changed in this check.
+
+## 2026-10-29 — Account email presentation
+
+- Redesigned local confirmation, recovery and sign-in reminder emails with accessible, responsive email-safe markup, clear actions, security guidance and plain-text alternatives. Supabase confirmation and recovery template placeholders remain unchanged. Resend transport now accepts optional HTML while retaining plain text and existing message behavior.
+- Sent the owner-authorized, clearly labelled design preview through the connected Resend sender; Resend reported delivered. This was a presentation preview, not an end-to-end authentication test.
+- Full test suite passed: 1,094 tests. Typecheck passed. Production deployment and configuring the revised Supabase templates remain pending; actual signup and recovery delivery and the previously recorded launch gates still require verification. No live account settings or application deployment changed.
+- Lint and the production build passed; the build used an explicit local NEXT_PUBLIC_SITE_URL after the first attempt correctly rejected a missing production URL. Full email-client and real authentication delivery checks remain outstanding.
+
+## 2026-10-29 — Root-domain sender
+
+- The owner requested a cleaner sender. Resend reports both flought.com and mail.flought.com verified for sending. A labelled test from Flought <notices@flought.com> was delivered to the owner's test mailbox.
+- Changed the local application fallback and environment example to notices@flought.com. Removed the specific old sender from the local privacy and terms copy to avoid stale claims. Targeted auth/mail tests (11), typecheck and lint on changed code passed.
+- Existing RESEND_FROM configuration overrides the fallback. Vercel settings and Supabase SMTP sender were not changed, and the local application changes were not deployed; coordinate those settings and test real confirmation and recovery during the release. Resend reports receiving disabled, so delivery of replies to notices@flought.com has not been established.
+
+## 2026-10-29 — Creator-first builder foundation started
+
+- Reviewed the existing section layout, validation and write gate. The current v1 layout deliberately omits freeform positioning; existing clients can discard unknown fields, so new canvas writes must remain disabled until compatible readers, storage and writer-version protection are in place.
+- Added an isolated structured canvas type and strict validation for desktop and optional mobile placements, finite bounded geometry, duplicate IDs and version handling. It is not connected to profile validation, persistence, rendering, Studio or any live flag, so no creator-visible feature has been enabled. The format is a preliminary internal contract and must be reviewed against the actual renderer and responsive coordinate model before integration.
+- Targeted canvas tests (2), typecheck, and lint on the new files passed. No migration, deployment or data changes were made. Existing uncommitted changes were preserved.
+- Remaining: decide and implement responsive coordinate and mobile reflow semantics; validate canvas references against profile blocks and sections; integrate versioned profile validation, SQLite/PostgreSQL persistence and reject unsafe old writers before enabling writes; implement shared renderer, responsive and freeform editors, blank entry, template conversion and switching, history/recovery, accessibility, visual review and the full acceptance suite. The creator-first builder is not complete or release-ready.
+
+## 2026-10-29 — Canvas references and mobile defaults
+
+- Added isolated checks that canvas sections and block references match the active profile layout, including the existing first-section fallback. Added a mobile projection that keeps source order in natural flow by default and carries explicit mobile placements without mutating desktop geometry.
+- Confirmed Studio already offers Start with a blank page; the new canvas still has no editor, renderer or persistence integration. Freeform coordinate units, accessible manipulation, content-driven mobile sizing, safe writer-version rollout and template conversion must be finalized during integration. Never claim these isolated helpers provide the creator-facing builder.
+- Four targeted canvas tests, typecheck and lint on the touched files passed. Full suite status is recorded below if completed. No deployment or remote data changes.
+- Full test suite passed: 1,098 tests.
+
+## 2026-10-29 — Creator builder version safety
+
+- Started the approved creator-first builder plan with a working-tree and save-path review. Profile validation previously silently discarded numeric layout versions newer than v1; it now fails closed with an update-required message. Legacy v1 and absent layouts retain their existing normalization. This check is not an old-client writer gate and does not make builder data writable.
+- Added a regression for unsupported future versions. Full test suite passed 1,099 tests; frozen legacy goldens, typecheck, lint and production build passed (build used local NEXT_PUBLIC_SITE_URL). No remote or persistent data was changed. Build may regenerate src/app/globals.css, which was already modified before this work and must not be reset blindly.
+- Still required: complete and verify the design contract, baseline captures and served/shell bundle measurement; implement versioned data readers, persistence, complete writer-version enforcement and disabled-write rollout; then responsive and freeform Studio, shared renderer, template conversions and all release acceptance checks. The current isolated canvas prototype is not integrated or creator-ready. No stage-completion or production-release claim is made.
+
+## 2026-10-29 — Canvas coordinate contract
+
+- Revised the isolated canvas prototype to use section-relative horizontal percentages and pixel-based vertical offset/minimum height, matching the approved plan. Geometry must fit horizontally and be finite; unknown keys fail validation rather than being silently stripped. Mobile placement stays optional, with natural content flow as the default.
+- Targeted canvas/schema tests passed (11 before the strict-key revision, four canvas tests after); typecheck and lint passed after each change. No profile format, reader, writer, renderer or editor was enabled; no remote changes were made.
+- The contract remains provisional until tested with the shared renderer, content growth and actual responsive editing. Existing section/header styling, integration, writer version 2 gate, SQL, old-tab tests, UI, template conversion and release verification remain incomplete. Do not claim the builder is available.
+
+## 2026-10-29 — Responsive section starting points and writer checks
+
+- Added three section starting points (stack, two-column grid, featured) to the existing custom layout editor. They apply one section-layout patch and leave names, block content, links and imagery intact. This editor still depends on the existing layout-commerce write capability.
+- Added coverage that a configured minimum writer version 2 rejects version 0/1 writers before validation or writes for both API backend modes, plus existing scoped recovery tests. This confirms the existing mechanism can enforce a v2 minimum; the application writer remains version 1, and no new minimum or builder writes were enabled.
+- Full suite passed 1,101 tests; typecheck, lint and production build passed. The prerendered homepage shell measures 207,073 gzip JS bytes and 17,600 gzip CSS bytes; zero font preloads does not measure CSS-referenced font inventory or network transfer. Served-page measurement, responsive visual review and actual cross-device tests remain outstanding.
+- The creator-first builder remains incomplete: the versioned layout reader/storage contract, writer rollout, freeform editing, mobile overrides, template conversion, undo/recovery integration and final acceptance remain. No deployment or remote changes were made.
+
+## 2026-10-29 — Creator builder integration in progress
+
+- User clarified the complete approved plan must be implemented rather than stopping after incremental checks. Work is continuing on the current worktree; extensive existing modifications and data are being preserved.
+- Added validated version-2 builder layout reads, a guarded save rejection while support is incomplete, v1/v2 structural compatibility, section presets, an enabled-capability blank section, canvas placement utilities, editor inspector and v2 renderer. Existing v1 pages retain frozen hashes. Block deletion/movement now reconciles canvas references in the same history transaction, including dormant layouts. Local migration and PostgreSQL scenario authored; no remote migration or writer enablement.
+- Recent checks: 1,117 tests before subsequent changes, targeted schema/history/renderer/SQLite tests, typecheck and lint passed. Independent PostgreSQL 18.6 run: 56 migrations, 16/16 scenarios. Rerun the complete suite, build and both bundle measurements after all changes; prior results are not final.
+- Concurrent work: direct pointer manipulation integration and pending-draft selection guards are in progress. Remaining: safe capability rollout, custom styling, full template conversion, mobile and accessibility/browser review, end-to-end publish flow, and release verification. Version-2 writes are deliberately disabled. Do not claim completion or deploy.
+
+## 2026-10-30 — Creator-first builder handoff
+
+- At the owner's request, documented the saved work, incomplete agent turns, version-2 safeguards, staged implementation instructions, verification evidence and release constraints in `docs/codex/layout-commerce/CREATOR_BUILDER_HANDOFF_2026-10-30.md`. The builder is not complete or production-ready; v2 API writes remain blocked, the writer is version 1 and no remote SQL/deployment occurred.
+- Full test suite on the saved worktree passed 1,158 tests and typecheck passed. Independent prior disposable PostgreSQL rehearsal reported 56 migrations and 16/16 scenarios; production build, bundle and visual checks recorded in the handoff predate the latest changes and need rerunning. The delegated pointer integration and pending-selection work were interrupted by usage limits; inspect all saved files and verify before continuing.
+- Preserve all existing modified/untracked work, `.data`, the separate catalog worktree, and the existing automatic-review boundary on preview startup. The handoff has the ordered continuation and exact safety checks.
+- Full lint also passed on the saved handoff state.
+- Saved a copy of the creator-builder handoff in the repository root as CREATOR_BUILDER_HANDOFF_2026-10-30.md; the docs copy remains in place.
+
+## 2026-10-30 — Documentation archive
+
+- Archived seven superseded 24–26 October session handoffs under `docs/archive/handoffs-2026-10/` and left pointers at their original paths so historical references remain navigable. Verified every archived file matches its committed Git blob.
+- Kept operational, legal, design provenance, implementation evidence, current builder/production handoffs and the separate catalog records: their content or links still support unfinished work. Other historical documents remain for a future reference-aware audit. No application code or persistent data changed.
+
+## 2026-10-30 — Broader historical-document archive
+
+- Reviewed the dated documentation inventory and archived 15 historical/completed plan, delivery and review records under `docs/archive/completed-reviews-2026-10/`. Kept short pointers at their original paths, checked each source was clean before moving it, and verified all archive files match their original Git blobs. The previous seven superseded handoffs remain archived separately.
+- Kept current builder, authentication, launch, commercial, legal, catalog, asset provenance, verification and operational materials because they contain live gates, evidence or unresolved work. Numerous dated subdirectory plans and evidence records remain and need individual review before any additional archive; historical relative links inside moved records may need to be interpreted against their original `docs/` location. No application code or persistent data changed.
+
+## 2026-10-30 — Expanded historical documentation archive
+
+- In response to the owner, reviewed dated documentation paths and references from scripts/tests, then archived 34 additional historical plans, research reports, reviews and handoffs under `docs/archive/historical-plans-2026-10/`, preserving directory structure. Each source was checked for uncommitted changes before moving; every archived file matched its committed Git blob. Original paths retain relative pointers; `docs/archive/README.md` explains historical links and the current sources of truth.
+- Kept root instructions/current handoff, `SESSION.md`, pricing, operational and legal records, authentication upgrade materials, master references used by tests, the creator-builder/production-readiness handoffs, catalog work, visual asset provenance and remaining evidence. Archive includes historical launch plans only as records, not as current authorization or proof of completed release gates. No app or persistent data changes; no code tests needed for this documentation-only change.
+
+## 2026-10-30 — Remove archive pointer clutter
+
+- The owner still saw historical files because earlier archive passes left pointer files. Updated current README and product links to archived originals and removed 15 root-level archive pointers after checking active Markdown references and confirming each archived target exists. Original records remain in `docs/archive/`; referenced pointers remain for compatibility.
+- Updated the archive index to clarify that historical links inside preserved documents may need manual resolution. The root session log and active release/builder/operational documents were preserved. This is documentation-only; no code tests or production changes.
+- Copied the creator-builder handoff to the main project root at E:\17-10 something and verified the copy by hash. Builder implementation files remain in the simple-shop worktree.
