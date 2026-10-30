@@ -1,10 +1,13 @@
 import { isRecord } from '../handles';
 import { isShowcaseImage } from '../urlSafety';
 
+/** Bidirectional embedding, override and isolate controls reorder the text around them, so a name or link title can read reversed or impersonate another one. Plain direction marks (U+200E, U+200F) stay. */
+const BIDI_CONTROLS = /[\u202A-\u202E\u2066-\u2069]/g;
+
 export function text(value: unknown, maximum: number, fallback = ''): string {
   if (value == null) return fallback;
   if (typeof value !== 'string' || value.length > maximum) throw new Error(`Text must be at most ${maximum} characters.`);
-  return value.trim();
+  return value.replace(BIDI_CONTROLS, '').trim();
 }
 
 /** PostgreSQL jsonb rejects U+0000 and unpaired surrogates, which JSON.stringify emits as \u0000 and \udXXX escapes. */

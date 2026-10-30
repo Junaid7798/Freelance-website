@@ -93,3 +93,34 @@ test('CSV escapes content and first-time subscribers are never fabricated', asyn
   assert.match(csv, /'=formula@example.test/);
   assert.match(csv, /\r\n/);
 });
+
+test('a lead POST is limited per address and again per address and page', async () => {
+  const keys = [];
+  const http = loadTs('src/lib/server/http.ts');
+  const { HttpError } = http;
+  const limited = new Set();
+  const leads = loadTs('src/app/api/leads/route.ts', {
+    '@/lib/server/http': http,
+    '@/lib/server/limits': { assertRateLimit: async (key, limit) => {
+      keys.push([key, limit]);
+      if (limited.has(key.split(':')[0])) throw new HttpError(429, 'Too many requests.');
+    } },
+    '@/lib/server/subscribers': { captureSubscriber: async () => undefined, readSubscribers: async () => [] },
+  });
+  const post = body => leads.POST(new Request('http://localhost/api/leads', {
+    method: 'POST', headers: { Origin: 'http://localhost', 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  }));
+  assert.equal((await post({ username: 'Alex ', email: 'visitor@example.com' })).status, 200);
+  assert.deepEqual(keys.map(([key, limit]) => [key.split(':')[0], limit]), [['lead', 20], ['lead-page', 5]]);
+  assert.match(keys[1][0], /^lead-page:[^:]+:alex$/, 'the page part of the key is trimmed and lower-cased');
+  limited.add('lead-page');
+  assert.equal((await post({ username: 'alex', email: 'visitor2@example.com' })).status, 429);
+});
+
+test('text fields drop bidirectional override controls but keep ordinary right-to-left text', () => {
+  const { text } = loadTs('src/lib/validation/values.ts');
+  assert.equal(text('evil\u202Elive\u202C ', 50), 'evillive');
+  assert.equal(text('\u2066isolated\u2069', 50), 'isolated');
+  assert.equal(text('مرحبا بالعالم\u200F', 50), 'مرحبا بالعالم\u200F');
+  assert.equal(text(undefined, 50, 'fallback'), 'fallback');
+});

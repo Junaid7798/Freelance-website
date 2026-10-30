@@ -49,6 +49,7 @@ export function AfterTrialCard({ offer }: { offer: PublicOffer }): ReactElement 
             ? 'Your first publish starts 14 days of Pro, with no card. If you do not subscribe, nothing is charged and your page stays up.'
             : 'Create and publish a page with the Free tools. Pro tools and paid checkout are coming soon.'}
         </p>
+        {offer.checkoutOpen && <p className="text-sm text-[var(--text-secondary)] leading-relaxed">Prices are in US dollars. Where tax applies, such as GST or VAT, it is added at checkout and shown before you pay.</p>}
       </div>
       <div className="space-y-3 border-t border-[var(--surface-border)] pt-6">
         <h3 className="text-sm font-semibold">{offer.checkoutOpen ? 'After the trial, without Pro' : 'Included on Free'}</h3>

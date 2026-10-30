@@ -23,6 +23,8 @@ export async function POST(request: Request): Promise<Response> {
     await assertRateLimit('lead:' + clientAddress(request), 20, 10 * 60 * 1000);
     const body = await readJson(request);
     if (!isRecord(body) || typeof body.username !== 'string' || typeof body.email !== 'string') throw new HttpError(400, 'Enter a valid email address.');
+    // A visitor rarely joins one creator's list more than a few times; a tighter per-page bucket stops list stuffing from one address.
+    await assertRateLimit('lead-page:' + clientAddress(request) + ':' + body.username.trim().toLowerCase().slice(0, 40), 5, 10 * 60 * 1000);
     await captureSubscriber(body.username, body.email);
     return Response.json({ success: true }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) { return apiError(error); }
