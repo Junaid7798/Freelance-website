@@ -7,6 +7,7 @@ import { uploadImage } from '@/lib/profileApi';
 import { cropImage } from '@/lib/studio/cropImage';
 import { imageUrl } from '@/lib/validation/values';
 import { Field } from './Fields';
+import { StudioDialog } from './StudioDialog';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export type ImageBusyState = 'idle' | 'cropping' | 'uploading';
@@ -34,6 +35,7 @@ export function ImageUpload({ label, value, onChange, crop = false, cropAspect =
   const [vertical, setVertical] = useState(50);
   const { source, uploading, error } = state.scope === operationKey ? state : { source: '', uploading: false, error: '' };
   const fileInput = useRef<HTMLInputElement>(null);
+  const uploadButton = useRef<HTMLButtonElement>(null);
   const latestChange = useRef(onChange);
   const latestBusy = useRef(onBusyChange);
   const mounted = useRef(true);
@@ -89,6 +91,11 @@ export function ImageUpload({ label, value, onChange, crop = false, cropAspect =
     latestBusy.current?.('cropping');
   };
 
+  // The page behind an open crop dialog is inert, so progress and errors are shown inside the dialog while it is open.
+  const feedback = <>
+    {uploading && <div role="status"><progress aria-label={`Uploading ${label.toLowerCase()}`} /><small>Uploading image…</small></div>}
+    {error && <p role="alert" className="studio-error">{error}</p>}
+  </>;
   return <div className="studio-upload" aria-busy={uploading || Boolean(source)}>
     <span className="studio-label">{label}</span>
     <div className="studio-upload-row">
@@ -96,12 +103,12 @@ export function ImageUpload({ label, value, onChange, crop = false, cropAspect =
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={value} alt={`${label} preview`} />
       </div>}
-      <button type="button" disabled={uploading} onClick={() => fileInput.current?.click()}><UploadSimple size={17} />{value ? 'Replace image' : 'Upload image'}</button>
+      <button ref={uploadButton} type="button" disabled={uploading} onClick={() => fileInput.current?.click()}><UploadSimple size={17} />{value ? 'Replace image' : 'Upload image'}</button>
       {value && <button type="button" disabled={uploading} className="studio-icon-button" aria-label={`Remove ${label.toLowerCase()}`} onClick={() => changeUrl('')}><Trash size={17} /></button>}
       <input ref={fileInput} hidden disabled={uploading} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => { select(event.target.files?.[0]); event.target.value = ''; }} />
     </div>
-    {source && <div className="studio-crop">
-      <p>Crop your image</p><div className="studio-crop-preview" style={{ aspectRatio: cropAspect, borderRadius: cropAspect === 1 ? undefined : 8 }}>
+    {source && <StudioDialog title="Crop your image" className="studio-crop" onClose={cancelCrop} fallbackFocus={uploadButton}>
+      <div className="studio-crop-preview" style={{ aspectRatio: cropAspect, borderRadius: cropAspect === 1 ? undefined : 8 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={source} alt={`${label} crop preview`} style={{ objectPosition: `${horizontal}% ${vertical}%`, transform: `scale(${zoom})`, transformOrigin: `${horizontal}% ${vertical}%` }} />
       </div>
@@ -111,9 +118,9 @@ export function ImageUpload({ label, value, onChange, crop = false, cropAspect =
         <Field label="Vertical position" type="range" min="0" max="100" value={vertical} onChange={next => setVertical(Number(next))} />
       </fieldset>
       <div className="studio-inline"><button type="button" disabled={uploading} onClick={() => { if (!uploading) void upload(() => cropImage(source, zoom, horizontal, vertical, cropAspect)); }}>Use this crop</button><button type="button" onClick={cancelCrop}>Cancel</button></div>
-    </div>}
-    {uploading && <div role="status"><progress aria-label={`Uploading ${label.toLowerCase()}`} /><small>Uploading image…</small></div>}
-    {error && <p role="alert" className="studio-error">{error}</p>}
+      {feedback}
+    </StudioDialog>}
+    {!source && feedback}
     <details open={validationError ? true : undefined}><summary>Use an image URL</summary><Field label={`${label} URL`} type="url" value={value} placeholder="https://" disabled={uploading} error={validationError} onChange={changeUrl} /></details>
   </div>;
 }

@@ -33,7 +33,7 @@ function CardContent({ block, designId, primary, image, onImageError, imageRef }
       {block.type === 'map_location' && metadata?.address && <p>{metadata.address}</p>}
       {details && <p>{details}</p>}
       {status && <span className="visual-card-status">{status}</span>}
-      {!soldOut && <span className="visual-card-arrow" aria-hidden>↗</span>}
+      {!soldOut && !(block.type === 'link' && !block.destinationUrl) && <span className="visual-card-arrow" aria-hidden>↗</span>}
     </div>
   </div>;
 }

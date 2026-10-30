@@ -20,6 +20,8 @@ export function LinkCardContent({ block, soldOut, wide, treatment }: Props): Rea
   const cover = treatment ? imageLed : wide;
   const price = treatment && metadata?.price;
   const badge = [metadata?.badgeText, !treatment && metadata?.price].filter(Boolean).join(' · ');
+  // A plain link with no destination renders as a non-clickable card, so it must not show the open-link arrow.
+  const plainTitle = block.type === 'link' && !block.destinationUrl;
   const status = soldOut ? 'Sold out' : metadata?.ticketStatus === 'selling_fast' ? 'Selling fast' : badge;
   return <>
     {cover && block.thumbnailUrl && <SafeImage src={block.thumbnailUrl} alt="" className="profile-card-cover" width={700} height={imageLed ? 525 : 350} />}
@@ -36,7 +38,7 @@ export function LinkCardContent({ block, soldOut, wide, treatment }: Props): Rea
         {price && !menu && <p className="profile-card-price">{price}</p>}
       </div>
       {price && menu && <span className="profile-card-price">{price}</span>}
-      {!soldOut && <ArrowUpRight size={20} className="profile-card-arrow" aria-hidden />}
+      {!soldOut && !plainTitle && <ArrowUpRight size={20} className="profile-card-arrow" aria-hidden />}
     </div>
   </>;
 }

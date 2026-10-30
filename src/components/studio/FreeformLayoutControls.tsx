@@ -1,5 +1,6 @@
 import { useId, useState, type ReactElement } from 'react';
 import type { CreatorProfile } from '@/lib/types';
+import { StudioDialog } from './StudioDialog';
 import { previewBuilderLayout, previewFlowLayout } from '@/lib/studio/enableBuilderLayout';
 
 interface Props {
@@ -16,6 +17,7 @@ const plural = (count: number, one: string, many = `${one}s`): string => `${coun
 /** Explicit, previewed, undoable switch between the responsive flow layout and freeform placement. Never runs on its own. */
 export function FreeformLayoutControls({ profile, builderLayout, onChange, onNotice }: Props): ReactElement | null {
   const [open, setOpen] = useState(false);
+  const [refusal, setRefusal] = useState('');
   const headingId = useId();
   const layout = profile.pageLayout;
   const toFreeform = builderLayout && layout?.version === 1 && layout.enabled;
@@ -26,7 +28,10 @@ export function FreeformLayoutControls({ profile, builderLayout, onChange, onNot
   const result = forward ?? back;
   const apply = (): void => {
     if (!result?.ok) return;
-    if (!onChange(result.profile, toFreeform ? 'Freeform placement' : 'Flow-only layout')) { onNotice?.('Finish or discard pending details first, then try again.'); return; }
+    if (!onChange(result.profile, toFreeform ? 'Freeform placement' : 'Flow-only layout')) {
+      const message = 'Finish or discard pending details first, then try again.';
+      setRefusal(message); onNotice?.(message); return;
+    }
     setOpen(false);
     onNotice?.(toFreeform
       ? 'Freeform placement is on. Your page looks the same until you place something. Undo is available.'
@@ -34,14 +39,11 @@ export function FreeformLayoutControls({ profile, builderLayout, onChange, onNot
   };
   return <div className="studio-freeform-layout" role="group" aria-labelledby={headingId}>
     <strong id={headingId}>{toFreeform ? 'Freeform placement' : 'Freeform placement is on'}</strong>
-    {!open && <>
-      <p className="studio-hint">{toFreeform
-        ? 'Position content anywhere in a section, with separate mobile placement. Nothing changes until you apply it.'
-        : 'Placed content keeps its position. You can return to a flow-only layout at any time.'}</p>
-      <button type="button" onClick={() => setOpen(true)}>{toFreeform ? 'Switch to freeform placement' : 'Return to flow-only layout'}</button>
-    </>}
-    {open && result && (result.ok ? <div className="studio-freeform-preview" role="region" aria-label="What will change">
-      <strong>What will change</strong>
+    <p className="studio-hint">{toFreeform
+      ? 'Position content anywhere in a section, with separate mobile placement. Nothing changes until you apply it.'
+      : 'Placed content keeps its position. You can return to a flow-only layout at any time.'}</p>
+    <button type="button" aria-haspopup="dialog" onClick={() => { setRefusal(''); setOpen(true); }}>{toFreeform ? 'Switch to freeform placement' : 'Return to flow-only layout'}</button>
+    {open && result && (result.ok ? <StudioDialog title="What will change" className="studio-freeform-dialog" onClose={() => setOpen(false)}>
       {forward?.ok && <ul>
         {forward.reordered
           ? <li>{plural(forward.sections, 'section')} and {plural(forward.blocks, 'item')} keep their content. Items are regrouped to follow their sections, so some may move to a different place in the list. Order within each section is kept.</li>
@@ -55,13 +57,14 @@ export function FreeformLayoutControls({ profile, builderLayout, onChange, onNot
         <li>{back.placed === 0 ? 'No item has a saved position.' : `${plural(back.placed, 'saved position')}${back.mobile ? `, including ${plural(back.mobile, 'mobile placement')},` : ''} will be removed and those items return to normal flow.`}</li>
       </ul>}
       <p className="studio-hint">This is one step. Undo restores exactly what you have now.</p>
+      {refusal && <p role="alert" className="studio-error">{refusal}</p>}
       <div className="studio-inline-options">
         <button type="button" onClick={apply}>{toFreeform ? 'Apply freeform placement' : 'Apply flow-only layout'}</button>
-        <button type="button" onClick={() => setOpen(false)}>Cancel</button>
+        <button type="button" data-dialog-initial onClick={() => setOpen(false)}>Cancel</button>
       </div>
-    </div> : <div className="studio-freeform-preview" role="status">
-      <p>{result.reason}</p>
-      <button type="button" onClick={() => setOpen(false)}>Close</button>
-    </div>)}
+    </StudioDialog> : <StudioDialog title={toFreeform ? 'Freeform placement is not available' : 'Flow-only layout is not available'} className="studio-freeform-dialog" onClose={() => setOpen(false)}>
+      <p role="status">{result.reason}</p>
+      <button type="button" data-dialog-initial onClick={() => setOpen(false)}>Close</button>
+    </StudioDialog>)}
   </div>;
 }

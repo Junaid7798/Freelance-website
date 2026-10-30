@@ -153,5 +153,5 @@ test('paused layout choice is disabled with an explicit style-only explanation',
   const tree = StudioPreview({ profile: fixture().profile(), templateId: 'frame', mode: 'edit', canUndo: false,
     saving: false, canEdit: true, layoutChoice: 'keep', customLayoutActive: true, layoutWritesEnabled: false });
   assert.equal(studioElements(tree, element => element.type === 'fieldset')[0].props.disabled, true);
-  assert.ok(studioElements(tree, element => element.type === 'p' && /Layout changes are paused.*style only/.test(element.props.children)).length);
+  assert.ok(studioElements(tree, element => element.type === 'p' && /Layout changes are paused.*look changes to the template's style.*Undo is available/.test(element.props.children)).length);
 });

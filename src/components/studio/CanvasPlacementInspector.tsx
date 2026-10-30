@@ -85,13 +85,13 @@ export function CanvasPlacementInspector({ placement, viewport, onChange, onRese
   const commitDraft = (key: keyof CanvasPlacement): void => {
     if (activeDraft?.key === key) update(key, activeDraft.value);
   };
-  return <fieldset className="studio-canvas-placement">
+  return <fieldset className="studio-canvas-placement studio-canvas-fields">
     <legend>{viewport === 'mobile' ? 'Mobile placement' : 'Desktop placement'}</legend>
     {FIELDS.map(field => {
       const max = field.key === 'xPercent' ? MAX_PERCENT - placement.widthPercent
         : field.key === 'widthPercent' ? MAX_PERCENT - placement.xPercent : field.max;
       const hintId = `${errorId}-${field.key}-limits`;
-      return <label key={field.key}>
+      return <label key={field.key} className="studio-field studio-canvas-field">
         {field.label}
         <input type="text" inputMode={field.key === 'layer' ? 'numeric' : 'decimal'} value={activeDraft?.key === field.key ? activeDraft.value : placement[field.key]}
           aria-describedby={error && activeDraft ? `${hintId} ${errorId}` : hintId} aria-invalid={error && activeDraft?.key === field.key ? 'true' : undefined}
@@ -101,10 +101,10 @@ export function CanvasPlacementInspector({ placement, viewport, onChange, onRese
             if (event.key === 'Enter') { event.preventDefault(); commitDraft(field.key); }
             if (event.key === 'Escape') { event.preventDefault(); setDraft(null); setError(''); reportPending(false); }
           }} />
-        <span id={hintId}>Allowed: {field.min} to {max}{field.key === 'layer' ? ', whole numbers only' : ''}.</span>
+        <span id={hintId} className="studio-hint">Allowed: {field.min} to {max}{field.key === 'layer' ? ', whole numbers only' : ''}.</span>
       </label>;
     })}
-    <div role="group" aria-label="Move and resize without dragging">
+    <div role="group" aria-label="Move and resize without dragging" className="studio-canvas-actions">
       {ACTIONS.map(action => {
         const value = placement[action.key] + action.delta;
         const next = { ...placement, [action.key]: value };
@@ -118,6 +118,6 @@ export function CanvasPlacementInspector({ placement, viewport, onChange, onRese
       if (onResetMobile() === false) { reportPending(wasPending); return; }
       setError(''); setDraft(null);
     }}>Reset mobile placement</button>}
-    {error && activeDraft && <p id={errorId} role="alert">{error}</p>}
+    {error && activeDraft && <p id={errorId} role="alert" className="studio-error">{error}</p>}
   </fieldset>;
 }
