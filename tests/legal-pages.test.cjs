@@ -178,3 +178,8 @@ test('each legal page sets a title, a description and a canonical URL', () => {
     assert.notEqual(metadata.robots?.index, false, `${page.route} must stay indexable`);
   }
 });
+
+test('web vitals accept every legal page route so visitors do not trigger failed beacons', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src/lib/server/analytics/vitals.ts'), 'utf8');
+  for (const route of ['/terms/refunds', '/terms/acceptable-use', '/terms/copyright', '/privacy/cookies']) assert.ok(source.includes(`'${route}'`), route);
+});
