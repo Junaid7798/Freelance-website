@@ -304,3 +304,9 @@ test('a new password equal to the current one is refused up front, and the provi
   assert.equal(password.isSamePasswordError({ code: 'weak_password' }), false);
   assert.equal(password.isSamePasswordError(null), false);
 });
+
+test('a refused checkout for an account that still needs its security upgrade points to the account page', () => {
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src/components/studio/PlanCheckout.tsx'), 'utf8');
+  assert.match(source, /response\.status === 403\) setNeedsSecuring\(true\)/);
+  assert.match(source, /needsSecuring && <Link href="\/account">Open your account to secure it<\/Link>/);
+});

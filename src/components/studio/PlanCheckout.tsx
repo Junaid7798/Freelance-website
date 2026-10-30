@@ -23,6 +23,7 @@ export function PlanCheckout({ profileId, requested, disabled }: {
   const [earlyRemaining, setEarlyRemaining] = useState(0);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [needsSecuring, setNeedsSecuring] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,6 +44,7 @@ export function PlanCheckout({ profileId, requested, disabled }: {
     if (!product || !live) return;
     setBusy(true);
     setMessage('');
+    setNeedsSecuring(false);
     try {
       const response = await fetch('/api/billing/checkout', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -52,6 +54,8 @@ export function PlanCheckout({ profileId, requested, disabled }: {
       const url = paymentUrl(body.url);
       if (body.status === 'ready' && url) { window.location.assign(url); return; }
       if (body.status === 'paid') { setMessage('This page already has that plan.'); return; }
+      // An older account must finish the one-time security upgrade before it can buy; point to where that is done.
+      if (response.status === 403) setNeedsSecuring(true);
       setMessage(body.error || 'Checkout could not be started.');
     } catch { setMessage('Checkout could not be started.'); }
     finally { setBusy(false); }
@@ -65,5 +69,6 @@ export function PlanCheckout({ profileId, requested, disabled }: {
     {live && product && <button type="button" disabled={disabled || busy} onClick={() => void start()}>{busy ? 'Opening checkout…' : 'Continue to secure checkout'}</button>}
     {live && !product && <Link href="/pricing">Choose a plan</Link>}
     {message && <p role="status" className="studio-hint">{message}</p>}
+    {needsSecuring && <Link href="/account">Open your account to secure it</Link>}
   </Section>;
 }
