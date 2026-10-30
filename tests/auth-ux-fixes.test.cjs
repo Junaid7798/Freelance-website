@@ -293,3 +293,14 @@ test('the signed-out Studio gate has a 44px brand link and a skip link without t
   assert.match(css, /\.studio-skip-link:focus\{transform:none\}/);
   assert.doesNotMatch(css.replace(/\.studio-start-shell \.studio-toolbar-brand>a\{[^}]*\}/, ''), /^\.studio-toolbar-brand>a\{[^}]*min-height/m);
 });
+
+test('a new password equal to the current one is refused up front, and the provider same-password error is recognised', () => {
+  const password = loadTs('src/lib/auth/password.ts');
+  const body = { currentPassword: 'Flt-Same-Pw-42!x', password: 'Flt-Same-Pw-42!x', confirm: 'Flt-Same-Pw-42!x' };
+  assert.throws(() => password.readPasswordChange(body, 'person@example.com'), /different from your current one/);
+  assert.doesNotThrow(() => password.readPasswordChange({ ...body, password: 'Flt-Other-Pw-77!y', confirm: 'Flt-Other-Pw-77!y' }, 'person@example.com'));
+  assert.equal(password.isSamePasswordError({ code: 'same_password' }), true);
+  assert.equal(password.isSamePasswordError({ message: 'New password should be different from the old password.' }), true);
+  assert.equal(password.isSamePasswordError({ code: 'weak_password' }), false);
+  assert.equal(password.isSamePasswordError(null), false);
+});

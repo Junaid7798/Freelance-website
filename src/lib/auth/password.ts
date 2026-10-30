@@ -80,6 +80,7 @@ export function readPasswordUpdate(body: unknown, email = ''): { password: strin
 export function readPasswordChange(body: unknown, email = ''): { currentPassword: string; password: string } {
   if (!isRecord(body) || typeof body.currentPassword !== 'string' || body.currentPassword.length < SIGN_IN_MIN_LENGTH || body.currentPassword.length > PASSWORD_MAX_LENGTH) throw new Error('Enter your current password.');
   const update = readPasswordUpdate(body, email);
+  if (update.password === body.currentPassword) throw new Error('Use a password that is different from your current one.');
   return { currentPassword: body.currentPassword, password: update.password };
 }
 
@@ -120,4 +121,10 @@ function withoutTrailingDigitsAndSymbols(value: string): string {
   let end = value.length;
   while (end > 0 && /[\d\W_]/u.test(value[end - 1])) end--;
   return value.slice(0, end);
+}
+
+/** The identity provider refuses a reset to the password the account already has; the password did not change. */
+export function isSamePasswordError(error: { code?: unknown; message?: unknown } | null | undefined): boolean {
+  if (!error) return false;
+  return error.code === 'same_password' || (typeof error.message === 'string' && /different from the old password/i.test(error.message));
 }

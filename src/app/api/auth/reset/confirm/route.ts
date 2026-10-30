@@ -1,5 +1,5 @@
 import { accountClient, privilegedDataClient } from '@/lib/auth/server';
-import { passwordPolicyError, readPasswordUpdate } from '@/lib/auth/password';
+import { isSamePasswordError, passwordPolicyError, readPasswordUpdate } from '@/lib/auth/password';
 import { assertAuthIpLimit } from '@/lib/auth/authLimits';
 import { ACCOUNT_RESET_PROOF_REQUIRED } from '@/lib/auth/copy';
 import { accountRequiresUpgrade } from '@/lib/auth/trustServer';
@@ -31,6 +31,8 @@ export async function POST(request: Request): Promise<Response> {
       const { error } = await client.auth.updateUser({ password });
       if (error) {
         await advanceRecoveryProof(challenge.operation_id, 'rotation_uncertain');
+        // Nothing changed, but the single-use proof is spent, so say what happened instead of a generic outage.
+        if (isSamePasswordError(error)) throw new HttpError(422, 'Your new password must be different from your current one. This reset link has been used, so request a new one and choose another password.');
         throw new HttpError(503, 'The password update could not be confirmed. Request a new reset link before trying again.');
       }
       if (!(await advanceRecoveryProof(challenge.operation_id, 'password_rotated'))) throw new HttpError(503, 'The password changed, but recovery could not continue. Retry this step or sign in again.');
