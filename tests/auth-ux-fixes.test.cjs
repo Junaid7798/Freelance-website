@@ -322,3 +322,12 @@ test('a password the provider refuses reopens the single-use proof, while any ot
   assert.match(route, /advanceRecoveryProof\(challenge\.operation_id, 'issued'\)/);
   assert.match(route, /advanceRecoveryProof\(challenge\.operation_id, 'rotation_uncertain'\)/);
 });
+
+test('a paid page shows Pro as active with a Manage billing link to the account billing section', () => {
+  const read = file => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', file), 'utf8');
+  const plan = read('src/components/studio/PlanCheckout.tsx');
+  assert.match(plan, /body\.plan === 'pro'/);
+  assert.match(plan, /Pro is active/);
+  assert.match(plan, /<Link href="\/account#billing">Manage billing<\/Link>/);
+  assert.match(read('src/components/account/BillingPanel.tsx'), /<section id="billing"/);
+});
