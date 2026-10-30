@@ -37,8 +37,10 @@ export async function POST(request: Request): Promise<Response> {
         if (next !== '/account') signInUrl.searchParams.set('next', next);
         await sendResend({ to: email, idempotencyKey: `auth-signin-reminder:${email}:${new Date().toISOString().slice(0, 10)}`, ...accountEmail('signin', signInUrl.toString()) });
       }
-    } catch {
-      console.error(JSON.stringify({ scope: 'auth-resend', delivery: 'failed' }));
+    } catch (error) {
+      // Provider error code and status only (never the address or token), so a silent delivery failure can be diagnosed from the logs.
+      const detail = error as { code?: unknown; status?: unknown };
+      console.error(JSON.stringify({ scope: 'auth-resend', delivery: 'failed', code: typeof detail?.code === 'string' ? detail.code : undefined, status: typeof detail?.status === 'number' ? detail.status : undefined }));
     }
     await padAuthRequestDuration(started);
     return privateJson(ACCEPTED, request, undefined, 202);
