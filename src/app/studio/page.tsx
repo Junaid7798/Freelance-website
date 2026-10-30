@@ -101,7 +101,7 @@ function StudioContent(): ReactElement {
   const saveDraft = (publish: boolean, renameHandle = false): Promise<boolean> => {
     if (preview.trialActive) return Promise.resolve(false);
     if (controls.hasPendingProducts()) {
-      preview.reportNotice('Apply or discard your pending product details before saving or publishing. Finish any image upload first.');
+      preview.reportNotice('Apply or discard your pending product or placement details before saving or publishing. Finish any image upload first.');
       return Promise.resolve(false);
     }
     endAppearanceEdit();
