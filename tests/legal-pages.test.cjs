@@ -113,6 +113,7 @@ test('legal pages render their essential sections, the contact route and cross-l
       for (const phrase of page.phrases) assert.match(plain, phrase, `${page.route} ${phrase}`);
       assert.match(markup, /href="tel:\+917770067030"/, `${page.route} contact link`);
       assert.ok(plain.includes('+91 77700 67030'), `${page.route} contact number`);
+      assert.match(markup, /href="mailto:support@flought\.com"/, `${page.route} support email link`);
       assert.match(plain, /Last updated \d{1,2} [A-Z][a-z]+ \d{4}/, `${page.route} last updated`);
       for (const route of routes) assert.ok(markup.includes(`href="${route}"`), `${page.route} legal nav links ${route}`);
       assert.match(markup, new RegExp(`href="${page.route}" aria-current="page"`), `${page.route} marks itself current`);
@@ -128,7 +129,7 @@ test('no placeholder, draft or reviewed-by-counsel wording is rendered', () => {
       assert.doesNotMatch(plain, /pending legal review|draft terms|draft notice/i, page.route);
       assert.doesNotMatch(plain, /(reviewed|approved|drafted) by (a |our )?(lawyer|counsel|attorney|solicitor)/i, page.route);
       assert.doesNotMatch(plain, /custom[- ]domain|own domain|lifetime|founder/i, page.route);
-      assert.doesNotMatch(plain, /@flought\.com/, `${page.route} must not show an unmonitored address`);
+      assert.doesNotMatch(plain.replace(/support@flought\.com/g, ''), /@(mail\.)?flought\.com/, `${page.route} must not show an unmonitored address (only support@flought.com receives mail)`);
     }
   }
 });

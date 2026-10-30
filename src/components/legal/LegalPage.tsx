@@ -6,10 +6,9 @@ import { Footer } from '@/components/Footer';
 // The single date shown as "Last updated" on every legal page. Change it whenever any legal page changes.
 export const LEGAL_UPDATED = '31 October 2026';
 
-// The only monitored contact route recorded in the repository. flought.com has no MX record yet, so no
-// @flought.com address can receive mail (docs/operations/dns-proposals-2026-10-24.md); notices@ is a send-only sender.
-// TODO(owner): add a monitored email address (for example a legal or privacy inbox) once mail is set up, and render it
-// in LegalContact below. A DMCA designated agent registered with the US Copyright Office also needs an email and a postal address.
+// Contact routes. support@flought.com is forwarded by Cloudflare Email Routing to the owner's inbox (verified 2026-10-31);
+// notices@mail.flought.com is a send-only sender and cannot receive mail.
+export const LEGAL_EMAIL = 'support@flought.com';
 export const LEGAL_PHONE_DISPLAY = '+91 77700 67030';
 export const LEGAL_PHONE_HREF = 'tel:+917770067030';
 
@@ -34,7 +33,7 @@ export function LegalOperator(): ReactElement {
 }
 
 export function LegalContact(): ReactElement {
-  return <a href={LEGAL_PHONE_HREF}>{LEGAL_PHONE_DISPLAY}</a>;
+  return <><a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a> or <a href={LEGAL_PHONE_HREF}>{LEGAL_PHONE_DISPLAY}</a></>;
 }
 
 export function LegalSection({ id, title, children }: { id: string; title: string; children: ReactNode }): ReactElement {
