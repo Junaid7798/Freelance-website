@@ -128,3 +128,9 @@ export function isSamePasswordError(error: { code?: unknown; message?: unknown }
   if (!error) return false;
   return error.code === 'same_password' || (typeof error.message === 'string' && /different from the old password/i.test(error.message));
 }
+
+/** Provider refusals of the password itself (not an outage): the account's password did not change. */
+export function isRejectedPasswordError(error: { code?: unknown; message?: unknown; status?: unknown } | null | undefined): boolean {
+  if (!error) return false;
+  return isSamePasswordError(error) || error.code === 'weak_password' || (error.status === 422 && typeof error.code === 'string' && /password/.test(error.code));
+}
