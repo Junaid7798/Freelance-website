@@ -13,7 +13,7 @@ import { StudioPreview } from '@/components/studio/StudioPreview';
 import { useStudioPreviewController } from '@/components/studio/useStudioPreviewController';
 import { useStudioHistoryControls } from '@/components/studio/useStudioHistoryControls';
 import { studioCanvasEditing } from '@/components/studio/studioCanvasEditing';
-import { EditorNotices, hasStarterContent, needsAccountSignIn, retryAction, ShareActions, StartShell, studioHandleHref } from '@/components/studio/StudioPageChrome';
+import { EditorNotices, hasStarterContent, needsAccountSignIn, retryAction, StartShell, studioHandleHref } from '@/components/studio/StudioPageChrome';
 import { TemplatePicker, readPickerDone } from '@/components/studio/TemplatePicker';
 import { HandleAvailability, publishHandleReason } from '@/components/studio/HandleField';
 import { useStudioProfile } from '@/components/studio/useStudioProfile';
@@ -32,6 +32,7 @@ import '@/components/studio/studio.css';
 import '@/components/studio/premium-studio.css';
 import '@/components/studio/studio-controller.css';
 import '@/components/studio/studio-content.css';
+import '@/components/studio/studio-share.css';
 
 const TABS: EditorTab[] = ['Content', 'Appearance', 'Settings'];
 
@@ -74,6 +75,11 @@ function StudioContent(): ReactElement {
   const profileId = profile?.id ?? null;
   const dirty = state.status === 'Unsaved changes' || state.status === 'Could not save';
   const copied = Boolean(state.liveHandle) && copiedHandle === state.liveHandle;
+  useEffect(() => {
+    if (!copiedHandle) return;
+    const timer = setTimeout(() => setCopiedHandle(''), 2500);
+    return () => clearTimeout(timer);
+  }, [copiedHandle]);
   const publishReason = publishHandleReason(profile?.username || '', state.savedUsername, handleGate.availability);
   const onHandleAvailabilityChange = useCallback((next: { availability: HandleAvailability; validationError: string | null }) => setHandleGate(next), []);
   const linkTotal = profile ? countLinkBlocks(profile.blocks) : null;
@@ -131,10 +137,10 @@ function StudioContent(): ReactElement {
       await navigator.clipboard.writeText(`${window.location.origin}/${state.liveHandle}`);
       setCopiedHandle(state.liveHandle); setShareError('');
       reportFunnel('shared', audience);
-    } catch { setShareError('Could not copy. Open View live and copy the address from your browser.'); }
+    } catch { setShareError('Could not copy. Use Open to view your page, then copy the address from your browser.'); }
   };
   if (!profile) return <StudioLoadingShell />;
-  if (needsAccountSignIn(state)) return <StartShell><StudioStart returnTo={safeAuthReturn(`/studio?${params.toString()}`)} /></StartShell>;
+  if (needsAccountSignIn(state)) return <StartShell template={selectedTemplate ? getTemplateMetadata(selectedTemplate) : undefined}><StudioStart returnTo={safeAuthReturn(`/studio?${params.toString()}`)} /></StartShell>;
   const starterAlreadyApplied = starterComplete || pickerSessionDone || hasStarterContent(profile);
   const showStarterPicker = fresh && state.canEdit && !state.reloadRequired && (!starterAlreadyApplied || starterInProgress);
   if (showStarterPicker) return <StartShell>
@@ -151,12 +157,14 @@ function StudioContent(): ReactElement {
       view={mobileView} onChangeView={preview.changeView}
       profiles={profiles} currentKnown={currentKnown} profileUsername={profile.username}
       profileLabel={`${profile.displayName || 'New page'}${profile.username ? ` · @${profile.username}` : ''}`}
+      draftHandle={profile.username} copied={copied} onCopyLink={() => void copyLink()}
       onSwitch={switchProfile} onSaveDraft={() => void saveDraft(false)} onPublish={() => { reportFunnel('publish_click', audience); void saveDraft(true); }} />
+    {shareError && <p className="studio-error studio-controller-notice" role="alert">{shareError}</p>}
     {preview.notice && <p className="studio-notice studio-controller-notice" role="status">{preview.notice}</p>}
     {state.layoutDegraded && <p className="studio-notice studio-controller-notice" role="status">The saved layout of this page could not be loaded, so it is shown without it. Saving replaces the saved layout with what you see here.</p>}
     <div className="studio-workspace">
       <div className="studio-edit-column">
-        <div className="studio-page-heading"><div><h1 id="studio-editor-title" tabIndex={-1}>Your page, your world.</h1><p>{handle ? `/${handle}` : 'Start with your story. Add your handle in Settings.'}</p></div><button type="button" onClick={() => startNew(false)} disabled={saving}><Plus size={17} />New page</button></div>
+        <div className="studio-page-heading"><h1 id="studio-editor-title" tabIndex={-1}><span className="studio-identity-eyebrow">Editing</span> <span className="studio-identity-name">{(profile.displayName || '').trim() || 'Untitled page'}</span> <span className="studio-identity-handle"><span className="studio-identity-dot">· </span>{handle ? `@${handle}` : 'no handle yet'}</span></h1><button type="button" onClick={() => startNew(false)} disabled={saving}><Plus size={17} />New page</button></div>
         {publishReason && tab !== 'Settings' && <p className="studio-hint" role="status">{publishReason}</p>}
         <EditorNotices state={state} busy={saving || preview.trialActive} deletedTitle={controls.deletedTitle} onReloadPage={reloadPage}
           onMakeCopy={() => startNew(true)} onRetry={() => retryAction(state, { reloadLatest: reloadLatestFromServer, save: () => saveDraft(false), reopen: () => { preview.resetPreview(); resetHistories(); reload(); } })}
@@ -173,8 +181,6 @@ function StudioContent(): ReactElement {
           {tab === 'Settings' && <SettingsPanel key={profile.id} profile={profile} onChange={controls.updateProfile} savedUsername={state.savedUsername} disabled={saving || !state.canEdit} commerceEnabled={state.layoutCommerceWritesEnabled}
             requestedCheckout={params.get('checkout')} published={state.published} onSaveHandle={() => saveDraft(false, true)} onHandleAvailabilityChange={onHandleAvailabilityChange} />}
         </fieldset>
-        <ShareActions state={state} copied={copied} dirty={dirty} onCopy={() => void copyLink()} />
-        {shareError && <p className="studio-error" role="alert">{shareError}</p>}
       </div>
       <StudioPreview profile={preview.previewProfile || profile} templateId={preview.tryingTemplateId} visualDesignRevision={preview.tryingVisualDesignRevision} visualDesignLayout={preview.tryingVisualDesignLayout} visualDesignLoading={preview.visualDesignLoading} compareCurrent={preview.compareCurrent} mode={preview.previewMode}
         editing={state.canEdit && !saving ? { onEdit: preview.requestEdit, selectedTarget: preview.selectedTarget, annotate: true, ...canvasEditing } : undefined}
