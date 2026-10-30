@@ -39,3 +39,21 @@ The builder/layout code itself was reviewed as safe with the flags off (capabili
 
 ## Known limit after release
 A stored page whose layout fails validation opens in Studio without that layout and a notice. Saving replaces the stored layout with what is shown; there is no self-service rollback (F5).
+
+## Production change sheet (nothing below has been run; each step needs the owner's yes)
+Owner stated there are no live customers, only test accounts, which lowers the blast radius but does not remove the ordering: auth foundation SQL, cohort seed and finalize, auth gate SQL, then deploy. Draft PR #30 holds the code.
+Reference: `docs/operations/authentication-upgrade.md`, `docs/operations/auth-settings.example.json`.
+
+| # | Who | Change | Check afterwards |
+|---|---|---|---|
+| 1 | Owner | Database backup (free tier has none): `scripts/backup-db.mjs` with `FLOUGHT_DB_URL`, or a Supabase dashboard export | File exists and restores in `flought-restore-drill` |
+| 2 | Owner | Supabase dashboard (production): Site URL `https://flought.com`; allowed redirects exactly `https://flought.com/auth/callback`, `/account/confirm`, `/account/reset`; confirm email ON, auto-confirm OFF, anonymous sign-ins OFF, manual linking OFF, Google OFF; confirmation and recovery templates from `supabase/templates/*.html`; custom SMTP; disable email link tracking | Matches `auth-settings.example.json` |
+| 3 | Claude, on approval | Apply `20261027000100_auth_proof_foundation.sql` and `20261027000200_auth_recovery_operations.sql` (additive; do not replace permission gates) | `list_migrations` shows both |
+| 4 | Owner or Claude with owner-supplied key | Dry run `node scripts/auth-cutover.mjs --manifest <abs path outside the repo>` (needs `SUPABASE_URL`, `SUPABASE_SECRET_KEY` in the process env) | Terminal count equals the number of test accounts expected |
+| 5 | Same | `--apply`, review, then `--apply --finalize` | Script prints seeded and finalized counts |
+| 6 | Claude, on approval | Apply `20261027000300`, `000400`, `000500` (gates), then `20261028000100_page_layout_commerce_keys.sql` | `list_migrations`; advisors re-run |
+| 7 | Owner | Vercel env (Production): `FLOUGHT_AUTH_SIGNUP_ENABLED=true` (needs `RESEND_API_KEY`, already present). Leave `FLOUGHT_GOOGLE_AUTH_ENABLED` unset | |
+| 8 | Owner | Mark PR #30 ready and merge to `main` after CI and SonarCloud are green; Vercel deploys | Uptime workflow green; sign in, open Studio, save a draft, start a checkout with a test account |
+| 9 | Claude, on approval | Apply `20261029000100`, `20261031000100`, `20261031000200`; run `node scripts/check-readiness.mjs --base-url https://flought.com --require-builder-schema` | exit 0, `builderSchemaVersion` 2 |
+| 10 | Owner | Vercel env: `LAYOUT_COMMERCE_WRITES_ENABLED=true`, `MIN_WRITER_VERSION=2`, then `BUILDER_LAYOUT_WRITES_ENABLED=true` (not an empty string: it makes every save 503) | Freeform smoke at 375px |
+Rollback: step 10 flag off; never lower `MIN_WRITER_VERSION`. If a gate migration misbehaves, disable the affected sign-in features and roll forward; never restore auto-confirmed signup.
