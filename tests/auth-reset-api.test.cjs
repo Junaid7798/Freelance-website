@@ -72,9 +72,16 @@ test('password reset request rate limits by IP and returns429', async () => {
     '@/lib/urlSafety': { publicSiteOrigin: () => 'https://flought.test' },
     '@/lib/auth/resetTiming': { padResetRequestDuration: async () => {} },
   }, cache);
-  const request = () => api.POST(new Request(`${ORIGIN}/api/auth/reset`, { method: 'POST', headers: sameOrigin, body: JSON.stringify({ email: 'not-an-email' }) }));
-  for (let index = 0; index < 20; index++) assert.equal((await request()).status, 200);
-  assert.equal((await request()).status, 429);
+  const previousProxy = process.env.TRUST_PROXY;
+  process.env.TRUST_PROXY = 'true';
+  try {
+    const request = () => api.POST(new Request(`${ORIGIN}/api/auth/reset`, { method: 'POST', headers: { ...sameOrigin, 'x-forwarded-for': '203.0.113.9' }, body: JSON.stringify({ email: 'not-an-email' }) }));
+    for (let index = 0; index < 60; index++) assert.equal((await request()).status, 200);
+    assert.equal((await request()).status, 429);
+  } finally {
+    if (previousProxy === undefined) delete process.env.TRUST_PROXY;
+    else process.env.TRUST_PROXY = previousProxy;
+  }
 });
 
 test('password reset request returns identical success for known, unknown, invalid and upstream errors', async () => {

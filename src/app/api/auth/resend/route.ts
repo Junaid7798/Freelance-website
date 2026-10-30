@@ -1,9 +1,9 @@
 import { privilegedDataClient, publicDataClient } from '@/lib/auth/server';
 import { readResetEmail, resetEmailRateLimitKey } from '@/lib/auth/password';
 import { safeAuthReturn } from '@/lib/auth/redirects';
+import { assertAuthIpLimit, assertEmailSendLimit } from '@/lib/auth/authLimits';
 import { dataBackend, siteOrigin } from '@/lib/server/config';
-import { apiError, assertSameOrigin, clientAddress, HttpError, privateJson, readJson } from '@/lib/server/http';
-import { assertAuthRateLimit } from '@/lib/server/limits';
+import { apiError, assertSameOrigin, HttpError, privateJson, readJson } from '@/lib/server/http';
 import { sendResend } from '@/lib/server/mail/send';
 import { accountEmail } from '@/lib/server/mail/accountEmail';
 import { authSignupReady } from '@/lib/auth/readiness';
@@ -22,8 +22,8 @@ export async function POST(request: Request): Promise<Response> {
     const next = safeAuthReturn(body && typeof body === 'object' && 'next' in body ? body.next : null);
     const bucket = resetEmailRateLimitKey(body);
     const message = 'Too many sign-up attempts. Please wait a few minutes and try again.';
-    await assertAuthRateLimit('auth-ip:' + clientAddress(request), 20, 15 * 60 * 1000, message);
-    await assertAuthRateLimit('auth-email:' + bucket, 8, 15 * 60 * 1000, message);
+    await assertAuthIpLimit(request, 'resend', message);
+    await assertEmailSendLimit('resend', bucket, message);
     const service = privilegedDataClient();
     const { data, error } = await service.rpc('auth_email_state', { p_email: email });
     if (error || !['new', 'unconfirmed', 'confirmed'].includes(String(data))) throw new HttpError(503, 'Email sign-up is temporarily unavailable.');
@@ -37,8 +37,10 @@ export async function POST(request: Request): Promise<Response> {
         if (next !== '/account') signInUrl.searchParams.set('next', next);
         await sendResend({ to: email, idempotencyKey: `auth-signin-reminder:${email}:${new Date().toISOString().slice(0, 10)}`, ...accountEmail('signin', signInUrl.toString()) });
       }
-    } catch {
-      console.error(JSON.stringify({ scope: 'auth-resend', delivery: 'failed' }));
+    } catch (error) {
+      // Provider error code and status only (never the address or token), so a silent delivery failure can be diagnosed from the logs.
+      const detail = error as { code?: unknown; status?: unknown };
+      console.error(JSON.stringify({ scope: 'auth-resend', delivery: 'failed', code: typeof detail?.code === 'string' ? detail.code : undefined, status: typeof detail?.status === 'number' ? detail.status : undefined }));
     }
     await padAuthRequestDuration(started);
     return privateJson(ACCEPTED, request, undefined, 202);

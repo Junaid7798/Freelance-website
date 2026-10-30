@@ -163,3 +163,10 @@
 .studio-start .studio-primary{min-height:48px}
 .studio-start-hint{color:var(--studio-muted);font-size:13px;margin:0}
 @media(prefers-reduced-motion:reduce){.studio-shell *{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
+.studio-skip-link{position:fixed;top:8px;left:8px;z-index:60;padding:10px 14px;border-radius:8px;background:var(--studio-text);color:var(--studio-bg);font-size:14px;text-decoration:none;transform:translateY(-200%)}
+.studio-skip-link:focus{transform:none}
+.studio-start-shell .studio-toolbar-brand>a{min-width:44px;min-height:44px;line-height:normal}
+#studio-start-content:focus{outline:none}
+.studio-start-field{position:relative}
+.studio-start .studio-start-field input{padding-right:72px}
+.studio-start .studio-start-toggle{position:absolute;top:2px;right:4px;min-width:56px;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--studio-muted);font-size:13px;cursor:pointer}

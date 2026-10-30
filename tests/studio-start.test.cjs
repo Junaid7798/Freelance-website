@@ -21,7 +21,7 @@ function harness(returnTo = '/studio?new=1&template=shop') {
   const find = predicate => nodes(render()).find(predicate);
   const fill = () => {
     find(node => node.props?.id === 'studio-start-email').props.onChange({ target: { value: 'person@example.com' } });
-    find(node => node.props?.id === 'studio-start-password').props.onChange({ target: { value: 'password123' } });
+    find(node => node.props?.id === 'studio-start-password').props.onChange({ target: { value: 'maple-orbit-lantern-42' } });
   };
   return { requests, redirects, find, render, fill,
     submit: async () => { find(node => node.type === 'form').props.onSubmit({ preventDefault() {} }); await new Promise(setImmediate); },
@@ -40,7 +40,8 @@ test('Studio signup preserves the selected template and stays at generic check-e
   assert.equal(view.requests[0].body.next, next);
   assert.equal(view.requests[0].body.returnTo, undefined);
   assert.deepEqual(view.redirects, []);
-  assert.match(view.text(), /Check your email for the next step/);
+  assert.match(view.text(), /We sent a confirmation link to /);
+  assert.match(view.text(), /person@example.com/);
   const link = view.find(node => node.type === 'a');
   assert.equal(new URL(link.props.href, 'https://example.com').searchParams.get('next'), next);
   assert.equal(view.find(node => node.props?.role === 'status').props['aria-live'], 'polite');

@@ -17,12 +17,19 @@ function subscribeToAccountRoute(onChange: () => void): () => void {
   return () => window.removeEventListener('popstate', onChange);
 }
 
+function requestedMode(): AccountMode {
+  return new URL(window.location.href).searchParams.get('mode') === 'sign-up' ? 'sign-up' : 'sign-in';
+}
+
 export default function AccountPage(): ReactElement {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [mode, setMode] = useState<AccountMode>('sign-in');
+  // /signup and /sign-up redirect here with ?mode=sign-up; any later choice by the person wins.
+  const initialMode = useSyncExternalStore(subscribeToAccountRoute, requestedMode, (): AccountMode => 'sign-in');
+  const [chosenMode, setMode] = useState<AccountMode | null>(null);
+  const mode = chosenMode ?? initialMode;
   const returnTo = useSyncExternalStore(subscribeToAccountRoute, () => safeAuthReturn(new URL(window.location.href).searchParams.get('next')), () => '/account');
-  const { state, busy, notice, preview, pendingEmail, pendingEmailAction, signIn, signUp, resendConfirmation, requestPasswordReset, changePassword, signOut, claim, retry, clearPendingEmail, clearNotice, clearError } = useAccount(returnTo);
+  const { state, busy, notice, preview, pendingEmail, pendingEmailAction, help, sentAt, signIn, signUp, resendConfirmation, requestPasswordReset, changePassword, signOut, claim, retry, clearPendingEmail, clearNotice, clearError } = useAccount(returnTo);
 
   const switchMode = useCallback((next: AccountMode): void => {
     setMode(next); setPassword(''); clearError();
@@ -43,14 +50,15 @@ export default function AccountPage(): ReactElement {
     <main id="main-content" tabIndex={-1} className="account-main">
       <div className="account-left-column">
         {state.loading ? <FloughtLoading label="Opening your account…" compact /> : showSettings && accountUser
-          ? <AccountSettings user={accountUser} busy={busy} error={state.error} notice={notice}
+          ? <AccountSettings user={accountUser} busy={busy} error={state.error} notice={notice} sentAt={sentAt}
             onResend={() => void resendConfirmation(accountUser.email)} onRecover={() => void requestPasswordReset(accountUser.email)}
             onSignOut={scope => void signOut(scope)} onSecure={() => { setEmail(accountUser.email); switchMode('legacy-upgrade'); }}
             onChangePassword={changePassword} />
           : state.enabled ? <AccountAccess mode={mode} email={email} password={password} pendingEmail={pendingEmail} pendingEmailAction={pendingEmailAction} error={state.error} notice={notice} busy={busy}
             googleEnabled={state.googleEnabled} signupEnabled={state.signupEnabled} next={returnTo} onEmail={setEmail} onPassword={setPassword} onMode={switchMode}
             onSignIn={submitSignIn} onSignUp={submitSignUp} onReset={submitReset}
-            onResend={() => void (pendingEmailAction === 'recovery' ? requestPasswordReset(pendingEmail) : resendConfirmation(pendingEmail))} />
+            help={help} sentAt={sentAt} onResendEmail={resendConfirmation}
+            onResend={() => pendingEmailAction === 'recovery' ? requestPasswordReset(pendingEmail) : resendConfirmation(pendingEmail)} />
             : state.error ? <section className="account-access"><p className="account-kicker">FLOUGHT ACCOUNT</p><h1>We couldn’t open your account</h1><p role="alert" className="account-error">{state.error}</p><button className="account-primary" type="button" disabled={busy} onClick={() => void retry()}>Retry</button></section>
               : <section className="account-access"><p className="account-kicker">FLOUGHT ACCOUNT</p><h1>Welcome back</h1><p>Account sign-in is not available in this environment yet. Your browser work is still here.</p></section>}
         {!state.loading && state.user?.accessAllowed && <BillingPanel />}

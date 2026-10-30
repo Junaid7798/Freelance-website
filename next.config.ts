@@ -70,6 +70,13 @@ export function appSecurityHeaders(options: { nodeEnv?: string; supabaseUrl?: st
   ];
 }
 
+// Common sign-in addresses. They are reserved handles, so they must never render a profile page. Query strings
+// (such as ?next=) are carried through by Next and validated by the account page itself.
+export const AUTH_ALIAS_REDIRECTS = [
+  ...['/login', '/signin', '/sign-in', '/log-in'].map(source => ({ source, destination: '/account', permanent: false })),
+  ...['/signup', '/sign-up'].map(source => ({ source, destination: '/account?mode=sign-up', permanent: false })),
+];
+
 const nextConfig: NextConfig = {
   devIndicators: false,
   cacheComponents: true,
@@ -81,6 +88,9 @@ const nextConfig: NextConfig = {
       { pathname: '/showcase/premium/studio-personalize.webp', search: '?v=2' },
       { pathname: '/showcase/premium/studio-preview.webp', search: '?v=2' },
     ],
+  },
+  async redirects() {
+    return AUTH_ALIAS_REDIRECTS;
   },
   async headers() {
     const shared = [...BASE_SECURITY_HEADERS];

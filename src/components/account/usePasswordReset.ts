@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { isRecord } from '@/lib/handles';
+import { passwordPolicyError } from '@/lib/auth/password';
+import { authRequestError } from '@/lib/auth/clientErrors';
 
 interface ResetState { loading: boolean; ready: boolean; email: string; error: string }
 
@@ -10,7 +12,7 @@ async function resetRequest(path: string, body: object): Promise<void> {
   const response = await fetch(path, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data: unknown = await response.json();
   if (!isRecord(data)) throw new Error('Could not read the reset response. Please retry.');
-  if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Your password could not be updated.');
+  if (!response.ok) throw authRequestError(response, data, 'Your password could not be updated.');
 }
 
 export function usePasswordReset(): {
@@ -42,6 +44,8 @@ export function usePasswordReset(): {
     if (busy) return;
     setBusy(true); setNotice(''); setState(previous => ({ ...previous, error: '' }));
     try {
+      const policyProblem = password === confirmPassword ? passwordPolicyError(password, state.email) : 'The passwords do not match.';
+      if (policyProblem) throw new Error(policyProblem);
       await resetRequest('/api/auth/reset/confirm', { password, confirm: confirmPassword });
       setNotice('Your password is updated. Taking you to your account…');
       router.push('/account');

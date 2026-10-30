@@ -1,10 +1,11 @@
 import { accountClient, privilegedDataClient } from '@/lib/auth/server';
-import { readPasswordUpdate } from '@/lib/auth/password';
+import { passwordPolicyError, readPasswordUpdate } from '@/lib/auth/password';
+import { assertAuthIpLimit } from '@/lib/auth/authLimits';
 import { ACCOUNT_RESET_PROOF_REQUIRED } from '@/lib/auth/copy';
 import { accountRequiresUpgrade } from '@/lib/auth/trustServer';
 import { advanceRecoveryProof, clearRecoveryProof, consumeRecoveryProof, sessionIdFromAccessToken } from '@/lib/auth/recoveryProof';
 import { dataBackend } from '@/lib/server/config';
-import { apiError, assertSameOrigin, clientAddress, HttpError, privateJson, readJson } from '@/lib/server/http';
+import { apiError, assertSameOrigin, HttpError, privateJson, readJson } from '@/lib/server/http';
 import { assertAuthRateLimit } from '@/lib/server/limits';
 
 export async function POST(request: Request): Promise<Response> {
@@ -18,8 +19,10 @@ export async function POST(request: Request): Promise<Response> {
     const user = userData.user;
     const sessionId = sessionData.session?.access_token ? sessionIdFromAccessToken(sessionData.session.access_token) : null;
     if (sessionError || !user || !user.email || !sessionId) throw new HttpError(401, ACCOUNT_RESET_PROOF_REQUIRED);
+    const emailProblem = passwordPolicyError(password, user.email);
+    if (emailProblem) throw new HttpError(400, emailProblem);
     const message = 'Too many reset attempts. Please wait a few minutes and try again.';
-    await assertAuthRateLimit('auth-ip:' + clientAddress(request), 20, 15 * 60 * 1000, message);
+    await assertAuthIpLimit(request, 'reset-confirm', message);
     await assertAuthRateLimit('auth-user:' + user.id, 8, 15 * 60 * 1000, message);
     const challenge = await consumeRecoveryProof(user.id, user.email, sessionId);
     if (!challenge) throw new HttpError(401, ACCOUNT_RESET_PROOF_REQUIRED);

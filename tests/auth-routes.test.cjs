@@ -63,7 +63,8 @@ test('sign-in rate limits repeated attempts', async () => {
     },
   });
   const request = () => api.POST(new Request(`${ORIGIN}/api/auth/sign-in`, { method: 'POST', headers: sameOrigin, body: JSON.stringify({ email: 'creator@example.com', password: 'long-enough-password' }) }));
-  for (let index = 0; index < 8; index++) assert.equal((await request()).status, 200);
+  // One address and one email: ten attempts, then the pair bucket answers 429.
+  for (let index = 0; index < 10; index++) assert.equal((await request()).status, 200);
   assert.equal((await request()).status, 429);
 });
 

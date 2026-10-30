@@ -1,10 +1,11 @@
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { accountClient, privilegedDataClient } from '@/lib/auth/server';
 import { safeAuthReturn } from '@/lib/auth/redirects';
+import { assertAuthIpLimit } from '@/lib/auth/authLimits';
 import { accountRequiresUpgrade } from '@/lib/auth/trustServer';
 import { issueRecoveryProof, sessionIdFromAccessToken } from '@/lib/auth/recoveryProof';
 import { dataBackend } from '@/lib/server/config';
-import { apiError, assertSameOrigin, clientAddress, HttpError, privateJson, readJson } from '@/lib/server/http';
+import { apiError, assertSameOrigin, HttpError, privateJson, readJson } from '@/lib/server/http';
 import { assertAuthRateLimit } from '@/lib/server/limits';
 
 const ALLOWED_TYPES = new Set<EmailOtpType>(['signup', 'email', 'recovery']);
@@ -18,7 +19,7 @@ export async function POST(request: Request): Promise<Response> {
     const value = body as Record<string, unknown>;
     if (typeof value.token_hash !== 'string' || value.token_hash.length > 512 || typeof value.type !== 'string' || !ALLOWED_TYPES.has(value.type as EmailOtpType)) throw new HttpError(400, 'That confirmation link is invalid.');
     const limitMessage = 'Too many confirmation attempts. Request a new email and try again.';
-    await assertAuthRateLimit('auth-ip:' + clientAddress(request), 20, 15 * 60 * 1000, limitMessage);
+    await assertAuthIpLimit(request, 'confirm', limitMessage);
     await assertAuthRateLimit('auth-token:' + value.token_hash, 5, 15 * 60 * 1000, limitMessage);
     const client = await accountClient();
     const { data, error } = await client.auth.verifyOtp({ token_hash: value.token_hash, type: value.type as EmailOtpType });

@@ -21,7 +21,8 @@ test('authentication quota failures carry Retry-After while successful shared ch
   const blocked = limiter(async () => ({ allowed: false, error: false }));
   await assert.rejects(blocked.assertAuthRateLimit('auth-email:test', 3, 60000), error => {
     assert.equal(error.status, 429);
-    assert.equal(error.retryAfterSeconds, 60);
+    // The shared counter uses epoch-aligned windows, so the wait is what is left of the current one.
+    assert.ok(error.retryAfterSeconds >= 1 && error.retryAfterSeconds <= 60, String(error.retryAfterSeconds));
     return true;
   });
   await limiter(async () => ({ allowed: true, error: false })).assertAuthRateLimit('auth-email:test', 3, 60000);

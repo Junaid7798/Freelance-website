@@ -106,3 +106,21 @@ test('auth routes rate-limit repeated IP and email attempts', async () => {
   assert.match((await response.json()).error, /sign-in attempts/);
   limits.useInMemoryRateLimitStore();
 });
+
+test('on Vercel a client-supplied cf-connecting-ip cannot choose the rate-limit address', () => {
+  const { clientAddress } = loadTs('src/lib/server/http.ts');
+  const previous = [process.env.TRUST_PROXY, process.env.VERCEL];
+  try {
+    process.env.TRUST_PROXY = 'true';
+    process.env.VERCEL = '1';
+    const spoofed = new Request('https://flought.com/api/auth/sign-in', { headers: { 'x-forwarded-for': '203.0.113.9', 'cf-connecting-ip': '198.51.100.77' } });
+    assert.equal(clientAddress(spoofed), '203.0.113.9');
+    const noForwarded = new Request('https://flought.com/api/auth/sign-in', { headers: { 'cf-connecting-ip': '198.51.100.77' } });
+    assert.equal(clientAddress(noForwarded), 'local');
+  } finally {
+    for (const [index, name] of ['TRUST_PROXY', 'VERCEL'].entries()) {
+      if (previous[index] === undefined) delete process.env[name];
+      else process.env[name] = previous[index];
+    }
+  }
+});

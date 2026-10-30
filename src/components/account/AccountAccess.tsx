@@ -3,7 +3,10 @@
 import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ACCOUNT_CHECK_EMAIL, ACCOUNT_FORGOT_PROMPT, ACCOUNT_PASSWORD_HINT, ACCOUNT_RESET_EMAIL_HINT } from '@/lib/auth/copy';
+import { ACCOUNT_FORGOT_PROMPT, ACCOUNT_PASSWORD_HINT, ACCOUNT_RESEND_SENT, ACCOUNT_RESET_EMAIL_HINT, ACCOUNT_SIGNIN_UNCONFIRMED_HINT } from '@/lib/auth/copy';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/lib/auth/password';
+import type { AccountHelp } from '@/components/account/useAccount';
+import { useResendCooldown } from '@/components/account/useResendCooldown';
 
 export type AccountMode = 'sign-in' | 'sign-up' | 'forgot-password' | 'check-email' | 'legacy-upgrade';
 interface Props {
@@ -24,13 +27,38 @@ interface Props {
   onSignIn: (event: FormEvent<HTMLFormElement>) => void;
   onSignUp: (event: FormEvent<HTMLFormElement>) => void;
   onReset: (event: FormEvent<HTMLFormElement>) => void;
-  onResend: () => void;
+  help: AccountHelp;
+  /** When the last email went out; drives the resend cooldown. */
+  sentAt: number;
+  onResend: () => Promise<boolean>;
+  onResendEmail: (email: string) => Promise<boolean>;
+}
+
+/** A shape check only (one @, a dot after it, no spaces); the server validates the address. Written without a backtracking pattern. */
+function looksLikeEmail(value: string): boolean {
+  const at = value.indexOf('@');
+  if (at < 1 || at !== value.lastIndexOf('@') || /\s/.test(value)) return false;
+  const dot = value.indexOf('.', at + 2);
+  return dot !== -1 && dot < value.length - 1;
 }
 
 export function AccountAccess(props: Props): ReactElement {
   const [showPassword, setShowPassword] = useState(false);
-  const { pendingEmail, onMode } = props;
+  const [resends, setResends] = useState(0);
+  const [helpError, setHelpError] = useState('');
+  const { pendingEmail, onMode, sentAt } = props;
   useEffect(() => { if (pendingEmail) onMode('check-email'); }, [pendingEmail, onMode]);
+  const { cooldown, label: resendLabel } = useResendCooldown(sentAt, props.busy);
+  async function resendFromCheckEmail(): Promise<void> {
+    if (cooldown > 0 || props.busy) return;
+    if (await props.onResend()) setResends(count => count + 1);
+  }
+  async function resendFromHelp(): Promise<void> {
+    if (cooldown > 0 || props.busy) return;
+    if (!looksLikeEmail(props.email.trim())) { setHelpError('Enter your email above first, then request the link.'); return; }
+    setHelpError('');
+    await props.onResendEmail(props.email.trim());
+  }
   const heading = props.mode === 'legacy-upgrade' ? 'Secure your account' : props.mode === 'sign-up' ? 'Create your account'
     : props.mode === 'forgot-password' ? 'Reset your password' : props.mode === 'check-email' ? 'Check your email' : 'Welcome back';
   const action = props.mode === 'sign-up' ? props.onSignUp : props.mode === 'forgot-password' || props.mode === 'legacy-upgrade' ? props.onReset : props.onSignIn;
@@ -39,15 +67,21 @@ export function AccountAccess(props: Props): ReactElement {
   return <section className="account-access" aria-labelledby="account-heading">
     <h1 id="account-heading">{heading}</h1>
     <p className="account-lede">{props.mode === 'check-email'
-      ? props.pendingEmailAction === 'recovery' ? 'If that email has an account, the next step is on its way.' : `Check your inbox for the next step sent to ${props.pendingEmail}.`
+      ? props.pendingEmailAction === 'recovery' ? `If ${props.pendingEmail} has an account, a reset link is on its way.` : `We sent a confirmation link to ${props.pendingEmail}.`
       : 'Your page, ready when you are.'}</p>
     {props.error && <p role="alert" className="account-error">{props.error}</p>}
-    {props.notice && <p role="status" aria-live="polite" className="account-notice">{props.notice}</p>}
+    {props.error && props.mode === 'sign-in' && props.help && <div className="account-help">
+      <p>{props.help === 'credentials' ? ACCOUNT_SIGNIN_UNCONFIRMED_HINT : 'Enter your email below and we will send a fresh confirmation link.'}</p>
+      <button className="account-secondary" type="button" disabled={props.busy || cooldown > 0} onClick={() => void resendFromHelp()}>{resendLabel('Send a new confirmation link')}</button>
+      {helpError && <p role="alert" className="account-hint">{helpError}</p>}
+    </div>}
+    {props.notice && props.mode !== 'check-email' && <p role="status" aria-live="polite" className="account-notice">{props.notice}</p>}
     {props.mode === 'sign-up' && !props.signupEnabled && <p role="status" className="account-availability">New account creation is temporarily unavailable. Sign-in and recovery are still available.</p>}
 
     {props.mode === 'check-email' ? <div className="account-check-email">
-      <p>{ACCOUNT_CHECK_EMAIL}</p>
-      <button className="account-secondary" type="button" disabled={props.busy} onClick={props.onResend}>{props.busy ? 'Sending…' : props.pendingEmailAction === 'recovery' ? 'Resend reset email' : 'Resend email'}</button>
+      <p className="account-hint">It can take a minute to arrive. If you do not see it, look in your spam folder.</p>
+      <button className="account-secondary" type="button" disabled={props.busy || cooldown > 0} onClick={() => void resendFromCheckEmail()}>{resendLabel(props.pendingEmailAction === 'recovery' ? 'Resend reset email' : 'Resend email')}</button>
+      <p role="status" aria-live="polite" className="account-sent">{resends > 0 ? (resends > 1 ? ACCOUNT_RESEND_SENT.replace('Sent.', 'Sent again.') : ACCOUNT_RESEND_SENT) : ''}</p>
       <button className="account-text-button" type="button" onClick={() => props.onMode('sign-in')}>Back to sign in</button>
     </div> : <>
       {props.mode !== 'forgot-password' && props.mode !== 'legacy-upgrade' && props.googleEnabled && <>
@@ -62,7 +96,7 @@ export function AccountAccess(props: Props): ReactElement {
         {props.mode !== 'forgot-password' && props.mode !== 'legacy-upgrade' && <>
           <label htmlFor="account-password">Password</label>
           <div className="account-password-field">
-            <input id="account-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={props.mode === 'sign-in' ? 'current-password' : 'new-password'} required minLength={8} maxLength={72} value={props.password} onChange={event => props.onPassword(event.target.value)} placeholder="Enter your password" />
+            <input id="account-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={props.mode === 'sign-in' ? 'current-password' : 'new-password'} required minLength={props.mode === 'sign-in' ? 8 : PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} value={props.password} onChange={event => props.onPassword(event.target.value)} placeholder="Enter your password" />
             <button type="button" className="account-password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
           </div>
         </>}

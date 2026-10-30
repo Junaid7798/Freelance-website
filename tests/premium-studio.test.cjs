@@ -92,11 +92,13 @@ test('Studio sign-up and sign-in preserve the sanitized creation return', async 
     } });
     const render = () => state.render(() => StudioStart({ returnTo: '/studio?new=1&template=motion&handle=my-page&secret=x' }));
     if (mode === 'return') button(render(), 'I already have one').props.onClick();
+    elements(render(), node => node.props?.id === 'studio-start-email')[0].props.onChange({ target: { value: 'person@example.com' } });
+    elements(render(), node => node.props?.id === 'studio-start-password')[0].props.onChange({ target: { value: 'maple-orbit-lantern-42' } });
     elements(render(), node => node.type === 'form')[0].props.onSubmit({ preventDefault() {} });
     await new Promise(resolve => setImmediate(resolve));
     if (mode === 'create') {
       assert.deepEqual(assigned, []);
-      assert.match(content(render()), /Check your email for the next step/);
+      assert.match(content(render()), /We sent a confirmation link to person@example\.com/);
       assert.equal(elements(render(), node => node.props?.role === 'status').length, 1);
       const accountLink = elements(render(), node => node.type === 'a')[0];
       assert.equal(new URL(accountLink.props.href, 'https://flought.test').searchParams.get('next'), safeReturn);

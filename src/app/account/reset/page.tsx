@@ -6,6 +6,7 @@ import { BrandIdentity } from '@/components/brand/BrandIdentity';
 import { AccountProductCanvas } from '@/components/account/AccountProductCanvas';
 import { usePasswordReset } from '@/components/account/usePasswordReset';
 import { ACCOUNT_RESET_EXPIRED, ACCOUNT_RESET_NEW_PASSWORD_HINT } from '@/lib/auth/copy';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/lib/auth/password';
 import '@/components/account/account.css';
 
 export default function AccountResetPage(): ReactElement {
@@ -26,10 +27,10 @@ export default function AccountResetPage(): ReactElement {
           {state.error && <p role="alert" className="account-error">{state.error}</p>}
           <form onSubmit={event => { event.preventDefault(); void confirm(password, confirmPassword); }}>
             <label htmlFor="reset-password">New password</label>
-            <div className="account-password-field"><input id="reset-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} maxLength={72} value={password} onChange={event => { setPassword(event.target.value); clearError(); }} /><button type="button" className="account-password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button></div>
+            <div className="account-password-field"><input id="reset-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} value={password} onChange={event => { setPassword(event.target.value); clearError(); }} /><button type="button" className="account-password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button></div>
             <label htmlFor="reset-confirm">Confirm new password</label>
-            <div className="account-password-field"><input id="reset-confirm" type={showConfirm ? 'text' : 'password'} autoComplete="new-password" required minLength={8} maxLength={72} value={confirmPassword} onChange={event => { setConfirmPassword(event.target.value); clearError(); }} /><button type="button" className="account-password-toggle" aria-label={showConfirm ? 'Hide confirmation' : 'Show confirmation'} onClick={() => setShowConfirm(value => !value)}>{showConfirm ? 'Hide' : 'Show'}</button></div>
-            <button className="account-primary" disabled={busy || password.length < 8 || confirmPassword.length < 8}>{busy ? 'Saving password…' : 'Save new password'}</button>
+            <div className="account-password-field"><input id="reset-confirm" type={showConfirm ? 'text' : 'password'} autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} value={confirmPassword} onChange={event => { setConfirmPassword(event.target.value); clearError(); }} /><button type="button" className="account-password-toggle" aria-label={showConfirm ? 'Hide confirmation' : 'Show confirmation'} aria-pressed={showConfirm} onClick={() => setShowConfirm(value => !value)}>{showConfirm ? 'Hide' : 'Show'}</button></div>
+            <button type="submit" className="account-primary" disabled={busy || password.length < PASSWORD_MIN_LENGTH || confirmPassword.length < PASSWORD_MIN_LENGTH}>{busy ? 'Saving password…' : 'Save new password'}</button>
             <p className="account-hint">{ACCOUNT_RESET_NEW_PASSWORD_HINT}</p>
           </form>
           {notice && <p role="status" aria-live="polite" className="account-notice">{notice}</p>}

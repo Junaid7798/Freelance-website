@@ -25,8 +25,11 @@ export function requestIsSecure(request: Request): boolean {
 export function clientAddress(request: Request): string {
   const trustProxy = process.env.TRUST_PROXY === 'true';
   if (!trustProxy) return 'local';
-  const cloudflare = request.headers.get('cf-connecting-ip')?.trim();
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  // Vercel overwrites x-forwarded-for with the real client address but passes any client-supplied cf-connecting-ip through,
+  // so on Vercel only the forwarded address is trusted; cf-connecting-ip is trusted where Cloudflare is the proxy.
+  if (process.env.VERCEL === '1') return forwarded && isIP(forwarded) ? forwarded : 'local';
+  const cloudflare = request.headers.get('cf-connecting-ip')?.trim();
   if (cloudflare && isIP(cloudflare)) return cloudflare;
   return forwarded && isIP(forwarded) ? forwarded : 'local';
 }
