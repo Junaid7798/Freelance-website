@@ -57,7 +57,7 @@ export function PublishingStory(): ReactElement {
             : <Image key={selected.capture} src={`/showcase/premium/studio-${selected.capture}.webp?v=2`} alt={selected.alt} width={1440} height={1000} loading="lazy" sizes="(max-width: 759px) calc(100vw - 40px), (max-width: 1099px) 60vw, 744px" onError={() => { setFailedCapture(selected.capture); setPlaying(false); }} />}
             <figcaption className="demo-caption" aria-live="polite" aria-atomic="true"><h3>{selected.detail}</h3><p>{selected.description}</p></figcaption>
           </figure>
-          <div className="demo-footer"><span>Illustrative creator. No page is published in this demo.</span><button type="button" aria-label="Next walkthrough step" onClick={() => selectStep((step + 1) % STEPS.length)}>{step === STEPS.length - 1 ? 'Start again' : 'Next step'} <LandingIcon kind="right" /></button></div>
+          <div className="demo-footer"><span>Step {step + 1} of {STEPS.length}</span><button type="button" aria-label="Next walkthrough step" onClick={() => selectStep((step + 1) % STEPS.length)}>{step === STEPS.length - 1 ? 'Start again' : 'Next step'} <LandingIcon kind="right" /></button></div>
         </div>
       </div>
     </div>

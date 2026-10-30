@@ -1,12 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { loadTs } = require('./helpers.cjs');
-const { TEMPLATES, FEATURED_TEMPLATES, templateStudioHref } = loadTs('src/lib/templates/catalog.ts');
+const { TEMPLATES, TEMPLATE_PROFESSIONS, templateStudioHref } = loadTs('src/lib/templates/catalog.ts');
 
-function Anchor({ href, children, className }) {
-  return React.createElement('a', { href, className }, children);
+function Anchor({ href, children, ...rest }) {
+  return React.createElement('a', { href, ...rest }, children);
 }
 
 function findAll(element, predicate) {
@@ -14,116 +15,157 @@ function findAll(element, predicate) {
   return [...(predicate(element) ? [element] : []), ...React.Children.toArray(element.props?.children).flatMap((child) => findAll(child, predicate))];
 }
 
-function componentHarness(file, search = '') {
+function styleHarness(search = '') {
   const state = [];
-  const effects = [];
   const history = [];
-  const listeners = new Map();
   let index = 0;
-  const PreviewDialog = () => null;
-  const { StyleGallery, OriginalTemplateGallery } = loadTs(`src/components/landing/${file}.tsx`, {
-    react: { ...React, lazy: () => 'lazy-chunk', useSearchParams: () => new URLSearchParams(search.startsWith('?') ? search.slice(1) : search), useEffect: (callback) => effects.push(callback), useState: (initial) => {
+  const { StyleGallery } = loadTs('src/components/landing/StyleGallery.tsx', {
+    react: { ...React, lazy: () => 'lazy-chunk', useState: (initial) => {
       const current = index++;
       if (!(current in state)) state[current] = initial;
       return [state[current], (value) => { state[current] = value; }];
     } },
-    'next/link': Anchor,
-    'next/image': (props) => React.createElement('img', { src: props.src, alt: props.alt }),
     'next/navigation': { useSearchParams: () => new URLSearchParams(search.startsWith('?') ? search.slice(1) : search) },
-    './TemplatePreviewDialog': { TemplatePreviewDialog: PreviewDialog },
-    __globals: { window: {
-      location: { href: `https://flought.com/${search}`, search }, history: { replaceState: (_, __, href) => history.push(href) },
-      addEventListener: (event, callback) => listeners.set(event, callback), removeEventListener: (event) => listeners.delete(event), requestAnimationFrame: callback => callback(),
-    }, document: { getElementById: () => ({ scrollIntoView() {} }) } },
+    __globals: { window: { location: { href: `https://flought.com/${search}`, search }, history: { replaceState: (_, __, href) => history.push(href) } } },
   });
-  const Gallery = StyleGallery || OriginalTemplateGallery;
-  return { effects, history, listeners, PreviewDialog, render: () => { index = 0; return Gallery(); } };
+  return { history, render: () => { index = 0; return StyleGallery(); } };
 }
-const galleryHarness = search => componentHarness('StyleGallery', search);
-const originalGalleryHarness = search => componentHarness('OriginalTemplateGallery', search);
 
-test('homepage leads with four visual styles and exposes purpose shortcuts without loading the full browser', () => {
-  const view = galleryHarness();
+function wallMarkup(selected) {
+  const { OriginalTemplateGallery } = loadTs('src/components/landing/OriginalTemplateGallery.tsx', {
+    'next/link': Anchor,
+    'next/image': (props) => React.createElement('img', { src: props.src, alt: props.alt, width: props.width, height: props.height, loading: props.loading, sizes: props.sizes }),
+    './TemplatePreviewHost': { TemplatePreviewHost: () => React.createElement('span', { 'data-host': true }) },
+  });
+  return renderToStaticMarkup(React.createElement(OriginalTemplateGallery, { selected }));
+}
+
+test('homepage style cards use plain words, carry no repeated sample label and no longer hold the template list', () => {
+  const view = styleHarness();
   const html = renderToStaticMarkup(view.render());
-  for (const design of ['signal', 'relief', 'mallow', 'lens']) {
-    assert.match(html, new RegExp(`/visual-designs/${design}\\.webp`));
-    assert.match(html, /Illustrative page/);
-  }
-  assert.match(html, /Explore original templates/);
-  const links = findAll(view.render(), item => item.type === 'a');
-  for (const template of FEATURED_TEMPLATES) assert.ok(links.some(link => link.props.href === templateStudioHref(template.id)));
-  for (const template of TEMPLATES.filter(item => !item.featured)) assert.ok(!links.some(link => link.props.href === templateStudioHref(template.id)));
-  assert.match(html, /id="templates"/);
-  assert.match(html, /id="examples"/);
+  for (const design of ['signal', 'relief', 'mallow', 'lens']) assert.match(html, new RegExp(`/visual-designs/${design}\\.webp`));
+  assert.doesNotMatch(html, /Illustrative page|Neo-Brutalism|Neumorphism|Claymorphism|Liquid-inspired/);
+  for (const label of ['Bold and graphic', 'Soft and tactile', 'Rounded and friendly', 'Clean and glassy']) assert.match(html, new RegExp(label));
+  assert.match(html, /id="styles"/);
+  assert.doesNotMatch(html, /id="templates"|id="examples"|Explore original templates|Twenty ready-made/);
   assert.equal(findAll(view.render(), (item) => item.type === 'article').length, 4);
   assert.equal(findAll(view.render(), (item) => item.type === 'lazy-chunk').length, 0);
-  assert.equal(findAll(view.render(), (item) => item.type === view.PreviewDialog).length, 0);
 });
 
-test('profession filters search the whole catalog and opening a preview only writes the shareable URL', () => {
-  const view = originalGalleryHarness();
-  let tree = view.render();
-  findAll(tree, (item) => item.type === 'select')[0].props.onChange({ target: { value: 'musician' } });
-  tree = view.render();
-  assert.equal(findAll(tree, (item) => item.type === 'article').length, TEMPLATES.filter((item) => item.professions.includes('musician')).length);
-  const preview = findAll(tree, (item) => item.props['aria-label'] === 'Preview sound template' || item.props['aria-label'] === 'Preview Sound template')[0];
-  preview.props.onClick();
-  tree = view.render();
-  assert.equal(view.history[0], '/?template=sound#templates');
-  const dialogs = findAll(tree, (item) => item.type === view.PreviewDialog);
+test('the template gallery is server-rendered: every template is a captioned real render with a clear Use action', () => {
+  const html = wallMarkup();
+  assert.equal((html.match(/<article/g) ?? []).length, TEMPLATES.length);
+  assert.match(html, /id="templates"/);
+  assert.match(html, new RegExp(`${TEMPLATES.length} templates`));
+  for (const template of TEMPLATES) {
+    assert.ok(html.includes(`src="${template.thumbnail}"`), `${template.id} shows its capture`);
+    assert.ok(html.includes(`alt="${template.name} example page"`));
+    assert.ok(html.includes(`href="${templateStudioHref(template.id).replace(/&/g, '&amp;')}"`), `${template.id} links to Studio`);
+    assert.ok(html.includes(`aria-label="Use ${template.name} template"`));
+    assert.ok(html.includes(`data-preview-template="${template.id}"`));
+  }
+  assert.equal((html.match(/width="390" height="650" loading="lazy"/g) ?? []).length, TEMPLATES.length, 'fixed dimensions and lazy loading, so nothing shifts');
+  assert.match(html, /sizes="[^"]+"/);
+  assert.equal((html.match(/Example pages\. Names, photos and links are made up/g) ?? []).length, 1, 'one disclosure line');
+  assert.doesNotMatch(html, /Illustrative/);
+  assert.match(html, /For<\/span> Music/);
+  assert.match(html, /data-host/);
+});
+
+test('profession chips are CSS-only radios whose values match the cards they reveal', () => {
+  const html = wallMarkup();
+  assert.equal((html.match(/type="radio"/g) ?? []).length, TEMPLATE_PROFESSIONS.length + 1);
+  assert.equal((html.match(/checked=""/g) ?? []).length, 1, 'only All starts checked');
+  const css = fs.readFileSync('src/components/landing/template-wall.css', 'utf8');
+  for (const profession of TEMPLATE_PROFESSIONS) {
+    assert.ok(html.includes(`id="template-filter-${profession.id}"`));
+    assert.ok(TEMPLATES.some((template) => template.professions.includes(profession.id)), `${profession.id} has at least one template`);
+    assert.ok(html.includes(profession.label.replace(/&/g, '&amp;')));
+    assert.ok(css.includes(`#template-filter-${profession.id}:checked`), `${profession.id} has a filter rule`);
+  }
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
+test('a shared ?template= selects exactly one allowlisted card', () => {
+  assert.equal((wallMarkup('corner').match(/data-selected="true"/g) ?? []).length, 1);
+  assert.match(wallMarkup('corner'), /data-template-card="corner" data-selected="true"/);
+  for (const value of ['unknown', undefined, null, '']) assert.equal((wallMarkup(value).match(/data-selected="true"/g) ?? []).length, 0);
+});
+
+function hostHarness() {
+  const state = [];
+  const effects = [];
+  const history = [];
+  const listeners = { root: new Map(), window: new Map() };
+  const cards = [{ dataset: { templateCard: 'sound', selected: 'false' } }, { dataset: { templateCard: 'frame', selected: 'false' } }];
+  class FakeElement {}
+  const trigger = Object.assign(new FakeElement(), { dataset: { previewTemplate: 'sound' } });
+  const root = {
+    addEventListener: (type, callback) => listeners.root.set(type, callback), removeEventListener: (type) => listeners.root.delete(type),
+    contains: (node) => node === trigger, querySelectorAll: () => cards,
+  };
+  let index = 0;
+  const { TemplatePreviewHost } = loadTs('src/components/landing/TemplatePreviewHost.tsx', {
+    react: { ...React, lazy: () => 'lazy-chunk', useEffect: (callback) => effects.push(callback), useState: (initial) => {
+      const current = index++;
+      if (!(current in state)) state[current] = initial;
+      return [state[current], (value) => { state[current] = value; }];
+    } },
+    __globals: {
+      Element: FakeElement, document: { getElementById: (id) => (id === 'templates' ? root : null) },
+      window: { location: { href: 'https://flought.com/?design=signal%3Av1&purpose=canvas#styles', search: '' }, history: { replaceState: (_, __, href) => history.push(href) },
+        addEventListener: (type, callback) => listeners.window.set(type, callback), removeEventListener: (type) => listeners.window.delete(type) },
+    },
+  });
+  const click = (event) => { const merged = Object.assign({ defaultPrevented: false, button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false,
+    target: Object.assign(new FakeElement(), { closest: () => trigger }), preventDefault() { event.prevented = true; } }, event); return listeners.root.get('click')(merged); };
+  return { cards, effects, history, listeners, click, render: () => { index = 0; return TemplatePreviewHost(); } };
+}
+
+test('clicking a thumbnail opens one preview dialog, writes only the shareable URL and marks the card', () => {
+  const view = hostHarness();
+  assert.equal(view.render(), null);
+  const cleanup = view.effects[0]();
+  const event = {};
+  view.click(event);
+  assert.equal(event.prevented, true);
+  assert.equal(view.history[0], '/?template=sound#templates', 'design params are dropped');
+  assert.deepEqual(view.cards.map((card) => card.dataset.selected), ['true', 'false']);
+  const dialogs = findAll(view.render(), (item) => item.type === 'lazy-chunk');
   assert.equal(dialogs.length, 1);
   assert.equal(dialogs[0].props.templateId, 'sound');
   dialogs[0].props.onClose();
-  assert.equal(findAll(view.render(), (item) => item.type === view.PreviewDialog).length, 0);
+  assert.equal(view.render(), null);
+  cleanup();
+  assert.equal(view.listeners.root.size, 0);
+  assert.equal(view.listeners.window.size, 0);
 });
 
-test('shareable selection is allowlisted and does not mount the full renderer', () => {
-  for (const [search, selected] of [['?template=corner', 'corner'], ['?template=market', 'market'], ['?template=unknown', null]]) {
-    const view = originalGalleryHarness(search);
-    view.render();
-    const cleanups = view.effects.map(effect => effect()).filter(result => typeof result === 'function');
-    const tree = view.render();
-    const cards = findAll(tree, (item) => item.type === 'article' && item.props['data-selected']);
-    assert.equal(cards.length, selected ? 1 : 0);
-    if (selected) assert.ok(cards[0].key.endsWith(selected));
-    assert.equal(findAll(tree, (item) => item.type === 'article').length, TEMPLATES.length, 'the whole library is shown whatever is selected');
-    assert.equal(findAll(tree, (item) => item.type === view.PreviewDialog).length, 0);
-    cleanups.forEach(cleanup => cleanup());
-    assert.equal(view.listeners.size, 0);
+test('modified clicks keep their normal link behaviour', () => {
+  const view = hostHarness();
+  view.render();
+  view.effects[0]();
+  for (const overrides of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { button: 1 }]) {
+    const event = { ...overrides };
+    view.click(event);
+    assert.notEqual(event.prevented, true);
   }
+  assert.equal(view.render(), null);
+});
+
+test('choosing a visual style writes its homepage URL immediately', () => {
+  const view = styleHarness('?template=frame');
+  const gallery = view.render();
+  findAll(gallery, (item) => item.type === 'button' && item.props['aria-label'] === 'Preview Signal style')[0].props.onClick();
+  assert.equal(view.history.at(-1), '/?design=signal%3Av1&purpose=canvas&layout=grid#styles');
 });
 
 test('homepage reopens a plain share URL with its visual style, purpose, and layout', () => {
-  const view = galleryHarness('?design=signal%3Av1&purpose=frame&layout=stack');
-  const tree = view.render();
-  const configurator = findAll(tree, item => item.type === 'lazy-chunk' && item.props.revision === 'signal:v1')[0];
+  const view = styleHarness('?design=signal%3Av1&purpose=frame&layout=stack');
+  const configurator = findAll(view.render(), (item) => item.type === 'lazy-chunk' && item.props.revision === 'signal:v1')[0];
   assert.ok(configurator);
   assert.equal(configurator.props.purpose, 'frame');
   assert.equal(configurator.props.layout, 'stack');
-});
-
-test('choosing a visual style writes its homepage URL immediately and original preview clears that selection', () => {
-  const styleView = galleryHarness('?template=frame');
-  const gallery = styleView.render();
-  findAll(gallery, item => item.type === 'button' && item.props['aria-label'] === 'Preview Signal style')[0].props.onClick();
-  assert.equal(styleView.history.at(-1), '/?design=signal%3Av1&purpose=canvas&layout=grid#templates');
-
-  const originalView = originalGalleryHarness('?design=signal%3Av1&purpose=canvas&layout=stack');
-  const original = originalView.render();
-  findAll(original, item => item.type === 'button' && item.props['aria-label']?.includes('Preview')).find(item => item.props['aria-label'].includes('Frame')).props.onClick();
-  assert.equal(originalView.history.at(-1), '/?template=frame#templates');
-});
-
-test('the whole library is visible at once and combined style/search filters have an explicit empty state', () => {
-  const view = originalGalleryHarness();
-  let tree = view.render();
-  assert.equal(findAll(tree, (item) => item.type === 'button' && item.props.className === 'landing-button').length, 0, 'no Browse all gate');
-  assert.equal(findAll(view.render(), (item) => item.type === 'article').length, TEMPLATES.length);
-  findAll(view.render(), (item) => item.type === 'select')[1].props.onChange({ target: { value: 'dark' } });
-  findAll(view.render(), (item) => item.type === 'input' && item.props.type === 'search')[0].props.onChange({ target: { value: 'no matching template' } });
-  tree = view.render();
-  assert.equal(findAll(tree, (item) => item.type === 'article').length, 0);
-  assert.equal(findAll(tree, (item) => item.props.className === 'template-empty').length, 1);
 });
 
 test('native modal dialog opens, closes and restores the original keyboard focus', () => {

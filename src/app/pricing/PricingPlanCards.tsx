@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { Check } from '@phosphor-icons/react/dist/ssr/Check';
 import type { PublicOffer } from '@/lib/server/publicOffer';
+import { afterTrialFeatures, afterTrialHeading, trialHeading, trialSummary } from '@/lib/pricing/offerCopy';
 
 const PAID_FEATURES = [
   'Premium design controls',
@@ -30,29 +31,18 @@ export function PlanCheckoutLink({ open, href }: { open: boolean; href: string }
   return <Link href={href} className={className}>Continue to checkout</Link>;
 }
 
-export function AfterTrialCard({ offer }: { offer: PublicOffer }): ReactElement {
-  const freeFeatures = [
-    offer.checkoutOpen ? 'Keep your chosen template and appearance' : 'All 18 templates and customization',
-    offer.checkoutOpen ? 'Your page stays live with a small "Made with Flought" badge' : 'Publish a page and keep it live',
-    'Edit your text and swap your photo',
-    `Up to ${offer.freeLinkLimit} links`,
-    `Up to ${offer.freeSubscriberLimit} subscribers`,
-    'Linktree import and subscriber CSV export',
-  ];
+export function AfterTrialCard({ offer, templateCount }: { offer: PublicOffer; templateCount: number }): ReactElement {
+  const freeFeatures = afterTrialFeatures(offer, templateCount);
   const paidFeatures = PAID_FEATURES.filter(feature => feature !== 'Traffic analytics' || offer.analyticsAvailable);
   return (
     <section className="pricing-plan pricing-plan-trial p-6 sm:p-7 rounded-2xl border flex flex-col gap-8 min-w-0">
       <div className="space-y-4">
-        <h2 className="font-semibold">{offer.checkoutOpen ? '14-day trial' : 'Free, available now'}</h2>
-        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-          {offer.checkoutOpen
-            ? 'Your first publish starts 14 days of Pro, with no card. If you do not subscribe, nothing is charged and your page stays up.'
-            : 'Create and publish a page with the Free tools. Pro tools and paid checkout are coming soon.'}
-        </p>
+        <h2 className="font-semibold">{trialHeading(offer)}</h2>
+        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{trialSummary(offer)}</p>
         {offer.checkoutOpen && <p className="text-sm text-[var(--text-secondary)] leading-relaxed">Prices are in US dollars. Where tax applies, such as GST or VAT, it is added at checkout and shown before you pay.</p>}
       </div>
       <div className="space-y-3 border-t border-[var(--surface-border)] pt-6">
-        <h3 className="text-sm font-semibold">{offer.checkoutOpen ? 'After the trial, without Pro' : 'Included on Free'}</h3>
+        <h3 className="text-sm font-semibold">{afterTrialHeading(offer)}</h3>
         <FeatureList features={freeFeatures} />
       </div>
       <div className="space-y-3 border-t border-[var(--surface-border)] pt-6 flex-1">
