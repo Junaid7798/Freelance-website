@@ -1,5 +1,5 @@
 import { accountClient, privilegedDataClient } from '@/lib/auth/server';
-import { isSamePasswordError, passwordPolicyError, readPasswordUpdate } from '@/lib/auth/password';
+import { isRejectedPasswordError, isSamePasswordError, passwordPolicyError, readPasswordUpdate } from '@/lib/auth/password';
 import { assertAuthIpLimit } from '@/lib/auth/authLimits';
 import { ACCOUNT_RESET_PROOF_REQUIRED } from '@/lib/auth/copy';
 import { accountRequiresUpgrade } from '@/lib/auth/trustServer';
@@ -30,9 +30,16 @@ export async function POST(request: Request): Promise<Response> {
     if (challenge.stage === 'rotating') {
       const { error } = await client.auth.updateUser({ password });
       if (error) {
+        // The provider refused the password itself (same as the current one, or too weak): nothing changed, so reopen
+        // the proof and let the person try another password with the same link.
+        if (isRejectedPasswordError(error)) {
+          if (await advanceRecoveryProof(challenge.operation_id, 'issued')) {
+            throw new HttpError(422, isSamePasswordError(error)
+              ? 'Your new password must be different from your current one. Choose another password.'
+              : 'That password was not accepted. Choose a longer password you have not used before.');
+          }
+        }
         await advanceRecoveryProof(challenge.operation_id, 'rotation_uncertain');
-        // Nothing changed, but the single-use proof is spent, so say what happened instead of a generic outage.
-        if (isSamePasswordError(error)) throw new HttpError(422, 'Your new password must be different from your current one. This reset link has been used, so request a new one and choose another password.');
         throw new HttpError(503, 'The password update could not be confirmed. Request a new reset link before trying again.');
       }
       if (!(await advanceRecoveryProof(challenge.operation_id, 'password_rotated'))) throw new HttpError(503, 'The password changed, but recovery could not continue. Retry this step or sign in again.');

@@ -310,3 +310,15 @@ test('a refused checkout for an account that still needs its security upgrade po
   assert.match(source, /response\.status === 403\) setNeedsSecuring\(true\)/);
   assert.match(source, /needsSecuring && <Link href="\/account">Open your account to secure it<\/Link>/);
 });
+
+test('a password the provider refuses reopens the single-use proof, while any other failure still spends it', () => {
+  const password = loadTs('src/lib/auth/password.ts');
+  assert.equal(password.isRejectedPasswordError({ code: 'same_password' }), true);
+  assert.equal(password.isRejectedPasswordError({ code: 'weak_password' }), true);
+  assert.equal(password.isRejectedPasswordError({ status: 422, code: 'password_too_short' }), true);
+  assert.equal(password.isRejectedPasswordError({ status: 500, code: 'unexpected_failure' }), false);
+  assert.equal(password.isRejectedPasswordError({ message: 'fetch failed' }), false);
+  const route = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src/app/api/auth/reset/confirm/route.ts'), 'utf8');
+  assert.match(route, /advanceRecoveryProof\(challenge\.operation_id, 'issued'\)/);
+  assert.match(route, /advanceRecoveryProof\(challenge\.operation_id, 'rotation_uncertain'\)/);
+});

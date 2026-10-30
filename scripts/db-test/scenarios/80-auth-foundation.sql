@@ -129,6 +129,16 @@ begin
   select * into result from public.begin_account_recovery(repeat('b',64),strict_user,session_id,'password_change','verified@example.com');
   select * into result from public.consume_account_recovery(repeat('b',64),strict_user,session_id,'password_change','verified@example.com');
   perform pg_temp.assert(result.accepted and result.stage = 'rotating', 'password change uses a separate bound recovery purpose');
+  select * into result from public.begin_account_recovery(repeat('d',64),strict_user,session_id,'password_recovery','verified@example.com');
+  perform public.consume_account_recovery(repeat('d',64),strict_user,session_id,'password_recovery','verified@example.com');
+  perform public.advance_account_recovery(result.operation_id,'issued');
+  select * into result from public.consume_account_recovery(repeat('d',64),strict_user,session_id,'password_recovery','verified@example.com');
+  perform pg_temp.assert(result.accepted and result.stage = 'rotating', 'a refused password reopens the proof for one more try');
+  perform public.advance_account_recovery(result.operation_id,'password_rotated');
+  begin
+    perform public.advance_account_recovery(result.operation_id,'issued');
+    raise exception 'FAIL: a rotated password reopened its recovery proof';
+  exception when sqlstate 'PT409' then null; end;
   select * into result from public.begin_account_recovery(repeat('c',64),strict_user,session_id,'password_recovery','verified@example.com');
   expired_operation := result.operation_id;
   perform public.consume_account_recovery(repeat('c',64),strict_user,session_id,'password_recovery','verified@example.com');
