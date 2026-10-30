@@ -4,7 +4,8 @@ import { listPublishedHandles } from '@/lib/server/profiles';
 import { publicSiteOrigin } from '@/lib/urlSafety';
 import { AUDIENCE_SLUGS, audiencePath } from '@/lib/audiences';
 
-const MARKETING_ROUTES = ['/', '/pricing', '/audit', '/terms', '/privacy', ...AUDIENCE_SLUGS.map(audiencePath)] as const;
+const LEGAL_ROUTES = ['/terms/acceptable-use', '/terms/refunds', '/terms/copyright', '/privacy/cookies'] as const;
+const MARKETING_ROUTES = ['/', '/pricing', '/audit', '/terms', '/privacy', ...AUDIENCE_SLUGS.map(audiencePath), ...LEGAL_ROUTES] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
