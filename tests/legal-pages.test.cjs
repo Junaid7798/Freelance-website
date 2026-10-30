@@ -183,3 +183,13 @@ test('web vitals accept every legal page route so visitors do not trigger failed
   const source = fs.readFileSync(path.join(__dirname, '..', 'src/lib/server/analytics/vitals.ts'), 'utf8');
   for (const route of ['/terms/refunds', '/terms/acceptable-use', '/terms/copyright', '/privacy/cookies']) assert.ok(source.includes(`'${route}'`), route);
 });
+
+test('the operator, venue and DMCA position are stated and no owner placeholder is left in rendered text', () => {
+  const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  const chrome = read('src/components/legal/LegalPage.tsx');
+  assert.match(chrome, /LEGAL_OPERATOR_NAME = 'ZK Enterprises'/);
+  assert.match(chrome, /LEGAL_VENUE = 'Aurangabad, Maharashtra, India'/);
+  assert.match(read('src/app/terms/page.tsx'), /courts at \{LEGAL_VENUE\}/);
+  assert.match(read('src/app/privacy/page.tsx'), /operated by <LegalOperator \/>/);
+  assert.match(read('src/app/terms/copyright/page.tsx'), /have not registered a designated agent/);
+});

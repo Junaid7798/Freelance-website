@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo/metadata';
-import { LegalContact, LegalPage, LegalSection } from '@/components/legal/LegalPage';
+import { LegalContact, LegalOperator, LegalPage, LegalSection } from '@/components/legal/LegalPage';
 import '@/components/account/account.css';
 import '../../legal.css';
 
@@ -75,8 +75,7 @@ export default function CopyrightPage(): ReactElement {
       </LegalSection>
 
       <LegalSection {...S.contact}>
-        {/* TODO(owner): name a designated agent with an email and postal address, register it with the US Copyright Office, and add both here. */}
-        <p>Contact us at <LegalContact /> to send a copyright notice or counter-notice, and we will confirm where to send the signed written version. Please mark it &quot;Copyright notice&quot; or &quot;Counter-notice&quot;.</p>
+        <p>Flought is operated by <LegalOperator />. We have not registered a designated agent with the US Copyright Office, and we review notices from anywhere in the world. Contact us at <LegalContact /> to send a copyright notice or counter-notice, and we will confirm where to send the signed written version. Please mark it &quot;Copyright notice&quot; or &quot;Counter-notice&quot;.</p>
       </LegalSection>
     </LegalPage>
   );

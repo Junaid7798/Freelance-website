@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo/metadata';
-import { LegalContact, LegalPage, LegalSection } from '@/components/legal/LegalPage';
+import { LegalContact, LegalOperator, LegalPage, LegalSection } from '@/components/legal/LegalPage';
 import '@/components/account/account.css';
 import '../legal.css';
 
@@ -43,8 +43,7 @@ export default function PrivacyPage(): ReactElement {
       </>}
     >
       <LegalSection {...S.who}>
-        {/* TODO(owner): add the operator's legal name and postal address here once confirmed; the GDPR expects both. */}
-        <p>Flought operates the marketing site, Studio editor, and published creator profiles at flought.com (or your configured site origin). For the data described in this policy, Flought is the controller unless we say otherwise below. Flought is run from India. We have not appointed a data protection officer; privacy requests go to the contact below.</p>
+        <p>Flought operates the marketing site, Studio editor, and published creator profiles at flought.com (or your configured site origin). Flought is operated by <LegalOperator />. For the data described in this policy, that operator is the controller unless we say otherwise below. We have not appointed a data protection officer; privacy requests go to the contact below.</p>
       </LegalSection>
 
       <LegalSection {...S.roles}>
