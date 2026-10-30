@@ -175,6 +175,25 @@ test('409 conflicts set saveConflict while keeping local edits', async () => {
   assert.equal(studio.state.lastSaveAttempt, 'draft');
 });
 
+test('a network failure while saving keeps the editor editable and the edits kept, instead of locking it read-only', async () => {
+  const view = studioHookHarness(ACCOUNT, [[`flought_profiles:${ACCOUNT}`, JSON.stringify({ 'hook-handle': profile('Offline') })]]);
+  let studio = await view.settle();
+  studio.update({ ...studio.state.profile, bio: 'Typed offline' });
+  await view.settle();
+  view.failScope(new TypeError('Failed to fetch'));
+  await studio.save(false);
+  studio = await view.settle();
+  assert.equal(studio.state.canEdit, true, 'the editor stays editable');
+  assert.equal(studio.state.status, 'Could not save');
+  assert.match(studio.state.error, /offline/i);
+  assert.equal(studio.state.profile.bio, 'Typed offline');
+  assert.doesNotMatch(studio.state.notice, /Verify the same account/);
+  view.failScope(null);
+  await studio.save(false);
+  studio = await view.settle();
+  assert.equal(studio.state.status, 'Draft saved', 'saving works again once the connection returns');
+});
+
 test('profile switch resets editor state for the new account scope', async () => {
   const view = studioHookHarness(ACCOUNT, new Map([
     [`flought_profiles:${ACCOUNT}`, JSON.stringify({ 'hook-handle': profile('Account A') })],

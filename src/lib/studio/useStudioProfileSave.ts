@@ -125,6 +125,15 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
           notice: 'Your unsaved edits are kept in this browser. Reload the latest saved version from the server when you are ready.' }));
         return false;
       }
+      if (isNetworkFailure(error)) {
+        // A dropped connection says nothing about the account, so the editor stays editable and the edits are kept for the retry.
+        const kept = latest.current ?? profile;
+        try { writeRecovery(recoveryKey.current, { profile: kept, revision: revisionRef.current }, scope); }
+        catch { /* the in-memory copy stays */ }
+        setState(previous => ({ ...previous, profile: kept, status: 'Could not save', error: OFFLINE_SAVE_MESSAGE,
+          notice: 'Your unsaved edits are kept in this browser. Select Save again when the connection returns.' }));
+        return false;
+      }
       if (!identityVerified || error instanceof RecoveryIdentityError) {
         const kept = latest.current ?? profile;
         const failedScope = scope;
@@ -196,4 +205,13 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
   };
 
   return { save, reloadLatest, reloadPage };
+}
+
+export const OFFLINE_SAVE_MESSAGE = 'You appear to be offline, so nothing was saved yet.';
+
+/** A failed fetch (offline, DNS, blocked request) as opposed to an answer from the server or an identity problem. */
+export function isNetworkFailure(error: unknown): boolean {
+  if (error instanceof ProfileApiError || error instanceof RecoveryIdentityError) return false;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+  return error instanceof TypeError && /failed to fetch|network|load failed|fetch/i.test(error.message);
 }
