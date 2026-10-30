@@ -36,7 +36,7 @@ export function CanvasBlockPlacementControls({ profile, block, onCommit, onError
   };
   const commit = (target: 'desktop' | 'mobile', next: CanvasPlacement | null): boolean => commitCanvasPlacement(profile, block.id, target, next, onCommit, onError);
   return <div className="studio-canvas-placement">
-    <label>Placement view<select value={viewport} disabled={hasPending} onChange={event => runIfClear(() => {
+    <label className="studio-field studio-canvas-field">Placement view<select value={viewport} disabled={hasPending} onChange={event => runIfClear(() => {
       const value = event.target.value;
       if (value === 'desktop' || value === 'mobile') setViewport(value);
     })}><option value="desktop">Desktop</option><option value="mobile">Mobile</option></select></label>
@@ -44,7 +44,7 @@ export function CanvasBlockPlacementControls({ profile, block, onCommit, onError
       : placement ? <CanvasPlacementInspector key={`${block.id}-${viewport}`} placement={placement} viewport={viewport}
         pendingScope={`${profile.id}:${block.id}:canvas:${viewport}`} onPendingChange={reportPending}
         onChange={next => commit(viewport, next)} onResetMobile={() => commit('mobile', null)} />
-        : <><p>Mobile content uses normal flow.</p><button type="button" onClick={() => commit('mobile', initial('mobile'))}>Customize mobile placement</button></>}
+        : <><p className="studio-hint">Mobile content uses normal flow.</p><button type="button" onClick={() => commit('mobile', initial('mobile'))}>Customize mobile placement</button></>}
     {element && <button type="button" disabled={hasPending} onClick={() => runIfClear(() => {
       const result = clearCanvasPlacement(profile, block.id);
       if (!result.ok) { onError(result.error); return; }

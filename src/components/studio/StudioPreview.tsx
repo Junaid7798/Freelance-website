@@ -26,6 +26,14 @@ interface Props {
   conversion?: ConversionPreview | null; onConversionChoiceChange?: (choice: ConversionChoice) => void;
 }
 
+/** What applying a template does to a page that already uses a Custom or freeform layout. The look always changes to the template's style. */
+export function templateLayoutNote(freeform: boolean, paused: boolean, shopTrial: boolean): string {
+  const arrangement = freeform ? 'where you placed it' : 'your Custom layout';
+  const look = "The look changes to the template's style, so colors, cards and fonts may differ from what you have now.";
+  if (paused || shopTrial) return `${paused ? 'Layout changes are paused. ' : ''}Applying this template keeps your content and ${arrangement}. ${look} Undo is available.`;
+  return `Applying this template keeps your content. ${look} The layout choice above decides whether ${arrangement} stays. Undo is available.`;
+}
+
 export function StudioPreview({ profile, templateId, visualDesignRevision, visualDesignLoading = false, compareCurrent, mode, editing, canUndo, saving, canEdit, onModeChange, onCompare, onApply, onCancel, onUndo, blockNote, layoutChoice = 'template', customLayoutActive = false, layoutWritesEnabled = true, onLayoutChoiceChange, undoLabel = 'Undo appearance change', conversion = null, onConversionChoiceChange }: Props): ReactElement {
   const template = getTemplateMetadata(templateId);
   const visualDesign = getVisualDesignMetadata(visualDesignRevision);
@@ -42,7 +50,7 @@ export function StudioPreview({ profile, templateId, visualDesignRevision, visua
         <label><input type="radio" name="studio-trial-layout" checked={layoutChoice === 'template'} onChange={() => onLayoutChoiceChange?.('template')} />Use template layout</label>
         <label><input type="radio" name="studio-trial-layout" checked={layoutChoice === 'keep'} onChange={() => onLayoutChoiceChange?.('keep')} />Keep my layout</label>
       </fieldset>}
-      {template && customLayoutActive && (shopTrial || !layoutWritesEnabled) && <p className="studio-hint">{!layoutWritesEnabled ? 'Layout changes are paused. Applying this template keeps your Custom layout and changes its style only.' : 'Applying this template keeps your Custom layout and changes its style only.'}</p>}
+      {template && customLayoutActive && <p className="studio-hint">{templateLayoutNote(profile.pageLayout?.version === 2, !layoutWritesEnabled, shopTrial)}</p>}
       {conversion ? <ConversionChoiceControls conversion={conversion} compareCurrent={compareCurrent} disabled={saving || !canEdit} onChoice={choice => onConversionChoiceChange?.(choice)} onCompare={onCompare} />
         : <label className="studio-toggle"><input type="checkbox" checked={compareCurrent} onChange={event => onCompare(event.target.checked)} /><span>Show current design</span></label>}
       <div><button type="button" onClick={onCancel}>Cancel</button><button type="button" className="studio-primary" disabled={saving || !canEdit || visualDesignLoading || (conversion !== null && !conversionResult?.ok)} onClick={onApply}>{conversion ? `Apply ${trialName} layout` : `Apply ${trialName}`}</button></div>

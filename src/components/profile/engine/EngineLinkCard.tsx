@@ -48,7 +48,7 @@ function CardContent({ profile, block, template, firstVisual, firstRelease, ordi
   const compact = arrangement === 'directory' || arrangement === 'agenda';
   const copy = <CardCopy block={block} soldOut={soldOut} agenda={arrangement === 'agenda'} />;
   const price = block.metadata?.price ? <span className="engine-price">{block.metadata.price}</span> : null;
-  const arrow = soldOut ? null : <ArrowUpRight size={21} className="engine-card-arrow" aria-hidden />;
+  const arrow = soldOut || (block.type === 'link' && !block.destinationUrl) ? null : <ArrowUpRight size={21} className="engine-card-arrow" aria-hidden />;
   const cardProps = { template, block, copy, price, arrow, compact, firstRelease, firstVisual, ordinal, image, onImageError, imageRef };
   const family = renderStage3Card(cardProps) ?? renderStage4Card({ ...cardProps, plan });
   if (family) return family;
