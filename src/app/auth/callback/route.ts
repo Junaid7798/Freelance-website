@@ -25,7 +25,7 @@ export async function GET(request: Request): Promise<Response> {
   const headers = { 'Cache-Control': 'private, no-store', Location: accountLocation(next) };
   const tokenHash = input.searchParams.get('token_hash');
   const tokenType = input.searchParams.get('type');
-  if (tokenHash && tokenHash.length <= 512 && ['signup', 'email', 'recovery'].includes(tokenType || '')) {
+  if (tokenHash && tokenHash.length <= 512 && ['signup', 'magiclink', 'email', 'recovery'].includes(tokenType || '')) {
     const confirm = new URL('/account/confirm', siteOrigin());
     confirm.searchParams.set('token_hash', tokenHash);
     confirm.searchParams.set('type', tokenType!);

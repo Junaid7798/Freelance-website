@@ -2,13 +2,14 @@ import type { EmailOtpType } from '@supabase/supabase-js';
 import { accountClient, privilegedDataClient } from '@/lib/auth/server';
 import { safeAuthReturn } from '@/lib/auth/redirects';
 import { assertAuthIpLimit } from '@/lib/auth/authLimits';
+import { accountTrust } from '@/lib/auth/trust';
 import { accountRequiresUpgrade } from '@/lib/auth/trustServer';
 import { issueRecoveryProof, sessionIdFromAccessToken } from '@/lib/auth/recoveryProof';
 import { dataBackend } from '@/lib/server/config';
 import { apiError, assertSameOrigin, HttpError, privateJson, readJson } from '@/lib/server/http';
 import { assertAuthRateLimit } from '@/lib/server/limits';
 
-const ALLOWED_TYPES = new Set<EmailOtpType>(['signup', 'email', 'recovery']);
+const ALLOWED_TYPES = new Set<EmailOtpType>(['signup', 'magiclink', 'email', 'recovery']);
 
 export async function POST(request: Request): Promise<Response> {
   try {
@@ -33,6 +34,12 @@ export async function POST(request: Request): Promise<Response> {
       if (!sessionId) throw new HttpError(503, 'Account recovery could not be started. Request a new link.');
       await issueRecoveryProof(user.id, email, sessionId, request);
       return privateJson({ success: true, next: '/account/reset', recovery: true }, request);
+    }
+    if (value.type === 'magiclink' && accountTrust(user).confirmed) {
+      // A magic-link token exists only to confirm an unconfirmed account; it never signs in one that is already verified.
+      const { error: signOutError } = await client.auth.signOut({ scope: 'local' });
+      if (signOutError) throw new HttpError(503, 'That confirmation link could not be used. Sign out and sign in again.');
+      throw new HttpError(400, 'That confirmation link expired or was already used. Request another email.');
     }
     if (await accountRequiresUpgrade(user)) {
       const { error: signOutError } = await client.auth.signOut({ scope: 'local' });

@@ -88,7 +88,7 @@ test('valid sign-up responses are identical for new, unconfirmed, and confirmed 
         publicDataClient: () => ({ auth: { resend: async input => { calls.push(['resend', input]); return { error: null }; } } }),
         privilegedDataClient: () => ({
           rpc: async () => ({ data: state, error: null }),
-          auth: { admin: { generateLink: async input => { calls.push(['generate', input]); return { data: { user: { id: 'user-1' }, properties: { hashed_token: 'opaque-token', action_link: 'unused' } }, error: null }; } } },
+          auth: { admin: { generateLink: async input => { calls.push(['generate', input]); return { data: { user: { id: 'user-1' }, properties: { hashed_token: 'opaque-token', action_link: 'unused', verification_type: input.type } }, error: null }; } } },
         }),
       },
     });
@@ -102,7 +102,7 @@ test('valid sign-up responses are identical for new, unconfirmed, and confirmed 
   assert.equal(snapshots[0].cache, 'private, no-store');
   assert.match(snapshots[0].body, /Check your email for the next step/);
   assert.equal(calls.some(call => call[0] === 'generate'), true);
-  assert.equal(calls.some(call => call[0] === 'resend'), true);
+  assert.equal(calls.some(call => call[0] === 'resend'), false);
   assert.equal(calls.some(call => call[0] === 'mail'), true);
   assert.equal(calls.some(call => call[0] === 'create'), false);
   } finally {

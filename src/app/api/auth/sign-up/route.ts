@@ -1,4 +1,5 @@
-import { privilegedDataClient, publicDataClient } from '@/lib/auth/server';
+import { privilegedDataClient } from '@/lib/auth/server';
+import { createConfirmEmailLink } from '@/lib/auth/confirmEmailLink';
 import { readNewPasswordCredentials } from '@/lib/auth/password';
 import { assertAuthIpLimit, assertEmailSendLimit } from '@/lib/auth/authLimits';
 import { safeAuthReturn } from '@/lib/auth/redirects';
@@ -27,19 +28,11 @@ export async function POST(request: Request): Promise<Response> {
     const service = privilegedDataClient();
     const { data, error } = await service.rpc('auth_email_state', { p_email: credentials.email });
     if (error || !['new', 'unconfirmed', 'confirmed'].includes(String(data))) throw new HttpError(503, 'Email sign-up is temporarily unavailable.');
-    const redirectTo = `${publicSiteOrigin()}/account/confirm?next=${encodeURIComponent(next)}`;
     try {
-      if (data === 'new') {
-        const generated = await service.auth.admin.generateLink({ type: 'signup', email: credentials.email, password: credentials.password, options: { redirectTo } });
-        if (generated.error) throw generated.error;
-        const confirmUrl = new URL('/account/confirm', publicSiteOrigin());
-        confirmUrl.searchParams.set('token_hash', generated.data.properties.hashed_token);
-        confirmUrl.searchParams.set('type', 'signup');
-        confirmUrl.searchParams.set('next', next);
-        await sendResend({ to: credentials.email, idempotencyKey: `auth-signup:${generated.data.user.id}:${generated.data.properties.hashed_token}`, ...accountEmail('signup', confirmUrl.toString()) });
-      } else if (data === 'unconfirmed') {
-        const { error: resendError } = await publicDataClient().auth.resend({ type: 'signup', email: credentials.email, options: { emailRedirectTo: redirectTo } });
-        if (resendError) throw resendError;
+      if (data === 'new' || data === 'unconfirmed') {
+        // Both paths send the app's own branded email; Supabase's mailer (auth.resend) is never used.
+        const link = await createConfirmEmailLink(service, data === 'new' ? { email: credentials.email, next, password: credentials.password } : { email: credentials.email, next });
+        await sendResend({ to: credentials.email, idempotencyKey: `auth-signup:${link.userId}:${link.hashedToken}`, ...accountEmail('signup', link.url) });
       } else {
         const signInUrl = new URL('/account', publicSiteOrigin());
         if (next !== '/account') signInUrl.searchParams.set('next', next);

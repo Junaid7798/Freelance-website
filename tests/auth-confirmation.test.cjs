@@ -83,7 +83,7 @@ test('email confirmation accepts only known purposes and redeems through explici
     '@/lib/auth/trustServer': { accountRequiresUpgrade: async () => false },
     '@/lib/auth/recoveryProof': { issueRecoveryProof: async () => {}, sessionIdFromAccessToken: () => '11111111-1111-4111-8111-111111111111' },
   });
-  const invalid = await route.POST(new Request(`${origin}/api/auth/confirm-email`, { method: 'POST', headers, body: JSON.stringify({ token_hash: 'token', type: 'magiclink' }) }));
+  const invalid = await route.POST(new Request(`${origin}/api/auth/confirm-email`, { method: 'POST', headers, body: JSON.stringify({ token_hash: 'token', type: 'invite' }) }));
   assert.equal(invalid.status, 400);
   const valid = await route.POST(new Request(`${origin}/api/auth/confirm-email`, { method: 'POST', headers, body: JSON.stringify({ token_hash: 'token', type: 'signup', next: '/studio' }) }));
   assert.equal(valid.status, 200);
