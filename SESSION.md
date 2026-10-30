@@ -508,3 +508,7 @@ Owner asked for no compromise on quality, free automation, and an outstanding an
 ## 2026-10-30 — Builder, auth upgrade, legal pages and auth hardening released
 - Completed: PR #30 (creator-first builder, restored templates, auth upgrade) merged with nine production migrations and env flags; PR #31 (legal pages) and PR #32 (auth hardening) merged; `TRUST_PROXY=true` set. Real-email QA run with Playwright and Gmail.
 - Remaining: owner dashboard settings (email templates, Supabase URLs, Resend DKIM, inbound email), legal fill-ins, payment test, Studio polish defects, QA test data cleanup. Full list: `docs/HANDOFF_2026-10-30_session4.md`.
+
+## 2026-10-31 — QA fixes, branded resend email, Studio UI polish, handles migration
+- Completed: PRs #34-#40 (offline save, lead limit, bidi stripping, branded resend/re-signup email, Studio toolbar/dialogs/panels, same-password message, quiet /api/track); migration `20261101000100` applied; Dependabot merged; production regression pass with Playwright and Gmail.
+- Remaining: owner items (QA data deletion, Resend DKIM, Supabase URLs, inbound email, legal fill-ins, payment test). See `docs/HANDOFF_2026-10-31_session5.md`.
