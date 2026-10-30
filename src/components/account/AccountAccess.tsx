@@ -34,7 +34,13 @@ interface Props {
   onResendEmail: (email: string) => Promise<boolean>;
 }
 
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** A shape check only (one @, a dot after it, no spaces); the server validates the address. Written without a backtracking pattern. */
+function looksLikeEmail(value: string): boolean {
+  const at = value.indexOf('@');
+  if (at < 1 || at !== value.lastIndexOf('@') || /\s/.test(value)) return false;
+  const dot = value.indexOf('.', at + 2);
+  return dot !== -1 && dot < value.length - 1;
+}
 
 export function AccountAccess(props: Props): ReactElement {
   const [showPassword, setShowPassword] = useState(false);
@@ -49,7 +55,7 @@ export function AccountAccess(props: Props): ReactElement {
   }
   async function resendFromHelp(): Promise<void> {
     if (cooldown > 0 || props.busy) return;
-    if (!EMAIL_SHAPE.test(props.email.trim())) { setHelpError('Enter your email above first, then request the link.'); return; }
+    if (!looksLikeEmail(props.email.trim())) { setHelpError('Enter your email above first, then request the link.'); return; }
     setHelpError('');
     await props.onResendEmail(props.email.trim());
   }

@@ -22,6 +22,14 @@ export function authRequestError(response: Response, data: unknown, fallback: st
   const raw = isRecord(data) && typeof data.error === 'string' ? data.error : fallback;
   const retryAfter = response.status === 429 ? readRetryAfter(response) : null;
   if (retryAfter === null) return new AuthRequestError(raw, response.status);
-  const base = raw.replace(/\s*Please wait[^.]*\.?/i, '').trim();
+  const base = withoutWaitSentence(raw);
   return new AuthRequestError(`${base} ${retryAfterSentence(retryAfter)}`.trim(), response.status, retryAfter);
+}
+
+/** Removes a trailing 'Please wait ...' sentence without a backtracking pattern. */
+function withoutWaitSentence(message: string): string {
+  const start = message.toLowerCase().indexOf('please wait');
+  if (start === -1) return message.trim();
+  const end = message.indexOf('.', start);
+  return (message.slice(0, start) + (end === -1 ? '' : message.slice(end + 1))).trim();
 }

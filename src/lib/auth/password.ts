@@ -51,7 +51,7 @@ export function passwordPolicyError(password: string, email = ''): string | null
   if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) return `Use a password between ${PASSWORD_MIN_LENGTH} and ${PASSWORD_MAX_LENGTH} characters.`;
   const lower = password.toLowerCase();
   if (email && emailMarkers(email).some(marker => lower.includes(marker))) return 'Use a password that does not contain your email address or the name part of it.';
-  const stripped = lower.replace(/[\d\W_]+$/u, '');
+  const stripped = withoutTrailingDigitsAndSymbols(lower);
   if (trivialShape(lower) || trivialShape(stripped)) return 'Use a password that is not a repeated or sequential pattern, such as 12345678 or abcdefgh.';
   if (COMMON_PASSWORDS.has(lower) || (stripped && COMMON_PASSWORDS.has(stripped))) return 'Use a password that is harder to guess. That one is on lists of commonly used passwords.';
   return null;
@@ -113,4 +113,11 @@ export function passwordAuthFailure(code: string, message: string, fallback: str
   }
   if (code === 'weak_password') return { status: 400, message: 'Use a password that is harder to guess. Try a longer one made of several words.' };
   return { status: 503, message: fallback };
+}
+
+/** Drops trailing digits and symbols (one pass from the end), so 'password1!' is compared as 'password'. */
+function withoutTrailingDigitsAndSymbols(value: string): string {
+  let end = value.length;
+  while (end > 0 && /[\d\W_]/u.test(value[end - 1])) end--;
+  return value.slice(0, end);
 }
