@@ -75,6 +75,7 @@ export function PlanCheckout({ profileId, requested, disabled }: {
   return <Section title="Plan" description={live ? 'A card is charged when you continue to checkout.' : 'Nothing is charged until live payments are turned on.'}>
     {live === null && <p className="studio-hint">Checking payment status.</p>}
     {live === false && !message && <p className="studio-hint">Live card payments are off. This page is not charged.</p>}
+    {live && product && !early && <p className="studio-hint">{product === 'proMonthly' ? `Pro monthly: ${formatUsdCents(PRICE_CENTS.proMonthly)} a month.` : `Pro annual: ${formatUsdCents(PRICE_CENTS.proAnnual)} a year.`} Tax such as GST or VAT is added at checkout where it applies.</p>}
     {live && early && <p className="studio-hint">{`Early-customer price: ${formatUsdCents(PRICE_CENTS.proAnnualEarly)} a year, ${earlyRemaining} of ${EARLY_CUSTOMER_CAP} places left. You keep it while you stay subscribed.`}</p>}
     {live && product && <button type="button" disabled={disabled || busy} onClick={() => void start()}>{busy ? 'Opening checkout…' : 'Continue to secure checkout'}</button>}
     {live && !product && <Link href="/pricing">Choose a plan</Link>}

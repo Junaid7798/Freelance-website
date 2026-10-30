@@ -331,3 +331,9 @@ test('a paid page shows Pro as active with a Manage billing link to the account 
   assert.match(plan, /<Link href="\/account#billing">Manage billing<\/Link>/);
   assert.match(read('src/components/account/BillingPanel.tsx'), /<section id="billing"/);
 });
+
+test('the Studio plan card states the price before checkout', () => {
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src/components/studio/PlanCheckout.tsx'), 'utf8');
+  assert.match(source, /Pro monthly: \$\{formatUsdCents\(PRICE_CENTS\.proMonthly\)\} a month/);
+  assert.match(source, /Tax such as GST or VAT is added at checkout/);
+});
