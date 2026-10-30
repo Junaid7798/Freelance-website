@@ -1,20 +1,28 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowSquareOut } from '@phosphor-icons/react/dist/csr/ArrowSquareOut';
-import { Check } from '@phosphor-icons/react/dist/csr/Check';
-import { Copy } from '@phosphor-icons/react/dist/csr/Copy';
+import Image from 'next/image';
+import { BrandIdentity } from '@/components/brand/BrandIdentity';
 import { FLOUGHT_LIGHT_PRESET_ID } from '@/lib/brandTheme';
+import type { TemplateMetadata } from '@/lib/templates/catalog';
 import type { useStudioProfile } from './useStudioProfile';
 import { StudioReloadNotice } from './StudioReloadNotice';
 
 export type StudioState = ReturnType<typeof useStudioProfile>['state'];
 export type StudioProfile = NonNullable<StudioState['profile']>;
 
-export function StartShell({ children }: { children: ReactNode }): ReactElement {
+// Shown beside the sign-up form when the address names a template (?template=persona), so the choice stays visible at the moment of commitment.
+export function StartTemplateCard({ template }: { template: TemplateMetadata }): ReactElement {
+  return <aside className="studio-start-template" aria-label={`Your starting template: ${template.name}`} style={{ '--template-color': template.color } as CSSProperties}>
+    <Image className="studio-start-template-shot" src={template.thumbnail} alt="" width={390} height={650} sizes="(min-width: 900px) 220px, 64px" priority unoptimized />
+    <p><span>You are starting with</span><strong>{template.name}</strong><small>{template.purpose}</small></p>
+  </aside>;
+}
+
+export function StartShell({ children, template }: { children: ReactNode; template?: TemplateMetadata }): ReactElement {
   return <main id="main-content" tabIndex={-1} className="studio-shell studio-start-shell">
     <a className="studio-skip-link" href="#studio-start-content">Skip to content</a>
-    <header className="studio-toolbar"><div className="studio-toolbar-brand"><Link href="/" aria-label="Flought home">flought<span>.</span></Link><span>Studio</span></div></header>
-    <div id="studio-start-content" tabIndex={-1}>{children}</div>
+    <header className="studio-toolbar"><div className="studio-toolbar-brand"><Link href="/" aria-label="Flought home"><BrandIdentity size="studio" decorative /></Link><span>Studio</span></div></header>
+    <div id="studio-start-content" tabIndex={-1} className={template ? 'studio-start-stage studio-start-stage-template' : 'studio-start-stage'}>{template && <StartTemplateCard template={template} />}{children}</div>
   </main>;
 }
 
@@ -56,9 +64,4 @@ export function EditorNotices({ state, busy, deletedTitle, onMakeCopy, onRetry, 
     {state.recovery && <div className="studio-notice"><span>A browser draft is available from before your latest saved version.</span><button type="button" onClick={onReview}>Review browser draft</button></div>}
     {deletedTitle !== null && <div className="studio-notice" role="status"><span>Deleted “{deletedTitle}”.</span><button type="button" onClick={onUndoDelete}>Undo</button></div>}
   </>;
-}
-
-export function ShareActions({ state, copied, dirty, onCopy }: { state: StudioState; copied: boolean; dirty: boolean; onCopy: () => void }): ReactElement | null {
-  if (!state.published || !state.liveHandle) return null;
-  return <div className="studio-share-actions"><Link href={`/${state.liveHandle}`} target="_blank">View live<ArrowSquareOut size={16} /></Link><button type="button" onClick={onCopy}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Link copied' : 'Copy live link'}</button>{dirty && <small>Your latest edits are in this draft. Publish to update your live page.</small>}</div>;
 }
