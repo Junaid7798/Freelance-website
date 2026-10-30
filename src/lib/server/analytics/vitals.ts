@@ -5,7 +5,7 @@ import { normalizeHandle, isRecord } from '@/lib/handles';
 import { publicSiteOrigin } from '@/lib/urlSafety';
 
 export const VITAL_METRICS = new Set(['LCP', 'INP', 'CLS', 'FCP', 'TTFB']);
-const MARKETING_ROUTES = new Set(['/', '/pricing', '/terms', '/privacy', ...AUDIENCE_SLUGS.map(audiencePath)]);
+const MARKETING_ROUTES = new Set(['/', '/pricing', '/terms', '/privacy', '/terms/refunds', '/terms/acceptable-use', '/terms/copyright', '/privacy/cookies', ...AUDIENCE_SLUGS.map(audiencePath)]);
 const MAX_METRIC: Record<string, number> = { LCP: 120_000, INP: 120_000, FCP: 120_000, TTFB: 120_000, CLS: 10 };
 
 export type VitalsPayload = { name: string; value: number; route: string; deliveryKey: string };

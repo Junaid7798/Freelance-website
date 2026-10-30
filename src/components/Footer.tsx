@@ -22,6 +22,10 @@ export function Footer(): ReactElement {
           <Link href="/analytics">Audience</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
+          <Link href="/privacy/cookies">Cookies</Link>
+          <Link href="/terms/refunds">Refunds</Link>
+          <Link href="/terms/acceptable-use">Acceptable use</Link>
+          <Link href="/terms/copyright">Copyright</Link>
         </nav>
         <p className="flought-footer-copyright">© 2026 Flought</p>
       </div>
