@@ -1,4 +1,5 @@
-import { privilegedDataClient, publicDataClient } from '@/lib/auth/server';
+import { privilegedDataClient } from '@/lib/auth/server';
+import { createConfirmEmailLink } from '@/lib/auth/confirmEmailLink';
 import { readResetEmail, resetEmailRateLimitKey } from '@/lib/auth/password';
 import { safeAuthReturn } from '@/lib/auth/redirects';
 import { assertAuthIpLimit, assertEmailSendLimit } from '@/lib/auth/authLimits';
@@ -29,9 +30,9 @@ export async function POST(request: Request): Promise<Response> {
     if (error || !['new', 'unconfirmed', 'confirmed'].includes(String(data))) throw new HttpError(503, 'Email sign-up is temporarily unavailable.');
     try {
       if (data === 'unconfirmed') {
-        const redirectTo = `${siteOrigin()}/account/confirm?next=${encodeURIComponent(next)}`;
-        const { error: resendError } = await publicDataClient().auth.resend({ type: 'signup', email, options: { emailRedirectTo: redirectTo } });
-        if (resendError) throw resendError;
+        // The app's own branded email with an inert confirm link; Supabase's mailer (auth.resend) is never used.
+        const link = await createConfirmEmailLink(service, { email, next });
+        await sendResend({ to: email, idempotencyKey: `auth-signup:${link.userId}:${link.hashedToken}`, ...accountEmail('signup', link.url) });
       } else if (data === 'confirmed') {
         const signInUrl = new URL('/account', siteOrigin());
         if (next !== '/account') signInUrl.searchParams.set('next', next);

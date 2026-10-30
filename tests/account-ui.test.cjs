@@ -56,7 +56,7 @@ test('account creation follows server readiness and legacy recovery stays bound 
 
 test('email confirmation keeps token hashes inert until an explicit POST', () => {
   const source = fs.readFileSync('src/app/account/confirm/page.tsx', 'utf8');
-  assert.match(source, /type !== 'signup' && type !== 'email' && type !== 'recovery'/);
+  assert.match(source, /type !== 'signup' && type !== 'magiclink' && type !== 'email' && type !== 'recovery'/);
   assert.match(source, /fetch\('\/api\/auth\/confirm-email', \{ method: 'POST'/);
   assert.match(source, /window\.location\.assign\(safeAuthReturn\(result\.next\)\)/);
   assert.doesNotMatch(source, /fetch\([^\n]*method: 'GET'[^\n]*token_hash/);
@@ -75,7 +75,7 @@ test('confirmation screen accepts each supported token purpose without redeeming
     },
   });
   const Page = pageModule.default;
-  for (const purpose of ['signup', 'email', 'recovery']) {
+  for (const purpose of ['signup', 'magiclink', 'email', 'recovery']) {
     search = `?token_hash=opaque&type=${purpose}&next=%2Fstudio`;
     const markup = renderToStaticMarkup(React.createElement(Page));
     assert.doesNotMatch(markup, /This email link is incomplete/, purpose);
