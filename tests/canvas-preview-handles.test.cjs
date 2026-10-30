@@ -344,3 +344,55 @@ test('Studio canvas editing is supplied only for an editable v2 profile outside 
   assert.match(page, /studioCanvasEditing\(\{[^}]*enabled: state\.canEdit && !saving && !preview\.trialActive/);
   assert.match(page, /annotate: true, \.\.\.canvasEditing/);
 });
+
+test('drag and resize results are committed as whole pixels and hundredths of a percent that the validator accepts', () => {
+  const hooks = studioHookHarness();
+  const { studioCanvasEditing, roundCanvasPlacement } = loadTs('src/components/studio/studioCanvasEditing.ts', {
+    react: hooks.react, './CanvasPlacementHandles': { CanvasPlacementHandles: FakeHandles }, __globals: { structuredClone } });
+  const { validateCreatorCanvas } = loadTs('src/lib/validation/creatorCanvas.ts');
+  assert.deepEqual(plain(roundCanvasPlacement({ ...placement, xPercent: 12.3456, yPx: 58.38, widthPercent: 40.004, minHeightPx: 138.45 })),
+    { ...placement, xPercent: 12.35, yPx: 58, widthPercent: 40, minHeightPx: 138 });
+  assert.equal(roundCanvasPlacement({ ...placement, minHeightPx: 1.2, yPx: 0.4 }).minHeightPx, 1);
+  assert.equal(roundCanvasPlacement({ ...placement, minHeightPx: 0.6 }).minHeightPx, 1, 'rounding never drops below the minimum height');
+  assert.equal(roundCanvasPlacement({ ...placement, widthPercent: 0.04 }).widthPercent, 0.1, 'rounding never drops below the minimum width');
+  for (let index = 0; index < 2000; index++) {
+    const widthPercent = 0.1 + Math.random() * 99.9;
+    const rounded = roundCanvasPlacement({ ...placement, widthPercent, xPercent: Math.random() * (100 - widthPercent), yPx: Math.random() * 10000, minHeightPx: 1 + Math.random() * 9999 });
+    assert.ok(rounded.xPercent + rounded.widthPercent <= 100, `${rounded.xPercent} + ${rounded.widthPercent}`);
+    assert.ok(Number.isInteger(rounded.yPx) && Number.isInteger(rounded.minHeightPx));
+    assert.ok(validateCreatorCanvas({ version: 1, sections: [{ sectionId: 's', elements: [{ blockId: 'b', desktop: rounded }] }] }));
+  }
+  const commits = [];
+  const profile = { id: 'profile', socials: [], themeConfig: {}, blocks: [{ id: 'one', title: '', type: 'link', sortOrder: 0, metadata: { section: 'section' } }],
+    pageLayout: { version: 2, enabled: true, sections: [{ id: 'section', arrangement: 'list', columns: 1, mobileColumns: 1, aspect: 'auto', gap: 'normal', align: 'start', spaceAbove: 'none', surface: 'none', width: 'content' }],
+      canvas: { version: 1, sections: [{ sectionId: 'section', elements: [{ blockId: 'one', desktop: placement }] }] } } };
+  const editing = studioCanvasEditing({ profile, enabled: true, commerceEnabled: true, builderLayout: true, session: 'a',
+    commit: (...args) => { commits.push(args); return true; }, onPendingChange() {}, onNotice() {} });
+  editing.onCanvasPlacement('one', 'desktop', { ...placement, yPx: 58.38, minHeightPx: 138.45 });
+  const saved = commits[0][2].pageLayout.canvas.sections[0].elements[0].desktop;
+  assert.equal(saved.yPx, 58);
+  assert.equal(saved.minHeightPx, 138);
+});
+
+test('canvas handles stay at least 24px on screen when the Wide preview zooms the page out', () => {
+  const handles = fs.readFileSync('src/components/studio/canvas-handles.css', 'utf8');
+  assert.match(handles, /\.canvas-handle \{[^}]*width: max\(32px, calc\(24px \/ var\(--studio-preview-zoom, 1\)\)\)/);
+  assert.match(handles, /pointer: coarse\) \{[^}]*width: max\(44px, calc\(24px \/ var\(--studio-preview-zoom, 1\)\)\)/);
+  const viewport = fs.readFileSync('src/components/studio/PreviewViewport.tsx', 'utf8');
+  assert.match(viewport, /zoom: scale, '--studio-preview-zoom': scale/);
+});
+
+test('placement inputs and the view select are at least 24px tall, and the public back button reserves its own row on narrow pages', () => {
+  const editor = fs.readFileSync('src/components/studio/section-editor.css', 'utf8');
+  const rule = editor.match(/\.studio-canvas-placement :is\(input\[type="text"\], select\) \{([^}]*)\}/);
+  assert.ok(rule);
+  assert.ok(Number(/min-height: (\d+)px/.exec(rule[1])[1]) >= 24);
+  const nav = fs.readFileSync('src/components/navigation/navigation.css', 'utf8');
+  const narrow = nav.match(/@media \(max-width: 887\.98px\) \{([^@]*?)\n\}/);
+  assert.ok(narrow, 'a narrow-only rule reserves the back button row');
+  assert.match(narrow[1], /\.profile-public-shell \{ padding-top: 4rem; \}/);
+  assert.match(narrow[1], /\.profile-container:not\(\.profile-preview\) \{ min-height: calc\(100svh - 4rem\); \}/);
+  const back = nav.match(/\.flought-profile-back \{([^}]*)\}/)[1];
+  assert.match(back, /top: \.75rem/);
+  assert.match(back, /height: 44px/);
+});

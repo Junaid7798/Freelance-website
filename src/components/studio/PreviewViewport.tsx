@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 type PreviewSize = 'phone' | 'wide';
 /** Width the page is laid out at in the Wide preview, so two-column and wide layouts appear. */
@@ -29,7 +29,7 @@ export function PreviewViewport({ children }: { children: ReactNode }): ReactEle
     {size === 'wide' && <p className="studio-preview-size-note">Wide shows your page on a tablet or computer, scaled down to fit.</p>}
     <div className="studio-responsive-frame" data-size={size}>
       <div className="studio-preview-viewport" ref={viewport}>
-        <div className="studio-preview-wide" style={size === 'wide' ? { width: WIDE_PAGE_WIDTH, zoom: scale } : undefined}>{children}</div>
+        <div className="studio-preview-wide" style={size === 'wide' ? { width: WIDE_PAGE_WIDTH, zoom: scale, '--studio-preview-zoom': scale } as CSSProperties : undefined}>{children}</div>
       </div>
     </div>
   </>;

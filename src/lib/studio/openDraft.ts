@@ -44,7 +44,7 @@ export async function openStudioDraft({ requestedHandle, prefillHandle, layout, 
     const writerRecovery = writerHandoff.draft;
     const conflict = !fresh && writerRecovery.revision !== remote.revision;
     return { key, writerReloadToken: writerHandoff.token, state: { ...INITIAL_EDITOR, profile: writerRecovery.profile, revision: writerRecovery.revision,
-      recoveryScope: scope, canEdit: remote.canEdit, published: remote.published, layoutCommerceWritesEnabled: remote.layoutCommerceWritesEnabled === true, builderLayout: remote.builderLayout === true,
+      recoveryScope: scope, canEdit: remote.canEdit, published: remote.published, layoutCommerceWritesEnabled: remote.layoutCommerceWritesEnabled === true, builderLayout: remote.builderLayout === true, layoutDegraded: remote.layoutDegraded === true,
       savedUsername: normalizeHandle(remote.profile?.username) || '', liveHandle: remote.published ? remote.profile?.username || '' : '',
       status: conflict ? 'Could not save' : 'Unsaved changes', saveConflict: conflict,
       error: conflict ? 'This profile changed in another tab. Reload the latest saved version before saving again.' : '',
@@ -53,7 +53,7 @@ export async function openStudioDraft({ requestedHandle, prefillHandle, layout, 
   if (fresh) {
     const profile = structuredClone(layout ? { ...createBlankProfile(handle), archetypeId: layout } : createBlankProfile(handle));
     return { key, state: { ...INITIAL_EDITOR, profile, revision: 0, recoveryScope: scope, canEdit: remote.canEdit,
-      layoutCommerceWritesEnabled: remote.layoutCommerceWritesEnabled === true, builderLayout: remote.builderLayout === true, status: 'Unsaved changes' } };
+      layoutCommerceWritesEnabled: remote.layoutCommerceWritesEnabled === true, builderLayout: remote.builderLayout === true, layoutDegraded: remote.layoutDegraded === true, status: 'Unsaved changes' } };
   }
   const recovery = readRecovery(key, scope);
   const memory = retained?.profile && retained.recoveryScope === scope && ['Unsaved changes', 'Could not save'].includes(retained.status) ? retained : undefined;
@@ -65,7 +65,7 @@ export async function openStudioDraft({ requestedHandle, prefillHandle, layout, 
   const base: CreatorProfile = memory?.profile || (shouldRecover ? recovery.profile : null) || remote.profile || starter || local || demo || createBlankProfile(handle);
   const profile = structuredClone(layout ? { ...base, archetypeId: layout } : base);
   return { key, state: { ...INITIAL_EDITOR, profile, revision: memory?.revision ?? remote.revision, published: remote.published, recoveryScope: scope,
-    layoutCommerceWritesEnabled: remote.layoutCommerceWritesEnabled === true, builderLayout: remote.builderLayout === true,
+    layoutCommerceWritesEnabled: remote.layoutCommerceWritesEnabled === true, builderLayout: remote.builderLayout === true, layoutDegraded: remote.layoutDegraded === true,
     savedUsername: normalizeHandle(remote.profile?.username) || '',
     liveHandle: remote.published ? remote.profile?.username || '' : '', canEdit: remote.canEdit,
     saveConflict: memoryConflict,

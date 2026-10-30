@@ -35,7 +35,7 @@ export function CanvasBlockPlacementControls({ profile, block, onCommit, onError
     return { xPercent: 0, yPx: Math.min(nextY, MAX_VERTICAL_PX - DEFAULT_HEIGHT), widthPercent: 100, minHeightPx: DEFAULT_HEIGHT, rotation: 0, layer: 0 };
   };
   const commit = (target: 'desktop' | 'mobile', next: CanvasPlacement | null): boolean => commitCanvasPlacement(profile, block.id, target, next, onCommit, onError);
-  return <div>
+  return <div className="studio-canvas-placement">
     <label>Placement view<select value={viewport} disabled={hasPending} onChange={event => runIfClear(() => {
       const value = event.target.value;
       if (value === 'desktop' || value === 'mobile') setViewport(value);

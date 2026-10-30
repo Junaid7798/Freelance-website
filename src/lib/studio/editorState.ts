@@ -11,6 +11,8 @@ export interface EditorState {
   canEdit: boolean;
   layoutCommerceWritesEnabled: boolean;
   builderLayout: boolean;
+  /** The stored page layout was unreadable and is shown without it; the next save replaces it. */
+  layoutDegraded: boolean;
   status: SaveStatus;
   error: string;
   notice: string;
@@ -23,7 +25,7 @@ export interface EditorState {
   lastSaveAttempt: SaveAttempt | null;
 }
 
-export const INITIAL_EDITOR: EditorState = { profile: null, revision: 0, published: false, canEdit: true, layoutCommerceWritesEnabled: false, builderLayout: false,
+export const INITIAL_EDITOR: EditorState = { profile: null, revision: 0, published: false, canEdit: true, layoutCommerceWritesEnabled: false, builderLayout: false, layoutDegraded: false,
   status: 'Unsaved changes', error: '', notice: '', recovery: null, liveHandle: '', recoveryScope: null,
   savedUsername: '', saveConflict: false, reloadRequired: false, lastSaveAttempt: null };
 

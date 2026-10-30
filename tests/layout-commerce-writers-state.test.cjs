@@ -109,3 +109,29 @@ test('oversized unsaved edits stay editable and make no identity or save request
   assert.equal(view.runtime.state.canEdit, true);
   assert.match(view.runtime.state.error, /too large.*unsaved/i);
 });
+
+test('a page served without its unreadable layout is flagged to the editor, and only when the server says so', async () => {
+  let degraded;
+  const api = loadTs('src/lib/profileApi.ts', {
+    './validation/profile': { validateProfile: value => value },
+    __globals: { fetch: async () => Response.json({ profile, ...(degraded === undefined ? {} : { layoutDegraded: degraded }) }) },
+  });
+  assert.equal((await api.loadEditorProfile()).layoutDegraded, false);
+  degraded = 'true';
+  assert.equal((await api.loadEditorProfile()).layoutDegraded, false, 'a malformed value is not trusted');
+  degraded = true;
+  assert.equal((await api.loadEditorProfile()).layoutDegraded, true);
+  for (const flagged of [true, false]) {
+    const open = loadTs('src/lib/studio/openDraft.ts', {
+      '../profileApi': { loadEditorProfile: async () => ({ profile, canEdit: true, revision: 2, recoveryScope: SCOPE, layoutDegraded: flagged }) },
+      '../profileDraftStorage': { getActiveUsername: () => 'writer' },
+      '../localProfile': { getLocalProfile: () => null },
+      './recovery': { readRecovery: () => null },
+      './writerReloadRecovery': { readWriterReloadRecovery: () => null },
+      __globals: { crypto, structuredClone },
+    }).openStudioDraft;
+    const opened = await open({ requestedHandle: 'writer', fresh: false, scope: SCOPE, retained: undefined });
+    assert.equal(opened.state.layoutDegraded, flagged);
+  }
+  assert.equal(INITIAL_EDITOR.layoutDegraded, false);
+});

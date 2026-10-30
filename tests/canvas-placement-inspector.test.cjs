@@ -151,3 +151,16 @@ test('pending placement drafts gate save/publish and clear only their own scopes
   second.cleanups[1]();
   assert.equal(guard.hasPending, false, 'unmount clears unfinished editing');
 });
+
+test('an invalid placement entry marks only its input invalid and links the alert', () => {
+  const editor = setup();
+  assert.ok(editor.input(0).props['aria-invalid'] === undefined);
+  editor.input(0).props.onChange({ target: { value: '51' } });
+  editor.input(0).props.onBlur();
+  const alert = studioElements(editor.render(), node => node.props.role === 'alert')[0];
+  assert.equal(editor.input(0).props['aria-invalid'], 'true');
+  assert.ok(editor.input(0).props['aria-describedby'].split(' ').includes(alert.props.id));
+  for (const index of [1, 2, 3, 4, 5]) assert.equal(editor.input(index).props['aria-invalid'], undefined);
+  editor.input(0).props.onChange({ target: { value: '20' } });
+  assert.equal(editor.input(0).props['aria-invalid'], undefined, 'editing clears the invalid state');
+});

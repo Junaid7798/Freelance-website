@@ -85,7 +85,7 @@ export function CanvasPlacementInspector({ placement, viewport, onChange, onRese
   const commitDraft = (key: keyof CanvasPlacement): void => {
     if (activeDraft?.key === key) update(key, activeDraft.value);
   };
-  return <fieldset>
+  return <fieldset className="studio-canvas-placement">
     <legend>{viewport === 'mobile' ? 'Mobile placement' : 'Desktop placement'}</legend>
     {FIELDS.map(field => {
       const max = field.key === 'xPercent' ? MAX_PERCENT - placement.widthPercent
@@ -94,7 +94,7 @@ export function CanvasPlacementInspector({ placement, viewport, onChange, onRese
       return <label key={field.key}>
         {field.label}
         <input type="text" inputMode={field.key === 'layer' ? 'numeric' : 'decimal'} value={activeDraft?.key === field.key ? activeDraft.value : placement[field.key]}
-          aria-describedby={error && activeDraft ? `${hintId} ${errorId}` : hintId}
+          aria-describedby={error && activeDraft ? `${hintId} ${errorId}` : hintId} aria-invalid={error && activeDraft?.key === field.key ? 'true' : undefined}
           onChange={event => { setError(''); setDraft({ key: field.key, value: event.target.value, source }); reportPending(true); }}
           onBlur={() => commitDraft(field.key)}
           onKeyDown={event => {
