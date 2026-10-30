@@ -4,7 +4,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 
 // The single date shown as "Last updated" on every legal page. Change it whenever any legal page changes.
-export const LEGAL_UPDATED = '30 October 2026';
+export const LEGAL_UPDATED = '31 October 2026';
 
 // The only monitored contact route recorded in the repository. flought.com has no MX record yet, so no
 // @flought.com address can receive mail (docs/operations/dns-proposals-2026-10-24.md); notices@ is a send-only sender.
@@ -13,9 +13,11 @@ export const LEGAL_UPDATED = '30 October 2026';
 export const LEGAL_PHONE_DISPLAY = '+91 77700 67030';
 export const LEGAL_PHONE_HREF = 'tel:+917770067030';
 
-// TODO(owner): confirm the legal name of the business that operates Flought (sole proprietor or company), its postal
-// address and the city whose courts should hear disputes. Until then the pages name "Flought" and the laws of India
-// (the payout country in docs/DECISIONS_2026-10-24.md) without a venue city or postal address.
+// Operator details supplied by the owner on 2026-10-31. Only a PIN code was given for the postal address, so no street line is shown.
+// TODO(owner): add a street address line if you want one printed; the GDPR and some payment providers expect a full postal address.
+export const LEGAL_OPERATOR_NAME = 'ZK Enterprises';
+export const LEGAL_OPERATOR_ADDRESS = 'Aurangabad, Maharashtra 431001, India';
+export const LEGAL_VENUE = 'Aurangabad, Maharashtra, India';
 
 export const LEGAL_PAGES = [
   { href: '/terms', label: 'Terms of service' },
@@ -25,6 +27,11 @@ export const LEGAL_PAGES = [
   { href: '/privacy', label: 'Privacy policy' },
   { href: '/privacy/cookies', label: 'Cookies and storage' },
 ] as const;
+
+/** "ZK Enterprises, Aurangabad, Maharashtra 431001, India". */
+export function LegalOperator(): ReactElement {
+  return <>{LEGAL_OPERATOR_NAME}, {LEGAL_OPERATOR_ADDRESS}</>;
+}
 
 export function LegalContact(): ReactElement {
   return <a href={LEGAL_PHONE_HREF}>{LEGAL_PHONE_DISPLAY}</a>;

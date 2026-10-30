@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { getPublicOffer } from '@/lib/server/publicOffer';
 import { PRICE_CENTS, formatUsdCents } from '@/lib/pricing/catalog';
-import { LegalContact, LegalPage, LegalSection } from '@/components/legal/LegalPage';
+import { LEGAL_VENUE, LegalContact, LegalOperator, LegalPage, LegalSection } from '@/components/legal/LegalPage';
 import '@/components/account/account.css';
 import '../legal.css';
 
@@ -195,8 +195,7 @@ export default function TermsPage(): ReactElement {
       </LegalSection>
 
       <LegalSection {...S.law}>
-        {/* TODO(owner): confirm the courts' city (venue) and add it to the second sentence below once decided. */}
-        <p>These terms are governed by the laws of India, without regard to conflict-of-law rules. Subject to the next paragraph, the courts of India with jurisdiction over the place where Flought is run have exclusive jurisdiction over disputes about these terms or the service.</p>
+        <p>These terms are governed by the laws of India, without regard to conflict-of-law rules. Subject to the next paragraph, the courts at {LEGAL_VENUE} have exclusive jurisdiction over disputes about these terms or the service.</p>
         <p>If you are a consumer living in the European Union, the United Kingdom or another country whose law gives you that right, you also benefit from the mandatory consumer protections of the country where you live, and you may bring a claim in your local courts.</p>
         <p>Before starting a formal claim, please contact us so we can try to resolve it informally within 30 days.</p>
       </LegalSection>
@@ -218,7 +217,7 @@ export default function TermsPage(): ReactElement {
       </LegalSection>
 
       <LegalSection {...S.contact}>
-        <p>Questions about these terms, billing, refunds or a complaint: <LegalContact />. See also our <Link href="/privacy">Privacy policy</Link>.</p>
+        <p>Flought is operated by <LegalOperator />. Questions about these terms, billing, refunds or a complaint: <LegalContact />. See also our <Link href="/privacy">Privacy policy</Link>.</p>
       </LegalSection>
     </LegalPage>
   );
