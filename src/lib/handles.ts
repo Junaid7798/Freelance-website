@@ -3,6 +3,7 @@ const RESERVED = new Set([
   'signup', 'settings', 'billing', 'help', 'terms', 'privacy', 'claim',
   '__proto__', 'constructor', 'prototype', 'assets', 'favicon.ico',
   'account', 'robots.txt', 'sitemap.xml', 'opengraph-image', 'flought-mark.svg', 'for',
+  'signin', 'sign-in', 'log-in', 'sign-up',
 ]);
 
 export function isReservedHandle(value: string): boolean {

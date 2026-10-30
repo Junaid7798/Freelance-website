@@ -47,6 +47,19 @@ test('the SQL handle list reserves everything the TypeScript list does', () => {
   for (const name of topLevelNames()) assert.ok(sqlNames.has(name), `${name} route missing from private.normalized_handle`);
 });
 
+test('every sign-in alias redirect path is a reserved handle', () => {
+  const source = fs.readFileSync(path.join(root, 'next.config.ts'), 'utf8');
+  const block = source.slice(source.indexOf('AUTH_ALIAS_REDIRECTS = ['), source.indexOf('const nextConfig'));
+  const paths = [...block.matchAll(/'\/([a-z-]+)'/g)].map((match) => match[1]);
+  for (const alias of ['login', 'signin', 'sign-in', 'log-in', 'signup', 'sign-up']) {
+    assert.ok(paths.includes(alias), `next.config.ts should redirect /${alias}`);
+  }
+  for (const name of paths) {
+    assert.equal(handles.normalizeHandle(name), null, `${name} must be rejected by normalizeHandle`);
+    assert.ok(handles.isReservedHandle(name), `${name} must be reserved`);
+  }
+});
+
 test('robots blocks private areas without hiding handles that share a prefix', () => {
   const { default: robots } = loadTs('src/app/robots.ts', { '@/lib/urlSafety': { publicSiteOrigin: () => 'https://x.test' } });
   const rule = [].concat(robots().rules)[0];

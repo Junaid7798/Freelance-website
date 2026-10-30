@@ -1,5 +1,7 @@
 # Owner checklist before checkout goes live (24 October 2026)
 
+> **Superseded on 2026-10-30:** the "nothing here is done yet" statement below is no longer true. production serves the app on the apex `https://flought.com` and `www.flought.com` redirects (308) to it; Supabase production has every migration through `20261031000200`, including the renewal migrations `20261025000100` and `20261025000200`; the production Vercel environment has `FLOUGHT_PRO_READY`, `DODO_CHECKOUT_ENABLED` and `LIVE_CHECKOUT_ENABLED` all `true` (paid checkout is on) and `DODO_PAYOUT_COUNTRY` set; the authentication cutover was seeded and finalized for 4 test accounts; there are no real users yet. Items 2 and 3 (Dodo products, the three checkout switches, payout country) are therefore done in production; the remaining owner tasks are listed in `docs/HANDOFF_2026-10-30_session4.md`. The list below is kept as history.
+
 Only the owner can do these. Nothing here is done yet. Variable names come from `.env.example` and `docs/operations/billing.md`. Never paste a secret into chat or a commit; set it in the Vercel project settings.
 
 ## 1. Vercel access (blocks the Vercel half of every health check)

@@ -19,7 +19,7 @@ begin
   exception when sqlstate 'PT403' then null; end;
 
   foreach h in array array['account','robots.txt','sitemap.xml','opengraph-image','flought-mark.svg',
-      'ACCOUNT','@account','studio'] loop
+      'ACCOUNT','@account','studio','login','signup','signin','sign-in','log-in','sign-up','@Sign-In'] loop
     begin
       perform private.normalized_handle(h);
       raise exception 'FAIL: handle % should be reserved', h;

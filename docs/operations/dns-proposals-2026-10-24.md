@@ -1,5 +1,7 @@
 # DNS and domain proposals, 24 October 2026
 
+> **Superseded on 2026-10-30:** Proposal A (make the apex canonical) has been carried out. Production serves the app on `https://flought.com` and `www.flought.com` redirects (308) to it, so the apex is no longer "unchanged" and the table under "What is live today" describes 24 October only. The rest of this document is kept as history; further DNS work (DMARC, Resend DKIM) is tracked in `docs/HANDOFF_2026-10-30_session4.md`. Other production facts: production serves the app on the apex `https://flought.com` and `www.flought.com` redirects (308) to it; Supabase production has every migration through `20261031000200`, including the renewal migrations `20261025000100` and `20261025000200`; the production Vercel environment has `FLOUGHT_PRO_READY`, `DODO_CHECKOUT_ENABLED` and `LIVE_CHECKOUT_ENABLED` all `true` (paid checkout is on) and `DODO_PAYOUT_COUNTRY` set; the authentication cutover was seeded and finalized for 4 test accounts; there are no real users yet.
+
 Nothing here has been applied. Each change needs the owner's OK first. Observations were made read-only on 24 October 2026 with public DNS lookups and plain HTTP requests.
 
 ## What is live today
