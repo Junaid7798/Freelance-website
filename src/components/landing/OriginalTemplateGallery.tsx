@@ -14,7 +14,8 @@ export function OriginalTemplateGallery(): ReactElement {
   const [profession, setProfession] = useState<TemplateProfession | 'all'>('all');
   const [style, setStyle] = useState<TemplateStyle | 'all'>('all');
   const [search, setSearch] = useState('');
-  const [browseAll, setBrowseAll] = useState(false);
+  // The whole library is shown from the start; hiding all but eight behind a button made the collection look small.
+  const [browseAll, setBrowseAll] = useState(true);
   const [selectedOverride, setSelectedOverride] = useState<TemplateId | null>(null);
   const [previewId, setPreviewId] = useState<TemplateId | null>(null);
   useEffect(() => {

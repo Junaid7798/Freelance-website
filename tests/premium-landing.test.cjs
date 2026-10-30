@@ -86,7 +86,7 @@ test('shareable selection is allowlisted and does not mount the full renderer', 
     const cards = findAll(tree, (item) => item.type === 'article' && item.props['data-selected']);
     assert.equal(cards.length, selected ? 1 : 0);
     if (selected) assert.ok(cards[0].key.endsWith(selected));
-    assert.equal(findAll(tree, (item) => item.type === 'article').length, selected === 'market' ? TEMPLATES.length : FEATURED_TEMPLATES.length);
+    assert.equal(findAll(tree, (item) => item.type === 'article').length, TEMPLATES.length, 'the whole library is shown whatever is selected');
     assert.equal(findAll(tree, (item) => item.type === view.PreviewDialog).length, 0);
     cleanups.forEach(cleanup => cleanup());
     assert.equal(view.listeners.size, 0);
@@ -114,10 +114,10 @@ test('choosing a visual style writes its homepage URL immediately and original p
   assert.equal(originalView.history.at(-1), '/?template=frame#templates');
 });
 
-test('Browse all reveals the library and combined style/search filters have an explicit empty state', () => {
+test('the whole library is visible at once and combined style/search filters have an explicit empty state', () => {
   const view = originalGalleryHarness();
   let tree = view.render();
-  findAll(tree, (item) => item.type === 'button' && item.props.className === 'landing-button')[0].props.onClick();
+  assert.equal(findAll(tree, (item) => item.type === 'button' && item.props.className === 'landing-button').length, 0, 'no Browse all gate');
   assert.equal(findAll(view.render(), (item) => item.type === 'article').length, TEMPLATES.length);
   findAll(view.render(), (item) => item.type === 'select')[1].props.onChange({ target: { value: 'dark' } });
   findAll(view.render(), (item) => item.type === 'input' && item.props.type === 'search')[0].props.onChange({ target: { value: 'no matching template' } });
