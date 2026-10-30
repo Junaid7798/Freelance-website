@@ -7,7 +7,7 @@ import { getEditorProfile, isUsernameAvailable, saveEditorProfile } from '@/lib/
 import { requestOwner } from '@/lib/auth/identity';
 import { assertWritesEnabled, dataBackend } from '@/lib/server/config';
 import { requestStudioWriterVersion, studioWriterRejection } from '@/lib/server/studioWriter';
-import { assertLayoutCommerceWrite, builderLayoutWritesEnabled, layoutCommerceWritesEnabled, safeSourceHandle } from '@/lib/server/layoutCommerce';
+import { assertLayoutCommerceWrite, builderLayoutCapability, layoutCommerceWritesEnabled, safeSourceHandle } from '@/lib/server/layoutCommerce';
 
 
 export async function GET(request: Request): Promise<Response> {
@@ -26,7 +26,7 @@ export async function GET(request: Request): Promise<Response> {
     const handle = url.searchParams.get('handle') ?? undefined;
     const result = await getEditorProfile(handle, owner);
     const recoveryScope = owner.startsWith('account:') ? owner : 'legacy';
-    return privateJson({ ...result, recoveryScope, layoutCommerceWritesEnabled: layoutCommerceWritesEnabled(), builderLayout: builderLayoutWritesEnabled() }, request, recoveryScope === 'legacy' && session.fresh ? session.token : undefined);
+    return privateJson({ ...result, recoveryScope, layoutCommerceWritesEnabled: layoutCommerceWritesEnabled(), builderLayout: await builderLayoutCapability() }, request, recoveryScope === 'legacy' && session.fresh ? session.token : undefined);
   } catch (error) { return apiError(error); }
 }
 
@@ -49,6 +49,6 @@ export async function POST(request: Request): Promise<Response> {
     if (dataBackend() === 'supabase' && body.expectedRecoveryScope !== recoveryScope) throw new HttpError(409, 'Your account changed. Reopen Studio before saving.');
     await assertLayoutCommerceWrite(profile, owner, Number(body.revision), sourceHandle, requestStudioWriterVersion(request));
     const result = await saveEditorProfile(profile, owner, body.publish === true, Number(body.revision));
-    return privateJson({ ...result, recoveryScope, layoutCommerceWritesEnabled: layoutCommerceWritesEnabled(), builderLayout: builderLayoutWritesEnabled() }, request, recoveryScope === 'legacy' ? session.token : undefined);
+    return privateJson({ ...result, recoveryScope, layoutCommerceWritesEnabled: layoutCommerceWritesEnabled(), builderLayout: await builderLayoutCapability() }, request, recoveryScope === 'legacy' ? session.token : undefined);
   } catch (error) { return apiError(error); }
 }

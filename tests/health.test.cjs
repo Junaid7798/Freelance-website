@@ -11,8 +11,9 @@ test('public liveness returns no operational details', async () => {
 
 test('readiness requires HEALTH_READINESS_SECRET and reports checks without secrets', async () => {
   const previous = { secret: process.env.HEALTH_READINESS_SECRET, resend: process.env.RESEND_API_KEY, from: process.env.RESEND_FROM };
+  let readiness = { database: true, billingConfig: true, mailConfig: true, builderLayout: true, builderSchemaVersion: 2 };
   const { GET } = loadTs('src/app/api/health/ready/route.ts', {
-    '@/lib/server/health/readiness': { readinessChecks: async () => ({ database: true, billingConfig: true, mailConfig: true }) },
+    '@/lib/server/health/readiness': { readinessChecks: async () => readiness },
   });
   try {
     delete process.env.HEALTH_READINESS_SECRET;
@@ -24,7 +25,11 @@ test('readiness requires HEALTH_READINESS_SECRET and reports checks without secr
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.status, 'ready');
-    assert.deepEqual(body.checks, { database: true, billingConfig: true, mailConfig: true });
+    assert.deepEqual(body.checks, { database: true, billingConfig: true, mailConfig: true, builderLayout: true, builderSchemaVersion: 2 });
+    readiness = { ...readiness, builderLayout: false, builderSchemaVersion: 1 };
+    const degraded = await GET(request);
+    assert.equal(degraded.status, 503, 'builder writes requested without the database schema are not ready');
+    assert.equal((await degraded.json()).checks.builderSchemaVersion, 1);
     assert.equal(body.DODO_API_KEY, undefined);
   } finally {
     if (previous.secret === undefined) delete process.env.HEALTH_READINESS_SECRET; else process.env.HEALTH_READINESS_SECRET = previous.secret;

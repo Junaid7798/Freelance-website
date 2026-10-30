@@ -80,6 +80,26 @@ test('run-jobs exits non-zero when reconcile reports attentionRequired', async (
   }
 });
 
+test('check-readiness reports the builder schema version and --require-builder-schema needs version 2', async () => {
+  let version = 1;
+  const server = createServer((req, res) => {
+    req.resume();
+    respondJson(res, 200, { status: 'ready', checks: { database: true, billingConfig: true, mailConfig: true, builderLayout: true, builderSchemaVersion: version } });
+  });
+  await listen(server);
+  const args = extra => ['--base-url', `http://127.0.0.1:${server.address().port}`, ...extra];
+  try {
+    const plain = await runScript('check-readiness.mjs', args([]), { HEALTH_READINESS_SECRET: secret });
+    assert.equal(plain.status, 0);
+    assert.match(plain.stdout, /"builderSchemaVersion":1/);
+    assert.equal((await runScript('check-readiness.mjs', args(['--require-builder-schema']), { HEALTH_READINESS_SECRET: secret })).status, 1);
+    version = 2;
+    assert.equal((await runScript('check-readiness.mjs', args(['--require-builder-schema']), { HEALTH_READINESS_SECRET: secret })).status, 0);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 test('check-readiness exits zero only when ready', async () => {
   const server = createServer((req, res) => {
     req.resume();

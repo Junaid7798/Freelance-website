@@ -10,6 +10,7 @@ export interface Database {
     Functions: {
       auth_email_state: Rpc<{ p_email: string }>;
       auth_google_ready: Rpc<Record<string, never>>;
+      builder_layout_schema_version: Rpc<Record<string, never>>;
       auth_session_is_active: Rpc<{ p_user_id: string; p_session_id: string }>;
       finalize_auth_cutover: Rpc<Record<string, never>>;
       auth_cutover_status: Rpc<Record<string, never>>;

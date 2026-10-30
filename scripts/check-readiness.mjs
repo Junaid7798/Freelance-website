@@ -31,6 +31,7 @@ function requireBaseUrl(baseUrl) {
   }
 }
 
+const requireBuilderSchema = process.argv.slice(2).includes('--require-builder-schema');
 const baseUrl = parseArgs(process.argv.slice(2));
 requireBaseUrl(baseUrl);
 const secret = process.env.HEALTH_READINESS_SECRET?.trim();
@@ -45,8 +46,11 @@ try {
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   const body = await response.json().catch(() => ({}));
-  const ready = response.status === 200 && body.status === 'ready';
-  console.log(JSON.stringify({ ok: ready, status: response.status, readiness: body.status, checks: body.checks || null }));
+  const schemaVersion = Number.isInteger(body.checks?.builderSchemaVersion) ? body.checks.builderSchemaVersion : null;
+  // Before BUILDER_LAYOUT_WRITES_ENABLED is turned on, --require-builder-schema proves builder migrations 20261029000100, 20261031000100 and 20261031000200 are applied.
+  const schemaOk = !requireBuilderSchema || schemaVersion !== null && schemaVersion >= 2;
+  const ready = response.status === 200 && body.status === 'ready' && schemaOk;
+  console.log(JSON.stringify({ ok: ready, status: response.status, readiness: body.status, builderSchemaVersion: schemaVersion, checks: body.checks || null }));
   process.exit(ready ? 0 : 1);
 } catch (error) {
   console.log(JSON.stringify({ ok: false, status: 0, error: error instanceof Error ? error.message : 'Request failed.' }));

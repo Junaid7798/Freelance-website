@@ -94,7 +94,13 @@ export function updateSection(profile: CreatorProfile, sectionId: string, patch:
   const layout = activeLayout(profile);
   if (!layout) return failure(profile, 'Custom layout is not enabled');
   if (!layout.sections.some(section => section.id === sectionId)) return failure(profile, 'Section not found');
-  const proposed = layout.sections.map(section => section.id === sectionId ? { ...section, ...patch, id: section.id } : section);
+  const proposed = layout.sections.map(section => {
+    if (section.id !== sectionId) return section;
+    const { name, ...merged } = { ...section, ...patch, id: section.id };
+    // The freeform validator accepts only canonical sections, so the name is cleaned here as the responsive validator does: trimmed, and absent when empty.
+    const cleaned = typeof name === 'string' ? name.trim() : name;
+    return cleaned ? { ...merged, name: cleaned } : merged;
+  });
   let validated: PageLayout | undefined;
   try { validated = validatePageLayout({ ...layout, sections: proposed }); }
   catch (error) { return failure(profile, error instanceof Error ? error.message : 'Invalid section settings'); }

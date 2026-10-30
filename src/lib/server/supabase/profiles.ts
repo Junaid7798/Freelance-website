@@ -1,12 +1,12 @@
 import { publicDataClient, privilegedDataClient } from '@/lib/auth/server';
 import { FLAGSHIP_PROFILES } from '../../mockData';
-import { normalizeHandle } from '../../handles';
-import { validateProfile } from '../../validation/profile';
+import { isRecord, normalizeHandle } from '../../handles';
+import { validateProfile, validateStoredProfile } from '../../validation/profile';
 import { HttpError } from '../http';
 import type { CreatorProfile } from '../../types';
-import type { EditorProfile, ProfileRepository, PublishedHandle } from '../repositories/types';
-import { dataPrincipal } from './principal';
-import { databaseError, editorResult } from './results';
+import type { EditorProfile, ProfileRepository, PublishedHandle, StoredProfileState } from '../repositories/types';
+import { dataPrincipal, type DataPrincipal } from './principal';
+import { databaseError, editorEnvelope, editorResult, warnLayoutDegraded } from './results';
 import { toJson } from './databaseTypes';
 
 const FLAGSHIP_USERNAMES = new Set(Object.values(FLAGSHIP_PROFILES).map((profile) => profile.username.toLowerCase()));
@@ -26,6 +26,14 @@ async function listPublishedHandles(limit: number): Promise<PublishedHandle[]> {
     .filter((row) => !FLAGSHIP_USERNAMES.has(row.username.toLowerCase()));
 }
 
+async function readEditorDocument(actor: DataPrincipal, handle: string | undefined): Promise<unknown> {
+  const result = actor.userId
+    ? await actor.client.rpc('account_get_editor_profile', { p_handle: handle || undefined })
+    : await actor.client.rpc('legacy_get_editor_profile', { p_owner_hash: actor.legacyHash || '', p_handle: handle || undefined });
+  databaseError(result.error);
+  return result.data;
+}
+
 export const supabaseProfiles: ProfileRepository = {
   listPublishedHandles,
   async getPublishedProfile(handle: string): Promise<CreatorProfile | null> {
@@ -34,18 +42,36 @@ export const supabaseProfiles: ProfileRepository = {
     const { data, error } = await publicDataClient().rpc('get_published_profile', { p_handle: clean });
     databaseError(error);
     if (data === null) return null;
-    try { return validateProfile(data); }
+    try {
+      const read = validateStoredProfile(data);
+      if (read.layoutDegraded) warnLayoutDegraded(read.profile.id);
+      return read.profile;
+    }
     catch { return null; }
   },
   async getEditorProfile(handle: string | undefined, owner: string): Promise<EditorProfile> {
     const clean = handle ? normalizeHandle(handle) : undefined;
     if (handle && !clean) throw new HttpError(400, 'Choose a valid profile handle.');
+    return editorResult(await readEditorDocument(await dataPrincipal(owner), clean || undefined));
+  },
+  async findStoredProfile(profileId: string, owner: string, handles: readonly string[]): Promise<StoredProfileState> {
     const actor = await dataPrincipal(owner);
-    const result = actor.userId
-      ? await actor.client.rpc('account_get_editor_profile', { p_handle: clean || undefined })
-      : await actor.client.rpc('legacy_get_editor_profile', { p_owner_hash: actor.legacyHash || '', p_handle: clean || undefined });
-    databaseError(result.error);
-    return editorResult(result.data);
+    // There is no lookup by id in the database, so try the hinted handles and then the account's latest page; match on the stored id.
+    const hinted = new Set<string>();
+    for (const handle of handles) { const clean = normalizeHandle(handle); if (clean) hinted.add(clean); }
+    const candidates: (string | undefined)[] = [...hinted];
+    candidates.push(undefined);
+    for (const candidate of candidates) {
+      const envelope = editorEnvelope(await readEditorDocument(actor, candidate));
+      if (!envelope.canEdit || envelope.profile === null) continue;
+      const storedId = isRecord(envelope.profile) ? envelope.profile.id : undefined;
+      if (typeof storedId === 'string' && storedId !== profileId) continue;
+      try {
+        const profile = validateProfile(envelope.profile);
+        if (profile.id === profileId) return { kind: 'readable', editor: { ...envelope, profile } };
+      } catch { return { kind: 'unreadable' }; }
+    }
+    return { kind: 'none' };
   },
   async isUsernameAvailable(handle: string, owner: string, profileId: string): Promise<boolean> {
     const clean = normalizeHandle(handle);

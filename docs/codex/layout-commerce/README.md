@@ -27,6 +27,19 @@ After feature data exists, retain validators, product/custom readers, sponsored-
 
 New product/layout controls remain unavailable until readers, the writer gate and the required SQL are ready. Production rollout and legal approval are separate from local implementation.
 
+## Freeform (builder, layout version 2) rollout order
+
+All steps are separate owner-approved production changes; none was applied by local work. Supabase SQL must be reviewed by the owner first.
+
+1. Deploy the readers with `BUILDER_LAYOUT_WRITES_ENABLED` unset or false (the default). Behaviour is unchanged while it is off and `MIN_WRITER_VERSION=0`.
+2. Apply, in order, `supabase/migrations/20261029000100_builder_layout_reader.sql` (canvas validation), `20261031000100_builder_appearance.sql` (`appearance` key) and `20261031000200_builder_schema_version.sql` (`public.builder_layout_schema_version()`, execute granted to `service_role` only). Applying only the first makes the database reject `appearance`, so every styled save would answer 400; the third reports 2 only when both validators exist (1 with the layout reader alone, 0 otherwise).
+3. Verify: `node scripts/check-readiness.mjs --base-url <origin> --require-builder-schema` must exit 0 with `builderSchemaVersion` 2. `/api/health/ready` reports `builderSchemaVersion` and `builderLayout` (false, status 503, when the flag is on but the schema is not verified).
+4. Raise `MIN_WRITER_VERSION` to 2 (older tabs must reload), keep `LAYOUT_COMMERCE_WRITES_ENABLED=true`, then set `BUILDER_LAYOUT_WRITES_ENABLED=true`.
+
+On Supabase the application also checks the schema version itself (cached 60 seconds, failures 10 seconds). If the check fails or the database is unreachable, `builderLayout` is reported false to the Studio and version 2 saves answer 409 until it succeeds; each failed refresh logs a `[builder-schema]` line. SQLite skips the check.
+
+Rollback: set `BUILDER_LAYOUT_WRITES_ENABLED=false` only. Never lower the minimum or restore readers that drop version 2 data. There is deliberately no self-service exit for creators during a rollback: saved freeform pages stay readable (and a page whose stored layout fails validation is served in a simpler flow layout with a `[profile-read]` warning), but saves from older or disabled writers are refused with a reload message rather than replacing the stored layout.
+
 ## Verification
 
 - Baseline: 740/740 tests on the Studio checkout.

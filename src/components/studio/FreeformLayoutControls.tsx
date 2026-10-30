@@ -43,7 +43,9 @@ export function FreeformLayoutControls({ profile, builderLayout, onChange, onNot
     {open && result && (result.ok ? <div className="studio-freeform-preview" role="region" aria-label="What will change">
       <strong>What will change</strong>
       {forward?.ok && <ul>
-        <li>{plural(forward.sections, 'section')} and {plural(forward.blocks, 'item')} keep their content, order and look.</li>
+        {forward.reordered
+          ? <li>{plural(forward.sections, 'section')} and {plural(forward.blocks, 'item')} keep their content. Items are regrouped to follow their sections, so some may move to a different place in the list. Order within each section is kept.</li>
+          : <li>{plural(forward.sections, 'section')} and {plural(forward.blocks, 'item')} keep their content, order and look.</li>}
         <li>Everything stays in normal flow until you choose Position on canvas for an item.</li>
         {forward.reassigned > 0 && <li>{plural(forward.reassigned, 'item')} without a valid section will be placed in the first section.</li>}
       </ul>}

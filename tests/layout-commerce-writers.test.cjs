@@ -6,14 +6,16 @@ const base = () => ({ id: 'owned-id', username: 'writer', bio: 'Before', blocks:
 const featured = () => ({ ...base(), pageLayout: { version: 1, enabled: false }, commerce: { disclosureText: 'Affiliate links' },
   blocks: [{ id: 'product', metadata: { product: { relationship: 'affiliate', name: 'Book' }, section: 'shop', span: 2 } }, ...base().blocks] });
 
-function harness({ backend = 'sqlite', minimum = '1', enabled = false, builder, writer = '1', previous = featured(), canEdit = true } = {}) {
-  const calls = { reads: [], writes: 0 };
+function harness({ backend = 'sqlite', minimum = '1', enabled = false, builder, writer = '1', previous = featured(), canEdit = true, stored, schemaVersion = 2 } = {}) {
+  const calls = { reads: [], finds: [], writes: 0, schemaReads: 0 };
   const env = { MIN_WRITER_VERSION: minimum, LAYOUT_COMMERCE_WRITES_ENABLED: String(enabled), ...(builder === undefined ? {} : { BUILDER_LAYOUT_WRITES_ENABLED: String(builder) }) };
   const api = loadTs('src/app/api/profiles/route.ts', {
     '@/lib/validation/profile': { validateProfile: value => value },
     '@/lib/auth/identity': { requestOwner: async () => 'owner' },
     '@/lib/server/config': { dataBackend: () => backend, assertWritesEnabled() {} },
+    '@/lib/auth/server': { privilegedDataClient: () => ({ rpc: async () => { calls.schemaReads++; return typeof schemaVersion === 'function' ? schemaVersion() : { data: schemaVersion, error: null }; } }) },
     '@/lib/server/profiles': {
+      findStoredProfile: async (id, owner, handles) => { calls.finds.push({ id, owner, handles }); if (stored) return stored; return previous && previous.id === id && canEdit ? { kind: 'readable', editor: { profile: previous, canEdit, revision: 2 } } : { kind: 'none' }; },
       getEditorProfile: async (handle, owner) => { calls.reads.push({ handle, owner }); return { profile: previous, canEdit, revision: previous ? 2 : 0 }; },
       saveEditorProfile: async (profile, owner, published) => { calls.writes++; return { profile, canEdit: true, revision: 3, published }; },
     },
@@ -80,14 +82,16 @@ test('rollback rejects protected additions, edits, removals and deletion of prod
 test('enabled writes bypass the protected comparison, while initial legacy mode avoids extra reads', async () => {
   const enabled = harness({ enabled: true });
   assert.equal((await enabled.post(base())).status, 200);
-  assert.equal(enabled.calls.reads.length, 1, 'one read only guards a saved builder layout from a writer that cannot see it');
+  assert.equal(enabled.calls.finds.length, 1, 'one read only guards a saved builder layout from a writer that cannot see it');
+  assert.equal(enabled.calls.reads.length, 0);
   const current = harness({ enabled: true, minimum: '2', builder: true, writer: '2' });
   assert.equal((await current.post(base())).status, 200);
-  assert.equal(current.calls.reads.length, 0, 'a compatible writer on an enabled server needs no read');
+  assert.equal(current.calls.reads.length + current.calls.finds.length, 0, 'a compatible writer on an enabled server needs no read');
   const legacy = harness({ minimum: '0' });
   assert.equal((await legacy.post(base())).status, 200);
   assert.equal((await legacy.post(featured())).status, 409);
-  assert.equal(legacy.calls.reads.length, 2, 'only the saved-builder-layout guard reads; the protected comparison does not');
+  assert.equal(legacy.calls.finds.length, 2, 'only the saved-builder-layout guard reads; the protected comparison does not');
+  assert.equal(legacy.calls.reads.length, 0);
 });
 
 test('request capabilities cannot turn on protected writes or bypass the minimum', async () => {
@@ -188,16 +192,48 @@ test('a current writer is also stopped from dropping a saved builder layout whil
     const on = harness({ ...open({ backend }), previous: storedV2() });
     assert.equal((await on.post({ ...base(), id: 'owned-id', pageLayout: { version: 1, enabled: true, sections: [{ id: 'first' }] } })).status, 200);
     assert.equal(on.calls.writes, 1);
-    assert.equal(on.calls.reads.length, 0, 'an explicit return to flow from a compatible writer needs no baseline read');
+    assert.equal(on.calls.reads.length + on.calls.finds.length, 0, 'an explicit return to flow from a compatible writer needs no baseline read');
   }
 });
 
 test('the saved-layout guard ignores new profiles and other profiles, and fails closed if the baseline cannot be read', async () => {
   const fresh = harness({ minimum: '0', writer: '1', previous: storedV2() });
   assert.equal((await fresh.post(base(), { revision: 0 })).status, 200);
-  assert.equal(fresh.calls.reads.length, 0);
+  assert.equal(fresh.calls.reads.length + fresh.calls.finds.length, 0);
   const other = harness({ minimum: '0', writer: '1', previous: { ...storedV2(), id: 'another' } });
   assert.equal((await other.post(base())).status, 200);
   const ordinary = harness({ minimum: '0', writer: '1', previous: base() });
   assert.equal((await ordinary.post({ ...base(), bio: 'Changed' })).status, 200);
+});
+
+test('a stored page that cannot be read or validated is never replaced by a writer that cannot see it, on either backend', async () => {
+  const unreadable = { kind: 'unreadable' };
+  for (const backend of ['sqlite', 'supabase']) {
+    for (const options of [{ minimum: '0', writer: '1' }, { minimum: '1', writer: '1' }, { minimum: '1', enabled: true, writer: '1' }, { minimum: '1', enabled: true, writer: '2' },
+      { minimum: '2', enabled: true, builder: false, writer: '2' }, { minimum: '0', writer: '0' }]) {
+      const view = harness({ backend, stored: unreadable, ...options });
+      const response = await view.post({ ...base(), bio: 'Changed' });
+      assert.equal(response.status, 409, JSON.stringify({ backend, options }));
+      assert.match(await message(response), /saved page could not be read.*Reload before saving again.*unsaved edits are kept/);
+      assert.equal(view.calls.writes, 0);
+      assert.equal(view.calls.finds.length, 1);
+    }
+    // A compatible writer on an enabled server may repair the page, so it is not locked out.
+    const repair = harness({ ...open({ backend }), stored: unreadable });
+    assert.equal((await repair.post({ ...base(), bio: 'Repaired' })).status, 200);
+    assert.equal(repair.calls.writes, 1);
+    // New profiles have nothing stored to protect.
+    const fresh = harness({ backend, stored: unreadable, minimum: '0', writer: '1' });
+    assert.equal((await fresh.post(base(), { revision: 0 })).status, 200);
+    assert.equal(fresh.calls.finds.length, 0);
+  }
+});
+
+test('the stored page is looked up by profile id with the source handle and the new username as hints', async () => {
+  const view = harness({ minimum: '0', writer: '1' });
+  assert.equal((await view.post({ ...base(), username: 'renamed' }, { sourceHandle: 'writer' })).status, 200);
+  assert.deepEqual(JSON.parse(JSON.stringify(view.calls.finds)), [{ id: 'owned-id', owner: 'owner', handles: ['writer', 'renamed'] }]);
+  const bare = harness({ minimum: '0', writer: '1' });
+  assert.equal((await bare.post(base())).status, 200);
+  assert.deepEqual(JSON.parse(JSON.stringify(bare.calls.finds)), [{ id: 'owned-id', owner: 'owner', handles: ['writer'] }]);
 });

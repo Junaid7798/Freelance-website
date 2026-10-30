@@ -168,6 +168,22 @@ test('switching previews first, applies only on confirmation, and never converts
   assert.match(view.notices.at(-1), /Undo is available/);
 });
 
+test('the preview says order and look are kept only when nothing is regrouped, and says so when it is', () => {
+  const clean = controlsHarness(flowProfile());
+  clean.button('Switch to freeform placement').props.onClick();
+  const cleanText = JSON.stringify(clean.render());
+  assert.match(cleanText, /keep their content, order and look/);
+  assert.doesNotMatch(cleanText, /regrouped/);
+  const regrouped = flowProfile({ blocks: [block('a', 'first', 0), block('b', 'second', 1), block('c', 'first', 2)] });
+  assert.equal(previewBuilderLayout(regrouped).reordered, true);
+  const view = controlsHarness(regrouped);
+  view.button('Switch to freeform placement').props.onClick();
+  const text = JSON.stringify(view.render());
+  assert.match(text, /regrouped to follow their sections/);
+  assert.match(text, /Order within each section is kept/);
+  assert.doesNotMatch(text, /order and look/);
+});
+
 test('a refused apply keeps the preview open and tells the creator why', () => {
   const view = controlsHarness(flowProfile(), { accept: false });
   view.button('Switch to freeform placement').props.onClick();

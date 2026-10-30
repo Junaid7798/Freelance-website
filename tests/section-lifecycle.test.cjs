@@ -145,6 +145,26 @@ test('settings normalize invalid values, preserve identity and never rewrite sto
   assert.equal(api.updateSection(source, 'missing', {}).profile, source);
 });
 
+test('section names can be cleared, typed with a trailing space and renamed on both responsive and freeform layouts', () => {
+  const { validatePageLayout } = loadTs('src/lib/validation/pageLayout.ts');
+  const freeform = { version: 2, enabled: true, sections: [{ ...section('a'), name: 'Old' }], canvas: { version: 1, sections: [] } };
+  const responsive = { version: 1, enabled: true, sections: [{ ...section('a'), name: 'Old' }] };
+  for (const [label, base] of [['responsive', responsive], ['freeform', freeform]]) {
+    const source = profile([block('a', 'link', { section: 'a' })], base);
+    for (const [typed, expected] of [['', undefined], ['   ', undefined], ['Shop ', 'Shop'], [' My shop', 'My shop'], ['My shop', 'My shop']]) {
+      const result = api.updateSection(source, 'a', { name: typed });
+      assert.equal(result.ok, true, `${label} ${JSON.stringify(typed)}`);
+      const saved = result.profile.pageLayout.sections[0];
+      assert.equal(saved.name, expected, `${label} ${JSON.stringify(typed)}`);
+      assert.equal(Object.hasOwn(saved, 'name'), expected !== undefined, `${label} ${JSON.stringify(typed)} drops the key when empty`);
+      assert.ok(validatePageLayout(plain(result.profile.pageLayout)), `${label} ${JSON.stringify(typed)} is accepted by the server validator`);
+      assert.deepEqual(plain(validatePageLayout(plain(result.profile.pageLayout)).sections[0]), plain(saved), `${label} ${JSON.stringify(typed)} validates unchanged`);
+    }
+    assert.equal(api.updateSection(source, 'a', { gap: 'roomy' }).profile.pageLayout.sections[0].name, 'Old', `${label} keeps the name when the patch omits it`);
+    assert.equal(api.updateSection(source, 'a', { name: 'a\u0000b' }).ok, false, `${label} still rejects unsafe names`);
+  }
+});
+
 test('exact section and block caps succeed with unique duplicate IDs and stable content', () => {
   const eleven = profile([], layout(...Array.from({ length: 11 }, (_, index) => 's-' + index)));
   assert.equal(api.addSection(eleven).profile.pageLayout.sections.length, 12);

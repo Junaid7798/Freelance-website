@@ -75,6 +75,35 @@ export function validateProfile(value: unknown): CreatorProfile {
   };
 }
 
+export interface StoredProfileRead {
+  profile: CreatorProfile;
+  /** True when the stored page layout was invalid and the profile is returned in a simpler layout (or none). */
+  layoutDegraded: boolean;
+}
+
+/**
+ * Reads a profile that was stored earlier. A profile that is invalid ONLY because of its page layout (freeform canvas,
+ * appearance, sections) is returned with the canvas and appearance dropped (responsive flow), or with no layout if even that fails.
+ * Anything else that is invalid still throws, and a layout from a newer Studio version is never silently discarded.
+ * For reading only: never write the result back, since it omits what could not be validated.
+ */
+export function validateStoredProfile(value: unknown): StoredProfileRead {
+  try { return { profile: validateProfile(value), layoutDegraded: false }; }
+  catch (error) {
+    if (!isRecord(value) || value.pageLayout === undefined) throw error;
+    const layout = value.pageLayout;
+    if (isRecord(layout) && typeof layout.version === 'number' && layout.version > 2) throw error;
+    const withoutLayout = Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'pageLayout'));
+    if (isRecord(layout) && layout.version === 2) {
+      const flow = Object.fromEntries(Object.entries(layout).filter(([key]) => key !== 'canvas' && key !== 'appearance'));
+      try { return { profile: validateProfile({ ...withoutLayout, pageLayout: { ...flow, version: 1 } }), layoutDegraded: true }; }
+      catch { /* fall back to no layout */ }
+    }
+    try { return { profile: validateProfile(withoutLayout), layoutDegraded: true }; }
+    catch { throw error; }
+  }
+}
+
 function validateCommerce(value: unknown): CreatorProfile['commerce'] | undefined {
   if (!isRecord(value) || typeof value.disclosureText !== 'string') return undefined;
   const disclosureText = value.disclosureText.trim();

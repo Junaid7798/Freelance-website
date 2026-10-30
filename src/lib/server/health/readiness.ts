@@ -2,11 +2,17 @@ import 'server-only';
 import { dataBackend } from '../config';
 import { getDatabase } from '../database';
 import { getPublishedProfile } from '../profiles';
+import { builderSchemaReady, builderSchemaVersion } from '../builderSchema';
+import { builderLayoutRequested } from '../layoutCommerce';
 
 export interface ReadinessChecks {
   database: boolean;
   billingConfig: boolean;
   mailConfig: boolean;
+  /** False only when freeform layout writes are requested (BUILDER_LAYOUT_WRITES_ENABLED) but the database schema is not verified. */
+  builderLayout: boolean;
+  /** The database builder schema version (2 once all builder migrations are applied); null on SQLite or when it cannot be read. */
+  builderSchemaVersion: number | null;
 }
 
 function billingConfigReady(): boolean {
@@ -30,5 +36,14 @@ export async function readinessChecks(): Promise<ReadinessChecks> {
       database = true;
     }
   } catch { database = false; }
-  return { database, billingConfig: billingConfigReady(), mailConfig: mailConfigReady() };
+  const builderSchema = await builderSchemaVersionForReadiness();
+  const builderLayout = !builderLayoutRequested() || await builderSchemaReady();
+  return { database, billingConfig: billingConfigReady(), mailConfig: mailConfigReady(), builderLayout, builderSchemaVersion: builderSchema };
+}
+
+async function builderSchemaVersionForReadiness(): Promise<number | null> {
+  try {
+    if (dataBackend() !== 'supabase') return null;
+    return await builderSchemaVersion({ fresh: true });
+  } catch { return null; }
 }
