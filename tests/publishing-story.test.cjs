@@ -65,7 +65,7 @@ test('publishing demonstration is controllable and explicitly keeps changes priv
   assert.equal(controls().length, 3);
   controls()[2].props.onClick();
   const html = renderToStaticMarkup(story.render());
-  assert.match(html, /No page is published in this demo/);
+  assert.match(html, /Step 3 of 3/);
   assert.match(html, /private draft until you publish/);
   assert.equal(controls().filter(item => item.props['aria-pressed']).length, 1);
 });

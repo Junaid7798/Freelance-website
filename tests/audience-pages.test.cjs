@@ -149,7 +149,7 @@ test('audience plan section reflects checkout, current limits and analytics avai
   const offline = render('influencers', { checkoutOpen: false, analyticsAvailable: false, freeLinkLimit: 15, freeSubscriberLimit: 25 });
   const offlinePlan = planSection(offline);
   assert.match(offlinePlan, /Free pages are available now with up to 15 links and 25 subscribers/);
-  assert.match(offlinePlan, /All 18 templates and customization/);
+  assert.match(offlinePlan, /All 20 templates and customization/);
   assert.match(offlinePlan, /Pro tools and paid checkout are coming soon/);
   assert.doesNotMatch(offlinePlan, /14-day trial|Traffic analytics|Custom domain/);
   for (const slug of SLUGS) {

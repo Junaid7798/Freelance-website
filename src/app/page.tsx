@@ -9,6 +9,7 @@ import { FunnelBeacon } from '@/components/FunnelBeacon';
 import { FloughtLoading } from '@/components/FloughtLoading';
 import { BrandedStatusPage } from '@/components/BrandedStatusPage';
 import { LandingHero } from '@/components/landing/LandingHero';
+import { OriginalTemplateGallery } from '@/components/landing/OriginalTemplateGallery';
 import { StyleGallery } from '@/components/landing/StyleGallery';
 import { PublishingStory } from '@/components/landing/PublishingStory';
 import { StartSection } from '@/components/landing/StartSection';
@@ -41,12 +42,14 @@ async function HomeContent({ searchParams }: { searchParams: HomeQuery }): Promi
     const { ProfileClientView } = await import('./[username]/ProfileClientView');
     return <ProfileClientView username={resolved.username} flagship={profile} />;
   }
+  const requestedTemplate = (await searchParams).template;
   return <div className="landing-page">
     <FunnelBeacon step="landing_view" />
     <LandingMotion />
     <Navbar />
     <main id="main-content" tabIndex={-1} className="flought-main-content">
-      <LandingHero initialTemplate={readHeroTemplate((await searchParams).template)} />
+      <LandingHero initialTemplate={readHeroTemplate(requestedTemplate)} />
+      <OriginalTemplateGallery selected={Array.isArray(requestedTemplate) ? requestedTemplate[0] : requestedTemplate} />
       <StyleGallery />
       <PublishingStory />
       <PlansAndQuestions />

@@ -28,7 +28,7 @@ export function HeroShowcase({ initialTemplate = 'persona', copy }: { readonly i
         <p className="hero-private-note">Start privately. Publish when it feels right.</p>
       </div>
       <section className="hero-canvas" aria-label="Preview a Flought page design">
-        <header className="hero-canvas-header"><span>Illustrative page</span><span>{HERO_IDENTITY.displayName} · {name}</span></header>
+        <header className="hero-canvas-header"><span>{HERO_IDENTITY.displayName}</span><span>{name}</span></header>
         <div className="hero-style-picker"><span>Choose a direction</span>
           <div className="hero-style-choices" role="group" aria-label="Choose an example design">{HERO_STYLES.map(style =>
             <button type="button" key={style.id} aria-pressed={selected === style.id} aria-controls="hero-page-example" onClick={() => setSelected(style.id)}>{style.name}</button>)}</div>

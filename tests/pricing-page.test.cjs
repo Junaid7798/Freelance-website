@@ -38,7 +38,7 @@ function harness() {
         earlyRemaining,
         proFeatures: PRICING_CATALOG.proAnnual.features.filter(feature => feature !== 'Traffic analytics'),
         checkoutOpen,
-        afterTrial: React.createElement(cards.AfterTrialCard, { offer: { checkoutOpen, analyticsAvailable: false, freeLinkLimit: checkoutOpen ? 5 : 15, freeSubscriberLimit: checkoutOpen ? 5 : 25 } }),
+        afterTrial: React.createElement(cards.AfterTrialCard, { templateCount: 20, offer: { checkoutOpen, analyticsAvailable: false, freeLinkLimit: checkoutOpen ? 5 : 15, freeSubscriberLimit: checkoutOpen ? 5 : 25 } }),
         header: React.createElement(PricingBillingToggle),
       }));
     },
@@ -58,7 +58,7 @@ test('pricing shows current Free and upcoming Pro without a lifetime or founder 
   assert.match(html, /Checkout opens when live payments are on/);
   assert.match(html, /15 links/);
   assert.match(html, /25 subscribers/);
-  assert.match(html, /All 18 templates and customization/);
+  assert.match(html, /All 20 templates and customization/);
   assert.doesNotMatch(html, /14-day trial|no card/i);
 });
 
@@ -108,7 +108,7 @@ test('the after-trial card says what stays and what locks, without a price', () 
   assert.match(html, /export/i);
   assert.match(html, /5 links/);
   assert.match(html, /Keep your chosen template and appearance/);
-  assert.doesNotMatch(html, /All 18 templates and customization/);
+  assert.doesNotMatch(html, /All 20 templates and customization/);
   assert.match(html, /Linktree import/);
 });
 

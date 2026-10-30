@@ -46,3 +46,25 @@ test('sitemap appends published profile urls with lastModified', async () => {
     else process.env.NEXT_PUBLIC_SITE_URL = previous;
   }
 });
+
+test('sitemap lists marketing routes and real published pages but never qa- pages', async () => {
+  const previous = process.env.NEXT_PUBLIC_SITE_URL;
+  process.env.NEXT_PUBLIC_SITE_URL = 'https://flought.test';
+  try {
+    const sitemap = loadTs('src/app/sitemap.ts', {
+      'next/server': { connection: async () => {} },
+      '@/lib/server/profiles': {
+        listPublishedHandles: async () => ['qa-t6a-persona', 'QA-upper', 'real-creator', 'qatar-studio'].map((username) => ({ username, updatedAt: '2026-10-20T12:00:00.000Z' })),
+      },
+    });
+    const urls = (await sitemap.default()).map((entry) => entry.url);
+    assert.ok(urls.includes('https://flought.test'));
+    assert.ok(urls.includes('https://flought.test/pricing'));
+    assert.ok(urls.includes('https://flought.test/real-creator'));
+    assert.ok(urls.includes('https://flought.test/qatar-studio'), 'only the qa- prefix is excluded');
+    assert.ok(!urls.some((url) => /\/qa-/i.test(url)), 'qa- handles are excluded');
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = previous;
+  }
+});

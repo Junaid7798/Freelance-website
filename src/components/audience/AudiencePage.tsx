@@ -10,7 +10,7 @@ import { WaitlistForm } from './WaitlistForm';
 import { PRICE_CENTS, PRICING_CATALOG, formatUsdCents } from '@/lib/pricing/catalog';
 import { getPublicOffer } from '@/lib/server/publicOffer';
 import { AUDIENCE_PAGES, AUDIENCE_SLUGS, audiencePath, audienceStudioHref, type AudiencePageContent, type AudienceSlug } from '@/lib/audiences';
-import { getTemplateMetadata, type TemplateId, type TemplateMetadata } from '@/lib/templates/catalog';
+import { TEMPLATES, getTemplateMetadata, type TemplateId, type TemplateMetadata } from '@/lib/templates/catalog';
 import { WAITLIST_PROBLEMS, WAITLIST_PROBLEM_COPY } from '@/lib/waitlistRedirect';
 import '@/components/landing/landing.css';
 import './audience.css';
@@ -56,7 +56,7 @@ export function AudiencePage({ content }: { content: AudiencePageContent }): Rea
   const offer = getPublicOffer();
   const freeFeatures = offer.checkoutOpen
     ? [`Your page stays live with a small Flought badge`, 'Edit your text and swap your photo', `Up to ${offer.freeLinkLimit} links`, `Up to ${offer.freeSubscriberLimit} subscribers`, 'Linktree import and subscriber export, on every plan']
-    : ['All 18 templates and customization', 'Edit your text and swap your photo', `Up to ${offer.freeLinkLimit} links`, `Up to ${offer.freeSubscriberLimit} subscribers`, 'Linktree import and subscriber export, on every plan'];
+    : [`All ${TEMPLATES.length} templates and customization`, 'Edit your text and swap your photo', `Up to ${offer.freeLinkLimit} links`, `Up to ${offer.freeSubscriberLimit} subscribers`, 'Linktree import and subscriber export, on every plan'];
   const proFeatures = PRICING_CATALOG.proAnnual.features.filter(feature => feature !== 'Traffic analytics' || offer.analyticsAvailable);
   const primary = requireTemplate(content.primary);
   const primaryHref = audienceStudioHref(slug, primary.id);

@@ -4,6 +4,7 @@ import { Footer } from '@/components/Footer';
 import { getPublicOffer } from '@/lib/server/publicOffer';
 import { cachedEarlyPlacesLeft } from '@/lib/server/billing/earlyPlacesCache';
 import { EARLY_CUSTOMER_CAP, PRICE_CENTS, PRICING_CATALOG, formatUsdCents } from '@/lib/pricing/catalog';
+import { TEMPLATES } from '@/lib/templates/catalog';
 import { AfterTrialCard } from './PricingPlanCards';
 import { PricingBillingProvider, PricingBillingToggle } from './PricingPlansClient';
 import './pricing.css';
@@ -30,12 +31,12 @@ export default async function PricingPage(): Promise<JSX.Element> {
           earlyRemaining={earlyRemaining}
           proFeatures={proFeatures}
           checkoutOpen={checkoutOpen}
-          afterTrial={<AfterTrialCard offer={offer} />}
+          afterTrial={<AfterTrialCard offer={offer} templateCount={TEMPLATES.length} />}
           header={(
             <div className="max-w-2xl space-y-6 mb-12">
               <h1 className="text-4xl sm:text-6xl font-semibold tracking-[-.035em] leading-[1.05]">{checkoutOpen ? <>Simple pricing.<br />Your page stays live.</> : <>Free to begin.<br />Room to grow.</>}</h1>
               <p className="max-w-xl text-base text-[var(--text-secondary)] leading-relaxed">{checkoutOpen
-                ? `Choose a purposeful template, make every detail yours, and try Pro for 14 days with no card. Afterward Free includes up to ${offer.freeLinkLimit} links and ${offer.freeSubscriberLimit} subscribers; subscriber CSV export stays available.`
+                ? `Choose a purposeful template, make every detail yours, and try Pro for 14 days with no card. Afterward your page stays live without Pro, with up to ${offer.freeLinkLimit} links and ${offer.freeSubscriberLimit} subscribers; subscriber CSV export stays available.`
                 : `Free pages are available now with up to ${offer.freeLinkLimit} links and ${offer.freeSubscriberLimit} subscribers. Pro tools and paid checkout are coming soon; subscriber CSV export works on every plan.`}</p>
               <PricingBillingToggle />
             </div>

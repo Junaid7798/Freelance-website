@@ -7,5 +7,5 @@
   .landing-page *, .landing-page *::before, .landing-page *::after{animation:none;transition:none;scroll-behavior:auto}
   .landing-page [data-reveal]{opacity:1;transform:none}
   .landing-page .walkthrough-play{display:none}
-  .landing-page .landing-button:hover,.landing-page .template-thumbnail:hover>img{transform:none}
+  .landing-page .landing-button:hover,.landing-page .template-wall-frame:hover img{transform:none}
 }
