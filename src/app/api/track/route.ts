@@ -21,7 +21,8 @@ export async function POST(request: Request): Promise<Response> {
       const receipt = await acceptTraffic(input, localTrafficStore(request));
       return Response.json({ success: true, persisted: true, sample: false, ...receipt }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
     }
-    if (process.env.FLOUGHT_ANALYTICS_ENABLED !== 'true') throw new HttpError(503, 'Traffic collection is not enabled.');
+    // Collection is off: acknowledge without recording so visitors' browsers do not log a failed request on every page view.
+    if (process.env.FLOUGHT_ANALYTICS_ENABLED !== 'true') return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
     const store = analyticsStore(true);
     const receipt = await acceptTraffic(input, {
       published: (handle) => store.call('get_published_profile', { p_handle: handle }),
