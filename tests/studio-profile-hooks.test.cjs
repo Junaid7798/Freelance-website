@@ -92,6 +92,51 @@ test('opening a draft loads editor state and edits mark unsaved changes', async 
   assert.equal(edited.state.profile.bio, 'Edited copy');
 });
 
+test('same-profile reopen keeps edits made during loading without promoting an unreviewed revision', async () => {
+  for (const remoteRevision of [3, 4]) {
+    const original = { ...profile('Loaded draft'), id: 'same-profile' };
+    let completeLoad;
+    let loads = 0;
+    const view = studioHookHarness(ACCOUNT, [], { loadEditorProfile: async () => {
+      if (++loads > 1) await new Promise(resolve => { completeLoad = resolve; });
+      return { profile: original, revision: loads > 1 ? remoteRevision : 3, published: false, isPublishedVersion: false,
+        canEdit: true, recoveryScope: ACCOUNT, layoutCommerceWritesEnabled: true };
+    } });
+    let studio = await view.settle();
+    studio.update({ ...studio.state.profile, bio: 'Before navigation' });
+    studio = await view.settle();
+    studio.reload();
+    view.render();
+    await new Promise(setImmediate);
+    studio = view.render();
+    studio.update({ ...studio.state.profile, blocks: [{ id: 'added', type: 'link', title: 'Added while loading', sortOrder: 0, isActive: false }] });
+    completeLoad();
+    studio = await view.settle();
+    assert.equal(studio.state.profile.blocks[0]?.title, 'Added while loading');
+    assert.equal(studio.state.status, remoteRevision === 3 ? 'Unsaved changes' : 'Could not save');
+    assert.equal(studio.state.revision, 3);
+    assert.equal(studio.state.layoutCommerceWritesEnabled, true);
+    assert.equal(studio.state.saveConflict, remoteRevision !== 3);
+  }
+});
+
+test('unsaved memory conflicts with an advanced server even when no new edit occurs during reload', async () => {
+  const original = { ...profile('Retained draft'), id: 'same-profile' };
+  let revision = 3;
+  const view = studioHookHarness(ACCOUNT, [], { loadEditorProfile: async () => ({ profile: original, revision,
+    published: false, isPublishedVersion: false, canEdit: true, recoveryScope: ACCOUNT }) });
+  let studio = await view.settle();
+  studio.update({ ...studio.state.profile, bio: 'Unsaved local copy' });
+  studio = await view.settle();
+  revision = 4;
+  studio.reload();
+  studio = await view.settle();
+  assert.equal(studio.state.profile.bio, 'Unsaved local copy');
+  assert.equal(studio.state.revision, 3);
+  assert.equal(studio.state.saveConflict, true);
+  assert.equal(studio.state.status, 'Could not save');
+});
+
 test('save draft success and publish failure expose lastSaveAttempt', async () => {
   const view = studioHookHarness(ACCOUNT, [[`flought_profiles:${ACCOUNT}`, JSON.stringify({ 'hook-handle': profile('Save me') })]]);
   let studio = await view.settle();

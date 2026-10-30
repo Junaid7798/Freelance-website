@@ -9,8 +9,10 @@ import { ProfileLink } from '../ProfileLink';
 import type { ProfileProps } from '../types';
 import { renderStage3Card } from './EngineStage3Card';
 import { renderStage4Card } from './EngineStage4Card';
+import type { BlockPlan } from './stage4Layout';
 import type { FlagshipId } from './theme';
 import { useEngineImage } from './useEngineImage';
+import { ProductCard } from '../product/ProductCard';
 
 export interface EngineLinkProps extends ProfileProps {
   block: ProfileBlock;
@@ -18,6 +20,7 @@ export interface EngineLinkProps extends ProfileProps {
   firstVisual: boolean;
   ordinal: number;
   firstRelease?: boolean;
+  plan?: BlockPlan;
 }
 
 interface CardProps extends EngineLinkProps {
@@ -39,7 +42,7 @@ function CardCopy({ block, soldOut, agenda }: { block: ProfileBlock; soldOut: bo
   </div>;
 }
 
-function CardContent({ profile, block, template, firstVisual, firstRelease, ordinal, image, onImageError, imageRef }: CardProps): ReactElement {
+function CardContent({ profile, block, template, firstVisual, firstRelease, ordinal, plan, image, onImageError, imageRef }: CardProps): ReactElement {
   const soldOut = block.type === 'tour_date' && block.metadata?.ticketStatus === 'sold_out';
   const arrangement = profile.themeConfig.contentLayout;
   const compact = arrangement === 'directory' || arrangement === 'agenda';
@@ -47,7 +50,7 @@ function CardContent({ profile, block, template, firstVisual, firstRelease, ordi
   const price = block.metadata?.price ? <span className="engine-price">{block.metadata.price}</span> : null;
   const arrow = soldOut ? null : <ArrowUpRight size={21} className="engine-card-arrow" aria-hidden />;
   const cardProps = { template, block, copy, price, arrow, compact, firstRelease, firstVisual, ordinal, image, onImageError, imageRef };
-  const family = renderStage3Card(cardProps) ?? renderStage4Card(cardProps);
+  const family = renderStage3Card(cardProps) ?? renderStage4Card({ ...cardProps, plan });
   if (family) return family;
   if (template === 'frame' && image && !compact) return <figure className="engine-project">
     <SafeImage src={image} alt="" width={1200} height={900} className="engine-project-image" onError={onImageError} imageRef={imageRef} />
@@ -102,7 +105,15 @@ function LinkContainer({ children, image, ...props }: EngineLinkProps & { childr
   return <ProfileLink {...attributes} profile={profile} preview={preview} interactivePreview={interactivePreview} destination={destination} linkId={block.id}>{children}</ProfileLink>;
 }
 
-export function EngineLinkCard(props: EngineLinkProps): ReactElement {
+function LegacyEngineLinkCard(props: EngineLinkProps): ReactElement {
   const image = useEngineImage(props.block.thumbnailUrl);
   return <LinkContainer {...props} image={image.source}><CardContent {...props} image={image.source} onImageError={image.onError} imageRef={image.imageRef} /></LinkContainer>;
+}
+
+export function EngineLinkCard(props: EngineLinkProps): ReactElement {
+  const { block } = props;
+  if ((block.type === 'link' || block.type === 'bento_card') && block.metadata?.product) {
+    return <ProductCard {...props} product={block.metadata.product} engine />;
+  }
+  return <LegacyEngineLinkCard {...props} />;
 }

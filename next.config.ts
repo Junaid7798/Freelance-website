@@ -74,6 +74,14 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    localPatterns: [
+      { pathname: '**', search: '' },
+      { pathname: '/showcase/premium/studio-choose.webp', search: '?v=2' },
+      { pathname: '/showcase/premium/studio-personalize.webp', search: '?v=2' },
+      { pathname: '/showcase/premium/studio-preview.webp', search: '?v=2' },
+    ],
+  },
   async headers() {
     const shared = [...BASE_SECURITY_HEADERS];
     return [

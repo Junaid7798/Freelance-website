@@ -1,5 +1,6 @@
 import { normalizeHandle } from '../handles';
 import { getTemplateMetadata } from '../templates/catalog';
+import { getVisualDesignSelection } from '../visualDesigns/selection';
 
 const RETURN_ORIGIN = 'https://return.flought.invalid';
 const ALLOWED_PATHS = new Set(['/account', '/account/reset', '/studio', '/analytics']);
@@ -17,7 +18,12 @@ export function safeAuthReturn(value: unknown): string {
   if (pathname === '/studio') {
     const template = getTemplateMetadata(parsed.searchParams.get('template'));
     if (template) query.set('template', template.id);
-    if (parsed.searchParams.get('blank') === '1') query.set('blank', '1');
+    const visualSelection = getVisualDesignSelection(parsed.searchParams);
+    if (visualSelection.kind === 'design') {
+      query.set('design', visualSelection.revision);
+      query.set('purpose', visualSelection.purposeId);
+      query.set('layout', visualSelection.layout);
+    } else if (visualSelection.kind === 'blank') query.set('blank', '1');
   }
   const search = query.toString();
   return pathname + (search ? '?' + search : '');

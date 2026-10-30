@@ -5,6 +5,8 @@ export type PaletteRecipe = readonly [name: string, background: string, ink: str
 export type FontRecipe = readonly [name: string, heading: FontId, body: FontId];
 
 export const PALETTE_RECIPES: Record<TemplateId, readonly [PaletteRecipe, PaletteRecipe]> = {
+  shelf: [['Plum stock', '#F4EEF5', '#332137', '#645169', '#793D87', '#EAE0EE', '#332137'], ['Forest shelf', '#F6F1E7', '#1F3D32', '#3E5348', '#2F6B4F', '#EDE6D6', '#1F3D32']],
+  ledger: [['Olive ledger', '#F2F1E3', '#30351E', '#5A6044', '#4B632E', '#E6E7D2', '#30351E'], ['Cool ledger', '#F3F6F6', '#1E4D4A', '#3E5553', '#1E6B66', '#F3F6F6', '#1E4D4A']],
   canvas: [
     ['Gallery white', '#F7F6F1', '#242622', '#64685E', '#3C593A', '#E8EDDD', '#242622'],
     ['Electric violet', '#EEE9FF', '#2F2053', '#66557E', '#653DD1', '#DCD0FF', '#2F2053'],
@@ -80,6 +82,8 @@ export const PALETTE_RECIPES: Record<TemplateId, readonly [PaletteRecipe, Palett
 };
 
 export const FONT_RECIPES: Record<TemplateId, readonly [FontRecipe, FontRecipe]> = {
+  shelf: [['Calm shop', 'outfit', 'inter'], ['Quiet serif', 'fraunces', 'geist']],
+  ledger: [['Reference serif', 'crimson', 'outfit'], ['Bookshop list', 'playfair', 'inter']],
   canvas: [['Studio grotesk', 'outfit', 'geist'], ['Character study', 'dm-serif', 'inter']],
   persona: [['Personal journal', 'playfair', 'outfit'], ['Easygoing', 'outfit', 'inter']],
   journal: [['Literary notes', 'dm-serif', 'crimson'], ['Modern essay', 'space-grotesk', 'inter']],
@@ -98,4 +102,61 @@ export const FONT_RECIPES: Record<TemplateId, readonly [FontRecipe, FontRecipe]>
   club: [['Common ground', 'space-grotesk', 'inter'], ['Sunday social', 'dm-serif', 'outfit']],
   resume: [['Professional clarity', 'space-grotesk', 'inter'], ['Personal statement', 'dm-serif', 'geist']],
   launch: [['Bold introduction', 'space-grotesk', 'inter'], ['Independent launch', 'dm-serif', 'geist']],
+};
+
+/** Curated choices for the opt-in compositions. Legacy pages keep the recipes above. */
+export const COMPOSITION_PALETTE_RECIPES: Partial<Record<TemplateId, readonly [PaletteRecipe, PaletteRecipe]>> = {
+  canvas: [
+    ['Gallery white', '#FFFFFF', '#111111', '#555555', '#C93A14', '#111111', '#FFFFFF'],
+    ['Night studio', '#111318', '#F2EFE6', '#B7B5AC', '#F2C230', '#F2C230', '#111318'],
+  ],
+  learn: [
+    ['Warm lamplight', '#F5EFE0', '#33261A', '#6A5846', '#2F6B4F', '#33261A', '#F5EFE0'],
+    ['Evening class', '#1B2B3A', '#EEF3F7', '#B2C2CF', '#F0B35A', '#F0B35A', '#1B2B3A'],
+  ],
+  index: [
+    ['Field notes', '#EEF1EC', '#14201A', '#4F5F55', '#0F7A4A', '#14201A', '#EEF1EC'],
+    ['Dark reference', '#14161A', '#ECEEF2', '#A5ABB6', '#9FB4FF', '#9FB4FF', '#14161A'],
+  ],
+  press: [
+    ['Wire blue', '#E7ECF3', '#0F1A2E', '#4C5A70', '#1F4FBF', '#0F1A2E', '#E7ECF3'],
+    ['Black & white', '#FFFFFF', '#0A0A0A', '#555555', '#C0111F', '#0A0A0A', '#FFFFFF'],
+  ],
+  motion: [
+    ['Silver screen', '#E6E8E4', '#1B2220', '#56615C', '#2E6B5B', '#1B2220', '#E6E8E4'],
+    ['Red curtain', '#1A0F12', '#F6E9E4', '#C4AAA3', '#E4574A', '#E4574A', '#1A0F12'],
+  ],
+  relay: [
+    ['Studio daylight', '#F3EDE0', '#1B2566', '#4D5488', '#C0391F', '#1B2566', '#F3EDE0'],
+    ['After dark', '#17141F', '#F4EEF8', '#BDB3CC', '#7FE3C2', '#7FE3C2', '#17141F'],
+  ],
+  corner: [
+    ['Morning oat', '#F5EBDA', '#4A3322', '#7A6049', '#8A4A2A', '#4A3322', '#F5EBDA'],
+    ['Blue hour', '#E3ECF1', '#1F3A4D', '#4A6579', '#2E6A8F', '#1F3A4D', '#E3ECF1'],
+  ],
+  launch: [
+    ['Apricot idea', '#FFF1DF', '#3A2412', '#7A5A3F', '#B04C0C', '#3A2412', '#FFF1DF'],
+    ['Night launch', '#0E1220', '#EEF1FA', '#A9B2CC', '#8FA8FF', '#8FA8FF', '#0E1220'],
+  ],
+  club: [
+    ['Sunny day', '#FBEFB5', '#2B2410', '#665A25', '#B8400C', '#B8400C', '#FFFFFF'],
+    ['Berry social', '#F7DDEB', '#3B1530', '#744463', '#A21E6A', '#A21E6A', '#FFFFFF'],
+  ],
+  practice: [
+    ['Sandstone', '#F2ECDD', '#3A3322', '#6C6249', '#8A5A1E', '#3A3322', '#F2ECDD'],
+    ['Evening consult', '#1F1B27', '#F1ECF7', '#BDB4CB', '#D2A8F0', '#D2A8F0', '#1F1B27'],
+  ],
+};
+
+export const COMPOSITION_FONT_RECIPES: Partial<Record<TemplateId, readonly [FontRecipe, FontRecipe]>> = {
+  canvas: [['Plain grotesk', 'outfit', 'geist'], ['Editorial display', 'playfair', 'inter']],
+  learn: [['Open notebook', 'dm-serif', 'outfit'], ['Clear lessons', 'space-grotesk', 'inter']],
+  index: [['Modern reference', 'space-grotesk', 'geist'], ['Quiet serif', 'crimson', 'inter']],
+  press: [['Culture desk', 'dm-serif', 'inter'], ['Modern magazine', 'space-grotesk', 'crimson']],
+  motion: [['Art-house', 'instrument-serif', 'geist'], ['Opening titles', 'space-grotesk', 'inter']],
+  relay: [['Soft broadcast', 'fraunces', 'inter'], ['Late-night radio', 'big-shoulders', 'geist']],
+  corner: [['Chalkboard', 'dm-serif', 'outfit'], ['Plain welcome', 'outfit', 'inter']],
+  launch: [['Editorial launch', 'instrument-serif', 'inter'], ['Product label', 'space-grotesk', 'geist']],
+  club: [['Playbill', 'big-shoulders', 'outfit'], ['Community news', 'fraunces', 'outfit']],
+  practice: [['Quiet authority', 'fraunces', 'inter'], ['Direct advice', 'space-grotesk', 'geist']],
 };

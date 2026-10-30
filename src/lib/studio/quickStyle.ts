@@ -2,7 +2,7 @@ import type { ThemeConfig } from '../types';
 import { getTemplateDefinition } from '../templates/model';
 import { getTemplateMetadata, type TemplateId } from '../templates/catalog';
 import { validateTheme } from '../validation/theme';
-import { FONT_RECIPES, PALETTE_RECIPES, type PaletteRecipe } from '../templates/styleRecommendations';
+import { COMPOSITION_FONT_RECIPES, COMPOSITION_PALETTE_RECIPES, FONT_RECIPES, PALETTE_RECIPES, type PaletteRecipe } from '../templates/styleRecommendations';
 import { hasUpdatedComposition, resolveComposition, usesLegacyTemplate } from '../templates/composition';
 
 const COLOR_KEYS = ['bgColor', 'accentColor', 'titleColor', 'bioColor', 'buttonColor', 'buttonTextColor', 'buttonBorderColor', 'socialIconColor', 'avatarBorderColor'] as const;
@@ -17,20 +17,24 @@ function palette(id: string, recipe: PaletteRecipe): PaletteChoice {
 }
 
 export function recommendedPalettes(id: TemplateId, current?: ThemeConfig): readonly PaletteChoice[] {
-  const theme = getTemplateDefinition(id, current && usesLegacyTemplate(current) ? 'legacy' : 'current').themeConfig;
+  const legacy = Boolean(current && usesLegacyTemplate(current));
+  const theme = getTemplateDefinition(id, legacy ? 'legacy' : 'current').themeConfig;
+  const recipes = (legacy ? undefined : COMPOSITION_PALETTE_RECIPES[id]) ?? PALETTE_RECIPES[id];
   const original: ColorPatch = {};
   for (const key of COLOR_KEYS) original[key] = theme[key];
   return [
     { id: 'template', name: `${getTemplateMetadata(id)?.name ?? 'Template'} colors`, patch: original },
-    ...PALETTE_RECIPES[id].map((recipe, index) => palette(`${id}-${index + 1}`, recipe)),
+    ...recipes.map((recipe, index) => palette(`${id}-${index + 1}`, recipe)),
   ];
 }
 
 export function recommendedFontPairs(id: TemplateId, current?: ThemeConfig): readonly FontPairChoice[] {
-  const theme = getTemplateDefinition(id, current && usesLegacyTemplate(current) ? 'legacy' : 'current').themeConfig;
+  const legacy = Boolean(current && usesLegacyTemplate(current));
+  const theme = getTemplateDefinition(id, legacy ? 'legacy' : 'current').themeConfig;
+  const recipes = (legacy ? undefined : COMPOSITION_FONT_RECIPES[id]) ?? FONT_RECIPES[id];
   return [
     { id: 'template', name: `${getTemplateMetadata(id)?.name ?? 'Template'} pairing`, patch: { titleFontFamily: theme.titleFontFamily || theme.fontFamily || 'geist', fontFamily: theme.fontFamily || 'geist' } },
-    ...FONT_RECIPES[id].map(([name, titleFontFamily, fontFamily], index) => ({ id: `${id}-${index + 1}`, name, patch: { titleFontFamily, fontFamily } })),
+    ...recipes.map(([name, titleFontFamily, fontFamily], index) => ({ id: `${id}-${index + 1}`, name, patch: { titleFontFamily, fontFamily } })),
   ];
 }
 

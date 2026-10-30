@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { ArrowUpRight } from '@phosphor-icons/react/dist/csr/ArrowUpRight';
 import { List } from '@phosphor-icons/react/dist/csr/List';
 import { X } from '@phosphor-icons/react/dist/csr/X';
-import { FloughtMark } from './FloughtMark';
+import { BrandIdentity } from './brand/BrandIdentity';
 import { SkipToContentLink } from './navigation/SkipToContentLink';
 import { useMobileNavigation } from './navigation/useMobileNavigation';
 import { useNavSession } from './navigation/useNavSession';
@@ -32,7 +32,7 @@ export function Navbar(): ReactElement {
         <div className="flought-nav-bar">
           <div className="flought-nav-bar-main" {...(open ? { inert: true } : {})}>
             <Link href="/" className="flought-wordmark" aria-label="Flought home" onClick={close}>
-              <FloughtMark className="flought-wordmark-mark" />Flought<span aria-hidden="true">.</span>
+              <BrandIdentity size="nav" decorative />
             </Link>
             <nav className="flought-nav-desktop" aria-label="Main navigation">
               {primaryLinks.map((link) => (
@@ -40,8 +40,8 @@ export function Navbar(): ReactElement {
               ))}
             </nav>
             <div className="flought-nav-actions">
-              <Link href={accountHref} prefetch={false} className="flought-nav-signin" onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
-              <Link href="/studio" prefetch={false} className="flought-nav-cta" onClick={close}>
+              <Link href={accountHref} className="flought-nav-signin" onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
+              <Link href="/studio" className="flought-nav-cta" onClick={close}>
                 Open Studio<ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             </div>
@@ -68,8 +68,8 @@ export function Navbar(): ReactElement {
           {primaryLinks.map((link) => (
             <Link href={link.href} key={link.href} onClick={close} aria-current={'match' in link && pathname === link.match ? 'page' : undefined}>{link.label}</Link>
           ))}
-          <Link href={accountHref} prefetch={false} onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
-          <Link href="/studio" prefetch={false} className="flought-nav-mobile-studio" onClick={close}>Open Studio</Link>
+          <Link href={accountHref} onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
+          <Link href="/studio" className="flought-nav-mobile-studio" onClick={close}>Open Studio</Link>
           <div className="flought-nav-tools">
             <Link href="/audit" onClick={close} aria-current={pathname === '/audit' ? 'page' : undefined}>Link audit</Link>
             <Link href="/analytics" onClick={close} aria-current={pathname === '/analytics' ? 'page' : undefined}>Audience</Link>

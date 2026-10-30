@@ -1,5 +1,7 @@
 # Production rollout plan (for the owner's approval)
 
+> Historical proposal for the October 24 branch only. Do not execute this order or its migration list for the current integrated release: current authentication code requires later database RPCs, and its cutover requires foundation migrations, a reviewed legacy-account cohort, and gate migrations before the matching application. Use `authentication-upgrade.md` and the current production-readiness record; rehearse the coordinated transition on staging first.
+
 Status: proposal. Nothing in this plan has been run against production. Each step that changes production needs the owner's explicit OK, and each migration's SQL is shown first (the files are in `supabase/migrations/`; the owner can read them there).
 
 Production Supabase project `Flought` (`mvtrkjbrpouciqwrxost`) has migrations up to `20261021220000_enable_analytics` applied (checked 24 October 2026). The branch `fix/lock-public-rpcs` adds ten more.

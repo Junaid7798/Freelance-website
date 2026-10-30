@@ -1,10 +1,11 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { isIP } from 'node:net';
 
 const COOKIE = 'flought_owner';
 const MAX_JSON_BYTES = 512_000;
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  constructor(public status: number, message: string, public retryAfterSeconds?: number, public code?: string) { super(message); }
 }
 
 export function ownerSession(request: Request): { token: string; owner: string; fresh: boolean } {
@@ -15,18 +16,19 @@ export function ownerSession(request: Request): { token: string; owner: string; 
 }
 
 export function requestIsSecure(request: Request): boolean {
+  if (new URL(request.url).protocol === 'https:') return true;
+  if (process.env.TRUST_PROXY !== 'true') return false;
   const forwarded = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
-  if (forwarded === 'https') return true;
-  if (forwarded === 'http') return false;
-  return new URL(request.url).protocol === 'https:';
+  return forwarded === 'https';
 }
 
 export function clientAddress(request: Request): string {
-  const trustProxy = process.env.TRUST_PROXY === 'true' || Boolean(request.headers.get('cf-ray'));
+  const trustProxy = process.env.TRUST_PROXY === 'true';
   if (!trustProxy) return 'local';
   const cloudflare = request.headers.get('cf-connecting-ip')?.trim();
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return (cloudflare || forwarded || 'local').slice(0, 80);
+  if (cloudflare && isIP(cloudflare)) return cloudflare;
+  return forwarded && isIP(forwarded) ? forwarded : 'local';
 }
 
 export function requestCountry(request: Request): string | null {
@@ -102,7 +104,11 @@ export async function readJson(request: Request): Promise<unknown> {
 }
 
 export function apiError(error: unknown): Response {
-  if (error instanceof HttpError) return Response.json({ error: error.message }, { status: error.status, headers: { 'Cache-Control': 'no-store' } });
+  if (error instanceof HttpError) {
+    const headers = new Headers({ 'Cache-Control': 'no-store' });
+    if (error.retryAfterSeconds) headers.set('Retry-After', String(error.retryAfterSeconds));
+    return Response.json({ error: error.message, ...(error.code ? { code: error.code, message: error.message } : {}) }, { status: error.status, headers });
+  }
   console.error('Flought request failed:', error instanceof Error ? error.message : 'Unknown error');
   return Response.json({ error: 'Could not save your changes. Please retry.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
 }

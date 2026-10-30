@@ -19,11 +19,11 @@ test('the later batches register explicit new families without silently upgradin
     assert.equal(currentTemplate(LEGACY_TEMPLATE_THEMES[id]).previousDesign, true);
     assert.equal(currentTemplate(getTemplateDefinition(id).themeConfig).previousDesign, false);
   }
-  assert.equal(resolveComposition('corner:v2'), undefined);
+  assert.equal(resolveComposition('corner:v2')?.presentation, 'hospitality');
 });
 
 test('new defaults and three curated choices are readable and isolated from creator imagery/layout', () => {
-  const fonts = { persona: 'instrument-serif', market: 'space-grotesk', gather: 'big-shoulders', resume: 'fraunces', canvas: 'space-grotesk', motion: 'outfit', press: 'playfair' };
+  const fonts = { persona: 'instrument-serif', market: 'space-grotesk', gather: 'big-shoulders', resume: 'fraunces', canvas: 'dm-serif', motion: 'outfit', press: 'playfair' };
   for (const id of IDS) {
     const theme = getTemplateDefinition(id).themeConfig;
     assert.equal(theme.titleFontFamily, fonts[id]);

@@ -1,0 +1,11 @@
+.studio-unified-preview .freeform-section-v2-item > .canvas-handle {
+  position: absolute; z-index: 4; display: inline-flex; align-items: center; justify-content: center; width: max(32px, calc(24px / var(--studio-preview-zoom, 1))); height: max(32px, calc(24px / var(--studio-preview-zoom, 1))); min-height: 0; margin: 0; padding: 0;
+  border: 2px solid #fff; border-radius: 50%; background: #3155E7; color: #fff; box-shadow: 0 1px 4px #0000005c; cursor: grab; touch-action: none; user-select: none;
+}
+.studio-unified-preview .freeform-section-v2-item > .canvas-handle:active { cursor: grabbing; }
+.studio-unified-preview .freeform-section-v2-item > .canvas-handle-move { top: 4px; left: 4px; }
+.studio-unified-preview .freeform-section-v2-item > .canvas-handle-resize { right: 4px; bottom: 4px; cursor: nwse-resize; }
+/* The Wide preview scales the page with CSS zoom, so the handles are enlarged by the inverse zoom to stay at least 24px on screen. */
+@media (pointer: coarse) {
+  .studio-unified-preview .freeform-section-v2-item > .canvas-handle { width: max(44px, calc(24px / var(--studio-preview-zoom, 1))); height: max(44px, calc(24px / var(--studio-preview-zoom, 1))); }
+}

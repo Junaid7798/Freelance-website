@@ -1,5 +1,19 @@
 import type { TemplateId } from './templates/catalog';
 import type { WaitlistAudience } from './waitlist';
+import { getPublicOffer } from './server/publicOffer';
+
+const offer = getPublicOffer();
+const freeLimits = `up to ${offer.freeLinkLimit} links and ${offer.freeSubscriberLimit} subscribers`;
+const postTrialAnswer = offer.checkoutOpen
+  ? `Your page stays live with a small Flought badge. You can still edit your text, swap your photo and use ${freeLimits}. Linktree import and subscriber CSV export remain available.`
+  : `Free pages are available now with ${freeLimits}. Linktree import and subscriber CSV export are included. Pro tools and paid checkout are coming soon.`;
+const cardAnswer = offer.checkoutOpen
+  ? 'No. The 14-day Pro trial asks for no card. You only enter payment details if you decide to subscribe.'
+  : 'No card is needed to use Free. Paid checkout is not open yet.';
+const analyticsAnswer = offer.analyticsAvailable
+  ? 'Pro includes traffic analytics for page views and link clicks, and lets you add Meta, TikTok and GA4 pixels. Without Pro your page still works; the analytics view is locked.'
+  : 'Traffic analytics are not available yet. Free pages still work; analytics will be described on Plans when the service is ready.';
+const scheduleAvailability = offer.checkoutOpen ? 'included with Pro' : 'planned for Pro';
 
 // Hand-written copy for the three audience pages. One entry per page, no generated variants. Prices, the trial
 // length and the early-customer cap are not written here: the page reads them from the pricing catalog.
@@ -50,8 +64,8 @@ export const AUDIENCE_PAGES: Record<AudienceSlug, AudiencePageContent> = {
     slug: 'influencers',
     label: 'Influencers',
     metaTitle: 'A link in bio for influencers and creators',
-    metaDescription: 'Give the people who find you on social something better than a list of buttons. Start from a template made for creators, bring your Linktree across, and try Pro for 14 days with no card.',
-    shareDescription: 'A link in bio built to be looked at. Templates for creators, Linktree import, and a 14-day Pro trial with no card.',
+    metaDescription: 'Give the people who find you on social something better than a list of buttons. Start from a template made for creators and bring your Linktree across.',
+    shareDescription: 'A link in bio built to be looked at. Templates for creators and Linktree import.',
     eyebrow: 'For influencers and creators',
     headline: ['The link in your bio,', 'built to be looked at.'],
     lede: 'Your posts get people to your profile. Give them a page that feels like you: your best content up front, your shop and partners close by, and an easy way to reach you.',
@@ -66,16 +80,16 @@ export const AUDIENCE_PAGES: Record<AudienceSlug, AudiencePageContent> = {
     thingsHeading: 'Three things your page does.',
     things: [
       { title: 'It gives your best work the front row.', body: 'A featured story or video sits above the rest, then your other destinations follow in the order you choose. Nobody has to scroll a wall of identical buttons.' },
-      { title: 'It follows your calendar.', body: 'Schedule a link to appear when a launch, drop or campaign begins and to leave when it ends, so your bio is never out of date. Scheduled links are part of Pro.' },
+      { title: 'It follows your calendar.', body: `Schedule a link to appear when a launch, drop or campaign begins and to leave when it ends, so your bio is never out of date. Scheduled links are ${scheduleAvailability}.` },
       { title: 'It lets you keep the people who stop by.', body: 'Add an email sign-up to your page and export every address as a CSV file whenever you like. Subscriber export works on every plan, including after your trial.' },
     ],
     importHeading: 'Already on Linktree? Bring your links across.',
     importBody: 'Paste your Linktree address and your links arrive in a private draft, ready for you to restyle. Your Linktree stays exactly as it is until you decide to swap the link in your bio.',
     faq: [
       { question: 'How do I use it on Instagram or TikTok?', answer: 'Publish your page and you get an address like flought.com/yourname. Paste that address in your bio, the same way you would any other link.' },
-      { question: 'Can I track what people do on my page?', answer: 'Pro includes traffic analytics for page views and link clicks, and lets you add Meta, TikTok and GA4 pixels. Without Pro your page still works; the analytics view is simply locked.' },
-      { question: 'What happens when the 14-day trial ends?', answer: 'Your page stays live with a small Flought badge. You can still edit your text, swap your photo and keep up to 5 links, and you can still import from Linktree and export subscribers. Premium design controls, analytics, scheduling, a custom domain and extra links need Pro.' },
-      { question: 'Do I need a card to try it?', answer: 'No. The trial is 14 days of Pro and asks for no card. You only enter payment details if you decide to subscribe.' },
+      { question: 'Can I track what people do on my page?', answer: analyticsAnswer },
+      { question: offer.checkoutOpen ? 'What happens when the 14-day trial ends?' : 'What is available on Free?', answer: postTrialAnswer },
+      { question: offer.checkoutOpen ? 'Do I need a card to try Pro?' : 'Is Pro available now?', answer: cardAnswer },
       { question: 'Can I change my template later?', answer: 'Yes. Preview another template in Studio and apply it. Your content comes with you, so you can try a new look without starting again.' },
       { question: 'What does joining the waitlist do?', answer: 'It puts your email on a list for news about Flought for creators. You can also ask us to hold the handle you want. You do not need to join the waitlist to start a page; the button at the top opens Studio straight away.' },
     ],
@@ -86,8 +100,8 @@ export const AUDIENCE_PAGES: Record<AudienceSlug, AudiencePageContent> = {
     slug: 'musicians',
     label: 'Musicians and DJs',
     metaTitle: 'A link in bio for musicians and DJs',
-    metaDescription: 'Put your release, your sets, your next show and your press kit on one page that looks like your music. Templates for musicians and DJs, Linktree import, and a 14-day Pro trial with no card.',
-    shareDescription: 'A link in bio that sounds like your record. Templates for musicians and DJs, with a 14-day Pro trial and no card.',
+    metaDescription: 'Put your release, your sets, your next show and your press kit on one page that looks like your music. Templates for musicians and DJs, with Linktree import.',
+    shareDescription: 'A link in bio that sounds like your record. Templates for musicians and DJs, with Linktree import.',
     eyebrow: 'For musicians and DJs',
     headline: ['A link in bio that', 'sounds like your record.'],
     lede: 'Lead with the release, not a menu. One page for the track people should hear first, the shows they can still get to, and the press kit a promoter asks for.',
@@ -110,9 +124,8 @@ export const AUDIENCE_PAGES: Record<AudienceSlug, AudiencePageContent> = {
     faq: [
       { question: 'Can I embed Spotify, Apple Music or SoundCloud?', answer: 'Yes. A media block can embed YouTube, Spotify, Apple Music and SoundCloud, and you can add a track people play straight from your page.' },
       { question: 'Do you sell tickets or music?', answer: 'No. Your page links to wherever you already sell tickets, merch and releases. Flought is the page that sends people there.' },
-      { question: 'What happens when the 14-day trial ends?', answer: 'Your page stays live with a small Flought badge. You can still edit your text, swap your photo and keep up to 5 links, and you can still import from Linktree and export subscribers. Premium design controls, analytics, scheduling, a custom domain and extra links need Pro.' },
-      { question: 'Do I need a card to try it?', answer: 'No. The trial is 14 days of Pro and asks for no card. You only enter payment details if you decide to subscribe.' },
-      { question: 'Can I use my own domain?', answer: 'Yes, with Pro. Without it your page lives at flought.com with your handle.' },
+      { question: offer.checkoutOpen ? 'What happens when the 14-day trial ends?' : 'What is available on Free?', answer: postTrialAnswer },
+      { question: offer.checkoutOpen ? 'Do I need a card to try Pro?' : 'Is Pro available now?', answer: cardAnswer },
       { question: 'What does joining the waitlist do?', answer: 'It puts your email on a list for news about Flought for musicians and DJs. You can also ask us to hold the handle you want. You do not need to join the waitlist to start a page; the button at the top opens Studio straight away.' },
     ],
     waitlistHeading: 'Not ready to build yet?',
@@ -122,8 +135,8 @@ export const AUDIENCE_PAGES: Record<AudienceSlug, AudiencePageContent> = {
     slug: 'visual-makers',
     label: 'Photographers, designers and illustrators',
     metaTitle: 'A link in bio for photographers, designers and illustrators',
-    metaDescription: 'Show your work at full size and make it easy to hire you. Templates for photographers, designers, illustrators and filmmakers, Linktree import, and a 14-day Pro trial with no card.',
-    shareDescription: 'Let the work do the talking. Templates for photographers, designers and illustrators, with a 14-day Pro trial and no card.',
+    metaDescription: 'Show your work at full size and make it easy to hire you. Templates for photographers, designers, illustrators and filmmakers, with Linktree import.',
+    shareDescription: 'Let the work do the talking. Templates for photographers, designers and illustrators, with Linktree import.',
     eyebrow: 'For photographers, designers and illustrators',
     headline: ['Let the work do the talking.', 'Then take the enquiry.'],
     lede: 'Your pictures, projects and films at a size that does them justice, with a clear next step for the client who has just seen them.',
@@ -144,11 +157,10 @@ export const AUDIENCE_PAGES: Record<AudienceSlug, AudiencePageContent> = {
     importHeading: 'Switching from Linktree? It takes a minute.',
     importBody: 'Paste your Linktree address and your links arrive in a private draft. Restyle it with Frame, Canvas or Motion, then swap the link in your bio when you are happy. Your Linktree stays untouched until then.',
     faq: [
-      { question: 'Can I use it as a portfolio?', answer: 'Yes. Each project can have its own image or film and a link to a longer case study elsewhere. After the trial you keep up to 5 links; Pro has no limit on links.' },
+      { question: 'Can I use it as a portfolio?', answer: `Yes. Each project can have its own image or film and a link to a longer case study elsewhere. ${offer.checkoutOpen ? `After the trial Free includes ${freeLimits}.` : `Free currently includes ${freeLimits}.`} Pro has no limit on links.` },
       { question: 'Can I sell prints or commissions through it?', answer: 'Your page links to wherever you already take orders, bookings or payments. Flought does not process sales itself.' },
-      { question: 'What happens when the 14-day trial ends?', answer: 'Your page stays live with a small Flought badge. You can still edit your text, swap your photo and keep up to 5 links, and you can still import from Linktree and export subscribers. Premium design controls, analytics, scheduling, a custom domain and extra links need Pro.' },
-      { question: 'Do I need a card to try it?', answer: 'No. The trial is 14 days of Pro and asks for no card. You only enter payment details if you decide to subscribe.' },
-      { question: 'Can I use my own domain?', answer: 'Yes, with Pro. Without it your page lives at flought.com with your handle.' },
+      { question: offer.checkoutOpen ? 'What happens when the 14-day trial ends?' : 'What is available on Free?', answer: postTrialAnswer },
+      { question: offer.checkoutOpen ? 'Do I need a card to try Pro?' : 'Is Pro available now?', answer: cardAnswer },
       { question: 'What does joining the waitlist do?', answer: 'It puts your email on a list for news about Flought for photographers, designers and illustrators. You can also ask us to hold the handle you want. You do not need to join the waitlist to start a page; the button at the top opens Studio straight away.' },
     ],
     waitlistHeading: 'Not ready to build yet?',

@@ -12,7 +12,7 @@ const { validateProfile } = loadTs('src/lib/validation/profile.ts');
 const plain = value => JSON.parse(JSON.stringify(value));
 
 test('the lightweight catalog allowlists all purpose templates and eight featured starting points', () => {
-  assert.deepEqual(plain(TEMPLATES.map(item => item.id)), ['canvas', 'persona', 'journal', 'frame', 'sound', 'motion', 'corner', 'practice', 'market', 'relay', 'gather', 'learn', 'index', 'press', 'table', 'club', 'resume', 'launch']);
+  assert.deepEqual(plain(TEMPLATES.map(item => item.id)), ['canvas', 'persona', 'journal', 'frame', 'sound', 'motion', 'corner', 'practice', 'market', 'shelf', 'ledger', 'relay', 'gather', 'learn', 'index', 'press', 'table', 'club', 'resume', 'launch']);
   assert.equal(TEMPLATES.filter(item => item.featured).length, 8);
   for (const template of TEMPLATES) {
     assert.equal(getTemplateMetadata(template.id), template);
@@ -28,7 +28,7 @@ test('the lightweight catalog allowlists all purpose templates and eight feature
 });
 
 test('every authored definition has stable keys, useful setup fields, and its own normalized theme', () => {
-  const archetypes = ['bento', 'bento', 'editorial', 'editorial', 'sonic', 'sonic', 'local', 'local', 'bento', 'sonic', 'local', 'editorial', 'bento', 'editorial', 'local', 'bento', 'editorial', 'bento'];
+  const archetypes = ['bento', 'bento', 'editorial', 'editorial', 'sonic', 'sonic', 'local', 'local', 'bento', 'bento', 'bento', 'sonic', 'local', 'editorial', 'bento', 'editorial', 'local', 'bento', 'editorial', 'bento'];
   const colors = new Set();
   TEMPLATES.forEach(({ id }, index) => {
     const definition = getTemplateDefinition(id);
@@ -40,11 +40,14 @@ test('every authored definition has stable keys, useful setup fields, and its ow
     const keys = definition.starterBlocks.map(block => block.key);
     assert.equal(new Set(keys).size, keys.length);
     definition.starterBlocks.forEach((block, blockIndex) => assert.equal(block.sortOrder, blockIndex));
-    assert.ok(definition.quickStartFields.length > 0 && definition.quickStartFields.filter(field => !field.optional).length <= 3);
+    if (id === 'shelf' || id === 'ledger') assert.equal(definition.quickStartFields.length, 0);
+    else assert.ok(definition.quickStartFields.length > 0 && definition.quickStartFields.filter(field => !field.optional).length <= 3);
     for (const field of definition.quickStartFields) assert.ok(keys.includes(field.blockKey || field.key) && field.label);
     definition.themeConfig.bgColor = '#000000';
-    definition.starterBlocks[0].title = 'Mutated';
-    assert.notEqual(getTemplateDefinition(id).starterBlocks[0].title, 'Mutated');
+    if (definition.starterBlocks.length) {
+      definition.starterBlocks[0].title = 'Mutated';
+      assert.notEqual(getTemplateDefinition(id).starterBlocks[0].title, 'Mutated');
+    }
     assert.notEqual(getTemplateDefinition(id).themeConfig.bgColor, '#000000');
   });
   assert.equal(colors.size, TEMPLATES.length);
@@ -81,7 +84,7 @@ test('every saved starter strips all preview identity and operational data and u
     assert.equal(first.bio, '');
     assert.equal(first.avatarUrl, '');
     assert.equal(first.themeConfig.bgImageUrl, undefined);
-    assert.equal(first.themeConfig.coverImageUrl, undefined);
+    assert.equal(first.themeConfig.coverImageUrl, ['shelf', 'ledger'].includes(id) ? '' : undefined);
     assert.ok(first.blocks.length <= 15);
     assert.ok(first.blocks.filter(block => block.type === 'lead_capture').length <= 1);
     assert.doesNotMatch(JSON.stringify(first), /example\.com|\/showcase\/|Example Lane|447700900123|Ari Lane|Noa Ellis|Sol Sessions|Sunday Studio|2027-04-16/);

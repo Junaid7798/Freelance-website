@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+﻿import type { ReactElement } from 'react';
 import type { CreatorProfile, ThemeConfig } from '@/lib/types';
 import type { AppearanceSnapshot } from '@/lib/studio/themeHistory';
 import type { AppearanceEntry } from '@/lib/studio/studioTypes';
@@ -8,26 +8,32 @@ import { fixThemeContrast, themeContrastIssues, themeContrastWarnings } from '@/
 import { appearanceScope } from '@/lib/studio/appearanceScope';
 import { canResetToTemplateLook, resetToTemplateLook } from '@/lib/studio/themeReset';
 import { currentTemplate } from '@/lib/studio/quickStyle';
+import { canConvertProfile } from '@/lib/templates/conversion';
 import { Section } from './Fields';
 import { TemplateRestylePanel } from './TemplateRestylePanel';
-import { QuickStylePanel } from './QuickStylePanel';
-import { MoreAppearanceOptions } from './MoreAppearanceOptions';
+import { StyleTemplateCard } from './StyleTemplateCard';
+import { StylesPanel } from './StylesPanel';
+import { CustomLayoutControls } from './CustomLayoutControls';
+import { ShopDisplayControls } from './ShopDisplayControls';
 import './appearance.css';
+import './section-editor.css';
 
-const ENTRIES: readonly { id: AppearanceEntry; label: string }[] = [
-  { id: 'templates', label: 'Templates' }, { id: 'quick-style', label: 'Quick style' }, { id: 'more-options', label: 'More options' },
-];
 interface AppearancePanelProps {
+  onLayoutChange?: (next: CreatorProfile, label?: string) => boolean | void; commerceEnabled?: boolean; builderLayout?: boolean; undoLabel?: string; redoLabel?: string;
   profile: CreatorProfile; applyTheme: (next: ThemeConfig) => void; applyAppearance: (next: AppearanceSnapshot) => void;
   canUndoTheme: boolean; undoTheme: () => void; canRedoTheme?: boolean; redoTheme?: () => void; onNotice?: (message: string) => void; entry: AppearanceEntry; onEntryChange: (entry: AppearanceEntry) => void;
   tryingTemplateId: TemplateId | null; onTryTemplate: (id: TemplateId, trigger?: HTMLButtonElement) => void;
+  onConvertTemplate?: (id: TemplateId, trigger?: HTMLButtonElement) => void;
+  tryingVisualDesignRevision?: import('@/lib/visualDesigns/registry').VisualDesignRevision | null;
+  tryingVisualDesignLayout?: import('@/lib/themeTypes').ContentLayout | null;
+  onTryVisualDesign?: (revision: import('@/lib/visualDesigns/registry').VisualDesignRevision, layout: import('@/lib/themeTypes').ContentLayout, trigger?: HTMLButtonElement) => void;
   appearanceLocked: boolean; disabled?: boolean; editRequest?: PreviewEditRequest | null;
   beginAppearanceEdit: () => void; endAppearanceEdit: () => void;
 }
 
-export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, canRedoTheme = false, redoTheme, onNotice, entry, onEntryChange, tryingTemplateId, onTryTemplate, appearanceLocked, disabled = false, editRequest, beginAppearanceEdit, endAppearanceEdit }: AppearancePanelProps): ReactElement {
+export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, canRedoTheme = false, redoTheme, onNotice, entry, onEntryChange, tryingTemplateId, onTryTemplate, onConvertTemplate, tryingVisualDesignRevision = null, tryingVisualDesignLayout = null, onTryVisualDesign, appearanceLocked, disabled = false, editRequest, beginAppearanceEdit, endAppearanceEdit, onLayoutChange, commerceEnabled = false, builderLayout = false, undoLabel = 'Undo change', redoLabel = 'Redo' }: AppearancePanelProps): ReactElement {
   const theme = profile.themeConfig;
-  const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl });
+  const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl, pageLayout: profile.pageLayout });
   const contrast = { linkButtons: scope.buttons };
   const warnings = themeContrastWarnings(theme, contrast);
   const canFix = themeContrastIssues(theme, contrast).some(issue => issue.fixable);
@@ -49,21 +55,28 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
     keepFocus();
     onNotice?.("Restored this template's look. Your content and pictures are unchanged. Undo is available.");
   };
-  return <Section title="Appearance" description="A starting point, a few choices, your own style." action={(canUndoTheme || canRedoTheme || canReset) && <div className="studio-history-actions">
-    {canUndoTheme && <button type="button" disabled={controlsLocked} onClick={() => { undoTheme(); keepFocus(); }}>Undo change</button>}
-    {canRedoTheme && redoTheme && <button type="button" disabled={controlsLocked} onClick={() => { redoTheme(); keepFocus(); }}>Redo</button>}
-    {canReset && <button type="button" disabled={controlsLocked} onClick={resetLook}>{"Reset to this template's look"}</button>}
+  return <Section title="Appearance" description="A starting point, a few choices, your own style." action={(canUndoTheme || canRedoTheme) && <div className="studio-history-actions">
+    {canUndoTheme && <button type="button" disabled={controlsLocked} onClick={() => { undoTheme(); keepFocus(); }}>{undoLabel}</button>}
+    {canRedoTheme && redoTheme && <button type="button" disabled={controlsLocked} onClick={() => { redoTheme(); keepFocus(); }}>{redoLabel}</button>}
   </div>}>
-    <div className="studio-appearance-panel"><nav className="studio-appearance-entries" aria-label="Appearance sections">{ENTRIES.map(item => <button key={item.id} type="button" aria-pressed={entry === item.id} disabled={controlsLocked && item.id !== 'templates'} onClick={() => onEntryChange(item.id)}>{item.label}</button>)}</nav>
+    <div className="studio-appearance-panel">
       {appearanceLocked && <p className="studio-trial-lock" role="status">A template is being tried in the preview. Apply it or cancel before changing other appearance settings.</p>}
-      {entry === 'templates' && <TemplateRestylePanel profile={profile} tryingTemplateId={tryingTemplateId} onTryTemplate={onTryTemplate} disabled={disabled} />}
+      {entry === 'templates' && <>
+        {!appearanceLocked && <p className="studio-style-back"><button type="button" onClick={() => onEntryChange('styles')}>Back to styles</button></p>}
+        <TemplateRestylePanel profile={profile} tryingTemplateId={tryingTemplateId} onTryTemplate={onTryTemplate} tryingVisualDesignRevision={tryingVisualDesignRevision} tryingVisualDesignLayout={tryingVisualDesignLayout} onTryVisualDesign={onTryVisualDesign} disabled={disabled} commerceEnabled={commerceEnabled}
+          onConvert={onConvertTemplate && canConvertProfile(profile, { layoutWrites: commerceEnabled, builderLayout }) ? onConvertTemplate : undefined} />
+      </>}
       {entry !== 'templates' && <fieldset className="studio-appearance-fields" disabled={controlsLocked}>
-        {entry === 'quick-style' && <QuickStylePanel theme={theme} content={{ blocks: profile.blocks, avatarUrl: profile.avatarUrl }} onChangeTemplate={() => onEntryChange('templates')} onChange={patch => applyTheme({ ...theme, ...patch })} />}
-        {entry === 'more-options' && <MoreAppearanceOptions profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} />}
+        <StyleTemplateCard theme={theme} onChangeTemplate={() => onEntryChange('templates')} onResetLook={canReset ? resetLook : undefined} />
+        <StylesPanel profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} onNotice={onNotice}
+          layoutControls={commerceEnabled ? <>
+            {onLayoutChange ? <CustomLayoutControls profile={profile} onChange={onLayoutChange} builderLayout={builderLayout} onNotice={onNotice} /> : null}
+            <ShopDisplayControls theme={theme} applyTheme={applyTheme} />
+          </> : undefined} />
       </fieldset>}
-      <div id="studio-appearance-status" tabIndex={-1} className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good for the current colors.</p>}
+      <div id="studio-appearance-status" tabIndex={-1} className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good.</p>}
         {canFix && <button type="button" className="studio-fix-contrast" disabled={controlsLocked} onClick={fixReadability}>Fix automatically</button>}
-        {['image', 'blur', 'gradient'].includes(theme.bgStyle || '') && <p>Check text against every part of your background. An image overlay can improve readability.</p>}
+        {['image', 'blur', 'gradient', 'mesh'].includes(theme.bgStyle || '') && <p>Check text against every part of your background. An image overlay can improve readability.</p>}
       </div>
     </div>
   </Section>;

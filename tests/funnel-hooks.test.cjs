@@ -120,5 +120,6 @@ test('the landing, audience and Studio pages report their funnel steps', () => {
   assert.match(read('src/components/audience/AudiencePage.tsx'), /<FunnelBeacon step="audience_view" audience=\{slug\} \/>/);
   const studio = read('src/app/studio/page.tsx');
   for (const step of ['studio_open', 'first_link', 'publish_click', 'shared']) assert.ok(studio.includes(`reportFunnel('${step}', audience)`), step);
-  assert.match(studio, /&audience=\$\{audience\}/, 'the tag survives the move from the starter picker to the editor');
+  assert.match(read('src/components/studio/StudioPageChrome.tsx'), /&audience=\$\{audience\}/, 'the tag survives the move from the starter picker to the editor');
+  assert.match(studio, /router\.replace\(studioHandleHref\(username, audience\)\)/);
 });

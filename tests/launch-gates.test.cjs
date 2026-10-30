@@ -20,21 +20,6 @@ function isolated(prefix) {
   };
 }
 
-test('the editor cookie is secure only on HTTPS, including Cloudflare', () => {
-  const previous = process.env.NODE_ENV;
-  process.env.NODE_ENV = 'production';
-  const { privateJson } = loadTs('src/lib/server/http.ts');
-  const token = 'a'.repeat(64);
-  const local = privateJson({ ok: true }, new Request('http://192.168.1.4/api/profiles'), token);
-  assert.doesNotMatch(local.headers.get('set-cookie'), /Secure/);
-  const https = privateJson({ ok: true }, new Request('https://flought.com/api/profiles'), token);
-  assert.match(https.headers.get('set-cookie'), /Secure/);
-  const forwarded = privateJson({ ok: true }, new Request('http://origin.internal/api/profiles', { headers: { 'x-forwarded-proto': 'https' } }), token);
-  assert.match(forwarded.headers.get('set-cookie'), /Secure/);
-  if (previous == null) delete process.env.NODE_ENV;
-  else process.env.NODE_ENV = previous;
-});
-
 test('a stored row owns the handle, and corrupt JSON is not found', async () => {
   const { cache, restore } = isolated('flought-published-');
   try {

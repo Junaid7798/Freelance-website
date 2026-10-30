@@ -1,5 +1,5 @@
 import { isRecord } from '../../handles';
-import { validateProfile } from '../../validation/profile';
+import { validateStoredProfile } from '../../validation/profile';
 import { HttpError } from '../http';
 import type { EditorProfile, Subscriber } from '../repositories/types';
 
@@ -11,11 +11,28 @@ export function databaseError(error: { code?: string; message?: string } | null)
   throw new HttpError(503, 'The shared data service is unavailable. Please retry shortly.');
 }
 
-export function editorResult(value: unknown): EditorProfile {
+/** The editor RPC envelope with the profile document still unvalidated. */
+export function editorEnvelope(value: unknown): { profile: unknown; revision: number; published: boolean; isPublishedVersion: boolean; canEdit: boolean } {
   if (!isRecord(value) || !Number.isSafeInteger(value.revision) || Number(value.revision) < 0
     || typeof value.published !== 'boolean' || typeof value.isPublishedVersion !== 'boolean' || typeof value.canEdit !== 'boolean') throw new HttpError(503, 'The shared data service returned an invalid profile.');
-  return { profile: value.profile === null ? null : validateProfile(value.profile), revision: Number(value.revision),
+  return { profile: value.profile, revision: Number(value.revision),
     published: value.published, isPublishedVersion: value.isPublishedVersion, canEdit: value.canEdit };
+}
+
+/**
+ * Reads the editor RPC result. A stored profile that is invalid only because of its page layout is served without that layout
+ * (and a warning is logged) instead of failing the whole editor; anything else invalid still fails.
+ */
+export function editorResult(value: unknown): EditorProfile {
+  const { profile, ...rest } = editorEnvelope(value);
+  if (profile === null) return { profile: null, ...rest };
+  const read = validateStoredProfile(profile);
+  if (read.layoutDegraded) warnLayoutDegraded(read.profile.id);
+  return { profile: read.profile, ...rest, ...(read.layoutDegraded ? { layoutDegraded: true } : {}) };
+}
+
+export function warnLayoutDegraded(profileId: string): void {
+  console.warn(`[profile-read] The stored page layout of profile ${profileId} failed validation; it is served without the layout until it is repaired.`);
 }
 
 export function subscriberResults(value: unknown): Subscriber[] {

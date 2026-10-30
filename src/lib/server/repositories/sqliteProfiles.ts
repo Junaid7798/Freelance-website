@@ -1,13 +1,13 @@
 import type { CreatorProfile } from '../../types';
 import { FLAGSHIP_PROFILES } from '../../mockData';
 import { normalizeHandle } from '../../handles';
-import { validateProfile } from '../../validation/profile';
+import { validateProfile, validateStoredProfile } from '../../validation/profile';
 import { getDatabase } from '../database';
 import { assertFreeProfileChange, assertSingleFreePublication, grantFirstPublishTrial, presentPlan, retainFreePaidFields, sqliteProfileIsPro } from '../entitlements';
 import { HttpError } from '../http';
 import { publicProfileDocument } from '../publicProjection';
 import { syncPublishedAssets } from '../publishedAssets';
-import type { EditorProfile, ProfileRepository, PublishedHandle } from './types';
+import type { EditorProfile, ProfileRepository, PublishedHandle, StoredProfileState } from './types';
 
 const FLAGSHIP_USERNAMES = new Set(Object.values(FLAGSHIP_PROFILES).map((profile) => profile.username.toLowerCase()));
 const MAX_PUBLISHED_HANDLES = 5000;
@@ -18,12 +18,22 @@ function storedProfile(value: unknown): CreatorProfile | null {
   catch { return null; }
 }
 
+/** For reading only: a profile invalid only because of its page layout is served without it. Saves keep using the strict reader. */
+function readableProfile(value: unknown): { profile: CreatorProfile; layoutDegraded: boolean } | null {
+  if (typeof value !== 'string') return null;
+  try {
+    const read = validateStoredProfile(JSON.parse(value) as unknown);
+    if (read.layoutDegraded) console.warn(`[profile-read] The stored page layout of profile ${read.profile.id} failed validation; it is served without the layout until it is repaired.`);
+    return read;
+  } catch { return null; }
+}
+
 async function getPublishedProfile(handle: string): Promise<CreatorProfile | null> {
   const username = normalizeHandle(handle);
   if (!username) return null;
   const row = getDatabase().prepare('SELECT published FROM profiles WHERE username = ?').get(username);
   if (row) {
-    const published = storedProfile(row.published);
+    const published = readableProfile(row.published)?.profile;
     return published ? publicProfileDocument(presentPlan(published)) : null;
   }
   const flagship = Object.values(FLAGSHIP_PROFILES).find((profile) => profile.username.toLowerCase() === username);
@@ -52,10 +62,34 @@ async function getEditorProfile(handle: string | undefined, owner: string): Prom
   if (!row) return { profile: null, revision: 0, published: false, isPublishedVersion: false, canEdit: true };
   const owns = row.owner === owner;
   const raw = owns ? row.draft : row.published;
-  const profile = storedProfile(raw);
-  return { profile: profile ? presentPlan(profile) : null,
+  const read = readableProfile(raw);
+  return { profile: read ? presentPlan(read.profile) : null,
     revision: owns ? Number(row.revision) : 0, published: Boolean(row.published),
-    isPublishedVersion: typeof row.published === 'string' && raw === row.published, canEdit: owns };
+    isPublishedVersion: typeof row.published === 'string' && raw === row.published, canEdit: owns,
+    ...(read?.layoutDegraded ? { layoutDegraded: true } : {}) };
+}
+
+async function findStoredProfile(profileId: string, owner: string, handles: readonly string[]): Promise<StoredProfileState> {
+  const db = getDatabase();
+  const strict = (row: Record<string, unknown>): StoredProfileState => {
+    const profile = storedProfile(row.draft);
+    return profile ? { kind: 'readable', editor: { profile: presentPlan(profile), revision: Number(row.revision), published: Boolean(row.published),
+      isPublishedVersion: typeof row.published === 'string' && row.draft === row.published, canEdit: true } } : { kind: 'unreadable' };
+  };
+  // Match on the stored id so a renamed page is found whatever handle the writer reports; json_valid guards rows that are not JSON at all.
+  const byId = db.prepare(`SELECT * FROM profiles WHERE owner = ? AND CASE WHEN json_valid(draft) THEN json_extract(draft, '$.id') END = ? ORDER BY updated_at DESC LIMIT 1`).get(owner, profileId);
+  if (byId) return strict(byId);
+  // A row this owner holds at a hinted handle whose draft is not even JSON has no readable id, so it cannot be ruled out.
+  for (const handle of new Set(handles.flatMap(item => normalizeHandle(item) || []))) {
+    const row = db.prepare('SELECT * FROM profiles WHERE username = ? AND owner = ?').get(handle, owner);
+    if (row && !(typeof row.draft === 'string' && isValidJson(row.draft))) return { kind: 'unreadable' };
+  }
+  return { kind: 'none' };
+}
+
+function isValidJson(value: string): boolean {
+  try { JSON.parse(value); return true; }
+  catch { return false; }
 }
 
 async function saveEditorProfile(profile: CreatorProfile, owner: string, publish: boolean, revision: number): Promise<EditorProfile> {
@@ -119,5 +153,5 @@ async function isUsernameAvailable(handle: string, owner: string, profileId: str
 }
 
 export const sqliteProfiles: ProfileRepository = {
-  getPublishedProfile, listPublishedHandles, getEditorProfile, saveEditorProfile, isUsernameAvailable,
+  getPublishedProfile, listPublishedHandles, getEditorProfile, findStoredProfile, saveEditorProfile, isUsernameAvailable,
 };

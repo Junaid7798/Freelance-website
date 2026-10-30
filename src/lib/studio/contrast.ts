@@ -1,5 +1,6 @@
 import type { ThemeConfig } from '../types';
 import { normalizePickerHex } from './colorInput';
+import { meshStops } from '../meshBackground';
 
 const MIN_CONTRAST = 4.5;
 const MIN_GRAPHIC_CONTRAST = 3;
@@ -57,6 +58,7 @@ function backgrounds(theme: ThemeConfig): { colors: string[]; photo: boolean } {
     if (theme.bgColor && !stops.length) return { colors: [theme.bgColor], photo: false };
     return { colors: stops, photo: false };
   }
+  if (style === 'mesh') return { colors: [...meshStops(theme), ...(theme.bgColor ? [theme.bgColor] : [])], photo: false };
   const opacity = theme.bgOverlayOpacity ?? 0.42;
   if (opacity <= 0) return { colors: [], photo: true };
   const overlay = theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000';

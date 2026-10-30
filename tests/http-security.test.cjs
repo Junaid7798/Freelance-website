@@ -13,7 +13,11 @@ test('clientAddress ignores forwarded headers unless the proxy is trusted', () =
     assert.equal(clientAddress(spoofed), '203.0.113.10');
     delete process.env.TRUST_PROXY;
     const cloudflare = new Request('http://localhost/api/leads', { headers: { 'cf-ray': 'abc', 'x-forwarded-for': '198.51.100.4' } });
+    assert.equal(clientAddress(cloudflare), 'local');
+    process.env.TRUST_PROXY = 'true';
     assert.equal(clientAddress(cloudflare), '198.51.100.4');
+    const invalid = new Request('http://localhost/api/leads', { headers: { 'x-forwarded-for': 'attacker-controlled-name' } });
+    assert.equal(clientAddress(invalid), 'local');
   } finally {
     if (previous[0] === undefined) delete process.env.TRUST_PROXY;
     else process.env.TRUST_PROXY = previous[0];

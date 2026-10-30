@@ -17,11 +17,11 @@ test('only completed flagship compositions opt in; absent and unknown values rem
     assert.equal(validateTheme({ composition: `${id}:v2` }).composition, `${id}:v2`);
     assert.equal(getTemplateDefinition(id).themeConfig.composition, `${id}:v2`);
   }
-  for (const value of [undefined, '', 'frame', 'frame:v3', 'corner:v2', 2]) {
+  for (const value of [undefined, '', 'frame', 'frame:v3', 2]) {
     assert.equal(resolveComposition(value), undefined);
     assert.equal(validateTheme({ composition: value }).composition, undefined);
   }
-  assert.equal(getTemplateDefinition('corner').themeConfig.composition, undefined);
+  assert.equal(getTemplateDefinition('corner').themeConfig.composition, 'corner:v2');
 });
 
 test('old recommendations and section resets use frozen defaults, not the updated definition', () => {

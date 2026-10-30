@@ -1,9 +1,10 @@
-import type { ThemeConfig } from '../types';
+import type { PageLayout, ThemeConfig } from '../types';
 import { FLOUGHT_LIGHT_THEME } from '../brandTheme';
 import { usesLegacyTemplate } from '../templates/composition';
 import { currentTemplate } from './quickStyle';
 
 export interface AppearanceContent {
+  pageLayout?: PageLayout;
   blocks?: readonly { type: string; isSpotlight?: boolean; isActive?: boolean }[];
   avatarUrl?: string;
 }
@@ -18,16 +19,20 @@ export interface AppearanceScope {
   buttons: boolean;
   /** Profile photo shape, size and border. */
   photo: boolean;
+  /** Per-block shapes (Row, Thumbnail, Big image, Half width): older renderer with the single-column arrangement. */
+  blockShapes: boolean;
 }
 
 export function appearanceScope(theme: ThemeConfig, content: AppearanceContent = {}): AppearanceScope {
-  if (usesLegacyTemplate(theme)) return { updated: false, motion: true, buttons: true, photo: true };
+  if (content.pageLayout?.enabled) return { updated: false, motion: true, buttons: true, photo: true, blockShapes: false };
+  if (usesLegacyTemplate(theme)) return { updated: false, motion: true, buttons: true, photo: true, blockShapes: !theme.contentLayout || theme.contentLayout === 'stack' };
   return {
     updated: true,
     motion: false,
     // Updated templates style only a featured link and form buttons; ordinary links follow the template.
     buttons: Boolean(content.blocks?.some(block => block.isActive !== false && (block.isSpotlight || block.type === 'lead_capture'))),
     photo: Boolean(content.avatarUrl?.trim()),
+    blockShapes: false,
   };
 }
 

@@ -10,8 +10,11 @@ do $$
 declare holder uuid := gen_random_uuid(); other uuid := gen_random_uuid(); unconfirmed uuid := gen_random_uuid();
   pid uuid; held constant text := 'sol.sessions'; free constant text := 'plain';
 begin
-  insert into auth.users (id, email, email_confirmed_at) values
-    (holder, 'Holder@Example.com', now()), (other, 'other@example.com', now()), (unconfirmed, 'holder@example.com', null);
+  insert into auth.users (id, email, email_confirmed_at, raw_app_meta_data) values
+    (holder, 'Holder@Example.com', now(), jsonb_build_object('flought_auth', jsonb_build_object(
+      'version',1,'legacy_access',false,'verified_email','holder@example.com','verified_at',now()::text,
+      'credential_secured',true,'needs_reverification',false))),
+    (other, 'other@example.com', now(), '{}'), (unconfirmed, 'holder@example.com', null, '{}');
   insert into private.waitlist(email, audience, handle_reservation) values ('holder@example.com', 'musicians', held);
 
   -- Someone else cannot create a draft on the held handle.

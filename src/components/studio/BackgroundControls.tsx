@@ -1,11 +1,17 @@
-import { useState, type ReactElement } from 'react';
+import { useState, type CSSProperties, type KeyboardEvent, type ReactElement } from 'react';
+import type { BgStyle } from '@/lib/themeTypes';
 import { ThemeConfig } from '@/lib/types';
 import { GRADIENT_PRESETS } from '@/lib/themePresets';
+import { safeCssImageUrl } from '@/lib/urlSafety';
+import { startMesh } from '@/lib/meshStarters';
 import { parseThemeGradient } from '@/lib/studio/colorInput';
 import { BG_BLUR_MAX, BG_OVERLAY_DEFAULT, BG_OVERLAY_MAX } from '@/lib/validation/theme';
 import { Field, Select } from './Fields';
 import { ColorField } from './ThemeControls';
 import { ImageUpload } from './ImageUpload';
+import { slot, type StyleVisible } from './StyleSlot';
+import { MeshAdvancedControls, MeshControls, meshChipStyle } from './MeshControls';
+import type { ColorTools } from './RandomizeColors';
 
 /** A typed gradient is saved only once it is complete, so half-typed text never reaches the theme. */
 function GradientField({ value, onChange, onFocus, onBlur }: { value: string; onChange: (gradient: string) => void; onFocus?: () => void; onBlur?: () => void }): ReactElement {
@@ -18,25 +24,75 @@ function GradientField({ value, onChange, onFocus, onBlur }: { value: string; on
     onChange={text => { setDraft({ text, from: value }); const parsed = parseThemeGradient(text); if (parsed) onChange(parsed); }} />;
 }
 
-export function BackgroundControls({ theme, onChange, beginAppearanceEdit, endAppearanceEdit }: { theme: ThemeConfig; onChange: (patch: Partial<ThemeConfig>) => void; beginAppearanceEdit?: () => void; endAppearanceEdit?: () => void }): ReactElement {
+interface TypeTile { value: BgStyle; label: string }
+const TYPE_TILES: readonly TypeTile[] = [{ value: 'solid', label: 'Solid' }, { value: 'gradient', label: 'Gradient' }, { value: 'image', label: 'Image' }, { value: 'blur', label: 'Blur' }, { value: 'mesh', label: 'Mesh' }];
+
+function tileStyle(theme: ThemeConfig, value: BgStyle): CSSProperties {
+  switch (value) {
+    case 'solid': return { background: theme.bgColor || '#101114' };
+    case 'gradient': return { background: theme.bgGradient || GRADIENT_PRESETS[0].css };
+    case 'image':
+    case 'blur': {
+      const image = safeCssImageUrl(theme.bgImageUrl);
+      return image ? { backgroundImage: `url("${image}")`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: theme.bgColor || '#101114' }
+        : { background: `repeating-linear-gradient(135deg, ${theme.bgColor || '#101114'} 0 6px, #8a8f9633 6px 12px)` };
+    }
+    case 'mesh': return meshChipStyle(theme, theme.bgMeshColors ? {} : { bgMeshColors: '#c9d8d2,#e8d9bf,#b4c7d3,#f1e6d6', bgColor: '#f3f1ea' });
+  }
+}
+
+/** Five visual choices in place of a drop-down. Arrow keys move between tiles; Space or Enter picks one. Hook-free, called as a function. */
+function BackgroundTypeTiles({ theme, style, onPick }: { theme: ThemeConfig; style: BgStyle; onPick: (value: BgStyle) => void }): ReactElement {
+  const move = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    const step = keys[event.key];
+    if (!step) return;
+    const tiles = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role=radio]')];
+    const at = tiles.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0) return;
+    event.preventDefault();
+    tiles[(at + step + tiles.length) % tiles.length].focus();
+  };
+  return <div className="studio-bg-types" role="radiogroup" aria-label="Background type" onKeyDown={move}>
+    {TYPE_TILES.map(tile => <button type="button" role="radio" key={tile.value} aria-checked={style === tile.value} data-bg-type={tile.value} onClick={() => onPick(tile.value)}>
+      <span className="studio-bg-tile-art" aria-hidden="true" style={tileStyle(theme, tile.value)}>{tile.value === 'blur' && <i />}</span><strong>{tile.label}</strong></button>)}
+  </div>;
+}
+
+interface BackgroundControlsProps {
+  theme: ThemeConfig; onChange: (patch: Partial<ThemeConfig>) => void; beginAppearanceEdit?: () => void; endAppearanceEdit?: () => void; visible?: StyleVisible;
+  /** Whether link buttons show on this page, for the readability check that follows choosing Mesh. */
+  linkButtons?: boolean; tools?: ColorTools; onOpenColors?: () => void;
+}
+
+export function BackgroundControls({ theme, onChange, beginAppearanceEdit, endAppearanceEdit, visible, linkButtons, tools, onOpenColors }: BackgroundControlsProps): ReactElement {
   const change = (patch: Partial<ThemeConfig>): void => onChange({ ...patch, bgFromBrand: undefined });
   const style = theme.bgStyle || 'solid';
   const overlay = Math.min(BG_OVERLAY_MAX, theme.bgOverlayOpacity ?? BG_OVERLAY_DEFAULT);
   const blur = Math.min(BG_BLUR_MAX, theme.bgBlur ?? 12);
   const gesture = { onFocus: beginAppearanceEdit, onBlur: endAppearanceEdit, onPointerDown: beginAppearanceEdit, onPointerUp: endAppearanceEdit, onPointerCancel: endAppearanceEdit, onKeyDown: beginAppearanceEdit, onKeyUp: endAppearanceEdit };
+  // Choosing Mesh gives it a starting palette and checks readability in the same single change.
+  const pick = (value: BgStyle): void => {
+    if (value === style) return;
+    if (value === 'mesh') onChange({ ...startMesh(theme, { linkButtons }), bgFromBrand: undefined });
+    else change({ bgStyle: value });
+  };
+  const meshProps = { theme, onChange: change, visible, tools, linkButtons, beginAppearanceEdit, endAppearanceEdit };
   return <>
-    <Select label="Background type" value={style} options={[{ value: 'solid', label: 'Solid color' }, { value: 'gradient', label: 'Gradient' }, { value: 'image', label: 'Image' }, { value: 'blur', label: 'Blurred image' }]} onChange={bgStyle => change({ bgStyle })} />
-    {style === 'solid' ? <p className="studio-hint">Change the background color under Colors &amp; fonts.</p>
-      : <ColorField beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} label={style === 'gradient' ? 'Fallback color' : 'Color behind the image'} value={theme.bgColor} fallback="#101114" onChange={bgColor => change({ bgColor })} />}
+    {slot(visible, 'background-type', BackgroundTypeTiles({ theme, style, onPick: pick }))}
+    {style === 'solid' ? !visible || visible('background-type') ? <p className="studio-hint studio-bg-solid-hint">Change the background color under Colors.{onOpenColors && <> <button type="button" className="studio-link-button" onClick={onOpenColors}>Open Colors</button></>}</p> : null : null}
+    {style === 'mesh' && <MeshControls {...meshProps} />}
+    {style !== 'solid' && slot(visible, 'background-color', <ColorField beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} label={style === 'image' || style === 'blur' ? 'Color behind the image' : style === 'mesh' ? 'Base color behind the mesh' : 'Fallback color'} value={theme.bgColor} fallback="#101114" onChange={bgColor => change({ bgColor })} />)}
     {style === 'gradient' && <>
-      <div className="studio-gradient-grid">{GRADIENT_PRESETS.map(preset => <button type="button" key={preset.id} aria-label={`Use ${preset.name} gradient`} aria-pressed={theme.bgGradient === preset.css} style={{ background: preset.css }} onClick={() => change({ bgGradient: preset.css })}><span>{preset.name}</span></button>)}</div>
-      <GradientField value={theme.bgGradient || GRADIENT_PRESETS[0].css} onChange={bgGradient => change({ bgGradient })} onFocus={beginAppearanceEdit} onBlur={endAppearanceEdit} />
+      {slot(visible, 'background-gradient-presets', <div className="studio-gradient-grid">{GRADIENT_PRESETS.map(preset => <button type="button" key={preset.id} aria-label={`Use ${preset.name} gradient`} aria-pressed={theme.bgGradient === preset.css} style={{ background: preset.css }} onClick={() => change({ bgGradient: preset.css })}><span>{preset.name}</span></button>)}</div>)}
+      {slot(visible, 'background-gradient', <GradientField value={theme.bgGradient || GRADIENT_PRESETS[0].css} onChange={bgGradient => change({ bgGradient })} onFocus={beginAppearanceEdit} onBlur={endAppearanceEdit} />)}
     </>}
     {(style === 'image' || style === 'blur') && <>
-      <ImageUpload label="Background image" value={theme.bgImageUrl || ''} onChange={bgImageUrl => change({ bgImageUrl })} />
-      <Select label="Image focal point" value={theme.bgPosition || 'center center'} options={[{ value: 'center top', label: 'Top' }, { value: 'center center', label: 'Center' }, { value: 'center bottom', label: 'Bottom' }, { value: 'left center', label: 'Left' }, { value: 'right center', label: 'Right' }]} onChange={bgPosition => change({ bgPosition })} />
-      <Field label={`Dark overlay · ${Math.round(overlay * 100)}%`} type="range" {...gesture} min="0" max={String(BG_OVERLAY_MAX)} step="0.05" value={overlay} onChange={value => change({ bgOverlayOpacity: Number(value) })} />
-      {style === 'blur' && <Field label={`Blur · ${blur}px`} type="range" {...gesture} min="0" max={String(BG_BLUR_MAX)} step="1" value={blur} onChange={value => change({ bgBlur: Number(value) })} />}
+      {slot(visible, 'background-image', <ImageUpload label="Background image" value={theme.bgImageUrl || ''} onChange={bgImageUrl => change({ bgImageUrl })} />)}
+      {slot(visible, 'background-position', <Select label="Image focal point" value={theme.bgPosition || 'center center'} options={[{ value: 'center top', label: 'Top' }, { value: 'center center', label: 'Center' }, { value: 'center bottom', label: 'Bottom' }, { value: 'left center', label: 'Left' }, { value: 'right center', label: 'Right' }]} onChange={bgPosition => change({ bgPosition })} />)}
+      {slot(visible, 'background-overlay', <Field label={`Dark overlay · ${Math.round(overlay * 100)}%`} type="range" {...gesture} min="0" max={String(BG_OVERLAY_MAX)} step="0.05" value={overlay} onChange={value => change({ bgOverlayOpacity: Number(value) })} />)}
+      {style === 'blur' && slot(visible, 'background-blur', <Field label={`Blur · ${blur}px`} type="range" {...gesture} min="0" max={String(BG_BLUR_MAX)} step="1" value={blur} onChange={value => change({ bgBlur: Number(value) })} />)}
     </>}
+    {style === 'mesh' && <MeshAdvancedControls {...meshProps} />}
   </>;
 }

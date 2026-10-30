@@ -31,3 +31,10 @@ export function writeRecovery(key: string, draft: RecoveryDraft, scope: Recovery
 export function clearRecovery(key: string, scope: RecoveryScope | null = 'legacy'): void {
   localStorage.removeItem(scopedStorageKey(`${PREFIX}${key}`, scope));
 }
+
+/** Restoring a browser draft replaces the saved page. Say so when that would also remove saved freeform placements. */
+export function recoveryNotice(current: CreatorProfile | null, recovered: CreatorProfile): string {
+  const base = 'Recovered your browser draft. Review it before saving.';
+  return current?.pageLayout?.version === 2 && recovered.pageLayout?.version !== 2
+    ? `${base} This draft was made before freeform placement was added to this page, so saving it removes the saved placements and styling.` : base;
+}

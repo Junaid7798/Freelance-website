@@ -3,6 +3,8 @@ import type { PlanGrant } from './planGrant';
 import type { ProfileBlock } from './blockTypes';
 import type { SocialLink } from './socialTypes';
 import type { ThemeConfig } from './themeTypes';
+import type { PageLayout } from './pageLayoutTypes';
+import type { CommerceSettings } from './productTypes';
 
 export interface SeoConfig {
   metaTitle?: string;
@@ -36,5 +38,7 @@ export interface CreatorProfile {
   seoConfig?: SeoConfig;
   pixelConfig?: PixelConfig;
   importedFrom?: string;
+  pageLayout?: PageLayout;
+  commerce?: CommerceSettings;
 }
 

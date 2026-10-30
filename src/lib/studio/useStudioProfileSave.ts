@@ -9,6 +9,9 @@ import { clearRecovery, writeRecovery } from '@/lib/studio/recovery';
 import { resolveRecoveryScope, assertRecoveryScope, RecoveryIdentityError } from '@/lib/studio/accountScope';
 import { INITIAL_EDITOR as INITIAL, errorText, type EditorState } from '@/lib/studio/editorState';
 import type { RecoveryScope } from '@/lib/browserRecoveryScope';
+import { STUDIO_RELOAD_MESSAGE } from '@/lib/studioWriter';
+import { markWriterReloadRecovery } from '@/lib/studio/writerReloadRecovery';
+import { assertDocumentSize } from '@/lib/studio/documentSize';
 
 interface SaveRuntime {
   latest: MutableRefObject<CreatorProfile | null>;
@@ -20,6 +23,7 @@ interface SaveRuntime {
   scopeRef: MutableRefObject<RecoveryScope | null>;
   revisionRef: MutableRefObject<number>;
   savedUsernameRef: MutableRefObject<string>;
+  reloadRequired: MutableRefObject<boolean>;
   onRenamed?: (handle: string) => void;
   memory: MutableRefObject<Map<string, EditorState>>;
   state: EditorState;
@@ -31,12 +35,13 @@ export interface SaveOptions { renameHandle?: boolean }
 export function useStudioProfileSave(runtime: SaveRuntime): {
   save: (publish: boolean, options?: SaveOptions) => Promise<boolean>;
   reloadLatest: () => Promise<void>;
+  reloadPage: () => void;
 } {
   const save = async (publish: boolean, options: SaveOptions = {}): Promise<boolean> => {
     const { latest, saving, pendingDraftSave, editVersion, recoveryKey, generation, scopeRef, revisionRef, savedUsernameRef, memory, state, setState } = runtime;
     const profile = latest.current;
     const scope = scopeRef.current;
-    if (!profile || !scope || !state.canEdit) return false;
+    if (!profile || !scope || !state.canEdit || runtime.reloadRequired.current) return false;
     if (saving.current) {
       if (!publish) pendingDraftSave.current = true;
       return false;
@@ -47,6 +52,13 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
     if (!username) {
       setState(previous => ({ ...previous, status: 'Could not save', lastSaveAttempt: publish ? 'publish' : 'draft',
         error: 'Choose an available handle in Settings using letters, numbers, dots, underscores or hyphens.' }));
+      return false;
+    }
+    const document = { ...profile, username };
+    const saveOptions = { publish, revision: revisionRef.current, expectedRecoveryScope: scope, sourceHandle: committed || undefined };
+    try { assertDocumentSize(document, saveOptions); }
+    catch (error) {
+      setState(previous => ({ ...previous, status: 'Could not save', lastSaveAttempt: publish ? 'publish' : 'draft', error: errorText(error) }));
       return false;
     }
     saving.current = true;
@@ -61,7 +73,7 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       const verifiedScope = await resolveRecoveryScope();
       if (verifiedScope !== scope) throw new RecoveryIdentityError('Your account changed. Reopen Studio before saving this draft.');
       identityVerified = true;
-      const result = await saveRemoteProfile({ ...profile, username }, { publish, revision: revisionRef.current, expectedRecoveryScope: scope });
+      const result = await saveRemoteProfile(document, saveOptions);
       assertRecoveryScope(scope, result.recoveryScope);
       if (currentGeneration !== generation.current) return false;
       revisionRef.current = result.revision;
@@ -74,7 +86,8 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       savedUsernameRef.current = result.profile.username;
       setState(previous => ({ ...previous, profile: saved, revision: result.revision, savedUsername: result.profile.username,
         liveHandle: result.published ? result.profile.username : previous.liveHandle,
-        published: result.published, canEdit: result.canEdit, status: unsaved ? 'Unsaved changes' : publish ? 'Published' : 'Draft saved' }));
+        published: result.published, canEdit: result.canEdit, layoutCommerceWritesEnabled: result.layoutCommerceWritesEnabled === true, builderLayout: result.builderLayout === true, layoutDegraded: result.layoutDegraded === true,
+        status: unsaved ? 'Unsaved changes' : publish ? 'Published' : 'Draft saved' }));
       const cached = saveProfile(result.profile, scope);
       const renamed = oldKey !== 'new' && oldKey !== result.profile.username;
       if (renamed) removeProfile(oldKey, scope, result.profile.id);
@@ -88,6 +101,23 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       succeeded = true;
       if (renamed) runtime.onRenamed?.(result.profile.username);
     } catch (error) {
+      if (error instanceof ProfileApiError && error.status === 426) {
+        runtime.reloadRequired.current = true;
+        pendingDraftSave.current = false;
+        if (currentGeneration !== generation.current) {
+          setState(previous => ({ ...previous, reloadRequired: true }));
+          return false;
+        }
+        const kept = latest.current ?? profile;
+        let notice = 'Your unsaved edits are kept in this browser.';
+        let canEdit: boolean = state.canEdit;
+        try { writeRecovery(recoveryKey.current, { profile: kept, revision: revisionRef.current }, scope); }
+        catch { canEdit = false; notice = 'Browser recovery is unavailable. Keep this page open and copy your changes before reloading.'; }
+        const blocked = { ...state, profile: kept, canEdit, status: 'Could not save' as const, error: STUDIO_RELOAD_MESSAGE, notice, reloadRequired: true, saveConflict: false };
+        memory.current.set(`${scope}:${recoveryKey.current}`, blocked);
+        setState(previous => ({ ...previous, ...blocked, lastSaveAttempt: publish ? 'publish' : 'draft' }));
+        return false;
+      }
       if (currentGeneration !== generation.current) return false;
       if (error instanceof ProfileApiError && error.status === 409) {
         const kept = latest.current ?? profile;
@@ -110,7 +140,7 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       return false;
     } finally {
       saving.current = false;
-      if (pendingDraftSave.current) {
+      if (pendingDraftSave.current && !runtime.reloadRequired.current) {
         pendingDraftSave.current = false;
         void save(false);
       }
@@ -119,6 +149,7 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
   };
 
   const reloadLatest = async (): Promise<void> => {
+    if (runtime.reloadRequired.current) return;
     const { latest, scopeRef, revisionRef, savedUsernameRef, recoveryKey, editVersion, setState, state } = runtime;
     const profile = latest.current;
     const scope = scopeRef.current;
@@ -130,6 +161,7 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
     const key = handle === 'new' ? undefined : handle;
     try {
       const loaded = await loadEditorProfile(key);
+      if (runtime.reloadRequired.current) return;
       if (!loaded.profile || !scopeRef.current) throw new Error('Could not reload the latest saved version.');
       revisionRef.current = loaded.revision;
       latest.current = loaded.profile;
@@ -137,6 +169,7 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       recoveryKey.current = loaded.profile.username || 'new';
       savedUsernameRef.current = normalizeHandle(loaded.profile.username) || '';
       setState({ ...INITIAL, profile: loaded.profile, revision: loaded.revision, published: loaded.published, canEdit: loaded.canEdit,
+        layoutCommerceWritesEnabled: loaded.layoutCommerceWritesEnabled === true, builderLayout: loaded.builderLayout === true, layoutDegraded: loaded.layoutDegraded === true,
         recoveryScope: scopeRef.current, savedUsername: loaded.profile.username,
         liveHandle: loaded.published ? loaded.profile.username : state.liveHandle,
         status: loaded.isPublishedVersion ? 'Published' : 'Draft saved', saveConflict: false, lastSaveAttempt: null,
@@ -146,5 +179,21 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
     }
   };
 
-  return { save, reloadLatest };
+  const reloadPage = (): void => {
+    const { latest, scopeRef, recoveryKey, revisionRef, setState } = runtime;
+    if (latest.current && scopeRef.current) {
+      try {
+        const draft = { profile: latest.current, revision: revisionRef.current };
+        writeRecovery(recoveryKey.current, draft, scopeRef.current);
+        markWriterReloadRecovery(recoveryKey.current, draft, scopeRef.current);
+      }
+      catch (error) {
+        setState(previous => ({ ...previous, notice: `Browser recovery: ${errorText(error)} Keep this page open and copy your changes before reloading.` }));
+        return;
+      }
+    }
+    window.location.reload();
+  };
+
+  return { save, reloadLatest, reloadPage };
 }

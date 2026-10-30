@@ -1,0 +1,34 @@
+{
+  "abortedRendererScripts": 2,
+  "pageErrors": [],
+  "forcedColors": [
+    {
+      "revision": "signal:v1",
+      "color": "rgb(0, 0, 159)",
+      "background": "rgb(255, 255, 255)",
+      "shadow": "none"
+    },
+    {
+      "revision": "relief:v1",
+      "color": "rgb(0, 0, 159)",
+      "background": "rgb(255, 255, 255)",
+      "shadow": "none"
+    },
+    {
+      "revision": "mallow:v1",
+      "color": "rgb(0, 0, 159)",
+      "background": "rgb(255, 255, 255)",
+      "shadow": "none"
+    },
+    {
+      "revision": "lens:v1",
+      "color": "rgb(0, 0, 159)",
+      "background": "rgb(255, 255, 255)",
+      "shadow": "none"
+    }
+  ],
+  "editorRetained": true,
+  "retryUsesLatestContent": true,
+  "cancelRestoresCurrentDesign": true,
+  "draftStillPrivate": true
+}

@@ -5,18 +5,20 @@ import { ArchetypeId, CreatorProfile } from '@/lib/types';
 import { getActiveUsername } from '@/lib/profileDraftStorage';
 import { normalizeHandle } from '@/lib/handles';
 import { createBlankProfile } from '@/lib/studio/model';
-import { writeRecovery } from '@/lib/studio/recovery';
+import { recoveryNotice, writeRecovery } from '@/lib/studio/recovery';
 import { resolveRecoveryScope } from '@/lib/studio/accountScope';
 import { openStudioDraft } from '@/lib/studio/openDraft';
 import { useStudioProfileSave, type SaveOptions } from '@/lib/studio/useStudioProfileSave';
 import { INITIAL_EDITOR as INITIAL, errorText, type EditorState } from '@/lib/studio/editorState';
 import type { RecoveryScope } from '@/lib/browserRecoveryScope';
+import { acknowledgeWriterReloadRecovery } from '@/lib/studio/writerReloadRecovery';
 
 const RECOVERY_DELAY = 600;
 
 export function useStudioProfile(requestedHandle: string | null, layout?: ArchetypeId, fresh = false, onRenamed?: (handle: string) => void): {
   state: EditorState; update: (profile: CreatorProfile) => void; save: (publish: boolean, options?: SaveOptions) => Promise<boolean>;
   recover: () => void; createNew: (source?: CreatorProfile, prefillHandle?: string) => void; reload: () => void; reloadLatest: () => Promise<void>;
+  reloadPage: () => void;
 } {
   const [state, setState] = useState<EditorState>(INITIAL);
   const [loadVersion, setLoadVersion] = useState(0);
@@ -29,6 +31,7 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
   const scopeRef = useRef<RecoveryScope | null>(null);
   const revisionRef = useRef(0);
   const savedUsernameRef = useRef('');
+  const reloadRequired = useRef(false);
   const renamedRef = useRef(onRenamed);
   const memory = useRef(new Map<string, EditorState>());
   const prefillHandle = fresh ? normalizeHandle(requestedHandle) : null;
@@ -40,30 +43,43 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
   useEffect(() => {
     let cancelled = false;
     const currentGeneration = ++generation.current;
+    const opening = { profileId: latest.current?.id, scope: scopeRef.current, revision: revisionRef.current, editVersion: editVersion.current };
     const load = async (): Promise<void> => {
       try {
         await Promise.resolve();
         if (cancelled || currentGeneration !== generation.current) return;
         const keepEditor = Boolean(latest.current && editVersion.current > 0);
-        if (!keepEditor) setState(INITIAL);
+        if (!keepEditor) setState({ ...INITIAL, reloadRequired: reloadRequired.current });
         const scope = await resolveRecoveryScope();
         if (cancelled || currentGeneration !== generation.current) return;
         const key = fresh ? 'new' : normalizeHandle(loadHandle || getActiveUsername(scope)) || 'new';
         const opened = await openStudioDraft({ requestedHandle: loadHandle, prefillHandle, layout, fresh, scope, retained: memory.current.get(`${scope}:${key}`) });
         if (cancelled || currentGeneration !== generation.current) return;
+        const editedDuringLoad = editVersion.current !== opening.editVersion && opening.scope === scope && scopeRef.current === scope
+          && opening.profileId === latest.current?.id && latest.current?.id === opened.state.profile?.id;
+        if (editedDuringLoad) {
+          const conflict = opened.state.saveConflict || opened.state.revision !== opening.revision;
+          opened.state = { ...opened.state, profile: latest.current, revision: opening.revision, saveConflict: conflict,
+            status: conflict ? 'Could not save' : 'Unsaved changes',
+            error: conflict ? 'This profile changed in another tab. Reload the latest saved version before saving again.' : opened.state.error };
+        }
         scopeRef.current = scope;
         recoveryKey.current = opened.key;
         latest.current = opened.state.profile;
         revisionRef.current = opened.state.revision;
         const savedUsername = normalizeHandle(opened.state.savedUsername) || normalizeHandle(opened.state.profile?.username) || '';
         savedUsernameRef.current = savedUsername;
-        setState({ ...opened.state, savedUsername, saveConflict: false, lastSaveAttempt: null });
+        setState({ ...opened.state, savedUsername, lastSaveAttempt: null, reloadRequired: reloadRequired.current });
+        if (opened.writerReloadToken) {
+          try { acknowledgeWriterReloadRecovery(scope, opened.writerReloadToken); }
+          catch (error) { setState(previous => ({ ...previous, notice: `Browser recovery: ${errorText(error)}` })); }
+        }
       } catch (error) {
         if (cancelled || currentGeneration !== generation.current) return;
         scopeRef.current = null;
         const message = errorText(error);
         const needsAccount = message === 'Sign in to open your account drafts.' || message === 'Confirm your email to open your account drafts.';
-        setState({ ...INITIAL, profile: createBlankProfile(prefillHandle || ''), canEdit: false, status: needsAccount ? 'Sign in to begin' : 'Could not save',
+        setState({ ...INITIAL, reloadRequired: reloadRequired.current, profile: createBlankProfile(prefillHandle || ''), canEdit: false, status: needsAccount ? 'Sign in to begin' : 'Could not save',
           error: message, notice: needsAccount ? '' : 'Your previous draft is kept. Verify your account and reopen Studio to continue.' });
       }
     };
@@ -101,8 +117,8 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
     return () => window.removeEventListener('beforeunload', warn);
   }, [state.status]);
 
-  const runtime = { latest, saving, pendingDraftSave, editVersion, recoveryKey, generation, scopeRef, revisionRef, savedUsernameRef, onRenamed: (handle: string): void => renamedRef.current?.(handle), memory, state, setState };
-  const { save, reloadLatest } = useStudioProfileSave(runtime);
+  const runtime = { latest, saving, pendingDraftSave, editVersion, recoveryKey, generation, scopeRef, revisionRef, savedUsernameRef, reloadRequired, onRenamed: (handle: string): void => renamedRef.current?.(handle), memory, state, setState };
+  const { save, reloadLatest, reloadPage } = useStudioProfileSave(runtime);
   const update = useCallback((profile: CreatorProfile): void => {
     latest.current = profile;
     editVersion.current++;
@@ -111,8 +127,9 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
 
   const recover = (): void => {
     if (!state.recovery) return;
+    const notice = recoveryNotice(latest.current, state.recovery);
     update(state.recovery);
-    setState(previous => ({ ...previous, recovery: null, notice: 'Recovered your browser draft. Review it before saving.' }));
+    setState(previous => ({ ...previous, recovery: null, notice }));
   };
   const createNew = (source?: CreatorProfile, handle = ''): void => {
     const blank = createBlankProfile(normalizeHandle(handle) || '');
@@ -120,7 +137,8 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
     const scope = scopeRef.current;
     if (scope) memory.current.delete(`${scope}:new`);
     generation.current++; recoveryKey.current = 'new'; latest.current = profile; editVersion.current++; revisionRef.current = 0; savedUsernameRef.current = normalizeHandle(profile.username) || '';
-    setState({ ...INITIAL, profile, recoveryScope: scope, canEdit: scope !== null, savedUsername: normalizeHandle(profile.username) || '' });
+    setState(previous => ({ ...INITIAL, reloadRequired: reloadRequired.current, profile, recoveryScope: scope, canEdit: scope !== null,
+      layoutCommerceWritesEnabled: previous.layoutCommerceWritesEnabled, builderLayout: previous.builderLayout, savedUsername: normalizeHandle(profile.username) || '' }));
   };
-  return { state, update, save, recover, createNew, reload: () => setLoadVersion(version => version + 1), reloadLatest };
+  return { state, update, save, recover, createNew, reload: () => setLoadVersion(version => version + 1), reloadLatest, reloadPage };
 }

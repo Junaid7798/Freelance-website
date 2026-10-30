@@ -1,52 +1,94 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import type { CreatorProfile } from '@/lib/types';
 import { getTemplateMetadata, type TemplateId } from '@/lib/templates/catalog';
-import { restyleWithTemplate } from '@/lib/templates/model';
+import { stageTemplate, type TemplateLayoutChoice } from '@/lib/studio/stageTemplate';
+import { convertToTemplate, type ConversionChoice, type ConversionResult } from '@/lib/templates/conversion';
+import type { ContentLayout } from '@/lib/themeTypes';
+import type { VisualDesignRevision } from '@/lib/visualDesigns/registry';
 import type { AppearanceSnapshot } from '@/lib/studio/themeHistory';
 import type { PreviewEditRequest, PreviewEditTarget } from '@/lib/studio/previewEditing';
 import { isBlankAppearance } from '@/lib/studio/appearanceScope';
 import type { AppearanceEntry, EditorTab, PreviewMode, StudioView } from '@/lib/studio/studioTypes';
 
+type AppearanceTrial = { kind: 'template'; templateId: TemplateId } | { kind: 'visual-design'; revision: VisualDesignRevision; layout: ContentLayout }
+  | { kind: 'conversion'; templateId: TemplateId; choice: ConversionChoice };
+
+/** A template converted into editable sections, previewed with the creator's own content. Both choices are computed so the preview can explain each. */
+export interface ConversionPreview { templateId: TemplateId; name: string; choice: ConversionChoice; results: Record<ConversionChoice, ConversionResult>; }
+
 interface ControllerState {
   key: string; tab: EditorTab; entry: AppearanceEntry | null; view: StudioView; mode: PreviewMode;
-  templateId: TemplateId | null; compareCurrent: boolean; editRequest: PreviewEditRequest | null; notice: string; selectedBlockId: string | null; selectedTarget?: PreviewEditTarget;
+  trial: AppearanceTrial | null; compareCurrent: boolean; editRequest: PreviewEditRequest | null; notice: string;
+  selectedBlockId: string | null; selectedTarget?: PreviewEditTarget;
+  layoutChoice: TemplateLayoutChoice; customLayoutActive: boolean;
 }
 interface Options {
-  profile: CreatorProfile | null; scope: string | null; canEdit: boolean; saving: boolean; initialSettings: boolean;
+  profile: CreatorProfile | null; scope: string | null; canEdit: boolean; saving: boolean; initialSettings: boolean; commerceEnabled?: boolean;
   applyAppearance: (next: AppearanceSnapshot) => void; endAppearanceEdit: () => void;
+  applyTemplateTransaction?: (next: AppearanceSnapshot, choice: TemplateLayoutChoice) => void;
+  /** Server capability for version 2 layouts (block styling). Conversions fall back to a layout without styling when it is off. */
+  builderLayout?: boolean;
+  /** Applies a converted profile as one combined content and theme history step. Returns false when it was not applied. */
+  applyConversionTransaction?: (next: CreatorProfile) => boolean;
+  loadVisualRestyle?: () => Promise<typeof import('@/lib/visualDesigns/restyle')>;
 }
 export interface StudioPreviewController {
   tab: EditorTab; entry: AppearanceEntry; mobileView: StudioView; previewMode: PreviewMode;
-  tryingTemplateId: TemplateId | null; compareCurrent: boolean; editRequest: PreviewEditRequest | null;
+  tryingTemplateId: TemplateId | null; tryingVisualDesignRevision: VisualDesignRevision | null; tryingVisualDesignLayout: ContentLayout | null;
+  visualDesignLoading: boolean; compareCurrent: boolean; editRequest: PreviewEditRequest | null;
   selectedBlockId: string | null; selectedTarget?: PreviewEditTarget; notice: string; previewProfile: CreatorProfile | null; trialActive: boolean;
   changeView: (view: StudioView, focus?: boolean) => void; resetPreview: () => void;
-  tryTemplate: (id: TemplateId, source?: HTMLButtonElement) => void; cancelTrial: () => void;
-  applyTrial: () => void; requestEdit: (target: PreviewEditTarget) => void;
+  tryTemplate: (id: TemplateId, source?: HTMLButtonElement) => void;
+  tryVisualDesign: (revision: VisualDesignRevision, layout: ContentLayout, source?: HTMLButtonElement) => Promise<void>;
+  cancelTrial: () => void; applyTrial: () => void; requestEdit: (target: PreviewEditTarget) => void;
   setMode: (mode: PreviewMode) => void; setEntry: (entry: AppearanceEntry) => void;
   setTab: (tab: EditorTab) => void; setCompareCurrent: (compareCurrent: boolean) => void;
   reportNotice: (notice: string) => void; selectBlock: (blockId: string | null) => void;
+  layoutChoice: TemplateLayoutChoice; customLayoutActive: boolean; setLayoutChoice: (choice: TemplateLayoutChoice) => void;
+  conversion: ConversionPreview | null;
+  tryConversion: (id: TemplateId, source?: HTMLButtonElement) => void;
+  setConversionChoice: (choice: ConversionChoice) => void;
 }
 
 function initialController(key: string, initialSettings: boolean): ControllerState {
-  return { key, tab: initialSettings ? 'Settings' : 'Content', entry: null, view: 'edit', mode: 'edit', templateId: null, compareCurrent: false, editRequest: null, notice: '', selectedBlockId: null };
+  return { key, tab: initialSettings ? 'Settings' : 'Content', entry: null, view: 'edit', mode: 'edit', trial: null, compareCurrent: false, editRequest: null, notice: '', selectedBlockId: null, layoutChoice: 'template', customLayoutActive: false };
 }
 function mobileScreen(): boolean { return window.matchMedia('(max-width: 1023px)').matches; }
 function focusPreview(): void { document.getElementById('studio-preview-title')?.focus({ preventScroll: true }); }
+function invalidateVisualLoadRequest(request: { current: number }): void { request.current++; }
 
-export function useStudioPreviewController({ profile, scope, canEdit, saving, initialSettings, applyAppearance, endAppearanceEdit }: Options): StudioPreviewController {
+export function useStudioPreviewController({ profile, scope, canEdit, saving, initialSettings, applyAppearance, endAppearanceEdit, applyTemplateTransaction, commerceEnabled = true, builderLayout = false, applyConversionTransaction, loadVisualRestyle = () => import('@/lib/visualDesigns/restyle') }: Options): StudioPreviewController {
   const key = `${profile?.id ?? ''}/${scope ?? ''}/${canEdit}`;
   const [state, setState] = useState<ControllerState>(() => initialController(key, initialSettings));
   const positions = useRef({ edit: 0, preview: 0 });
   const requestNumber = useRef(0);
+  const visualLoadRequest = useRef(0);
   const trigger = useRef<HTMLButtonElement | null>(null);
-  useEffect(() => { positions.current = { edit: 0, preview: 0 }; trigger.current = null; }, [key]);
+  const live = useRef({ key, profile });
+  const contextRef = useRef({ key, profileId: profile?.id ?? null, canEdit, saving });
+  const [visualRestyle, setVisualRestyle] = useState<((revision: VisualDesignRevision, profile: CreatorProfile, layout: ContentLayout) => CreatorProfile) | null>(null);
+  useEffect(() => { live.current = { key, profile }; contextRef.current = { key, profileId: profile?.id ?? null, canEdit, saving }; }, [key, profile, canEdit, saving]);
+  useEffect(() => {
+    invalidateVisualLoadRequest(requestNumber);
+    invalidateVisualLoadRequest(visualLoadRequest);
+    positions.current = { edit: 0, preview: 0 };
+    trigger.current = null;
+    return () => {
+      invalidateVisualLoadRequest(requestNumber);
+      invalidateVisualLoadRequest(visualLoadRequest);
+    };
+  }, [key]);
   if (state.key !== key) setState(initialController(key, initialSettings));
   const current = state.key === key ? state : initialController(key, initialSettings);
-  // Brand-new pages open on the template gallery; pages that already have a design open on Quick style.
-  const entry: AppearanceEntry = current.templateId ? 'templates' : current.entry ?? (!profile || isBlankAppearance(profile.themeConfig) ? 'templates' : 'quick-style');
-  const patch = (next: Partial<ControllerState>): void => setState(previous => ({ ...previous, ...next }));
+  const templateId = current.trial?.kind === 'template' ? current.trial.templateId : null;
+  const conversionTrial = current.trial?.kind === 'conversion' ? current.trial : null;
+  const conversionCapabilities = { layoutWrites: commerceEnabled, builderLayout };
+  const shopTrial = templateId === 'market' || templateId === 'shelf' || templateId === 'ledger';
+  const layoutChoice = commerceEnabled && !shopTrial ? current.layoutChoice : 'keep';
+  const entry: AppearanceEntry = templateId || conversionTrial ? 'templates' : current.entry ?? (!profile || isBlankAppearance(profile.themeConfig) ? 'templates' : 'styles');
+  const patch = (next: Partial<ControllerState>): void => setState(previous => previous.key === key ? { ...previous, ...next } : previous);
 
   const changeView = (view: StudioView, focus = true): void => {
     if (!mobileScreen() || view === current.view) return;
@@ -59,60 +101,114 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
     });
   };
   const resetPreview = (): void => {
-    endAppearanceEdit();
-    patch({ templateId: null, compareCurrent: false, editRequest: null, mode: 'edit', notice: '', selectedBlockId: null, selectedTarget: undefined });
+    requestNumber.current++; visualLoadRequest.current++; endAppearanceEdit();
+    patch({ trial: null, compareCurrent: false, editRequest: null, mode: 'edit', notice: '', selectedBlockId: null, selectedTarget: undefined, layoutChoice: 'template', customLayoutActive: false });
     trigger.current = null;
   };
   const tryTemplate = (id: TemplateId, source?: HTMLButtonElement): void => {
-    if (!profile || !canEdit || saving || !getTemplateMetadata(id)) return;
-    endAppearanceEdit();
-    trigger.current = source ?? null;
-    patch({ templateId: id, compareCurrent: false, mode: 'edit', notice: '' });
+    if (!profile || live.current.key !== key || !canEdit || saving || !getTemplateMetadata(id)) return;
+    if (!commerceEnabled && (id === 'shelf' || id === 'ledger')) { patch({ notice: 'This shop design is not available on this server yet.' }); return; }
+    requestNumber.current++; visualLoadRequest.current++; endAppearanceEdit(); trigger.current = source ?? null;
+    patch({ trial: { kind: 'template', templateId: id }, compareCurrent: false, mode: 'edit', notice: '',
+      layoutChoice: templateId ? current.layoutChoice : 'template',
+      customLayoutActive: templateId ? current.customLayoutActive : Boolean(profile.pageLayout?.enabled) });
     changeView('preview');
   };
+  const tryConversion = (id: TemplateId, source?: HTMLButtonElement): void => {
+    if (!profile || live.current.key !== key || !canEdit || saving || !getTemplateMetadata(id)) return;
+    // Keeping the creator's own layout is the gentler default whenever it is possible.
+    const choice: ConversionChoice = convertToTemplate(profile, id, 'keep', conversionCapabilities).ok ? 'keep' : 'use';
+    const first = convertToTemplate(profile, id, choice, conversionCapabilities);
+    if (!first.ok) { patch({ notice: first.reason }); return; }
+    requestNumber.current++; visualLoadRequest.current++; endAppearanceEdit(); trigger.current = source ?? null;
+    patch({ trial: { kind: 'conversion', templateId: id, choice }, compareCurrent: false, mode: 'edit', notice: '' });
+    changeView('preview');
+  };
+  const tryVisualDesign = async (revision: VisualDesignRevision, layout: ContentLayout, source?: HTMLButtonElement): Promise<void> => {
+    if (!profile || !canEdit || saving) return;
+    const request = ++visualLoadRequest.current;
+    const trialKey = key;
+    const trialProfileId = profile.id;
+    endAppearanceEdit(); trigger.current = source ?? null;
+    patch({ trial: { kind: 'visual-design', revision, layout }, compareCurrent: false, mode: 'edit', notice: '' });
+    changeView('preview');
+    try {
+      const designRestyleModule = await loadVisualRestyle();
+      const context = contextRef.current;
+      if (request !== visualLoadRequest.current || context.key !== trialKey || context.profileId !== trialProfileId || !context.canEdit || context.saving) return;
+      setVisualRestyle(() => designRestyleModule.restyleWithVisualDesign);
+    } catch {
+      if (request !== visualLoadRequest.current) return;
+      patch({ trial: null, compareCurrent: false, notice: 'This style could not load. Try it again or return to your current appearance.' });
+      changeView('edit', false);
+    }
+  };
   const cancelTrial = (): void => {
-    const id = current.templateId;
-    patch({ templateId: null, compareCurrent: false, tab: 'Appearance', entry: 'templates', notice: 'Template preview canceled. Your content edits are kept.' });
+    const trial = current.trial;
+    if (!trial) return;
+    visualLoadRequest.current++;
+    patch({ trial: null, compareCurrent: false, tab: 'Appearance', entry: 'templates', layoutChoice: 'template', customLayoutActive: false, notice: trial.kind === 'template' ? 'Template preview canceled. Your content edits are kept.' : trial.kind === 'conversion' ? 'Conversion preview canceled. Your page is unchanged.' : 'Preview canceled. Your content edits are kept.' });
     changeView('edit', false);
     window.requestAnimationFrame(() => {
-      const source = trigger.current?.isConnected ? trigger.current : document.querySelector<HTMLButtonElement>(`[data-template-id="${id}"]`);
+      const source = trigger.current?.isConnected ? trigger.current : trial.kind === 'template' ? document.querySelector<HTMLButtonElement>(`[data-template-id="${trial.templateId}"]`)
+        : trial.kind === 'conversion' ? document.querySelector<HTMLButtonElement>(`[data-convert-template-id="${trial.templateId}"]`) : null;
       source?.focus();
     });
   };
   const applyTrial = (): void => {
-    if (!profile || !current.templateId || !canEdit || saving) return;
-    const next = restyleWithTemplate(current.templateId, profile);
-    endAppearanceEdit();
-    applyAppearance({ archetypeId: next.archetypeId, themeConfig: next.themeConfig });
-    patch({ templateId: null, compareCurrent: false, entry: 'quick-style', notice: `${getTemplateMetadata(current.templateId)?.name} applied. Undo is available.` });
+    const latest = live.current.profile;
+    const trial = current.trial;
+    if (!latest || live.current.key !== key || !trial || !canEdit || saving) return;
+    if (trial.kind === 'conversion') {
+      const result = convertToTemplate(latest, trial.templateId, trial.choice, conversionCapabilities);
+      if (!result.ok) { patch({ notice: result.reason }); return; }
+      visualLoadRequest.current++; endAppearanceEdit();
+      if (!applyConversionTransaction?.(result.profile)) { patch({ notice: 'The conversion could not be applied. Your page is unchanged.' }); return; }
+      const { exact, approximated, missing } = result.fidelity;
+      patch({ trial: null, compareCurrent: false, entry: 'styles', notice: `${result.name} layout applied (${exact} exact, ${approximated} approximated, ${missing} missing). Undo is available.` });
+      window.requestAnimationFrame(focusPreview);
+      return;
+    }
+    let next: CreatorProfile | undefined;
+    if (trial.kind === 'template') next = stageTemplate(latest, trial.templateId, layoutChoice);
+    else next = visualRestyle?.(trial.revision, latest, trial.layout);
+    if (!next) return;
+    visualLoadRequest.current++; endAppearanceEdit();
+    const appearance = { archetypeId: next.archetypeId, themeConfig: { ...next.themeConfig, reduceEffects: latest.themeConfig.reduceEffects } };
+    if (trial.kind === 'template' && applyTemplateTransaction) applyTemplateTransaction(appearance, layoutChoice);
+    else applyAppearance(appearance);
+    const name = trial.kind === 'template' ? getTemplateMetadata(trial.templateId)?.name ?? 'Template' : trial.revision.split(':')[0];
+    patch({ trial: null, compareCurrent: false, entry: 'styles', layoutChoice: 'template', customLayoutActive: false, notice: `${name} applied. Undo is available.` });
     window.requestAnimationFrame(focusPreview);
   };
   const requestEdit = (target: PreviewEditTarget): void => {
-    if (!profile || !canEdit || saving) return;
-    if (target.kind === 'cover' && current.templateId) {
-      patch({ notice: 'Apply or cancel this template preview before changing its cover.' });
-      return;
-    }
+    if (!profile || live.current.key !== key || !canEdit || saving) return;
+    if (target.kind === 'cover' && current.trial) { patch({ notice: 'Apply or cancel this preview before changing its cover.' }); return; }
     const request: PreviewEditRequest = { profileId: profile.id, requestId: ++requestNumber.current, target };
-    patch({ tab: target.kind === 'cover' ? 'Appearance' : 'Content', entry: target.kind === 'cover' ? 'more-options' : entry, editRequest: request, selectedTarget: target, selectedBlockId: target.kind === 'block' ? target.blockId : current.selectedBlockId, notice: '' });
+    const missingSection = target.kind === 'section' && !profile.pageLayout?.sections.some(section => section.id === target.sectionId);
+    patch({ tab: target.kind === 'cover' ? 'Appearance' : 'Content', entry: target.kind === 'cover' ? 'styles' : entry, editRequest: request, selectedTarget: target, selectedBlockId: target.kind === 'block' ? target.blockId : current.selectedBlockId,
+      notice: missingSection ? 'That section is no longer on this page. You can choose another section below.' : '' });
     changeView('edit', false);
   };
-  const setMode = (mode: PreviewMode): void => {
-    if (mode === 'test' && current.templateId) return;
-    patch({ mode });
-  };
-  const setEntry = (next: AppearanceEntry): void => {
-    endAppearanceEdit();
-    if (current.templateId && next !== 'templates') return;
-    patch({ entry: next });
-  };
-  const staged = profile && current.templateId ? restyleWithTemplate(current.templateId, profile) : profile;
+  const setMode = (mode: PreviewMode): void => { if (mode === 'test' && current.trial) return; patch({ mode }); };
+  const setEntry = (next: AppearanceEntry): void => { endAppearanceEdit(); if (current.trial && next !== 'templates') return; patch({ entry: next }); };
+  const conversion: ConversionPreview | null = profile && conversionTrial ? { templateId: conversionTrial.templateId, name: getTemplateMetadata(conversionTrial.templateId)?.name ?? 'Template', choice: conversionTrial.choice,
+    results: { use: convertToTemplate(profile, conversionTrial.templateId, 'use', conversionCapabilities), keep: convertToTemplate(profile, conversionTrial.templateId, 'keep', conversionCapabilities) } } : null;
+  const convertedProfile = conversion?.results[conversion.choice];
+  const staged = conversion ? (convertedProfile?.ok ? convertedProfile.profile : profile) : profile && current.trial?.kind === 'template' ? stageTemplate(profile, current.trial.templateId, layoutChoice)
+    : profile && current.trial?.kind === 'visual-design' ? visualRestyle?.(current.trial.revision, profile, current.trial.layout) ?? profile : profile;
+  const tryingVisualDesignRevision = current.trial?.kind === 'visual-design' ? current.trial.revision : null;
+  const tryingVisualDesignLayout = current.trial?.kind === 'visual-design' ? current.trial.layout : null;
+  const visualDesignLoading = current.trial?.kind === 'visual-design' && visualRestyle === null;
 
   return {
     tab: current.tab, entry, mobileView: current.view, previewMode: current.mode,
-    tryingTemplateId: current.templateId, compareCurrent: current.compareCurrent,
+    tryingTemplateId: templateId, tryingVisualDesignRevision, tryingVisualDesignLayout, visualDesignLoading, compareCurrent: current.compareCurrent,
+    layoutChoice, customLayoutActive: current.customLayoutActive,
+    setLayoutChoice: (choice: TemplateLayoutChoice): void => { if (commerceEnabled && !shopTrial && templateId && current.customLayoutActive && canEdit && !saving) patch({ layoutChoice: choice }); },
     editRequest: current.editRequest, selectedBlockId: current.selectedBlockId, selectedTarget: current.selectedTarget, notice: current.notice, previewProfile: current.compareCurrent ? profile : staged,
-    trialActive: Boolean(current.templateId), changeView, resetPreview, tryTemplate, cancelTrial, applyTrial, requestEdit,
+    conversion, tryConversion, setConversionChoice: (choice: ConversionChoice): void => { if (conversionTrial && canEdit && !saving) patch({ trial: { ...conversionTrial, choice } }); },
+    trialActive: Boolean(current.trial), changeView, resetPreview, tryTemplate, tryVisualDesign, cancelTrial, applyTrial, requestEdit,
     setMode, setEntry, setTab: (tab: EditorTab): void => { endAppearanceEdit(); patch({ tab }); },
     setCompareCurrent: (compareCurrent: boolean): void => patch({ compareCurrent }),
     reportNotice: (notice: string): void => patch({ notice }),

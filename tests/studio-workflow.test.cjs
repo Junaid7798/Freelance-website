@@ -47,6 +47,7 @@ test('theme undo history clears when the profile identity changes', () => {
 test('studio status chip maps save states to one label', () => {
   const base = { canEdit: true, published: false, liveHandle: '', dirty: false, saveConflict: false, lastSaveAttempt: null };
   assert.equal(studioStatusChip({ ...base, status: 'Draft saved' }).label, 'Draft saved');
+  assert.equal(studioStatusChip({ ...base, status: 'Draft saved', published: true, liveHandle: 'live', lastSaveAttempt: 'draft' }).label, 'Draft saved');
   assert.equal(studioStatusChip({ ...base, status: 'Unsaved changes', published: true, liveHandle: 'live', dirty: true }).label, 'Unsaved changes');
   assert.equal(studioStatusChip({ ...base, status: 'Published', published: true, liveHandle: 'live' }).label, 'Published');
   assert.equal(studioStatusChip({ ...base, status: 'Could not save', dirty: true, lastSaveAttempt: 'draft' }).label, "Couldn't save draft");

@@ -1,0 +1,243 @@
+{
+  "limitGzipBytes": 209647,
+  "shell": {
+    "files": [
+      {
+        "url": "/_next/static/chunks/2lc08i27-wxu5.css",
+        "bytes": 24565,
+        "gzipBytes": 5858
+      },
+      {
+        "url": "/_next/static/chunks/3j7p9xxua-uq3.css",
+        "bytes": 4971,
+        "gzipBytes": 1370
+      },
+      {
+        "url": "/_next/static/chunks/0jw1n22xj0-gs.css",
+        "bytes": 3618,
+        "gzipBytes": 1366
+      },
+      {
+        "url": "/_next/static/chunks/2gxlovixt1ko1.css",
+        "bytes": 19944,
+        "gzipBytes": 4678
+      },
+      {
+        "url": "/_next/static/chunks/1kd2lw_p8wfac.css",
+        "bytes": 4799,
+        "gzipBytes": 1539
+      },
+      {
+        "url": "/_next/static/chunks/00-esgw8ki6oi.css",
+        "bytes": 5107,
+        "gzipBytes": 1816
+      },
+      {
+        "url": "/_next/static/chunks/0om590q-tq0l9.js",
+        "bytes": 13492,
+        "gzipBytes": 3741
+      },
+      {
+        "url": "/_next/static/chunks/3oou8raeyuv9d.js",
+        "bytes": 31322,
+        "gzipBytes": 8401
+      },
+      {
+        "url": "/_next/static/chunks/1s37vwjm584j-.js",
+        "bytes": 229627,
+        "gzipBytes": 71926
+      },
+      {
+        "url": "/_next/static/chunks/0yj2f5g44dq0a.js",
+        "bytes": 159075,
+        "gzipBytes": 44271
+      },
+      {
+        "url": "/_next/static/chunks/turbopack-2c3mg3r-05n1w.js",
+        "bytes": 11255,
+        "gzipBytes": 4390
+      },
+      {
+        "url": "/_next/static/chunks/3k2yiq-x7ibmp.js",
+        "bytes": 2035,
+        "gzipBytes": 1048
+      },
+      {
+        "url": "/_next/static/chunks/1tq6ppe__m8m-.js",
+        "bytes": 14090,
+        "gzipBytes": 3602
+      },
+      {
+        "url": "/_next/static/chunks/1usvtib8eyqy1.js",
+        "bytes": 8978,
+        "gzipBytes": 3711
+      },
+      {
+        "url": "/_next/static/chunks/3ct2ssf8_yqew.js",
+        "bytes": 17150,
+        "gzipBytes": 5738
+      },
+      {
+        "url": "/_next/static/chunks/1qwwieu4c6glm.js",
+        "bytes": 43851,
+        "gzipBytes": 14973
+      },
+      {
+        "url": "/_next/static/chunks/18rcxnizj2_rq.css",
+        "bytes": 1616,
+        "gzipBytes": 608
+      },
+      {
+        "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+        "bytes": 112594,
+        "gzipBytes": 39627
+      }
+    ],
+    "jsGzipBytes": 201428,
+    "cssGzipBytes": 17235
+  },
+  "served": {
+    "files": [
+      {
+        "url": "/_next/static/chunks/2lc08i27-wxu5.css",
+        "bytes": 24565,
+        "gzipBytes": 5858
+      },
+      {
+        "url": "/_next/static/chunks/3j7p9xxua-uq3.css",
+        "bytes": 4971,
+        "gzipBytes": 1370
+      },
+      {
+        "url": "/_next/static/chunks/0jw1n22xj0-gs.css",
+        "bytes": 3618,
+        "gzipBytes": 1366
+      },
+      {
+        "url": "/_next/static/chunks/2gxlovixt1ko1.css",
+        "bytes": 19944,
+        "gzipBytes": 4678
+      },
+      {
+        "url": "/_next/static/chunks/1kd2lw_p8wfac.css",
+        "bytes": 4799,
+        "gzipBytes": 1539
+      },
+      {
+        "url": "/_next/static/chunks/00-esgw8ki6oi.css",
+        "bytes": 5107,
+        "gzipBytes": 1816
+      },
+      {
+        "url": "/_next/static/chunks/0om590q-tq0l9.js",
+        "bytes": 13492,
+        "gzipBytes": 3741
+      },
+      {
+        "url": "/_next/static/chunks/3oou8raeyuv9d.js",
+        "bytes": 31322,
+        "gzipBytes": 8401
+      },
+      {
+        "url": "/_next/static/chunks/1s37vwjm584j-.js",
+        "bytes": 229627,
+        "gzipBytes": 71926
+      },
+      {
+        "url": "/_next/static/chunks/0yj2f5g44dq0a.js",
+        "bytes": 159075,
+        "gzipBytes": 44271
+      },
+      {
+        "url": "/_next/static/chunks/turbopack-2c3mg3r-05n1w.js",
+        "bytes": 11255,
+        "gzipBytes": 4390
+      },
+      {
+        "url": "/_next/static/chunks/3k2yiq-x7ibmp.js",
+        "bytes": 2035,
+        "gzipBytes": 1048
+      },
+      {
+        "url": "/_next/static/chunks/1tq6ppe__m8m-.js",
+        "bytes": 14090,
+        "gzipBytes": 3602
+      },
+      {
+        "url": "/_next/static/chunks/1usvtib8eyqy1.js",
+        "bytes": 8978,
+        "gzipBytes": 3711
+      },
+      {
+        "url": "/_next/static/chunks/3ct2ssf8_yqew.js",
+        "bytes": 17150,
+        "gzipBytes": 5738
+      },
+      {
+        "url": "/_next/static/chunks/1qwwieu4c6glm.js",
+        "bytes": 43851,
+        "gzipBytes": 14973
+      },
+      {
+        "url": "/_next/static/chunks/18rcxnizj2_rq.css",
+        "bytes": 1616,
+        "gzipBytes": 608
+      },
+      {
+        "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+        "bytes": 112594,
+        "gzipBytes": 39627
+      }
+    ],
+    "jsGzipBytes": 201428,
+    "cssGzipBytes": 17235
+  },
+  "headroomGzipBytes": 8219,
+  "cssReferencedFonts": [
+    {
+      "file": "static/media/fef07dbb0973bf53-s.3p2_lha1f2xer.woff2",
+      "bytes": 7252
+    },
+    {
+      "file": "static/media/8a480f0b521d4e75-s.1qq4vpdcun5oj.woff2",
+      "bytes": 14900
+    },
+    {
+      "file": "static/media/53b9e256198e5412-s.390ncx5urfkfu.woff2",
+      "bytes": 7968
+    },
+    {
+      "file": "static/media/7178b3e590c64307-s.21jp631_3pja2.woff2",
+      "bytes": 16540
+    },
+    {
+      "file": "static/media/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2",
+      "bytes": 29288
+    },
+    {
+      "file": "static/media/5ce348bf30bf5439-s.31988l_ccedte.woff2",
+      "bytes": 6204
+    },
+    {
+      "file": "static/media/4fa387ec64143e14-s.2tuy5pz7dlieh.woff2",
+      "bytes": 12872
+    },
+    {
+      "file": "static/media/6306c77e7c8268e4-s.2dbetqa9o8jxf.woff2",
+      "bytes": 5892
+    },
+    {
+      "file": "static/media/7d817b4c03b0c5f1-s.1uyisp29ctx0d.woff2",
+      "bytes": 7728
+    },
+    {
+      "file": "static/media/bbc41e54d2fcbd21-s.1rgnod-3esatf.woff2",
+      "bytes": 14712
+    },
+    {
+      "file": "static/media/797e433ab948586e-s.0r6juujl39pe6.woff2",
+      "bytes": 23108
+    }
+  ],
+  "note": "Local gzip inventory of initial shell and served HTML; excludes lazy chunks. Font inventory is separate, not observed transfer or field performance."
+}

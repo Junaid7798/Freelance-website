@@ -29,7 +29,7 @@ export function useContentEditRequest(profile: CreatorProfile, selected: string 
   }
 
   useEffect(() => {
-    if (!valid || target?.kind === 'cover') return;
+    if (!valid || target?.kind === 'cover' || target?.kind === 'section') return;
     if (missing) {
       if (missingReported.current === valid.requestId) return;
       missingReported.current = valid.requestId;

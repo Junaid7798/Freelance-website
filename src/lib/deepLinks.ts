@@ -9,6 +9,7 @@ export interface SmartLinkOptions {
   appendUtm?: boolean;
   username?: string;
   track?: boolean;
+  preserveDestination?: boolean;
 }
 
 const APP_FALLBACK_DELAY_MS = 400;
@@ -29,7 +30,7 @@ export function appendUtmParams(url: string, username?: string): string {
 
 export function getSmartLinkHref(url?: string | null, options?: SmartLinkOptions): string {
   const href = safeHref(url);
-  if (href === '#' || options?.appendUtm === false) return href;
+  if (href === '#' || options?.appendUtm === false || options?.preserveDestination) return href;
   return appendUtmParams(href, options?.username);
 }
 
@@ -52,6 +53,7 @@ export function handleSmartLinkClick(
   const target = event.currentTarget.target;
   if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
     || event.currentTarget.hasAttribute('download') || (target && target !== '_self')) return;
+  if (options?.preserveDestination) return;
   const appUri = convertToNativeDeepLink(targetUrl);
   if (!appUri) return;
   event.preventDefault();

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
@@ -8,12 +8,11 @@ import { Footer } from '@/components/Footer';
 import { FloughtLoading } from '@/components/FloughtLoading';
 import { exportLeadsToCsv, getStoredLeads } from '@/lib/leads';
 import type { StoredLead } from '@/lib/leads';
-import { getActiveUsername } from '@/lib/storage';
-import { loadEditorProfile } from '@/lib/profileApi';
+import { loadAudienceProfile } from './loadAudienceProfile';
 import type { PlanStatus } from '@/lib/coreTypes';
+import { TrafficAnalytics } from './TrafficAnalytics';
 
 interface Audience { username: string; leads: StoredLead[]; planStatus: PlanStatus }
-interface TrafficView { views: number; clicks: number; ctr: number; note: string }
 
 export default function AnalyticsPage(): ReactNode {
   const [audience, setAudience] = useState<Audience | null>(null);
@@ -23,50 +22,44 @@ export default function AnalyticsPage(): ReactNode {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [missingProfile, setMissingProfile] = useState(false);
-  const [traffic, setTraffic] = useState<TrafficView | null>(null);
+  const profileLoad = useRef(0);
 
   useEffect(() => {
     let active = true;
-    loadEditorProfile(getActiveUsername() || undefined).then(async ({ profile, canEdit }) => {
+    const requestId = ++profileLoad.current;
+    loadAudienceProfile().then(async ({ profile, canEdit }) => {
       if (!profile || !canEdit) {
-        if (active) { setMissingProfile(true); setLoading(false); }
+        if (active && requestId === profileLoad.current) { setMissingProfile(true); setLoading(false); }
         return null;
       }
       return { username: profile.username, planStatus: profile.planStatus, leads: await getStoredLeads(profile.username) };
-    }).then(async (result) => {
-      if (!active) return;
+    }).then((result) => {
+      if (!active || requestId !== profileLoad.current) return;
       if (!result) return;
       setAudience(result);
       setHandle(result.username);
       setMissingProfile(false);
       setLoading(false);
-      const trafficResponse = await fetch('/api/analytics?handle=' + encodeURIComponent(result.username) + '&days=7', { cache: 'no-store' });
-      const trafficData: unknown = await trafficResponse.json();
-      if (!active) return;
-      if (trafficResponse.ok && trafficData && typeof trafficData === 'object' && 'summary' in trafficData && trafficData.summary && typeof trafficData.summary === 'object') {
-        const summary = trafficData.summary as { views?: number; clicks?: number; ctr?: number };
-        setTraffic({ views: Number(summary.views) || 0, clicks: Number(summary.clicks) || 0, ctr: Number(summary.ctr) || 0, note: 'Last 7 days on this published page.' });
-      } else {
-        const note = trafficData && typeof trafficData === 'object' && 'error' in trafficData && typeof trafficData.error === 'string'
-          ? trafficData.error : 'Traffic history is included with Pro.';
-        setTraffic({ views: 0, clicks: 0, ctr: 0, note });
-      }
     }).catch((reason: unknown) => {
-      if (active) { setError(reason instanceof Error ? reason.message : 'Could not load subscribers.'); setLoading(false); }
+      if (active && requestId === profileLoad.current) { setError(reason instanceof Error ? reason.message : 'Could not load subscribers.'); setLoading(false); }
     });
     return () => { active = false; };
   }, []);
 
   async function loadAudience(): Promise<void> {
-    setBusy(true); setError(''); setMessage('');
+    const requestId = ++profileLoad.current;
+    setAudience(null); setBusy(true); setError(''); setMessage('');
     try {
-      const editor = await loadEditorProfile(handle.trim() || undefined);
+      const editor = await loadAudienceProfile(handle.trim() || undefined);
       if (!editor.profile || !editor.canEdit) throw new Error('This browser does not own that profile.');
-      setAudience({ username: editor.profile.username, planStatus: editor.profile.planStatus, leads: await getStoredLeads(editor.profile.username) });
+      const leads = await getStoredLeads(editor.profile.username);
+      if (requestId !== profileLoad.current) return;
+      setAudience({ username: editor.profile.username, planStatus: editor.profile.planStatus, leads });
+      setHandle(editor.profile.username);
       setMissingProfile(false);
     }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not load subscribers.'); }
-    finally { setBusy(false); }
+    catch (reason) { if (requestId === profileLoad.current) setError(reason instanceof Error ? reason.message : 'Could not load subscribers.'); }
+    finally { if (requestId === profileLoad.current) setBusy(false); }
   }
 
   async function exportAudience(): Promise<void> {
@@ -97,7 +90,7 @@ export default function AnalyticsPage(): ReactNode {
         <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">Open Studio and save a page to see its audience here.</p>
         <Link href="/studio" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-amber)] px-5 font-semibold text-white">Open Studio</Link>
       </section>}
-      {!loading && !missingProfile && <section aria-labelledby="subscribers-heading" className="space-y-6 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-raised)] p-5 sm:p-7">
+      {!loading && <section aria-labelledby="subscribers-heading" className="space-y-6 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-raised)] p-5 sm:p-7">
         <h2 id="subscribers-heading" className="text-xl font-medium">Subscribers {audience ? '(' + audience.leads.length + ')' : ''}</h2>
         <form onSubmit={(event) => { event.preventDefault(); void loadAudience(); }} className="flex flex-wrap items-end gap-3">
           <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">Profile handle<input value={handle} onChange={(event) => setHandle(event.target.value)} placeholder="your-handle" className="min-h-11 min-w-0 w-full rounded-lg border border-[var(--surface-border)] bg-[var(--background)] px-3 placeholder:text-[var(--text-secondary)]" /></label>
@@ -110,12 +103,7 @@ export default function AnalyticsPage(): ReactNode {
           <tbody>{audience.leads.slice(0, 50).map((lead) => <tr key={lead.id} className="border-b border-[var(--surface-border)]"><td className="py-3 pr-4 break-all">{lead.email}</td><td className="py-3 text-sm text-[var(--text-secondary)]">{new Date(lead.capturedAt).toLocaleDateString()}</td></tr>)}</tbody>
         </table>{audience.leads.length > 50 && <p className="mt-3 text-sm text-[var(--text-secondary)]">Showing the latest 50. CSV export includes all subscribers.</p>}</div>}
       </section>}
-      {!loading && !missingProfile && <section className="space-y-5" aria-labelledby="traffic-heading">
-        <div><h2 id="traffic-heading" className="text-xl font-medium">Traffic</h2><p className="mt-1 text-sm text-[var(--text-secondary)]">{traffic?.note || 'Traffic history is included with Pro.'}</p></div>
-        {traffic && !/included with Pro|unavailable|owner/i.test(traffic.note) && <div className="grid gap-4 sm:grid-cols-3">{[
-          ['Views', traffic.views.toLocaleString()], ['Clicks', traffic.clicks.toLocaleString()], ['CTR', traffic.ctr + '%'],
-        ].map(([label, value]) => <div key={label} className="rounded-xl bg-[var(--surface-raised)] border border-[var(--surface-border)] p-5"><p className="text-sm text-[var(--text-secondary)]">{label}</p><p className="mt-2 text-3xl tracking-tight">{value}</p></div>)}</div>}
-      </section>}
+      {!loading && !missingProfile && audience && <TrafficAnalytics key={audience.username} handle={audience.username} />}
     </main>
     <Footer />
   </div>;

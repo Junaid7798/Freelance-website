@@ -1,5 +1,6 @@
 import { ArchetypeId, BlockMetadata, BlockType, CreatorProfile, ProfileBlock } from '../types';
 import { createBrandTheme } from '../brandTheme';
+import type { ProductRelationship } from '../productTypes';
 
 export const BLOCK_TYPES: { type: BlockType; label: string; description: string }[] = [
   { type: 'link', label: 'Link', description: 'A destination worth sharing' },
@@ -37,6 +38,11 @@ export function createBlock(type: BlockType, order: number): ProfileBlock {
     isActive: true, sortOrder: order, metadata };
 }
 
+export function createProductBlock(order: number, relationship: ProductRelationship): ProfileBlock {
+  if (!['own', 'affiliate', 'sponsored'].includes(relationship)) throw new Error('Choose a product relationship.');
+  return { ...createBlock('link', order), title: 'Product', isActive: false, metadata: { product: { v: 1, relationship } } };
+}
+
 export function reorder<T>(items: T[], index: number, direction: -1 | 1): T[] {
   const target = index + direction;
   if (!Number.isInteger(index) || index < 0 || index >= items.length || target < 0 || target >= items.length) return items;
@@ -54,4 +60,13 @@ export function duplicateBlock(blocks: ProfileBlock[], id: string): ProfileBlock
   if (index < 0) return blocks;
   const copy = { ...structuredClone(blocks[index]), id: crypto.randomUUID(), title: `${blocks[index].title} (copy)`, isSpotlight: false };
   return orderBlocks([...blocks.slice(0, index + 1), copy, ...blocks.slice(index + 1)]);
+}
+
+export function moveBlock<T>(blocks: T[], from: number, to: number): T[] {
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from === to) return blocks;
+  if (from < 0 || from >= blocks.length || to < 0 || to >= blocks.length) return blocks;
+  const next = [...blocks];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next;
 }

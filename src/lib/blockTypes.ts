@@ -1,3 +1,5 @@
+import type { ProductInfo } from './productTypes';
+
 export type BlockType =
   | 'link'
   | 'bento_card'
@@ -11,7 +13,11 @@ export type BlockType =
   | 'store_hours'
   | 'map_location';
 
+export const BLOCK_LAYOUTS = ['list', 'thumbnail', 'feature', 'half'] as const;
+export type BlockLayout = typeof BLOCK_LAYOUTS[number];
+
 export interface BlockMetadata {
+  layout?: BlockLayout;
   colSpan?: 1 | 2; // For bento tiles (1x1 or 2x1)
   badgeText?: string;
   price?: string;
@@ -31,6 +37,9 @@ export interface BlockMetadata {
   prefilledMessage?: string;
   embedType?: 'spotify' | 'youtube' | 'apple_music' | 'soundcloud';
   embedId?: string;
+  section?: string;
+  span?: 1 | 2 | 3 | 4;
+  product?: ProductInfo;
 }
 
 export interface ProfileBlock {

@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { BrandIdentity } from './brand/BrandIdentity';
 import './FloughtLoading.css';
 
 interface FloughtLoadingProps {
@@ -9,7 +10,7 @@ interface FloughtLoadingProps {
 export function FloughtLoading({ label = 'Loading…', compact = false }: FloughtLoadingProps): ReactElement {
   return (
     <div className={`flought-loading${compact ? ' flought-loading-compact' : ''}`} role="status" aria-live="polite" aria-busy="true">
-      <p className="flought-loading-wordmark" aria-hidden="true">Flought<span>.</span></p>
+      <BrandIdentity size="loading" decorative />
       <div className="flought-loading-bars" aria-hidden="true">
         <span /><span /><span />
       </div>

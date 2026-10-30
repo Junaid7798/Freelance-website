@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactElement, type ReactNode } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { publicSiteOrigin } from "@/lib/urlSafety";
 import { WebVitalsReporter } from "@/components/metrics/WebVitalsReporter";
 import "./globals.css";
@@ -18,9 +18,20 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const landingSerif = Instrument_Serif({
+  subsets: ['latin'], weight: '400', style: ['normal', 'italic'],
+  variable: '--font-landing-serif', display: 'swap', preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(publicSiteOrigin()),
-  icons: { icon: [{ url: '/flought-mark.svg?v=3', type: 'image/svg+xml' }], apple: [{ url: '/assets/brand/flought-touch.png', sizes: '180x180', type: 'image/png' }] },
+  icons: {
+    icon: [
+      { url: '/flought-mark.svg?v=3', type: 'image/svg+xml', sizes: 'any' },
+      { url: '/favicon.ico?v=3', type: 'image/x-icon', sizes: '16x16 24x24 32x32 48x48 64x64' },
+    ],
+    apple: [{ url: '/assets/brand/flought-touch.png?v=3', type: 'image/png', sizes: '180x180' }],
+  },
   title: { default: 'Your world, well linked', template: '%s · Flought' },
   description: siteDescription,
   keywords: ['link in bio', 'creator identity', 'linktree alternative', 'bento grid', 'deep linking', 'spotify deep link'],
@@ -45,7 +56,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${landingSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
         <Suspense fallback={null}>

@@ -18,9 +18,18 @@ create table auth.users (
   email_confirmed_at timestamptz,
   last_sign_in_at timestamptz,
   created_at timestamptz not null default now(),
-  raw_user_meta_data jsonb not null default '{}'
+raw_user_meta_data jsonb not null default '{}',
+raw_app_meta_data jsonb not null default '{}'
 );
 grant select on auth.users to service_role;
+
+create table auth.sessions (
+id uuid primary key default gen_random_uuid(),
+user_id uuid not null references auth.users(id) on delete cascade,
+not_after timestamptz,
+created_at timestamptz not null default now()
+);
+grant select on auth.sessions to service_role;
 
 create function auth.jwt() returns jsonb language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb

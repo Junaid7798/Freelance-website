@@ -7,23 +7,87 @@ const { loadTs } = require('./helpers.cjs');
 
 test('shared account copy matches instant sign-up expectations', () => {
   const copy = loadTs('src/lib/auth/copy.ts');
-  assert.match(copy.ACCOUNT_INSTANT_SIGNUP, /Nothing is sent to your inbox/i);
+  assert.match(copy.ACCOUNT_CHECK_EMAIL, /check your email/i);
   assert.match(copy.ACCOUNT_FORGOT_PROMPT, /Forgot password/i);
   assert.match(copy.ACCOUNT_RESET_REQUEST_SUCCESS, /If that email has an account/i);
   assert.ok(copy.ACCOUNT_CREATE_STEPS.length >= 3);
-  assert.match(copy.ACCOUNT_CREATE_STEPS[2][0], /Choose a starting page/i);
+  assert.match(copy.ACCOUNT_CREATE_STEPS[1][0], /Confirm your email/i);
 });
 
-test('account page supports sign-in and sign-up modes with page-level error alert', () => {
+test('account UI keeps accessible credential modes and approved return context', () => {
   const source = fs.readFileSync('src/app/account/page.tsx', 'utf8');
-  assert.match(source, /signUp/);
-  assert.match(source, /Create account/);
-  assert.match(source, /forgot-password/);
-  assert.match(source, /aria-live="polite"/);
-  assert.match(source, /account-page-error/);
-  assert.match(source, /role="alert"/);
+  const access = fs.readFileSync('src/components/account/AccountAccess.tsx', 'utf8');
+  assert.match(source, /safeAuthReturn/);
+  assert.match(source, /AccountAccess/);
+  assert.match(access, /forgot-password/);
+  assert.match(access, /aria-live="polite"/);
+  assert.match(access, /role="alert"/);
+  assert.match(access, /current-password/);
+  assert.match(access, /new-password/);
   assert.match(source, /id="main-content"/);
-  assert.doesNotMatch(source, /Confirm your email before saving/);
+  assert.doesNotMatch(access, /15 minutes|sign-in link/);
+});
+
+test('account hook treats accepted signup as check-email and supports scoped sign-out', () => {
+  const source = fs.readFileSync('src/components/account/useAccount.ts', 'utf8');
+  assert.match(source, /result\.status !== 202/);
+  assert.match(source, /\/api\/auth\/resend/);
+  assert.match(source, /scope = 'local'/);
+  assert.match(source, /scope === 'global'/);
+  assert.match(source, /accessAllowed: value\.accessAllowed/);
+  assert.match(source, /needsReverification: value\.needsReverification/);
+  assert.match(source, /body\.signupEnabled === true/);
+  assert.match(source, /requestPasswordReset: \(email, secureAccount = false\)/);
+  assert.match(source, /secureAccount \? \{ secureAccount: true \}/);
+  assert.match(source, /window\.location\.assign\(safeReturn\)/);
+});
+
+test('account creation follows server readiness and legacy recovery stays bound to the current email', () => {
+  const access = fs.readFileSync('src/components/account/AccountAccess.tsx', 'utf8');
+  const page = fs.readFileSync('src/app/account/page.tsx', 'utf8');
+  const settings = fs.readFileSync('src/components/account/AccountSettings.tsx', 'utf8');
+  assert.match(access, /!props\.signupEnabled/);
+  assert.match(access, /New account creation is temporarily unavailable/);
+  assert.match(access, /readOnly=\{props\.mode === 'legacy-upgrade'\}/);
+  assert.match(page, /setEmail\(accountUser\.email\)/);
+  assert.match(page, /requestPasswordReset\(email, mode === 'legacy-upgrade'\)/);
+  assert.match(settings, /Confirm your email and choose a new password\. Your pages and current subscription stay available\./);
+});
+
+test('email confirmation keeps token hashes inert until an explicit POST', () => {
+  const source = fs.readFileSync('src/app/account/confirm/page.tsx', 'utf8');
+  assert.match(source, /type !== 'signup' && type !== 'email' && type !== 'recovery'/);
+  assert.match(source, /fetch\('\/api\/auth\/confirm-email', \{ method: 'POST'/);
+  assert.match(source, /window\.location\.assign\(safeAuthReturn\(result\.next\)\)/);
+  assert.doesNotMatch(source, /fetch\([^\n]*method: 'GET'[^\n]*token_hash/);
+});
+
+test('confirmation screen accepts each supported token purpose without redeeming it on render', () => {
+  let search = '';
+  let requests = 0;
+  const pageModule = loadTs('src/app/account/confirm/page.tsx', {
+    react: { ...React, useSyncExternalStore: (_subscribe, read) => read() },
+    'next/link': ({ href, children }) => React.createElement('a', { href }, children),
+    '@/components/brand/BrandIdentity': { BrandIdentity: () => React.createElement('span') },
+    __globals: {
+      window: { location: { get search() { return search; } } },
+      fetch: async () => { requests++; throw new Error('Render must not redeem a token'); },
+    },
+  });
+  const Page = pageModule.default;
+  for (const purpose of ['signup', 'email', 'recovery']) {
+    search = `?token_hash=opaque&type=${purpose}&next=%2Fstudio`;
+    const markup = renderToStaticMarkup(React.createElement(Page));
+    assert.doesNotMatch(markup, /This email link is incomplete/, purpose);
+    assert.match(markup, /<button[^>]*class="account-primary"/, purpose);
+  }
+  for (const invalid of ['?token_hash=opaque&type=invite', '?type=email']) {
+    search = invalid;
+    const markup = renderToStaticMarkup(React.createElement(Page));
+    assert.match(markup, /This email link is incomplete/);
+    assert.doesNotMatch(markup, /<button/);
+  }
+  assert.equal(requests, 0);
 });
 
 test('FloughtLoading exposes status semantics without a main landmark', () => {
@@ -65,9 +129,8 @@ test('account reset page exposes password autofill and alert semantics in render
     react: React,
     'next/link': ({ href, children }) => React.createElement('a', { href }, children),
     'next/navigation': { useRouter: () => ({ push: () => {} }) },
-    '@/components/Navbar': { Navbar: () => React.createElement('nav') },
-    '@/components/Footer': { Footer: () => React.createElement('footer') },
-    '@/components/FloughtLoading': { FloughtLoading: () => React.createElement('p') },
+    '@/components/brand/BrandIdentity': { BrandIdentity: () => React.createElement('span') },
+    '@/components/account/AccountProductCanvas': { AccountProductCanvas: () => React.createElement('aside') },
     '@/components/account/usePasswordReset': {
       usePasswordReset: () => ({
         state: mode === 'ready'

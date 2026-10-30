@@ -6,6 +6,8 @@ import { ARTIST_DEFINITIONS } from './artistDefinitions';
 import { BUSINESS_DEFINITIONS } from './businessDefinitions';
 import { CREATOR_DEFINITIONS } from './creatorDefinitions';
 import { EDITORIAL_DEFINITIONS } from './editorialDefinitions';
+import { SIMPLE_SHOP_DEFINITIONS } from './simpleShopDefinitions';
+import { simpleShopPreviewBlocks } from './simpleShopPreviews';
 import { COMMERCE_DEFINITIONS } from './commerceDefinitions';
 import { COMMUNITY_DEFINITIONS } from './communityDefinitions';
 import { LEARNING_DEFINITIONS } from './learningDefinitions';
@@ -14,6 +16,7 @@ import { configureStarterBlocks } from './starterConfiguration';
 import { TEMPLATE_PREVIEWS } from './previewContent';
 import { flagshipDefinition } from './flagshipDefinitions';
 import { secondBatchDefinition } from './secondBatchDefinitions';
+import { thirdBatchDefinition } from './thirdBatchDefinitions';
 import { LEGACY_TEMPLATE_THEMES } from './legacyThemes';
 import { configureStarterTheme } from './starterTheme';
 import { flagshipPreviewBlock } from './flagshipPreviewOverrides';
@@ -21,16 +24,17 @@ import type { TemplateId } from './catalog';
 import type { TemplateDefinition, TemplateStarterBlock, TemplateStarterInput } from './types';
 
 export { setupInputFromFields } from './starterConfiguration';
+export type { TemplateStarterInput } from './types';
 
 const DEFINITIONS = [...CREATOR_DEFINITIONS, ...EDITORIAL_DEFINITIONS, ...ARTIST_DEFINITIONS, ...BUSINESS_DEFINITIONS,
-  ...COMMERCE_DEFINITIONS, ...COMMUNITY_DEFINITIONS, ...LEARNING_DEFINITIONS, ...PROFESSIONAL_DEFINITIONS];
+  ...COMMERCE_DEFINITIONS, ...SIMPLE_SHOP_DEFINITIONS, ...COMMUNITY_DEFINITIONS, ...LEARNING_DEFINITIONS, ...PROFESSIONAL_DEFINITIONS];
 
 export function getTemplateDefinition(id: TemplateId, version: 'legacy' | 'current' = 'current'): TemplateDefinition {
   const definition = DEFINITIONS.find(template => template.id === id);
   if (!definition) throw new Error('Choose one of the available templates.');
   const copy = structuredClone(definition);
   copy.starterBlocks = copy.starterBlocks.map((block, index) => ({ ...block, sortOrder: index }));
-  return version === 'legacy' ? { ...copy, themeConfig: structuredClone(LEGACY_TEMPLATE_THEMES[id]) } : secondBatchDefinition(flagshipDefinition(copy));
+  return version === 'legacy' ? { ...copy, themeConfig: structuredClone(LEGACY_TEMPLATE_THEMES[id] ?? copy.themeConfig) } : thirdBatchDefinition(secondBatchDefinition(flagshipDefinition(copy)));
 }
 
 function assertFreshDraft(profile: CreatorProfile): void {
@@ -78,7 +82,7 @@ export function buildTemplatePreview(id: TemplateId): CreatorProfile {
     id: `template-preview-${id}`, username: `${id}-example`, displayName: content.displayName, bio: content.bio,
     avatarUrl: content.avatarUrl, archetypeId: definition.archetypeId, planStatus: 'free', trialEndsAt: '',
     isVerified: false, timezone: 'UTC', socials: [], themeConfig,
-    blocks: definition.starterBlocks.map((block, index) => previewBlock(id, block, index)),
+    blocks: [...simpleShopPreviewBlocks(id), ...definition.starterBlocks.map((block, index) => previewBlock(id, block, index))].map((block, index) => ({ ...block, sortOrder: index })),
   };
 }
 

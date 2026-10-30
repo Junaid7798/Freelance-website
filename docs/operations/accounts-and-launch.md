@@ -1,6 +1,8 @@
 # Accounts, passwords, and the live site
 
-Recorded 20 October 2026. This is the current behavior of the published site. Older plans in `docs/superpowers/plans/` still describe passwordless email links. Follow this file for accounts. Follow `docs/PRICING.md` for prices. Do not copy secret values into this document or into git.
+> Historical record of the October 20 release, not instructions for the pending authentication upgrade. The upgrade requires email proof and a staged legacy-account cutover; use `authentication-upgrade.md` and the current production-readiness record for current rollout requirements.
+
+Recorded 20 October 2026. This describes the published site's behavior at that time. Follow `docs/PRICING.md` for current prices. Do not copy secret values into this document or into git.
 
 ## What a visitor does
 

@@ -1,0 +1,58 @@
+{
+  "icons": [
+    {
+      "rel": "icon",
+      "href": "/favicon.ico?favicon.1w6f_at8tbbxr.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon",
+      "status": 200,
+      "bytes": 7224
+    },
+    {
+      "rel": "icon",
+      "href": "/flought-mark.svg?v=2",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "status": 200,
+      "bytes": 395
+    },
+    {
+      "rel": "apple-touch-icon",
+      "href": "/assets/brand/flought-touch.png?v=2",
+      "sizes": "180x180",
+      "type": "image/png",
+      "status": 200,
+      "bytes": 2359
+    }
+  ],
+  "pageErrors": [],
+  "icoSizes": [
+    [
+      16,
+      16
+    ],
+    [
+      24,
+      24
+    ],
+    [
+      32,
+      32
+    ],
+    [
+      48,
+      48
+    ],
+    [
+      64,
+      64
+    ]
+  ],
+  "touch": {
+    "size": [
+      180,
+      180
+    ],
+    "mode": "RGB"
+  }
+}

@@ -2,26 +2,33 @@
 
 import { useEffect } from 'react';
 
-/**
- * Loads the animation library after the page has painted and started. It renders nothing; with reduced motion
- * requested, or if the chunk fails to load, the page simply stays still.
- */
 export function LandingMotion(): null {
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const root = document.querySelector<HTMLElement>('.landing-page');
-    if (!root) return undefined;
-    let stop: (() => void) | undefined;
-    let cancelled = false;
-    const start = (): void => {
-      void import('./motion/engine').then(({ startLandingMotion }) => { if (!cancelled) stop = startLandingMotion(root); }).catch(() => undefined);
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!root || preference.matches || typeof window.IntersectionObserver !== 'function') return;
+    const targets = root.querySelectorAll<HTMLElement>('[data-reveal]');
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-visible', 'true');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.06 });
+    for (const target of targets) {
+      target.dataset.revealReady = 'true';
+      if (target.getBoundingClientRect().top < window.innerHeight) target.dataset.visible = 'true';
+      else observer.observe(target);
+    }
+    const disable = (): void => {
+      root.classList.remove('landing-motion-ready');
+      observer.disconnect();
     };
-    const idle = 'requestIdleCallback' in window;
-    const handle = idle ? window.requestIdleCallback(start, { timeout: 1500 }) : window.setTimeout(start, 400);
+    root.classList.add('landing-motion-ready');
+    preference.addEventListener('change', disable);
     return () => {
-      cancelled = true;
-      if (idle) window.cancelIdleCallback(handle); else window.clearTimeout(handle);
-      stop?.();
+      disable();
+      preference.removeEventListener('change', disable);
     };
   }, []);
   return null;

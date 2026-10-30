@@ -7,8 +7,8 @@ import { FunnelBeacon } from '@/components/FunnelBeacon';
 import { LandingIcon } from '@/components/landing/LandingIcon';
 import { TemplatePreviewButton } from './TemplatePreviewButton';
 import { WaitlistForm } from './WaitlistForm';
-import { liveCheckoutOpen } from '@/lib/billing/liveCheckout';
-import { EARLY_CUSTOMER_CAP, PRICE_CENTS, formatUsdCents } from '@/lib/pricing/catalog';
+import { PRICE_CENTS, PRICING_CATALOG, formatUsdCents } from '@/lib/pricing/catalog';
+import { getPublicOffer } from '@/lib/server/publicOffer';
 import { AUDIENCE_PAGES, AUDIENCE_SLUGS, audiencePath, audienceStudioHref, type AudiencePageContent, type AudienceSlug } from '@/lib/audiences';
 import { getTemplateMetadata, type TemplateId, type TemplateMetadata } from '@/lib/templates/catalog';
 import { WAITLIST_PROBLEMS, WAITLIST_PROBLEM_COPY } from '@/lib/waitlistRedirect';
@@ -53,8 +53,11 @@ export function AudiencePage({ content }: { content: AudiencePageContent }): Rea
   const slug = content.slug;
   const monthly = formatUsdCents(PRICE_CENTS.proMonthly);
   const annual = formatUsdCents(PRICE_CENTS.proAnnual);
-  const early = formatUsdCents(PRICE_CENTS.proAnnualEarly);
-  const checkoutOpen = liveCheckoutOpen();
+  const offer = getPublicOffer();
+  const freeFeatures = offer.checkoutOpen
+    ? [`Your page stays live with a small Flought badge`, 'Edit your text and swap your photo', `Up to ${offer.freeLinkLimit} links`, `Up to ${offer.freeSubscriberLimit} subscribers`, 'Linktree import and subscriber export, on every plan']
+    : ['All 18 templates and customization', 'Edit your text and swap your photo', `Up to ${offer.freeLinkLimit} links`, `Up to ${offer.freeSubscriberLimit} subscribers`, 'Linktree import and subscriber export, on every plan'];
+  const proFeatures = PRICING_CATALOG.proAnnual.features.filter(feature => feature !== 'Traffic analytics' || offer.analyticsAvailable);
   const primary = requireTemplate(content.primary);
   const primaryHref = audienceStudioHref(slug, primary.id);
   const others = AUDIENCE_SLUGS.filter((other) => other !== slug);
@@ -72,7 +75,9 @@ export function AudiencePage({ content }: { content: AudiencePageContent }): Rea
             <Link className="landing-button aud-primary" href={primaryHref} prefetch={false}>Start with {primary.name} <LandingIcon /></Link>
             <a className="landing-text-link" href="#waitlist">Or join the waitlist</a>
           </div>
-          <p className="aud-smallprint">14 days of Pro, no card. If you do not subscribe, your page stays live.</p>
+          <p className="aud-smallprint">{offer.checkoutOpen
+            ? '14 days of Pro, no card. If you do not subscribe, your page stays live.'
+            : `Start on Free with up to ${offer.freeLinkLimit} links and ${offer.freeSubscriberLimit} subscribers. Publish when you are ready.`}</p>
         </div>
         <HeroVisual slug={slug} />
       </section>
@@ -124,19 +129,21 @@ export function AudiencePage({ content }: { content: AudiencePageContent }): Rea
       </section>
 
       <section id="plans" className="landing-plans landing-container" aria-labelledby="aud-plans-title">
-        <div className="section-intro"><div><p className="landing-eyebrow">Plans</p><h2 id="aud-plans-title">Try Pro for 14 days.<br /><span>Keep your page either way.</span></h2></div>
-          <p>No card to start. If you stay on, Pro is {monthly} a month or {annual} a year. If you do not, your page stays live.</p></div>
+        <div className="section-intro"><div><p className="landing-eyebrow">Plans</p><h2 id="aud-plans-title">{offer.checkoutOpen ? <>Try Pro for 14 days.<br /><span>Keep your page either way.</span></> : <>Free pages now.<br /><span>Pro tools coming soon.</span></>}</h2></div>
+          <p>{offer.checkoutOpen
+            ? `No card to start. Pro is ${monthly} a month or ${annual} a year. After the trial, Free includes up to ${offer.freeLinkLimit} links and ${offer.freeSubscriberLimit} subscribers.`
+            : `Free pages are available now with up to ${offer.freeLinkLimit} links and ${offer.freeSubscriberLimit} subscribers. Pro tools and paid checkout are coming soon.`}</p></div>
         <div className="landing-plan-grid">
-          <article className="landing-plan"><span className="plan-kicker">Start here</span><div className="plan-title"><h3>14-day trial</h3><strong>No card</strong></div>
-            <p>Your first publish starts 14 days of Pro. Afterwards your page stays live with a small Flought badge.</p>
-            <ul><li>Every template and design control during the trial</li><li>Edit your text and swap your photo afterwards</li><li>Up to 5 links afterwards</li><li>Linktree import and subscriber export, on every plan</li></ul>
+          <article className="landing-plan"><span className="plan-kicker">{offer.checkoutOpen ? 'Start here' : 'Available now'}</span><div className="plan-title"><h3>{offer.checkoutOpen ? '14-day trial' : 'Free'}</h3><strong>{offer.checkoutOpen ? 'No card' : 'Available'}</strong></div>
+            <p>{offer.checkoutOpen ? 'Your first publish starts 14 days of Pro. Afterwards your page stays live with a small Flought badge.' : 'Create and publish a page with the Free tools.'}</p>
+            <ul>{offer.checkoutOpen && <li>Every template and design control during the trial</li>}{freeFeatures.map(feature => <li key={feature}>{feature}</li>)}</ul>
             <Link className="landing-text-link" href={primaryHref} prefetch={false}>Start with {primary.name} <LandingIcon /></Link></article>
-          <article className="landing-plan pro-plan"><span className="plan-kicker">Pro</span><div className="plan-title"><h3>Pro</h3><strong>{monthly}<span> / month</span></strong></div>
-            <p>{annual} a year with annual billing. The first {EARLY_CUSTOMER_CAP} annual customers pay {early} a year and keep that price for as long as they stay subscribed.</p>
-            <ul><li>Unlimited links and the Flought badge removed</li><li>Traffic analytics and scheduled links</li><li>Subscriber list and notification emails</li><li>Custom domain and tracking pixels</li></ul>
+          <article className="landing-plan pro-plan"><span className="plan-kicker">{offer.checkoutOpen ? 'Available now' : 'Coming soon'}</span><div className="plan-title"><h3>Pro</h3><strong>{monthly}<span> / month</span></strong></div>
+            <p>{annual} a year with annual billing. {offer.checkoutOpen ? 'Subscribe after your trial if you want to keep Pro tools.' : 'Paid checkout is not open yet.'}</p>
+            <ul>{proFeatures.map(feature => <li key={feature}>{feature}</li>)}</ul>
             <Link className="landing-text-link" href="/pricing" prefetch={false}>See the plans <LandingIcon /></Link></article>
         </div>
-        <p className="landing-plan-note">{checkoutOpen ? 'Refunds are available within 30 days of any payment, including renewals.' : 'Paid checkout is not open yet. The 14-day Pro trial starts when payments are on.'}</p>
+        <p className="landing-plan-note">{offer.checkoutOpen ? 'Refunds are available within 30 days of any payment, including renewals.' : 'Free is available now. Pro tools and paid checkout are coming soon.'}</p>
       </section>
 
       <section id="faq" className="aud-faq landing-container" aria-labelledby="aud-faq-title">

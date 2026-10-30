@@ -8,9 +8,7 @@
 .flought-nav { position: sticky; top: 0; z-index: 50; color: var(--text-primary); background: var(--background); border-bottom: 1px solid var(--surface-border); }
 .flought-nav-desktop a[aria-current="page"], .flought-nav-signin[aria-current="page"], .flought-nav-mobile a[aria-current="page"] { color: var(--text-primary); font-weight: 600; }
 .flought-nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 72px; max-width: 1440px; margin-inline: auto; padding-inline: 1rem; }
-.flought-wordmark { display: inline-flex; align-items: baseline; flex-shrink: 0; color: var(--brand-ink); font-size: 1.55rem; font-weight: 650; letter-spacing: -.035em; line-height: 1; }
-.flought-wordmark span { color: var(--brand-gold); }
-.flought-wordmark-mark { align-self: center; width: 1.05em; height: 1.05em; margin-right: .38em; flex-shrink: 0; }
+.flought-wordmark { display: inline-flex; align-items: center; flex-shrink: 0; line-height: 0; }
 .flought-nav-desktop { display: none; align-items: center; gap: 2.25rem; font-size: .875rem; font-weight: 500; }
 .flought-nav-desktop a { color: var(--text-secondary); padding-block: .75rem; transition: color 180ms ease; }
 .flought-nav-desktop a:hover { color: var(--text-primary); }
@@ -34,6 +32,11 @@
 .flought-footer-copyright { font-size: .75rem; }
 .flought-profile-back { position: fixed; top: .75rem; left: .75rem; z-index: 50; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--profile-ink, #20251F) 18%, transparent); background: color-mix(in srgb, var(--profile-surface, #fff) 88%, transparent); color: var(--profile-ink, #20251F); backdrop-filter: blur(8px); }
 .profile-public-shell { --profile-ink: #20251F; --profile-accent: #E6B64A; --profile-surface: #fff; min-height: 100svh; width: 100%; background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--profile-accent) 16%, transparent), transparent 55%), color-mix(in srgb, var(--profile-ink) 4%, var(--profile-surface)); }
+/* The fixed back button sits in the page's left gutter from 888px (760px page + 44px button + .75rem inset, each side); below that it gets its own row above the page so it never covers the handle or heading. */
+@media (max-width: 887.98px) {
+  .profile-public-shell { padding-top: 4rem; }
+  .profile-public-shell .profile-container:not(.profile-preview) { min-height: calc(100svh - 4rem); }
+}
 @media (min-width: 600px) {
   .flought-nav-bar { padding-inline: 2rem; }
   .flought-nav-cta { padding-inline: 1.15rem; font-size: .875rem; }

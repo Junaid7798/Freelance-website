@@ -9,12 +9,14 @@ import { HandleAvailability, HandleField } from './HandleField';
 import { ImageUpload } from './ImageUpload';
 import { GiftCodeField } from './GiftCodeField';
 import { PlanCheckout } from './PlanCheckout';
+import { ProductDisclosureSettings } from './product/ProductDisclosureSettings';
 import Link from 'next/link';
 
-export function SettingsPanel({ profile, onChange, savedUsername, published = false, disabled, onSaveHandle, onHandleAvailabilityChange, requestedCheckout = null }: {
+export function SettingsPanel({ profile, onChange, savedUsername, published = false, disabled, onSaveHandle, onHandleAvailabilityChange, requestedCheckout = null, commerceEnabled = false }: {
   profile: CreatorProfile; onChange: (profile: CreatorProfile) => void; savedUsername: string; published?: boolean; disabled: boolean;
   onSaveHandle: () => Promise<boolean>; onHandleAvailabilityChange?: (state: { availability: HandleAvailability; validationError: string | null }) => void;
   requestedCheckout?: string | null;
+  commerceEnabled?: boolean;
 }): ReactElement {
   const [exportState, setExportState] = useState('');
   const [exporting, setExporting] = useState(false);
@@ -37,6 +39,7 @@ export function SettingsPanel({ profile, onChange, savedUsername, published = fa
     </Section>
     <PlanCheckout profileId={profile.id} requested={requestedCheckout} disabled={disabled} />
     <GiftCodeField savedUsername={savedUsername} disabled={disabled} />
+    {commerceEnabled && <ProductDisclosureSettings profile={profile} onChange={onChange} />}
     <Section title="Profile address" description="Choose the link you will share everywhere.">
       <HandleField username={profile.username} profileId={profile.id} savedUsername={savedUsername} disabled={disabled} published={published}
         onChange={username => onChange({ ...profile, username })} onSaveHandle={onSaveHandle} onAvailabilityChange={onHandleAvailabilityChange} />

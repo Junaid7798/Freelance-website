@@ -2,7 +2,8 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const directory = 'docs/original-templates-2026-10-24';
-const resources = JSON.parse(await readFile(`${directory}/stage2-resources.json`, 'utf8'));
+const [resourcesFile = 'stage2-resources.json', fontsFile = 'stage2-fonts.json'] = process.argv.slice(2);
+const resources = JSON.parse(await readFile(`${directory}/${resourcesFile}`, 'utf8'));
 const origin = 'https://local.invalid';
 const newFamily = /instrument.?serif|fraunces|big.?shoulders/i;
 
@@ -53,5 +54,5 @@ const home = await inspectStyles(resources.resources.styles.map(style => style.r
 const creator = (await inspectStyles(await cssFiles('.next/static'))).filter(face => newFamily.test(face.family));
 const result = { description: 'Static emitted font declarations, not observed downloads. WOFF2 sizes are raw bytes; deduplicated by URL.',
   totals: { homepageCssFonts: totals(home), homepageNewCreatorFonts: totals(home.filter(face => newFamily.test(face.family))), newCreatorFontsBuilt: totals(creator) }, home, creator };
-await writeFile(`${directory}/stage2-fonts.json`, JSON.stringify(result, null, 2) + '\n');
+await writeFile(`${directory}/${fontsFile}`, JSON.stringify(result, null, 2) + '\n');
 process.stdout.write(JSON.stringify(result.totals) + '\n');

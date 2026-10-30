@@ -1,0 +1,22 @@
+.landing-final{position:relative;overflow:hidden;padding-block:68px;background:#E9EDFF;color:var(--landing-ink)}
+.landing-final .landing-container{position:relative;z-index:1}
+.landing-final .landing-eyebrow{color:#4B5B8C}
+.landing-final h2{font-size:clamp(3.2rem,7vw,6.5rem);max-width:12ch;line-height:1.02;letter-spacing:-.06em;font-weight:550;margin-bottom:24px}
+.landing-final h2 em{font-family:var(--font-landing-serif),Georgia,serif;font-weight:400;letter-spacing:-.03em}
+.landing-final p:not(.landing-eyebrow){font-size:15px;color:#4B5B75;margin-bottom:27px;max-width:40ch;line-height:1.7}
+.landing-final .landing-actions{gap:12px 24px}
+.landing-final .landing-text-link{color:var(--landing-ink)}
+.final-portal{position:absolute;right:-90px;bottom:-100px;width:380px;height:380px;opacity:.06;transform:rotate(-12deg);border:70px solid var(--landing-blue);border-right-color:transparent;border-bottom-color:transparent;border-radius:70% 10% 0 0;pointer-events:none}
+.landing-import{padding-block:28px 38px}
+.landing-import>summary{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:52px;padding-block:12px;font-size:15px;font-weight:500;cursor:pointer;list-style:none}
+.landing-import>summary::-webkit-details-marker{display:none}
+.landing-import>summary span{display:flex;align-items:center;gap:13px}
+.landing-import>summary small{display:none;color:var(--landing-muted);font-size:12px;font-weight:400}
+.landing-import>summary svg{flex:0 0 auto;transition:transform 180ms}
+.landing-import[open]>summary svg{transform:rotate(45deg)}
+.landing-import-content{display:grid;gap:20px;padding-block:18px}
+.landing-import p{font-size:14px;line-height:1.8;color:var(--landing-muted);max-width:45ch;margin-bottom:8px}
+.landing-import small{font-size:12px;color:var(--landing-muted)}
+.landing-import-slot{align-self:center;min-width:0}
+.landing-import-slot>button{min-height:48px;border:1px solid var(--landing-line);background:#fff;border-radius:10px;padding:12px 22px;font-size:13px;cursor:pointer}
+@media(min-width:760px){.landing-final{padding-block:82px}.landing-final h2{max-width:14ch}.final-portal{width:560px;height:560px;right:8%;bottom:-180px;border-width:100px}.landing-import>summary small{display:block}.landing-import-content{grid-template-columns:1fr 1fr;gap:70px}}
