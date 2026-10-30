@@ -24,16 +24,18 @@ export function PlanCheckout({ profileId, requested, disabled }: {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [needsSecuring, setNeedsSecuring] = useState(false);
+  const [proUntil, setProUntil] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     void fetch(`/api/billing/status?profileId=${encodeURIComponent(profileId)}`)
       .then(async (response) => {
-        const body = await response.json() as { liveCheckout?: boolean; earlyRemaining?: number; error?: string };
+        const body = await response.json() as { liveCheckout?: boolean; earlyRemaining?: number; error?: string; plan?: string; validUntil?: string | null };
         if (cancelled) return;
         if (!response.ok) { setLive(false); setMessage(body.error || 'Checkout status could not be checked.'); return; }
         reportFunnel('upgrade_view');
         setLive(body.liveCheckout === true);
+        setProUntil(body.plan === 'pro' ? (typeof body.validUntil === 'string' ? body.validUntil : '') : null);
         setEarlyRemaining(typeof body.earlyRemaining === 'number' && body.earlyRemaining > 0 ? Math.floor(body.earlyRemaining) : 0);
       })
       .catch(() => { if (!cancelled) setLive(false); });
@@ -62,6 +64,14 @@ export function PlanCheckout({ profileId, requested, disabled }: {
   };
 
   const early = product === 'proAnnual' && earlyRemaining > 0;
+  if (proUntil !== null) {
+    const time = proUntil ? Date.parse(proUntil) : NaN;
+    const until = Number.isFinite(time) ? new Date(time).toLocaleDateString('en-US', { dateStyle: 'long' }) : null;
+    return <Section title="Plan" description="Pro is active on this page.">
+      <p className="studio-hint">{until ? `Pro is active until ${until}.` : 'Pro is active.'} You can view the plan, cancel or see when it renews in your account.</p>
+      <Link href="/account#billing">Manage billing</Link>
+    </Section>;
+  }
   return <Section title="Plan" description={live ? 'A card is charged when you continue to checkout.' : 'Nothing is charged until live payments are turned on.'}>
     {live === null && <p className="studio-hint">Checking payment status.</p>}
     {live === false && !message && <p className="studio-hint">Live card payments are off. This page is not charged.</p>}

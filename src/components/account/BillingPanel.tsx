@@ -73,7 +73,7 @@ export function BillingPanel(): ReactElement | null {
   }
 
   if (rows.length === 0) return null;
-  return <section className="account-panel account-billing" aria-labelledby="billing-heading">
+  return <section id="billing" className="account-panel account-billing" aria-labelledby="billing-heading">
     <h2 id="billing-heading">Billing</h2>
     <ul>{rows.map(row => {
       const end = formatEndDate(row.validUntil);
