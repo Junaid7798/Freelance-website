@@ -504,3 +504,7 @@ Owner asked for no compromise on quality, free automation, and an outstanding an
 - The owner still saw historical files because earlier archive passes left pointer files. Updated current README and product links to archived originals and removed 15 root-level archive pointers after checking active Markdown references and confirming each archived target exists. Original records remain in `docs/archive/`; referenced pointers remain for compatibility.
 - Updated the archive index to clarify that historical links inside preserved documents may need manual resolution. The root session log and active release/builder/operational documents were preserved. This is documentation-only; no code tests or production changes.
 - Copied the creator-builder handoff to the main project root at E:\17-10 something and verified the copy by hash. Builder implementation files remain in the simple-shop worktree.
+
+## 2026-10-30 — Builder, auth upgrade, legal pages and auth hardening released
+- Completed: PR #30 (creator-first builder, restored templates, auth upgrade) merged with nine production migrations and env flags; PR #31 (legal pages) and PR #32 (auth hardening) merged; `TRUST_PROXY=true` set. Real-email QA run with Playwright and Gmail.
+- Remaining: owner dashboard settings (email templates, Supabase URLs, Resend DKIM, inbound email), legal fill-ins, payment test, Studio polish defects, QA test data cleanup. Full list: `docs/HANDOFF_2026-10-30_session4.md`.
