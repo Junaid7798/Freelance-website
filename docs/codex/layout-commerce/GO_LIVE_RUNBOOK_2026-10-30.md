@@ -11,8 +11,18 @@ Each step that changes a remote system (merge to main, SQL, env, flag) is run on
 - Supabase advisors: leaked-password protection off (needs Pro); 14 SECURITY DEFINER functions executable by anon/authenticated (4 anon were documented as intended; the 10 authenticated ones need an owner review).
 - Not verifiable here: runtime errors (Hobby log retention, MCP 403), production commit SHA.
 
-## Release order (builder)
-1. Integration PR `codex/simple-shop-templates` → `main`, all gates green, flag unset. Merge = readers deploy; nothing user-visible changes except the public-page spacing fix.
+## BLOCKER found by the Opus review: this branch also carries the authentication upgrade
+Commits `e0bb487`, `d487ae0` and `869f5f1` (auth proof, recovery, live-session gates, billing gates) are on this branch and NOT on `origin/main`, and migrations `20261027000100`–`000500` and `20261028000100` are not applied in production (newest applied: `20261025000200`). With flags off, merging and deploying the branch before that cutover would:
+- return 503 for every signed-in request (`assertCurrentAccountSession` calls the missing `auth_session_is_active` RPC; `src/lib/auth/server.ts:65`), including Studio, saves, publish and paid checkout;
+- then return 403 "Confirm your email" to every existing user until the account cohort is seeded (`scripts/auth-cutover.mjs`, `accessAllowed` from `app_metadata.flought_auth`);
+- break sign-up (needs `FLOUGHT_AUTH_SIGNUP_ENABLED` + `RESEND_API_KEY` and the missing `auth_email_state`), password reset and email-link sign-in.
+`/api/health/ready` would stay 200 through all of this. **Do not merge this branch to main until the authentication cutover in `docs/operations/authentication-upgrade.md` has been run (staging first), or the auth commits are separated from the builder work.**
+
+The builder/layout code itself was reviewed as safe with the flags off (capability returns false before any RPC; readiness only logs a warning per probe until `20261031000200` is applied; validators only add fields).
+
+## Release order (after the auth cutover is done or separated)
+0. Authentication cutover per `docs/operations/authentication-upgrade.md`: foundation migrations, seed and finalize the reviewed manifest, then the gate migrations, then `20261028000100`.
+1. Integration PR `codex/simple-shop-templates` → `main`, all gates green, flag unset. Merge = readers deploy; with the auth cutover done, nothing user-visible changes except the public-page spacing fix.
 2. Owner reviews then applies, in order: `20261029000100_builder_layout_reader.sql`, `20261031000100_builder_appearance.sql`, `20261031000200_builder_schema_version.sql`.
 3. `node scripts/check-readiness.mjs --base-url https://flought.com --require-builder-schema` must exit 0 with `builderSchemaVersion` 2 (needs `HEALTH_READINESS_SECRET`).
 4. Set `LAYOUT_COMMERCE_WRITES_ENABLED=true` and `MIN_WRITER_VERSION=2` (older open Studio tabs must reload).
