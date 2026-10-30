@@ -1,5 +1,7 @@
 # Accounts, passwords, and the live site
 
+> **Superseded on 2026-10-30:** this page records 20 October and is kept as history. Since then: production serves the app on the apex `https://flought.com` and `www.flought.com` redirects (308) to it; Supabase production has every migration through `20261031000200`, including the renewal migrations `20261025000100` and `20261025000200`; the production Vercel environment has `FLOUGHT_PRO_READY`, `DODO_CHECKOUT_ENABLED` and `LIVE_CHECKOUT_ENABLED` all `true` (paid checkout is on) and `DODO_PAYOUT_COUNTRY` set; the authentication cutover was seeded and finalized for 4 test accounts; there are no real users yet. `FLOUGHT_AUTH_SIGNUP_ENABLED`, `LAYOUT_COMMERCE_WRITES_ENABLED`, `BUILDER_LAYOUT_WRITES_ENABLED` and `TRUST_PROXY` are on and `MIN_WRITER_VERSION=2`; `FLOUGHT_ANALYTICS_ENABLED` and `FLOUGHT_GOOGLE_AUTH_ENABLED` are not set. Wherever the text below says checkout is off, the live site is `www`, the apex must stay unchanged, or `NEXT_PUBLIC_SITE_URL` is the `www` address, read the current state above. Current state: `docs/HANDOFF_2026-10-30_session4.md`.
+
 > Historical record of the October 20 release, not instructions for the pending authentication upgrade. The upgrade requires email proof and a staged legacy-account cutover; use `authentication-upgrade.md` and the current production-readiness record for current rollout requirements.
 
 Recorded 20 October 2026. This describes the published site's behavior at that time. Follow `docs/PRICING.md` for current prices. Do not copy secret values into this document or into git.
@@ -86,7 +88,7 @@ Clerk was not added. Supabase is already the account system. A second login prod
 | Data | Supabase project Flought, ref `mvtrkjbrpouciqwrxost`, Tokyo (`ap-northeast-1`), Postgres 17. Schema, quotas, early-customer slots (the `founder_slots` table), mail outbox, and custom-hostname tables are applied. Do not re-apply the early migrations |
 | DNS | Cloudflare zone `flought.com` is active. Nameservers are `lily.ns.cloudflare.com` and `peyton.ns.cloudflare.com`. SSL is Full (strict) |
 | `www` record | CNAME to `cname.vercel-dns.com`, proxied (orange cloud). Domain is verified on the Vercel project |
-| Apex and mail | Left as they were. Do not change apex `A` records or mail records as part of the web launch. Apex `flought.com` without `www` is not the live app |
+| Apex and mail | (Superseded 2026-10-30: the apex `https://flought.com` now serves the app and `www` redirects to it.) Left as they were on 20 October. Do not change apex `A` records or mail records as part of the web launch. Apex `flought.com` without `www` is not the live app |
 | Local app | `.env` stays on SQLite and `http://localhost:3000` until that file is changed on purpose |
 
 `flought.vercel.app` can show the app, but that host is not a public Flought page, so the page says the address is not connected. Use `www.flought.com`.
@@ -99,15 +101,15 @@ Set on Vercel for production, preview, and development unless noted. Values live
 
 | Name | Production |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `https://www.flought.com` |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.flought.com` (superseded 2026-10-30: the apex `https://flought.com`) |
 | `NEXT_PUBLIC_SUPABASE_URL` | The Flought project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public client key. Safe to expose to the browser |
 | `SUPABASE_SECRET_KEY` | Server only. Sensitive. Used to create confirmed accounts and for service data access |
 | `FLOUGHT_DATA_BACKEND` | `supabase` on production and preview. The local `.env` file remains `sqlite` |
 | `FLOUGHT_WRITE_MAINTENANCE` | `false` |
-| `DODO_CHECKOUT_ENABLED` | `false` |
-| `FLOUGHT_PRO_READY` | `false` |
-| `LIVE_CHECKOUT_ENABLED` | `false` |
+| `DODO_CHECKOUT_ENABLED` | `false` (superseded 2026-10-30: `true` in production) |
+| `FLOUGHT_PRO_READY` | `false` (superseded 2026-10-30: `true` in production) |
+| `LIVE_CHECKOUT_ENABLED` | `false` (superseded 2026-10-30: `true` in production) |
 | `MAIL_JOB_SECRET` | Production only. Sensitive. Authorizes the mail job |
 | `RESEND_API_KEY` | Production only. Sensitive. Send-only key for `mail.flought.com` |
 | `RESEND_FROM` | Production only. `Flought <notices@mail.flought.com>` |
@@ -116,6 +118,8 @@ Set on Vercel for production, preview, and development unless noted. Values live
 `NEXT_PUBLIC_SITE_URL` must be HTTPS when production uses Supabase. The owner cookie’s Secure flag follows the forwarded protocol, not `NODE_ENV` alone.
 
 ## What stays off
+
+> Superseded on 2026-10-30: checkout is now on and `DODO_PAYOUT_COUNTRY` is set; the apex now serves the app. Only analytics and Google sign-in remain off (variables not set), and custom domains stay off until Pro is sold.
 
 - Checkout, Dodo products, and `DODO_PAYOUT_COUNTRY`. Do not guess the payout country. Do not set `FLOUGHT_PRO_READY` until traffic, the join email, CSV export, schedules, and one custom domain work on a staging pass. `POST /api/billing/reconcile` stays unscheduled until Dodo exists.
 - Custom domains. Cloudflare for SaaS stays off until Pro is sold. Pages without Pro stay at `flought.com/{handle}`.

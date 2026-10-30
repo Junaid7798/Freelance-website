@@ -1,5 +1,7 @@
 # Dodo billing operations
 
+> **Superseded on 2026-10-30:** checkout is no longer off. In production `FLOUGHT_PRO_READY`, `DODO_CHECKOUT_ENABLED` and `LIVE_CHECKOUT_ENABLED` are all `true` and `DODO_PAYOUT_COUNTRY` is set. The renewal migrations `20261025000100` and `20261025000200` are applied (Supabase production has every migration through `20261031000200`). There are no real users yet. The text below, including "Implemented locally" and "Checkout is unavailable by default", records the 19-25 October state; the default-off rule describes an environment with no variables set. Current state: `docs/HANDOFF_2026-10-30_session4.md`.
+
 Implemented locally on 2026-10-19. No provider account, products, secret values, hosted checkout, external worker, live charge or deployment was created. Checkout is unavailable by default. Apply the migrations only to an explicitly selected isolated staging project first.
 
 ## Configuration and release gate
