@@ -1,7 +1,7 @@
 import { HttpError } from './http';
 import { dataBackend } from './config';
 import { rateLimitStorageKey } from './rateLimitKey';
-import { allowSharedOrLocal } from './rateLimitWindow';
+import { allowSharedOrLocal, secondsUntilWindowEnds } from './rateLimitWindow';
 import { SupabaseRateLimitStore } from './rateLimitSupabase';
 
 export interface RateLimitStore {
@@ -83,5 +83,5 @@ export async function assertAuthRateLimit(key: string, limit: number, windowMs: 
     noteSharedFailure();
     throw new HttpError(503, 'Authentication is temporarily unavailable. Please retry shortly.');
   }
-  if (!result.allowed) throw new HttpError(429, message, Math.ceil(windowMs / 1000));
+  if (!result.allowed) throw new HttpError(429, message, secondsUntilWindowEnds(windowMs));
 }

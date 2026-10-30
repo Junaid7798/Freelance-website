@@ -1,10 +1,10 @@
 import { accountClient, privilegedDataClient, verifiedAccount } from '@/lib/auth/server';
 import { readResetEmail, resetEmailRateLimitKey } from '@/lib/auth/password';
 import { ACCOUNT_RESET_REQUEST_SUCCESS } from '@/lib/auth/copy';
+import { assertAuthIpLimit, assertEmailSendLimit } from '@/lib/auth/authLimits';
 import { padResetRequestDuration } from '@/lib/auth/resetTiming';
 import { dataBackend } from '@/lib/server/config';
-import { apiError, assertSameOrigin, clientAddress, HttpError, privateJson, readJson } from '@/lib/server/http';
-import { assertAuthRateLimit } from '@/lib/server/limits';
+import { apiError, assertSameOrigin, HttpError, privateJson, readJson } from '@/lib/server/http';
 import { publicSiteOrigin } from '@/lib/urlSafety';
 import { sendResend } from '@/lib/server/mail/send';
 import { accountEmail } from '@/lib/server/mail/accountEmail';
@@ -19,7 +19,7 @@ export async function POST(request: Request): Promise<Response> {
     const body = await readJson(request);
     const secureAccount = body && typeof body === 'object' && 'secureAccount' in body && body.secureAccount === true;
     const limitMessage = 'Too many reset attempts. Please wait a few minutes and try again.';
-    await assertAuthRateLimit('auth-ip:' + clientAddress(request), 20, 15 * 60 * 1000, limitMessage);
+    await assertAuthIpLimit(request, 'reset', limitMessage);
     let email: string | null = null;
     if (secureAccount) {
       const account = await verifiedAccount(await accountClient(), false);
@@ -30,7 +30,7 @@ export async function POST(request: Request): Promise<Response> {
       try { email = readResetEmail(body); } catch { email = null; }
     }
     const emailBucket = email || resetEmailRateLimitKey(body);
-    await assertAuthRateLimit('auth-email:' + emailBucket, 8, 15 * 60 * 1000, limitMessage);
+    await assertEmailSendLimit('reset', emailBucket, limitMessage);
     if (email) {
       const redirectTo = `${publicSiteOrigin()}/account/reset`;
       const generated = await privilegedDataClient().auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo } });

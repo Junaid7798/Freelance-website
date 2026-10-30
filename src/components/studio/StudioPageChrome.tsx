@@ -12,8 +12,9 @@ export type StudioProfile = NonNullable<StudioState['profile']>;
 
 export function StartShell({ children }: { children: ReactNode }): ReactElement {
   return <main id="main-content" tabIndex={-1} className="studio-shell studio-start-shell">
+    <a className="studio-skip-link" href="#studio-start-content">Skip to content</a>
     <header className="studio-toolbar"><div className="studio-toolbar-brand"><Link href="/" aria-label="Flought home">flought<span>.</span></Link><span>Studio</span></div></header>
-    {children}
+    <div id="studio-start-content" tabIndex={-1}>{children}</div>
   </main>;
 }
 

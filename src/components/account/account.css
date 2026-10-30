@@ -76,3 +76,6 @@
 @media (max-width: 520px) { .account-topbar { min-height: 64px; padding: 10px 18px; } .account-main { min-height: calc(100svh - 65px); padding: 34px 20px 44px; } .account-canvas { min-height: 280px; padding: 14px; } .account-canvas-frame { max-height: 40vh; } .account-canvas-caption { font-size: 20px; } .account-legal { margin-top: 24px; } }
 @media (prefers-reduced-motion: reduce) { .account-primary { transition: none; } .account-primary:hover:not(:disabled) { transform: none; } }
 @media (forced-colors: active) { .account-primary, .account-secondary, .account-google, .account-access input { border: 1px solid ButtonText; } .account-primary { forced-color-adjust: none; } }
+.account-help { display: grid; justify-items: start; gap: 8px; margin: -4px 0 16px; padding: 12px 14px; border: 1px solid var(--account-line); border-radius: 8px; background: #f8f9fb; }
+.account-help > p { margin: 0; color: #485368; font-size: 13px; line-height: 1.5; }
+.account-sent { margin: 0; color: #31543a; font-size: 13px; line-height: 1.5; }

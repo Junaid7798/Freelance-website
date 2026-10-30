@@ -1,9 +1,9 @@
 import { privilegedDataClient, publicDataClient } from '@/lib/auth/server';
-import { readPasswordCredentials } from '@/lib/auth/password';
+import { readNewPasswordCredentials } from '@/lib/auth/password';
+import { assertAuthIpLimit, assertEmailSendLimit } from '@/lib/auth/authLimits';
 import { safeAuthReturn } from '@/lib/auth/redirects';
 import { dataBackend } from '@/lib/server/config';
-import { apiError, assertSameOrigin, clientAddress, HttpError, privateJson, readJson } from '@/lib/server/http';
-import { assertAuthRateLimit } from '@/lib/server/limits';
+import { apiError, assertSameOrigin, HttpError, privateJson, readJson } from '@/lib/server/http';
 import { publicSiteOrigin } from '@/lib/urlSafety';
 import { sendResend } from '@/lib/server/mail/send';
 import { accountEmail } from '@/lib/server/mail/accountEmail';
@@ -18,11 +18,11 @@ export async function POST(request: Request): Promise<Response> {
     assertSameOrigin(request);
     if (dataBackend() !== 'supabase') throw new HttpError(503, 'Sign-in is unavailable right now.');
     const body = await readJson(request);
-    const credentials = readPasswordCredentials(body);
+    const credentials = readNewPasswordCredentials(body);
     if (!authSignupReady()) throw new HttpError(503, 'Email sign-up is temporarily unavailable.');
     const message = 'Too many sign-up attempts. Please wait a few minutes and try again.';
-    await assertAuthRateLimit('auth-ip:' + clientAddress(request), 20, 15 * 60 * 1000, message);
-    await assertAuthRateLimit('auth-email:' + credentials.email, 8, 15 * 60 * 1000, message);
+    await assertAuthIpLimit(request, 'signup', message);
+    await assertEmailSendLimit('signup', credentials.email, message);
     const next = safeAuthReturn(body && typeof body === 'object' && 'next' in body ? body.next : null);
     const service = privilegedDataClient();
     const { data, error } = await service.rpc('auth_email_state', { p_email: credentials.email });

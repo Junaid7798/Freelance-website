@@ -34,12 +34,13 @@ export async function GET(request: Request): Promise<Response> {
     return new Response(null, { status: 303, headers });
   }
   if (input.searchParams.get('error')) {
-    headers.Location = accountLocation(next, input.searchParams.get('error') === 'access_denied' ? 'google-cancelled' : 'google-unavailable');
+    // Only a callback that began as an app-issued Google flow may talk about Google; anything else is a bad or expired link.
+    headers.Location = accountLocation(next, !flow ? 'link-invalid' : input.searchParams.get('error') === 'access_denied' ? 'google-cancelled' : 'google-unavailable');
     return new Response(null, { status: 303, headers });
   }
   const code = input.searchParams.get('code');
   if (!code || code.length > 4096 || dataBackend() !== 'supabase') {
-    headers.Location = accountLocation(next, 'expired');
+    headers.Location = accountLocation(next, 'link-invalid');
     return new Response(null, { status: 303, headers });
   }
   try {
@@ -56,7 +57,7 @@ export async function GET(request: Request): Promise<Response> {
     const googleUser = user && (user.app_metadata?.provider === 'google' || user.identities?.some(identity => identity.provider === 'google'));
     if (result.error || !user || !validFlow || !googleUser) {
       const revoked = user ? await revokeCurrentSession() : true;
-      headers.Location = accountLocation(next, revoked ? 'google-unavailable' : 'session-revoke-failed');
+      headers.Location = accountLocation(next, revoked ? (flow ? 'google-unavailable' : 'link-invalid') : 'session-revoke-failed');
       return new Response(null, { status: 303, headers });
     }
     let needsUpgrade: boolean;

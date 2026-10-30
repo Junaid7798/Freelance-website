@@ -1,8 +1,9 @@
 import { accountClient, verifiedAccount } from '@/lib/auth/server';
 import { readPasswordChange } from '@/lib/auth/password';
+import { assertAuthIpLimit } from '@/lib/auth/authLimits';
 import { advanceRecoveryProof, beginAndConsumeRecoveryProof, clearRecoveryProof, consumeRecoveryProof, hasRecoveryProof, sessionIdFromAccessToken, type RecoveryChallenge } from '@/lib/auth/recoveryProof';
 import { dataBackend } from '@/lib/server/config';
-import { apiError, assertSameOrigin, clientAddress, HttpError, privateJson, readJson } from '@/lib/server/http';
+import { apiError, assertSameOrigin, HttpError, privateJson, readJson } from '@/lib/server/http';
 import { assertAuthRateLimit } from '@/lib/server/limits';
 
 export async function POST(request: Request): Promise<Response> {
@@ -15,7 +16,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!account) throw new HttpError(401, 'Sign in to continue.');
     if (!account.confirmed || account.needsReverification) throw new HttpError(403, 'Use the email recovery flow to secure this account first.');
     const limitMessage = 'Too many password changes. Please wait and try again.';
-    await assertAuthRateLimit('auth-ip:' + clientAddress(request), 20, 15 * 60 * 1000, limitMessage);
+    await assertAuthIpLimit(request, 'password-change', limitMessage);
     await assertAuthRateLimit('auth-user:' + account.id, 5, 15 * 60 * 1000, limitMessage);
     let challenge: RecoveryChallenge | null;
     if (await hasRecoveryProof()) {
@@ -26,7 +27,7 @@ export async function POST(request: Request): Promise<Response> {
       if (!challenge) throw new HttpError(401, 'Sign in and confirm your current password before changing it.');
       if (!challenge.accepted && ['rotating', 'rotation_uncertain'].includes(challenge.stage)) throw new HttpError(409, 'This password change needs a new sign-in before it can continue.');
     } else {
-      const { currentPassword, password } = readPasswordChange(input);
+      const { currentPassword, password } = readPasswordChange(input, account.email);
       const { error } = await client.auth.signInWithPassword({ email: account.email, password: currentPassword });
       if (error) throw new HttpError(401, 'Your current password does not match.');
       const { data: current } = await client.auth.getUser();

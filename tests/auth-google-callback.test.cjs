@@ -17,7 +17,8 @@ test('Google callback rejects callbacks without a signed flow and revokes the se
       } }) },
     });
     const response = await callback.GET(new Request('https://flought.test/auth/callback?code=forged-code&next=%2Fstudio'));
-    assert.match(response.headers.get('Location'), /authError=google-unavailable/);
+    assert.match(response.headers.get('Location'), /authError=link-invalid/);
+    assert.doesNotMatch(response.headers.get('Location'), /google/);
     assert.deepEqual(calls, ['local']);
   } finally {
     if (previous === undefined) delete process.env.FLOUGHT_GOOGLE_AUTH_ENABLED;
