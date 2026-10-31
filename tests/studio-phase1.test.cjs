@@ -87,12 +87,15 @@ test('the old bottom-of-page share actions are gone so the address appears once'
   assert.match(page, /setTimeout\(\(\) => setCopiedHandle\(''\), 2500\)/);
 });
 
-test('page heading says which page is being edited and keeps the new-page action', () => {
+test('the identity row says which page is being edited and keeps the new-page action', () => {
   const page = read('src/app/studio/page.tsx');
+  const row = read('src/components/studio/StudioIdentity.tsx');
   assert.doesNotMatch(page, /Your page, your world/);
-  assert.match(page, /<h1 id="studio-editor-title" tabIndex=\{-1\}><span className="studio-identity-eyebrow">Editing<\/span> <span className="studio-identity-name">\{\(profile\.displayName \|\| ''\)\.trim\(\) \|\| 'Untitled page'\}<\/span>/);
-  assert.match(page, /studio-identity-dot">· <\/span>\{handle \? `@\$\{handle\}` : 'no handle yet'\}/);
-  assert.match(page, /onClick=\{\(\) => startNew\(false\)\}[^>]*><Plus size=\{17\} \/>New page/);
+  assert.match(page, /<StudioIdentity name=\{profile\.displayName \|\| ''\} handle=\{handle \|\| ''\}[^>]*onNew=\{\(\) => startNew\(false\)\}/);
+  assert.match(row, /<h1 id="studio-editor-title" tabIndex=\{-1\}>/);
+  assert.match(row, /name\.trim\(\) \|\| 'Untitled page'/);
+  assert.match(row, /handle \? `@\$\{handle\}` : 'No address yet'/);
+  assert.match(row, /aria-label="Start a new page"[^>]*>.*New page/s);
   assert.match(read('src/components/studio/useStudioPreviewController.ts'), /getElementById\('studio-editor-title'\)/, 'focus still lands on the heading');
 });
 

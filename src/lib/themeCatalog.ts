@@ -1,4 +1,5 @@
 import { FontId, ButtonStyle, ButtonShape } from './types';
+import { EXTENDED_FONTS, extendedFontCssFamily } from './extendedFontCatalog';
 
 export interface GradientPreset {
   id: string;
@@ -24,10 +25,10 @@ export interface FontOption {
   name: string;
   cssFamily: string;
   preview: string; // Preview text style
-  category: 'sans' | 'serif' | 'mono' | 'display';
+  category: 'sans' | 'serif' | 'mono' | 'display' | 'script';
 }
 
-export const FONT_OPTIONS: FontOption[] = [
+const CORE_FONT_OPTIONS: FontOption[] = [
   { id: 'geist', name: 'Geist Sans', cssFamily: 'var(--font-geist-sans), system-ui, sans-serif', preview: 'The quick brown fox', category: 'sans' },
   { id: 'inter', name: 'Inter', cssFamily: 'var(--font-inter), system-ui, sans-serif', preview: 'The quick brown fox', category: 'sans' },
   { id: 'outfit', name: 'Outfit', cssFamily: 'var(--font-outfit), system-ui, sans-serif', preview: 'The quick brown fox', category: 'sans' },
@@ -39,6 +40,12 @@ export const FONT_OPTIONS: FontOption[] = [
   { id: 'instrument-serif', name: 'Instrument Serif', cssFamily: 'var(--font-instrument-serif), Georgia, serif', preview: 'The quick brown fox', category: 'serif' },
   { id: 'fraunces', name: 'Fraunces', cssFamily: 'var(--font-fraunces), Georgia, serif', preview: 'The quick brown fox', category: 'serif' },
   { id: 'big-shoulders', name: 'Big Shoulders', cssFamily: 'var(--font-big-shoulders), Impact, sans-serif', preview: 'The quick brown fox', category: 'display' },
+];
+
+/** Every typeface a page can use: the core set that templates are built on, then the extended library. */
+export const FONT_OPTIONS: FontOption[] = [
+  ...CORE_FONT_OPTIONS,
+  ...EXTENDED_FONTS.map(font => ({ id: font.id, name: font.name, cssFamily: extendedFontCssFamily(font.id), preview: 'The quick brown fox', category: font.category })),
 ];
 
 export interface ButtonStyleOption {

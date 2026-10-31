@@ -45,7 +45,7 @@ function fixture(commerceEnabled = true) {
     content: tree => element(tree, Content)?.props, appearance: tree => element(tree, Appearance)?.props,
     settings: tree => element(tree, Settings)?.props, toolbar: tree => element(tree, Toolbar).props,
     preview: tree => element(tree, Preview).props,
-    tab: name => { const button = studioElements(render(), item => item.type === 'button' && item.props.children === name)[0]; button.props.onClick(); },
+    tab: name => { const button = studioElements(render(), item => item.type === 'button' && item.props['aria-pressed'] !== undefined && [item.props.children].flat().includes(name === 'Appearance' ? 'Design' : name))[0]; button.props.onClick(); },
   };
 }
 
