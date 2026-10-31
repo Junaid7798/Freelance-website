@@ -31,3 +31,6 @@
   .template-wall-frame:hover img{transform:none}
 }
 @media(max-width:359px){.template-wall-head h3{font-size:19px}}
+@media(max-width:599px){
+  .template-wall-purpose,.template-wall-meta{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+}

@@ -20,6 +20,7 @@ export function TemplateSearch(): ReactElement {
       for (const item of items) item.hidden = !words.every(word => (item.dataset.search ?? '').includes(word));
       const visible = items.filter(item => !item.hidden && getComputedStyle(item).display !== 'none').length;
       root.dataset.empty = String(visible === 0);
+      root.dataset.filtered = String(words.length > 0 || form.querySelector('input[type="radio"]:checked:not([id$="-all"])') !== null);
       if (count) count.textContent = visible === items.length ? `Showing all ${items.length} templates.` : `Showing ${visible} of ${items.length} templates.`;
     };
     const afterReset = (): void => { window.setTimeout(apply, 0); };
