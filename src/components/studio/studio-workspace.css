@@ -1,0 +1,147 @@
+/* Studio workspace: the editor and the preview as two panes that fit the window, one slim toolbar, a bottom dock on small screens.
+   Loaded after every other Studio stylesheet. Selectors carry `.studio-shell` so they win on specificity alone. */
+
+.studio-shell:not(.studio-start-shell){--studio-canvas:#ECEDE7;--studio-card:#FFFFFF;--studio-radius:16px}
+
+/* Toolbar: one row, brand and page on the left, address and actions on the right. */
+.studio-shell .studio-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:64px;padding:8px 16px}
+.studio-shell .studio-toolbar-brand{order:1;flex:0 0 auto}
+.studio-shell .studio-profile-switch{order:2;flex:1 1 140px;max-width:300px}
+.studio-shell .studio-profile-switch select{border-radius:12px}
+.studio-shell .studio-status-chip{order:3;grid-column:auto;flex:0 0 auto}
+.studio-shell .studio-toolbar-viewrow{order:4;display:flex;grid-column:auto;flex:1 1 auto;justify-content:flex-end;min-width:0}
+.studio-shell .studio-toolbar .studio-mobile-switch{display:none}
+.studio-shell .studio-toolbar-history{order:5;display:flex;gap:2px}
+.studio-shell .studio-toolbar-history button{width:44px;padding:0;border-color:transparent;background:transparent}
+.studio-shell .studio-toolbar-history button:hover:not(:disabled){background:var(--studio-overlay);border-color:var(--studio-line)}
+.studio-shell .studio-save-actions{order:6;grid-column:auto;flex:0 0 auto;flex-wrap:nowrap}
+.studio-shell .studio-save-actions button{border-radius:12px}
+.studio-shell .studio-save-actions .studio-primary{padding-inline:20px;box-shadow:0 8px 20px -10px var(--studio-accent)}
+.studio-shell .studio-trial-save-hint{order:9;flex:1 0 100%}
+
+/* Identity row. */
+.studio-shell .studio-identity-row{display:flex;align-items:center;gap:12px;margin:0 0 18px}
+.studio-shell .studio-identity-avatar{display:grid;place-items:center;flex:0 0 auto;width:44px;height:44px;overflow:hidden;border-radius:50%;background:var(--studio-overlay);color:var(--studio-muted);font-size:17px;font-weight:650}
+.studio-shell .studio-identity-avatar img{width:100%;height:100%;object-fit:cover}
+.studio-shell .studio-identity-row h1{display:grid;flex:1 1 auto;min-width:0;margin:0;line-height:1.2}
+.studio-shell .studio-identity-name{overflow:hidden;font-size:19px;font-weight:650;letter-spacing:-.03em;text-overflow:ellipsis;white-space:nowrap}
+.studio-shell .studio-identity-handle{overflow:hidden;color:var(--studio-muted);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.studio-shell .studio-identity-new{flex:0 0 auto;padding-inline:12px;border-radius:12px;font-size:13px}
+
+/* Sections as a segmented control. */
+.studio-shell .studio-tab-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 24px;padding:4px;border:1px solid var(--studio-line);border-radius:16px;background:#F2F2ED;top:0;z-index:20;box-shadow:0 10px 18px -14px #171B2440}
+.studio-shell .studio-tab-nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:var(--studio-muted);font-size:14px;font-weight:550}
+.studio-shell .studio-tab-nav button:hover{background:#FFFFFF80}
+.studio-shell .studio-tab-nav button[aria-pressed=true]{background:var(--studio-card);color:var(--studio-text);box-shadow:0 1px 2px #171B2426,0 6px 14px -8px #171B2440}
+.studio-shell .studio-tab-nav button[aria-pressed=true] svg{color:var(--studio-accent)}
+
+/* Quick style. */
+.studio-shell .studio-quick{margin:0 0 26px;padding:18px;border:1px solid var(--studio-line);border-radius:var(--studio-radius,16px);background:var(--studio-card,#fff)}
+.studio-shell .studio-quick h3{margin:0 0 4px;font-size:16px;font-weight:650;letter-spacing:-.02em}
+.studio-shell .studio-quick-lede{margin:0 0 14px;color:var(--studio-muted);font-size:13px}
+.studio-shell .studio-quick-row{display:flex;flex-wrap:wrap;gap:8px}
+.studio-shell .studio-quick-row+.studio-quick-row{margin-top:12px}
+.studio-shell .studio-quick-row button{display:grid;gap:7px;justify-items:stretch;width:96px;min-height:0;padding:8px;border-radius:14px;text-align:left}
+.studio-shell .studio-quick-row button i{position:relative;display:block;aspect-ratio:3/2;overflow:hidden;border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px #171B2420}
+.studio-shell .studio-quick-row button i b{position:absolute;display:block}
+.studio-shell .studio-quick-row button i b:first-child{left:11%;top:24%;width:54%;height:15%;border-radius:4px;background:var(--ink)}
+.studio-shell .studio-quick-row button i b:last-child{left:11%;top:52%;width:36%;height:22%;border-radius:100px;background:var(--accent)}
+.studio-shell .studio-quick-row button span{overflow:hidden;font-size:12px;font-weight:550;line-height:1.25;text-overflow:ellipsis}
+.studio-shell .studio-quick-fonts button{display:inline-flex;width:auto;min-height:40px;padding:0 14px;border-radius:100px}
+.studio-shell .studio-quick-row button[aria-pressed=true]{border-color:var(--studio-accent);background:var(--brand-accent-soft,#EDF1FF);box-shadow:0 0 0 1px var(--studio-accent)}
+
+/* "Your page is live" sheet. */
+.studio-shell .studio-published{width:min(440px,calc(100% - 24px));padding:26px;border-radius:24px}
+.studio-published .studio-dialog-title{font-size:24px;letter-spacing:-.035em}
+.studio-published-address{margin:0 0 18px;padding:14px 16px;border-radius:14px;background:var(--studio-overlay);font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.studio-published-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.studio-published-actions button,.studio-published-actions a{min-height:48px;padding:0 18px;border-radius:12px}
+.studio-published-view{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--studio-line);color:var(--studio-text);font-weight:550;text-decoration:none}
+.studio-published-help{margin:0 0 14px;color:var(--studio-muted);font-size:13px;line-height:1.6}
+.studio-shell .studio-published-close{width:100%;border-color:transparent;background:transparent;color:var(--studio-muted)}
+
+/* The dock: sections and Preview within thumb reach on phones and tablets. */
+.studio-dock{position:fixed;right:0;bottom:0;left:0;z-index:50;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--studio-line);background:color-mix(in srgb,var(--studio-bg) 92%,transparent);backdrop-filter:blur(16px)}
+.studio-shell .studio-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px;border:0;border-radius:14px;background:transparent;color:var(--studio-muted);font-size:12px;font-weight:550}
+.studio-shell .studio-dock button[aria-pressed=true]{background:var(--brand-accent-soft,#EDF1FF);color:var(--studio-accent)}
+
+/* Below the desktop workspace: one pane at a time, switched by the dock. */
+@media(max-width:1099px){
+  .studio-shell:not(.studio-start-shell){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .studio-shell .studio-workspace{display:block;width:100%;max-width:720px;margin:0 auto;padding:18px 16px 24px}
+  .studio-shell[data-mobile-view=edit] .studio-preview-column{display:none}
+  .studio-shell[data-mobile-view=preview] .studio-edit-column{display:none}
+  .studio-shell[data-mobile-view=preview] .studio-preview-column{display:block;position:static}
+  .studio-shell .studio-edit-column{max-width:none}
+  .studio-shell .studio-brand-text,.studio-shell .studio-toolbar-brand>span{display:none}
+  .studio-shell .studio-tab-nav{display:none}
+  .studio-shell .studio-toolbar{padding:8px 12px}
+  .studio-shell .studio-profile-switch{max-width:none}
+  .studio-shell .studio-profile-switch{order:2;flex:1 1 0}
+  .studio-shell .studio-save-actions{order:3;margin-left:0}
+  .studio-shell .studio-status-chip{order:4}
+  .studio-shell .studio-toolbar-viewrow{order:5;flex:1 1 0}
+  .studio-shell .studio-toolbar-history{order:6;margin-left:auto}
+}
+@media(max-width:759px){.studio-shell .studio-save-actions .studio-save-draft{width:44px;padding:0}.studio-shell .studio-save-draft>span{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.studio-shell .studio-toolbar-history{display:none}.studio-shell .studio-toolbar-viewrow .studio-share-bar{max-width:100%}.studio-shell .studio-identity-new span{display:none}.studio-shell .studio-identity-new{width:44px;padding:0}}
+@media(min-width:1100px){
+  .studio-dock{display:none}
+  .studio-shell:not(.studio-start-shell){display:flex;flex-direction:column;height:100svh;padding-bottom:0;overflow:hidden}
+  .studio-shell .studio-toolbar{flex:0 0 auto;padding:8px 24px}
+  .studio-shell .studio-workspace{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:0;gap:0;grid-template-columns:minmax(480px,620px) minmax(0,1fr)}
+  .studio-shell .studio-edit-column{height:100%;max-width:none;margin:0;padding:24px 32px 96px;overflow-y:auto;border-right:1px solid var(--studio-line);scrollbar-gutter:stable;overscroll-behavior:contain}
+  .studio-shell .studio-edit-column .studio-tab-nav{position:sticky}
+  .studio-shell .studio-workspace>.studio-preview-column{position:relative;top:auto;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:start;gap:8px 10px;height:100%;max-height:none;padding:18px 24px 14px;overflow-y:auto;background-color:var(--studio-canvas);background-image:radial-gradient(#171B2418 1px,transparent 1px);background-size:20px 20px}
+  .studio-shell .studio-preview-column>*{grid-column:1/-1}
+  .studio-shell .studio-preview-column>.studio-preview-mode{grid-column:1;justify-self:end}
+  .studio-shell .studio-preview-column>.studio-preview-size{grid-column:2;justify-self:start}
+  .studio-shell .studio-preview-heading{margin:0;justify-content:center;text-align:center}
+  .studio-shell .studio-unified-preview:not(:has(.studio-trial-actions)) .studio-preview-heading{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .studio-shell .studio-preview-mode,.studio-shell .studio-preview-size{margin:0;padding:3px;border:1px solid var(--studio-line);border-radius:14px;background:#FFFFFFB3;backdrop-filter:blur(8px)}
+  .studio-shell .studio-preview-mode button,.studio-shell .studio-preview-size button{min-height:38px;border-radius:11px;border-color:transparent;background:transparent;font-size:13px}
+  .studio-shell .studio-preview-mode button[aria-pressed=true],.studio-shell .studio-preview-size button[aria-pressed=true]{background:var(--studio-card);color:var(--studio-text);border-color:transparent;box-shadow:0 1px 2px #171B2426}
+  .studio-shell .studio-trial-actions{position:static}
+  .studio-shell .studio-responsive-frame{justify-self:center;width:390px;max-width:100%;height:calc(100svh - var(--studio-toolbar-height,64px) - 130px);min-height:420px;margin:6px 0 0;padding:9px;border:0;border-radius:44px;background:#0D1017;box-shadow:0 40px 60px -28px #171B2466,0 0 0 1.5px #FFFFFF14 inset}
+  .studio-shell .studio-responsive-frame[data-size=wide]{justify-self:stretch;width:auto;max-width:none;border-radius:20px}
+  .studio-shell .studio-responsive-frame .studio-preview-viewport{height:100%;min-height:0;overflow-y:auto;border-radius:36px;scrollbar-width:none}
+  .studio-shell .studio-responsive-frame[data-size=wide] .studio-preview-viewport{border-radius:12px}
+  .studio-shell .studio-preview-size-note{text-align:center;margin:0}
+  .studio-shell .studio-preview-note{margin:4px auto 0}
+  .studio-shell .studio-preview-undo{display:none}
+}
+@media(min-width:1500px){.studio-shell .studio-workspace{grid-template-columns:minmax(520px,680px) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.studio-shell .studio-tab-nav button,.studio-shell .studio-dock button{transition:none}}
+
+/* One Undo and Redo lives in the toolbar; the per-section copies are redundant wherever the toolbar shows them. */
+@media(min-width:760px){.studio-shell .studio-edit-column .studio-history,.studio-shell .studio-edit-column .studio-history-actions{display:none}}
+
+/* The readability note stays out of the way until something actually needs fixing, then it floats. */
+.studio-shell .studio-appearance-panel>.studio-contrast-status:not(.has-warning){position:static}
+
+/* No Phone / Wide choice on a phone. */
+@media(max-width:759px){.studio-shell .studio-preview-size,.studio-shell .studio-preview-size-note{display:none}}
+
+/* The preview page fills its phone, so a short page never leaves a dark strip at the bottom of the frame. */
+.studio-shell .studio-preview-viewport,.studio-shell .studio-preview-wide{min-height:100%}
+.studio-shell .studio-preview-wide{display:grid}
+
+/* Settings and every other section read as grouped cards. */
+@media(min-width:760px){.studio-shell .studio-edit-column .studio-section{margin-bottom:16px;padding:22px;border:1px solid var(--studio-line);border-radius:var(--studio-radius,16px);background:var(--studio-card,#fff)}}
+
+/* Font picker. */
+.studio-fontpicker{display:grid;gap:8px;margin-bottom:18px}
+.studio-fontpicker-label{font-size:13px;font-weight:550}
+.studio-shell .studio-fontpicker-trigger{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:68px;padding:12px 16px;border-radius:14px;text-align:left}
+.studio-fontpicker-sample{overflow:hidden;font-size:22px;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+.studio-fontpicker-name{display:grid;justify-items:end;gap:1px;font-size:13px;font-weight:550;white-space:nowrap}
+.studio-fontpicker-name small{color:var(--studio-muted);font-size:11px;font-weight:400;text-transform:capitalize}
+.studio-fontpicker-panel{display:grid;gap:10px;padding:12px;border:1px solid var(--studio-line);border-radius:16px;background:var(--studio-card,#fff);box-shadow:0 18px 40px -24px #171B2459}
+.studio-shell .studio-fontpicker-search{width:100%;min-height:44px;padding:0 14px;border:1px solid var(--studio-line);border-radius:12px;background:var(--studio-input);color:var(--studio-text);font-size:15px}
+.studio-fontpicker-kinds{display:flex;flex-wrap:wrap;gap:6px}
+.studio-shell .studio-fontpicker-kinds button{min-height:36px;padding:0 12px;border-radius:100px;font-size:13px}
+.studio-shell .studio-fontpicker-kinds button[aria-pressed=true]{border-color:var(--studio-text);background:var(--studio-text);color:#fff}
+.studio-fontpicker-list{display:grid;gap:4px;max-height:340px;margin:0;padding:0;overflow-y:auto;list-style:none;overscroll-behavior:contain}
+.studio-shell .studio-fontpicker-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;padding:8px 12px;border-color:transparent;border-radius:12px;background:transparent;text-align:left}
+.studio-shell .studio-fontpicker-list button:hover{background:var(--studio-overlay)}
+.studio-shell .studio-fontpicker-list button[aria-pressed=true]{border-color:var(--studio-accent);background:var(--brand-accent-soft,#EDF1FF)}
+.studio-fontpicker-empty{padding:18px 8px;color:var(--studio-muted);font-size:13px}

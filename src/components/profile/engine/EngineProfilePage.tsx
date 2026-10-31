@@ -3,6 +3,7 @@
 import type { ReactElement } from 'react';
 import { creatorFontVariables } from '@/lib/fonts';
 import { newCreatorFontVariables } from '@/lib/newCreatorFonts';
+import { extendedFontSuffix } from '@/lib/extendedFonts';
 import { getBackgroundStyle } from '@/lib/themePresets';
 import { showsFloughtBadge } from '@/lib/planGrant';
 import { resolveComposition } from '@/lib/templates/composition';
@@ -48,7 +49,7 @@ export function EngineProfilePage({ profile, layout, preview = false, interactiv
   const props = { profile: effectiveProfile, preview, interactivePreview, editing: editor };
   const photoBackground = theme.bgStyle === 'image' || theme.bgStyle === 'blur';
   const mesh = theme.bgStyle === 'mesh';
-  return <div className={`creator-font-scope engine-container${preview ? ' engine-preview' : ''} ${creatorFontVariables} ${newCreatorFontVariables}`}
+  return <div className={`creator-font-scope engine-container${preview ? ' engine-preview' : ''} ${creatorFontVariables} ${newCreatorFontVariables}${extendedFontSuffix(theme.fontFamily, theme.titleFontFamily)}`}
     style={{ containerType: 'inline-size', width: '100%', display: 'grid', height: preview ? '100%' : undefined, minHeight: preview ? '650px' : '100svh' }}>
     <article className={`engine-page engine-width-${theme.contentWidth || 'comfortable'} engine-density-${theme.density || 'comfortable'} engine-alignment-${theme.profileLayout || 'left-aligned'} engine-header-${theme.headerLayout || 'classic'}`}
       data-engine="2" data-template={template} data-content-layout={theme.contentLayout} data-preview={preview || undefined} data-editing={Boolean(editor) || undefined}

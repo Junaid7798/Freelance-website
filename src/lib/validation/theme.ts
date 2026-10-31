@@ -1,4 +1,5 @@
 import type { ThemeConfig } from '../types';
+import { EXTENDED_FONT_IDS } from '../extendedFontCatalog';
 import { MESH_MOTIONS, MESH_VARIANTS, PRESENTATIONS } from '../themeTypes';
 import { MESH_SCALE_MAX, MESH_SCALE_MIN, MESH_SEED_MAX, parseMeshColors } from '../meshBackground';
 import { choice, imageUrl, optionalRecord, text } from './values';
@@ -57,7 +58,7 @@ export function validateTheme(value: unknown): ThemeConfig {
     if (!/^(linear|radial)-gradient\([#\w\s.,%()-]+\)$/.test(gradient)) throw new Error('Choose a valid gradient.');
     result.bgGradient = gradient;
   }
-  const fonts = ['geist', 'inter', 'playfair', 'space-grotesk', 'dm-serif', 'jetbrains', 'outfit', 'crimson', 'instrument-serif', 'fraunces', 'big-shoulders'] as const;
+  const fonts = ['geist', 'inter', 'playfair', 'space-grotesk', 'dm-serif', 'jetbrains', 'outfit', 'crimson', 'instrument-serif', 'fraunces', 'big-shoulders', ...EXTENDED_FONT_IDS] as const;
   result.fontFamily = choice(record.fontFamily, fonts, 'geist');
   result.titleFontFamily = choice(record.titleFontFamily, fonts, result.fontFamily);
   result.bgStyle = choice(record.bgStyle, ['solid', 'gradient', 'image', 'blur', 'mesh'], 'solid');

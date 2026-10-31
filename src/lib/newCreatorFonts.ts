@@ -1,5 +1,6 @@
 import { Big_Shoulders, Fraunces, Instrument_Serif } from 'next/font/google';
 import type { ThemeConfig } from './types';
+import { extendedFontSuffix } from './extendedFonts';
 
 export const instrumentSerif = Instrument_Serif({
   subsets: ['latin'], weight: '400', style: ['normal', 'italic'],
@@ -17,5 +18,6 @@ export const newCreatorFontVariables = [instrumentSerif.variable, fraunces.varia
 const NEW_FONTS = ['instrument-serif', 'fraunces', 'big-shoulders'];
 
 export function additionalCreatorFontVariables(theme: ThemeConfig): string {
-  return NEW_FONTS.includes(theme.fontFamily || '') || NEW_FONTS.includes(theme.titleFontFamily || '') ? ` ${newCreatorFontVariables}` : '';
+  const core = NEW_FONTS.includes(theme.fontFamily || '') || NEW_FONTS.includes(theme.titleFontFamily || '') ? ` ${newCreatorFontVariables}` : '';
+  return `${core}${extendedFontSuffix(theme.fontFamily, theme.titleFontFamily)}`;
 }

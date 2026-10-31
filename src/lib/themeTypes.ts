@@ -1,10 +1,11 @@
 import type { TemplateCompositionId } from './templates/composition';
+import type { ExtendedFontId } from './extendedFontCatalog';
 
 export type BgStyle = 'solid' | 'gradient' | 'image' | 'blur' | 'mesh';
 export type ButtonStyle = 'fill' | 'outline' | 'glass' | 'hard-shadow' | 'soft-shadow';
 export type ButtonShape = 'pill' | 'rounded' | 'square' | 'rounded-lg';
 export type FontId = 'geist' | 'inter' | 'playfair' | 'space-grotesk' | 'dm-serif' | 'jetbrains' | 'outfit' | 'crimson'
-  | 'instrument-serif' | 'fraunces' | 'big-shoulders';
+  | 'instrument-serif' | 'fraunces' | 'big-shoulders' | ExtendedFontId;
 export type SocialIconStyle = 'circle' | 'pill' | 'minimal' | 'colored';
 export type ProfileLayout = 'centered' | 'left-aligned' | 'card';
 export type ContentLayout = 'stack' | 'grid' | 'editorial' | 'directory' | 'agenda';

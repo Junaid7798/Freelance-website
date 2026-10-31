@@ -1,7 +1,8 @@
 import { useState, type ReactElement } from 'react';
+import { FontPicker } from './FontPicker';
 import { ThemeConfig, type ArchetypeId } from '@/lib/types';
 import { PRESENTATIONS } from '@/lib/themeTypes';
-import { BUTTON_SHAPES, BUTTON_STYLES, FONT_OPTIONS, getButtonInlineStyle } from '@/lib/themePresets';
+import { BUTTON_SHAPES, BUTTON_STYLES, getButtonInlineStyle } from '@/lib/themePresets';
 import { parseThemeColor, pickerHex } from '@/lib/studio/colorInput';
 import type { AppearanceScope } from '@/lib/studio/appearanceScope';
 import type { PlanStatus } from '@/lib/types';
@@ -91,16 +92,9 @@ export function ColorControls({ theme, onChange, scope = FULL_SCOPE, visible, lo
 }
 
 export function TypographyControls({ theme, onChange, scope = FULL_SCOPE, visible }: Props): ReactElement {
-  const options = FONT_OPTIONS.map(font => ({ value: font.id, label: `${font.name} · ${font.category}` }));
   return <>
-    {slot(visible, 'fonts-heading', <>
-      <Select label="Heading font" value={theme.titleFontFamily || theme.fontFamily || 'geist'} options={options} onChange={titleFontFamily => onChange({ titleFontFamily })} />
-      <p className="studio-font-preview" style={{ fontFamily: FONT_OPTIONS.find(item => item.id === (theme.titleFontFamily || theme.fontFamily || 'geist'))?.cssFamily }}>Your name, your way.</p>
-    </>)}
-    {slot(visible, 'fonts-body', <>
-      <Select label="Body font" value={theme.fontFamily || 'geist'} options={options} onChange={fontFamily => onChange({ fontFamily })} />
-      <p style={{ fontFamily: FONT_OPTIONS.find(item => item.id === (theme.fontFamily || 'geist'))?.cssFamily }}>A little about you. A place for everything you make.</p>
-    </>)}
+    {slot(visible, 'fonts-heading', <FontPicker label="Heading font" value={theme.titleFontFamily || theme.fontFamily || 'geist'} sample="Your name, your way." onChange={titleFontFamily => onChange({ titleFontFamily })} />)}
+    {slot(visible, 'fonts-body', <FontPicker label="Body font" value={theme.fontFamily || 'geist'} sample="A little about you." onChange={fontFamily => onChange({ fontFamily })} />)}
     {slot(visible, 'fonts-size', <Select label={scope.updated ? 'Body text size' : 'Text size'} value={theme.textSize || 'medium'} options={[{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }]} onChange={textSize => onChange({ textSize })} />)}
   </>;
 }

@@ -2,13 +2,15 @@
 
 import { ReactElement, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Plus } from '@phosphor-icons/react/dist/csr/Plus';
 import { AppearancePanel } from '@/components/studio/AppearancePanel';
 import { ContentPanel } from '@/components/studio/ContentPanel';
 import { SettingsPanel } from '@/components/studio/SettingsPanel';
 import { StudioLoadingShell } from '@/components/studio/StudioLoadingShell';
 import { StudioStart } from '@/components/studio/StudioStart';
 import { StudioToolbar } from '@/components/studio/StudioToolbar';
+import { StudioDock, TAB_ICONS, TAB_LABELS } from '@/components/studio/StudioDock';
+import { StudioIdentity } from '@/components/studio/StudioIdentity';
+import { StudioPublishedDialog } from '@/components/studio/StudioPublishedDialog';
 import { StudioPreview } from '@/components/studio/StudioPreview';
 import { useStudioPreviewController } from '@/components/studio/useStudioPreviewController';
 import { useStudioHistoryControls } from '@/components/studio/useStudioHistoryControls';
@@ -33,6 +35,7 @@ import '@/components/studio/premium-studio.css';
 import '@/components/studio/studio-controller.css';
 import '@/components/studio/studio-content.css';
 import '@/components/studio/studio-share.css';
+import '@/components/studio/studio-workspace.css';
 
 const TABS: EditorTab[] = ['Content', 'Appearance', 'Settings'];
 
@@ -70,6 +73,7 @@ function StudioContent(): ReactElement {
   const [pickerSessionDone, setPickerSessionDone] = useState(false);
   const [copiedHandle, setCopiedHandle] = useState('');
   const [shareError, setShareError] = useState('');
+  const [publishRequested, setPublishRequested] = useState(false);
   const [handleGate, setHandleGate] = useState<{ availability: HandleAvailability; validationError: string | null }>({ availability: 'idle', validationError: null });
   const profile = state.profile;
   const profileId = profile?.id ?? null;
@@ -80,6 +84,8 @@ function StudioContent(): ReactElement {
     const timer = setTimeout(() => setCopiedHandle(''), 2500);
     return () => clearTimeout(timer);
   }, [copiedHandle]);
+  // The "Your page is live" sheet shows only after a publish started in this session, never when an already live page is opened.
+  const publishedSheet = publishRequested && state.status === 'Published';
   const publishReason = publishHandleReason(profile?.username || '', state.savedUsername, handleGate.availability);
   const onHandleAvailabilityChange = useCallback((next: { availability: HandleAvailability; validationError: string | null }) => setHandleGate(next), []);
   const linkTotal = profile ? countLinkBlocks(profile.blocks) : null;
@@ -158,18 +164,19 @@ function StudioContent(): ReactElement {
       profiles={profiles} currentKnown={currentKnown} profileUsername={profile.username}
       profileLabel={`${profile.displayName || 'New page'}${profile.username ? ` · @${profile.username}` : ''}`}
       draftHandle={profile.username} copied={copied} onCopyLink={() => void copyLink()}
-      onSwitch={switchProfile} onSaveDraft={() => void saveDraft(false)} onPublish={() => { reportFunnel('publish_click', audience); void saveDraft(true); }} />
+      onSwitch={switchProfile} onSaveDraft={() => { setPublishRequested(false); void saveDraft(false); }} onPublish={() => { reportFunnel('publish_click', audience); setPublishRequested(true); void saveDraft(true); }}
+      history={{ canUndo: controls.canUndo, canRedo: controls.canRedo, undoLabel: appearance.undoLabel || 'Undo', redoLabel: appearance.redoLabel || 'Redo', onUndo: () => { controls.undo(); }, onRedo: () => { controls.redo(); } }} />
     {shareError && <p className="studio-error studio-controller-notice" role="alert">{shareError}</p>}
     {preview.notice && <p className="studio-notice studio-controller-notice" role="status">{preview.notice}</p>}
     {state.layoutDegraded && <p className="studio-notice studio-controller-notice" role="status">The saved layout of this page could not be loaded, so it is shown without it. Saving replaces the saved layout with what you see here.</p>}
     <div className="studio-workspace">
       <div className="studio-edit-column">
-        <div className="studio-page-heading"><h1 id="studio-editor-title" tabIndex={-1}><span className="studio-identity-eyebrow">Editing</span> <span className="studio-identity-name">{(profile.displayName || '').trim() || 'Untitled page'}</span> <span className="studio-identity-handle"><span className="studio-identity-dot">· </span>{handle ? `@${handle}` : 'no handle yet'}</span></h1><button type="button" onClick={() => startNew(false)} disabled={saving}><Plus size={17} />New page</button></div>
+        <StudioIdentity name={profile.displayName || ''} handle={handle || ''} avatarUrl={profile.avatarUrl || undefined} saving={saving} onNew={() => startNew(false)} />
         {publishReason && tab !== 'Settings' && <p className="studio-hint" role="status">{publishReason}</p>}
         <EditorNotices state={state} busy={saving || preview.trialActive} deletedTitle={controls.deletedTitle} onReloadPage={reloadPage}
           onMakeCopy={() => startNew(true)} onRetry={() => retryAction(state, { reloadLatest: reloadLatestFromServer, save: () => saveDraft(false), reopen: () => { preview.resetPreview(); resetHistories(); reload(); } })}
           onReview={() => { preview.resetPreview(); resetHistories(); recover(); }} onUndoDelete={controls.undo} />
-        <nav className="studio-tab-nav" aria-label="Editor sections">{TABS.map(item => <button type="button" key={item} aria-pressed={tab === item} onClick={() => preview.setTab(item)}>{item}</button>)}</nav>
+        <nav className="studio-tab-nav" aria-label="Editor sections">{TABS.map(item => { const Icon = TAB_ICONS[item]; return <button type="button" key={item} aria-pressed={tab === item} onClick={() => preview.setTab(item)}><Icon size={18} aria-hidden="true" />{TAB_LABELS[item]}</button>; })}</nav>
         <fieldset className="studio-editor-fields" disabled={!state.canEdit}>
           {tab === 'Content' && <ContentPanel key={profile.id} profile={profile} socialsRevision={state.revision + contentHistory.socialsEpoch + controls.socialsBump} onChange={controls.updateProfile} onCommit={controls.commitContent} onAmend={controls.amendContent} onReveal={controls.requestReveal} commerceEnabled={state.layoutCommerceWritesEnabled} builderLayout={state.builderLayout} onProductPendingChange={controls.onProductPendingChange}
             beginContentEdit={studioHistory.beginContentEdit} endContentEdit={studioHistory.endContentEdit}
@@ -188,7 +195,8 @@ function StudioContent(): ReactElement {
         canUndo={controls.canUndo} undoLabel={appearance.undoLabel} saving={saving} canEdit={state.canEdit} onModeChange={preview.setMode} onCompare={preview.setCompareCurrent}
         onApply={applyPreview} onCancel={preview.cancelTrial} onUndo={controls.undo} />
     </div>
-    <nav className="studio-mobile-switch" aria-label="Studio view"><button type="button" aria-pressed={mobileView === 'edit'} onClick={() => preview.changeView('edit')}>Edit</button><button type="button" aria-pressed={mobileView === 'preview'} onClick={() => preview.changeView('preview')}>Preview</button></nav>
+    <StudioDock tab={tab} view={mobileView} onTab={preview.setTab} onView={preview.changeView} />
+    {publishedSheet && state.liveHandle && <StudioPublishedDialog address={`flought.com/${state.liveHandle}`} path={`/${state.liveHandle}`} copied={copied} onCopy={() => void copyLink()} onClose={() => setPublishRequested(false)} />}
   </main>;
 }
 

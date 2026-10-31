@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { creatorFontVariables } from '@/lib/fonts';
 import { newCreatorFontVariables } from '@/lib/newCreatorFonts';
+import { ALL_EXTENDED_FONT_CLASSES } from '@/lib/extendedFonts';
 import { pageMetadata } from '@/lib/seo/metadata';
 
 export const metadata = pageMetadata({
@@ -10,5 +11,5 @@ export const metadata = pageMetadata({
 });
 
 export default function StudioLayout({ children }: { children: ReactNode }): ReactNode {
-  return <div className={`creator-font-scope ${creatorFontVariables} ${newCreatorFontVariables}`}>{children}</div>;
+  return <div className={`creator-font-scope ${creatorFontVariables} ${newCreatorFontVariables} ${ALL_EXTENDED_FONT_CLASSES}`}>{children}</div>;
 }
