@@ -1,0 +1,49 @@
+# Handoff — end of session 6 (FINAL; resume here)
+
+Start the next session with "start session". Read this file top to bottom, then `docs/UPGRADE_AUDIT_2026-10-31.md` (section B is the Studio list) and `AGENTS.md`. `docs/HANDOFF_2026-11-01_session6.md` holds earlier notes from the same session; where it disagrees with this file, this file wins. Everything below is merged to `main` and live on flought.com unless it says otherwise.
+
+## Session 6 in one paragraph
+Owner direction changed several times, each time for the better: (1) templates moved off the landing to `/templates`; (2) the landing became minimal with ONE interactive demo; (3) "minimal does not mean basic", so the landing got depth (colour-field hero, live editor on the real renderer); (4) the owner asked for a state-of-the-art Studio that stays unlimited in colours, fonts and layout. PRs: #51 /templates + landing cut, #52 Wall hero (superseded), #53/#55/#57 handoff docs, #54 minimal landing + simple /templates, #56 depth pass, #58 Studio workspace + Quick style + visual font picker + 47 typefaces, #59 "Start from one colour". Production DB: migration `20261101000300_reserve_templates_handle` (reserves the `templates` handle) applied through the Supabase MCP. The Supabase MCP later disconnected in this session; nothing else needed the database.
+
+## What exists now
+
+### Landing (`/`)
+- `LandingHero` (server) + `HeroDemo` (client): full-bleed colour field that follows the look (Persona/Frame/Journal/Sound captures in `public/showcase/hero/*.webp`), grain (`--landing-grain` in `landing.css`), poster headline "A page as good as your work.", plain GET claim form to `/studio?new=1&handle=`, look pills, big phone bleeding off the section, mouse tilt/parallax through CSS vars on the section, auto look change 6 times then stops on any touch, frosted nav.
+- `Playground` / `PlaygroundLoader` / `PlaygroundApp`: "Make it yours, live." The REAL renderer (`ArchetypeView` + `buildTemplatePreview`) restyled with Studio's own `recommendedPalettes` / `recommendedFontPairs`. Loaded by IntersectionObserver on `.pg-inner` (`.pg-slot` and `.pg-layout` are `display: contents`), server skeleton meanwhile. Its CTA carries only the template into Studio (palette and type are not carried yet).
+- Then plans (ink "start here" card with a Claim button, light Pro card), FAQ, Linktree importer row, dark closing CTA with its own claim form. Rhythm: tint, ink, paper, ink. Homepage JS about 204.7 KB gzip (cap 209,647). Removed: template wall and strip, proof row, `PublishingStory`, `StoryStage`, `StyleGallery`, `VisualDesignConfigurator`.
+
+### Templates (`/templates`)
+- Static page, 20 real renders, big title, one sticky row of 7 CSS-only categories (`TEMPLATE_GROUPS` in `src/lib/templates/catalog.ts`: Creators, Portfolio, Music & audio, Photo & film, Business, Shop, Community & learning), cards with name, one line and Use, hover Preview (dialog), `?template=` marks a card in the browser. No filtering script. `templates` is a reserved handle (TypeScript and SQL).
+
+### Studio (`/studio`)
+- Shell only; builder internals, engine goldens, save/draft logic and billing untouched. `studio-workspace.css` is loaded last and holds the new layout.
+- Desktop (1100px and up): two panes that fit the window (editor scrolls, phone preview at full height on a dotted canvas), one slim toolbar (brand, page switcher, status chip, live address with Copy/Open, ONE Undo/Redo, Save draft, Publish). Below 1100px: one pane at a time switched by `StudioDock` (Content, Design, Settings, Preview); Phone/Wide hidden on phones.
+- `StudioIdentity` row replaces the marketing heading; tabs are an icon segmented control; "Appearance" is labelled **Design** (`EditorTab` ids are unchanged: `Content | Appearance | Settings`).
+- `StudioPublishedDialog` ("Your page is live" with Copy) appears only after a publish started in this session (`publishRequested && state.status === 'Published'`).
+- Design tab: `QuickStyle` at the top (template colours plus 2 curated alternatives, type pairings, and "Start from one colour": `src/lib/studio/accentPalette.ts` builds a contrast-checked light or dark palette from any colour; an EyeDropper button appears where the browser supports it). All detailed controls stay below it.
+- Fonts: 11 core plus 36 extended typefaces (`src/lib/extendedFontCatalog.ts` data, `src/lib/extendedFonts.ts` next/font calls with literal options, validated in `validation/theme.ts`, listed in `FONT_OPTIONS`). Pages load only the fonts they use (`additionalCreatorFontVariables`, engine page via `extendedFontSuffix`); class lists are byte-identical for pages that use none, which keeps the frozen SSR goldens green. `FontPicker` (search, kinds, every typeface rendered in itself) replaces the two selects.
+
+## Verified and not verified
+- Verified on production with Playwright: landing at 320/375/430/768/1440 (no overflow), hero look change, claim form, live editor, /templates filters and dialog, signed-out `/studio` start wall at desktop and phone, no console errors.
+- Verified only locally (dev server, sqlite, throwaway handles): the whole signed-in Studio (workspace, dock, publish sheet, Quick style, font picker, one-colour palette, a published page rendering Abril Fatface). **The production Studio behind sign-in has not been looked at by me.** The owner should open it once on desktop and on a phone and report anything off.
+- Local QA pages (`qa-studio-*`, `qa-s5-*`, `qa-f-*`, `qa-o-*`) exist only in the worktree's local sqlite `.data/`, not in production.
+
+## Next, in priority order
+1. Owner looks at the signed-in production Studio and does a real publish; fix what they see.
+2. **Design tab as an inspector** (Opus review): a sticky chip sub-nav (Style, Colour, Type, Background, Layout, Buttons) with always-open sections that show a visual of the current value (swatches, a font specimen, a layout thumbnail) instead of "6 settings" accordions.
+3. **Colour**: a role row (Background, Surface, Text, Accent, Button) with a popover (hex/RGB/HSL, eyedropper, recent and on-page colours), "palette from photo" (extract from avatar or cover), an inline contrast badge with "Fix for me". `ColorField` in `ThemeControls.tsx` already accepts any colour (native picker plus typed code).
+4. **Layout**: thumbnail grids for header (centred, left, cover, split) and content layout (stack, grid, editorial, directory, agenda) instead of selects (`LayoutControls.tsx`, `HeaderControls`); sliders for radius, spacing, shadow.
+5. **Select-to-edit drives the inspector** (click the title in the preview and Type opens focused).
+6. Smaller: plan chip in the toolbar (plan state lives inside `PlanCheckout` and needs lifting); empty-preview hint ("3 items hidden, show all"); a custom page-switcher popover instead of the native select; Publish becomes "Update" or "Published" by state; Settings tab dead ends ("Account billing is unavailable", low-contrast disabled buttons); the phone toolbar is still two rows; carry palette and type from the landing editor into Studio (`/studio?new=1&template=..&palette=..`); closing CTA could carry real captures or social proof when it exists.
+7. **Fonts and performance**: the shared fonts stylesheet now has 256 `@font-face` rules (about 10 KB gzip) on pages that import the font modules (public profiles, Studio). If profile LCP matters, generate one small stylesheet per font and link only the used ones. "Unlimited" fonts beyond the 47 means Google Fonts by name or uploads, which needs a security, licensing and caching decision from the owner.
+8. Older backlog: QA accounts `+flt-t6a` and `+flt-authcheck-20261031` and page `qa-t6a-persona` still to delete (needs owner go-ahead), trial wording on /pricing, 2x captures for retina, the six Codex photo briefs from the audit.
+
+## Gotchas learned this session
+- Never run `npm ci` or `npm install` in a worktree whose `node_modules` is a junction: it wipes the shared target. I emptied `17-10 something/node_modules` that way and restored it with `npm ci` there. `fix-auth-ux` now has its own real `node_modules`; Turbopack also refuses junctions ("Could not find the Next.js package"). In Git Bash `cmd /c` is mangled by path conversion; use PowerShell or `MSYS_NO_PATHCONV=1`. Bash heredocs with awkward quoting sometimes fail to parse in the Bash tool; use the Write tool for files.
+- Local production check: `NEXT_PUBLIC_SITE_URL=http://localhost:3100 npm run build`, then kill and restart `next start` by PID after EVERY rebuild (a stale server serves HTML that points at CSS chunks that no longer exist and the page looks unstyled). Local Studio needs `node scripts/dev.mjs` (dev, sqlite); the production build cannot save locally.
+- next/font needs every option as a literal (no spreads, no shared option objects). Adding a typeface means a catalog entry, one literal call and a matching `--font-<id>` variable; a test enforces the match.
+- The test helper `loadTs` calls components as plain functions: give components default props, and give hook mocks `useState` and `useSyncExternalStore` when a component uses them.
+- Cache Components is on: reading `searchParams` in a page makes it dynamic. `/templates` reads none and the preview host marks `?template=` in the browser, so it stays static.
+- CI takes about 7 minutes; GitHub API calls occasionally fail with "error connecting", just retry.
+- Screenshot kit lives in the session scratchpad `pw/` (shots2.mjs five widths, interact2.mjs landing, studio4/5.mjs Studio flows, own1.mjs one-colour); reinstall with `npm i playwright-core@1.49.1`, Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`.
+- Model use: Sonnet built everything; Opus reviewed screenshots for each phase and every review found real problems that were fixed before merge. Haiku was launched once by mistake and did nothing.
