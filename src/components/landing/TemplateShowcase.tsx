@@ -6,8 +6,8 @@ import { LandingIcon } from './LandingIcon';
 import { TemplatePreviewHost } from './TemplatePreviewHost';
 import './template-showcase.css';
 
-/** One strong page for each kind of creator; the whole library lives at /templates. */
-export const SHOWCASE_TEMPLATE_IDS: readonly TemplateId[] = ['persona', 'frame', 'sound', 'gather', 'corner', 'launch'];
+/** More kinds of work than the hero wall shows (Sound, Persona, Frame, Gather, Corner); the whole library lives at /templates. */
+export const SHOWCASE_TEMPLATE_IDS: readonly TemplateId[] = ['journal', 'motion', 'market', 'practice', 'learn', 'relay'];
 
 const SIZES = '(max-width: 599px) 58vw, 280px';
 
@@ -24,7 +24,7 @@ export function TemplateShowcase({ selected }: { readonly selected?: string | nu
   return <section id="templates" className="template-showcase landing-container" aria-labelledby="showcase-title" data-reveal>
     <div className="section-intro">
       <div><p className="landing-eyebrow">Real pages, not mockups</p><h2 id="showcase-title">A page for every<br /><span>kind of work.</span></h2></div>
-      <p>Six of our {TEMPLATES.length} templates, shown as real renders. Open one to scroll the live page, then make it yours.</p>
+      <p>More of our {TEMPLATES.length} templates, shown as real renders. Open one to scroll the live page, then make it yours.</p>
     </div>
     <ul className="template-showcase-strip">
       {showcaseTemplates().map(template => <li key={template.id}><TemplateCard template={template} selected={selectedId === template.id} compact sizes={SIZES} /></li>)}
