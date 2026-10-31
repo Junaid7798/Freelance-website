@@ -9,7 +9,7 @@ import { FunnelBeacon } from '@/components/FunnelBeacon';
 import { FloughtLoading } from '@/components/FloughtLoading';
 import { BrandedStatusPage } from '@/components/BrandedStatusPage';
 import { LandingHero } from '@/components/landing/LandingHero';
-import { HowItWorks } from '@/components/landing/HowItWorks';
+import { Playground } from '@/components/landing/Playground';
 import { StartSection } from '@/components/landing/StartSection';
 import { LandingMotion } from '@/components/landing/LandingMotion';
 import { PlansAndQuestions } from '@/components/landing/PlansAndQuestions';
@@ -43,7 +43,7 @@ async function HomeContent(): Promise<ReactElement> {
     <Navbar />
     <main id="main-content" tabIndex={-1} className="flought-main-content">
       <LandingHero />
-      <HowItWorks />
+      <Playground />
       <PlansAndQuestions />
       <StartSection />
     </main>

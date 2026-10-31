@@ -64,3 +64,37 @@ test('hero motion is CSS plus a short, self-stopping look change that respects r
   assert.match(source, /MAX_AUTO_STEPS/);
   assert.doesNotMatch(source, /animejs|ArchetypeView|templates\/model|localStorage/);
 });
+
+test('the landing editor loads on demand: the page ships only a loader, a server skeleton and the real-renderer chunk behind a dynamic import', () => {
+  const shell = fs.readFileSync('src/components/landing/Playground.tsx', 'utf8');
+  const loader = fs.readFileSync('src/components/landing/PlaygroundLoader.tsx', 'utf8');
+  for (const source of [shell, loader]) assert.doesNotMatch(source, /ArchetypeView|templates\/model|quickStyle|validation\/theme/, 'nothing heavy in the initial graph');
+  assert.match(loader, /import\('\.\/PlaygroundApp'\)/);
+  assert.match(loader, /IntersectionObserver/);
+  const app = fs.readFileSync('src/components/landing/PlaygroundApp.tsx', 'utf8');
+  assert.match(app, /recommendedPalettes/);
+  assert.match(app, /recommendedFontPairs/);
+  assert.match(app, /interactivePreview=\{false\}/, 'links and forms in the example stay inactive');
+  const { PLAYGROUND_LOOKS } = loadTs('src/components/landing/playgroundLooks.ts');
+  const { getTemplateMetadata } = loadTs('src/lib/templates/catalog.ts');
+  const { recommendedPalettes, recommendedFontPairs } = loadTs('src/lib/studio/quickStyle.ts');
+  assert.ok(PLAYGROUND_LOOKS.length >= 4 && PLAYGROUND_LOOKS.length <= 6);
+  for (const id of PLAYGROUND_LOOKS) {
+    assert.ok(getTemplateMetadata(id), `${id} is a template`);
+    assert.ok(recommendedPalettes(id).length >= 3, `${id} offers its own colors plus two recipes`);
+    assert.ok(recommendedFontPairs(id).length >= 3, `${id} offers its own type plus two pairs`);
+  }
+});
+
+test('the server shell renders a real capture while the editor loads', () => {
+  const { Playground } = loadTs('src/components/landing/Playground.tsx', {
+    react: { ...React },
+    'next/image': (props) => React.createElement('img', { className: props.className, src: props.src, alt: props.alt, width: props.width, height: props.height }),
+    './PlaygroundLoader': { PlaygroundLoader: ({ skeleton }) => skeleton },
+  });
+  const html = renderToStaticMarkup(React.createElement(Playground));
+  assert.match(html, /id="how-it-works"/);
+  assert.match(html, /src="\/templates\/persona\.webp"/);
+  assert.match(html, /Make it yours,/);
+  assert.doesNotMatch(html, /<script|Illustrative/);
+});

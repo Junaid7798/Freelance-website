@@ -13,7 +13,7 @@ test('the initial gallery graph excludes full fixtures and motion has static mob
   assert.match(dialog, /lazy\(\(\) => import\('\.\/GalleryPreview'\)/);
   const css = fs.readFileSync('src/components/landing/hero.css', 'utf8');
   assert.match(css, /prefers-reduced-motion:no-preference/);
-  assert.match(css, /hero-rise 600ms/);
+  assert.match(css, /hero-rise 700ms/);
   assert.doesNotMatch(css, /infinite|animation-timeline|scroll-timeline/);
 });
 
