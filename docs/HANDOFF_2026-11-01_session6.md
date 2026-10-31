@@ -1,5 +1,13 @@
 # Handoff — end of session 6 (resume here)
 
+# UPDATE 2 (PR #56) — depth pass; supersedes the landing description in UPDATE 1
+Owner: "minimal does not mean too basic; make it outstanding". Live now:
+- **Hero** (`HeroDemo.tsx`, `hero.css`): full-bleed field that morphs to each look (`TINTS`), grain (`--landing-grain` in `landing.css`), poster-scale headline, big phone bleeding off the section, mouse tilt/parallax via CSS vars on the section, look pills, frosted nav.
+- **"Make it yours, live"** (`Playground.tsx`, `PlaygroundLoader.tsx`, `PlaygroundApp.tsx`, `playground.css`, `playgroundLooks.ts`): the REAL renderer (`ArchetypeView` + `buildTemplatePreview`) restyled with Studio's own `recommendedPalettes` / `recommendedFontPairs`. Loaded by IntersectionObserver (watch `.pg-inner`; `.pg-slot` and `.pg-layout` are `display: contents`), server skeleton meanwhile, so homepage JS stays 204,087 gzip. Its CTA goes to `/studio?new=1&template=<id>`; the chosen palette and type are NOT carried into Studio yet (Studio would need `palette`/`font` params).
+- Plans: ink card = start-here with a Claim button, light card = Pro. Closing CTA: poster band with claim form. Importer row sits above it.
+- Ideas left: carry palette/type into Studio; fanned captures or social proof in the closing band; Linktree band with a real URL input; a second parallax layer in the hero; cut the Free list to 3 bullets.
+
+
 # UPDATE (later, PR #54) — owner asked for a minimal landing; this supersedes the landing notes below
 Owner feedback after seeing #51/#52 live: the landing must be minimal and make people go "aww", with ONE interactive template demo (no strip or wall of templates), and /templates filters were heavy and ugly. Done and live in #54:
 - **Landing** = hero (headline, claim form, one real page in four looks Persona/Frame/Journal/Sound from `public/showcase/hero/*.webp` on a stage that changes colour; auto-changes 6 times then stops when touched, mouse tilt, typed address shown in the URL chip) -> three plain steps -> plans + FAQ -> Linktree importer row -> dark closing CTA. Removed: wall, strip, proof row, `PublishingStory`, `StoryStage`, `TemplateShowcase`, `TemplateSearch`. Homepage JS 203,811 gzip.
