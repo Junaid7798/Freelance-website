@@ -1,0 +1,12 @@
+.how{padding-block:clamp(56px,8vw,112px)}
+.how h2{margin:0 0 40px;font-size:clamp(2.6rem,5.5vw,4.4rem);line-height:1.02;letter-spacing:-.06em;font-weight:550;text-wrap:balance}
+.how-steps{display:grid;gap:0;margin:0;padding:0;list-style:none;border-top:1px solid var(--landing-line)}
+.how-steps li{display:grid;gap:6px 24px;padding:26px 0;border-bottom:1px solid var(--landing-line)}
+.how-number{color:var(--landing-blue);font-family:var(--font-geist-mono),ui-monospace,monospace;font-size:13px;letter-spacing:.08em}
+.how-steps h3{margin:0;font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;letter-spacing:-.04em;font-weight:550}
+.how-steps p{margin:0;max-width:46ch;color:var(--landing-muted);font-size:16px;line-height:1.65}
+@media(min-width:760px){
+  .how-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;border-bottom:0}
+  .how-steps li{grid-template-columns:1fr;align-content:start;gap:12px;padding:28px 0 0;border-bottom:0}
+  .how-steps h3{margin-top:28px}
+}

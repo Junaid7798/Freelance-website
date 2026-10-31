@@ -85,3 +85,20 @@ export function templateStudioHref(id: TemplateId): string {
   if (!getTemplateMetadata(id)) throw new Error('Choose one of the available templates.');
   return `/studio?new=1&template=${id}`;
 }
+
+export type TemplateGroupId = 'creators' | 'portfolio' | 'music' | 'visual' | 'business' | 'shop' | 'community';
+
+/** The few plain categories the template library filters by; every profession belongs to exactly one. */
+export const TEMPLATE_GROUPS: readonly { id: TemplateGroupId; label: string; professions: readonly TemplateProfession[] }[] = [
+  { id: 'creators', label: 'Creators', professions: ['creator'] },
+  { id: 'portfolio', label: 'Portfolio', professions: ['designer', 'writer', 'career'] },
+  { id: 'music', label: 'Music & audio', professions: ['musician', 'podcaster'] },
+  { id: 'visual', label: 'Photo & film', professions: ['photographer', 'filmmaker'] },
+  { id: 'business', label: 'Business', professions: ['business'] },
+  { id: 'shop', label: 'Shop', professions: ['seller'] },
+  { id: 'community', label: 'Community & learning', professions: ['events', 'community', 'educator'] },
+];
+
+export function templateGroupIds(template: TemplateMetadata): TemplateGroupId[] {
+  return TEMPLATE_GROUPS.filter(group => group.professions.some(profession => template.professions.includes(profession))).map(group => group.id);
+}

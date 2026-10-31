@@ -7,13 +7,13 @@ const { loadTs } = require('./helpers.cjs');
 function Anchor({ href, children, className }) { return React.createElement('a', { href, className }, children); }
 
 test('the initial gallery graph excludes full fixtures and motion has static mobile and reduced-motion alternatives', () => {
-  const gallery = fs.readFileSync('src/components/landing/TemplateShowcase.tsx', 'utf8');
+  const gallery = fs.readFileSync('src/components/templates/TemplateLibrary.tsx', 'utf8');
   assert.doesNotMatch(gallery, /ArchetypeView|templates\/model|landing\/examples|profileDraftStorage|commitExampleDraft/);
   const dialog = fs.readFileSync('src/components/landing/TemplatePreviewDialog.tsx', 'utf8');
   assert.match(dialog, /lazy\(\(\) => import\('\.\/GalleryPreview'\)/);
   const css = fs.readFileSync('src/components/landing/hero.css', 'utf8');
   assert.match(css, /prefers-reduced-motion:no-preference/);
-  assert.match(css, /wall-rise 550ms/);
+  assert.match(css, /hero-rise 600ms/);
   assert.doesNotMatch(css, /infinite|animation-timeline|scroll-timeline/);
 });
 
@@ -72,7 +72,7 @@ test('homepage plan teaser repeats /pricing: catalog prices, the early line and 
 test('plan wording lives in one place and no page hard-codes the template count', () => {
   const { TEMPLATES } = loadTs('src/lib/templates/catalog.ts');
   assert.equal(TEMPLATES.length, 20);
-  for (const file of ['src/components/landing/PlansAndQuestions.tsx', 'src/components/landing/TemplateShowcase.tsx', 'src/components/templates/TemplateLibrary.tsx', 'src/app/pricing/PricingPlanCards.tsx', 'src/app/pricing/PricingPlansClient.tsx', 'src/components/audience/AudiencePage.tsx']) {
+  for (const file of ['src/components/landing/PlansAndQuestions.tsx', 'src/components/templates/TemplateLibrary.tsx', 'src/app/pricing/PricingPlanCards.tsx', 'src/app/pricing/PricingPlansClient.tsx', 'src/components/audience/AudiencePage.tsx']) {
     assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /\b(All 18|18 templates|Twenty|twenty)\b/, file);
   }
   for (const file of ['src/components/landing/PlansAndQuestions.tsx', 'src/app/pricing/PricingPlanCards.tsx', 'src/app/pricing/PricingPlansClient.tsx']) {

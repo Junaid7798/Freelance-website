@@ -9,8 +9,7 @@ import { FunnelBeacon } from '@/components/FunnelBeacon';
 import { FloughtLoading } from '@/components/FloughtLoading';
 import { BrandedStatusPage } from '@/components/BrandedStatusPage';
 import { LandingHero } from '@/components/landing/LandingHero';
-import { TemplateShowcase } from '@/components/landing/TemplateShowcase';
-import { PublishingStory } from '@/components/landing/PublishingStory';
+import { HowItWorks } from '@/components/landing/HowItWorks';
 import { StartSection } from '@/components/landing/StartSection';
 import { LandingMotion } from '@/components/landing/LandingMotion';
 import { PlansAndQuestions } from '@/components/landing/PlansAndQuestions';
@@ -28,9 +27,7 @@ const disconnectedCopy = {
   description: 'Check the address you entered, or start a page in Studio.',
 };
 
-type HomeQuery = Promise<{ template?: string | string[] }>;
-
-async function HomeContent({ searchParams }: { searchParams: HomeQuery }): Promise<ReactElement> {
+async function HomeContent(): Promise<ReactElement> {
   const headerStore = await headers();
   const resolved = await resolvePublicHost(headerStore.get('host') || '', headerStore.get('x-forwarded-host'), Boolean(headerStore.get('cf-ray') || headerStore.get('cf-connecting-ip')));
   if (resolved.kind === 'unavailable') return <BrandedStatusPage {...disconnectedCopy} />;
@@ -40,15 +37,13 @@ async function HomeContent({ searchParams }: { searchParams: HomeQuery }): Promi
     const { ProfileClientView } = await import('./[username]/ProfileClientView');
     return <ProfileClientView username={resolved.username} flagship={profile} />;
   }
-  const requestedTemplate = (await searchParams).template;
   return <div className="landing-page">
     <FunnelBeacon step="landing_view" />
     <LandingMotion />
     <Navbar />
     <main id="main-content" tabIndex={-1} className="flought-main-content">
       <LandingHero />
-      <TemplateShowcase selected={Array.isArray(requestedTemplate) ? requestedTemplate[0] : requestedTemplate} />
-      <PublishingStory />
+      <HowItWorks />
       <PlansAndQuestions />
       <StartSection />
     </main>
@@ -56,6 +51,6 @@ async function HomeContent({ searchParams }: { searchParams: HomeQuery }): Promi
   </div>;
 }
 
-export default function HomePage({ searchParams }: { searchParams: HomeQuery }): ReactElement {
-  return <Suspense fallback={<FloughtLoading label="Loading…" compact />}><HomeContent searchParams={searchParams} /></Suspense>;
+export default function HomePage(): ReactElement {
+  return <Suspense fallback={<FloughtLoading label="Loading…" compact />}><HomeContent /></Suspense>;
 }

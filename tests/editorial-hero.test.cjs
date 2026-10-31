@@ -27,39 +27,40 @@ test('hero example selections stay allowlisted for the on-demand example rendere
   for (const { id } of HERO_STYLES) assert.equal(readHeroTemplate(id), id);
 });
 
-function wallMarkup() {
-  const { LandingHero, WALL_TEMPLATE_IDS } = loadTs('src/components/landing/LandingHero.tsx', {
-    'next/image': (props) => React.createElement('img', { src: props.src, alt: props.alt, width: props.width, height: props.height, loading: props.loading }),
+function heroMarkup() {
+  const { LandingHero } = loadTs('src/components/landing/LandingHero.tsx', {
+    react: { ...React, useState: (initial) => [initial, () => {}], useEffect: () => {} },
+    'next/image': (props) => React.createElement('img', { className: props.className, src: props.src, alt: props.alt, width: props.width, height: props.height, loading: props.loading, 'data-active': props['data-active'], 'aria-hidden': props['aria-hidden'] }),
     'next/link': ({ href, children, className }) => React.createElement('a', { href, className }, children),
     '@/lib/server/publicOffer': { getPublicOffer: () => ({ checkoutOpen: false }) },
   });
-  return { html: renderToStaticMarkup(React.createElement(LandingHero)), ids: WALL_TEMPLATE_IDS };
+  return renderToStaticMarkup(React.createElement(LandingHero));
 }
 
-test('the Wall hero shows real template renders with wall labels and a plain claim form', () => {
-  const { html, ids } = wallMarkup();
+test('the hero is one real page in four looks, a plain claim form and nothing else', () => {
+  const html = heroMarkup();
   assert.match(html, /<h1 id="landing-title">A page as good as <em>your work\.<\/em><\/h1>/);
-  assert.ok(ids.length === 5);
-  for (const id of ids) {
-    assert.ok(html.includes(`src="/templates/${id}.webp"`), `${id} real render`);
-    assert.ok(html.includes(`href="/templates?template=${id}"`), `${id} links to the library`);
-  }
-  assert.equal((html.match(/class="wall-label"/g) ?? []).length, 5);
-  assert.match(html, /<form class="wall-claim" action="\/studio" method="get">/);
+  for (const { id } of HERO_STYLES) assert.ok(html.includes(`src="/showcase/hero/${id}.webp"`), `${id} real capture`);
+  assert.equal((html.match(/class="hero-shot"/g) ?? []).length, 4);
+  assert.equal((html.match(/data-active="true"/g) ?? []).length, 1, 'one look shows at a time');
+  assert.match(html, /<form class="hero-claim" action="\/studio" method="get">/);
   assert.match(html, /name="new" value="1"/);
   assert.match(html, /name="handle"/);
   assert.match(html, /Claim your page/);
-  assert.equal((html.match(/Example pages\. Names and photos are made up/g) ?? []).length, 1, 'one disclosure line');
+  assert.match(html, /href="\/templates"/);
+  assert.equal((html.match(/Example page\. Name and photo are made up/g) ?? []).length, 1, 'one disclosure line');
   assert.doesNotMatch(html, /Illustrative|Avery Stone|<script/);
   assert.match(html, /Free to start/, 'no trial claim while checkout is closed');
+  assert.equal((html.match(/data-template-card/g) ?? []).length, 0, 'the landing shows no template wall or strip');
 });
 
-test('the wall moves with CSS only, keeps the LCP image opaque and stops for reduced motion', () => {
+test('hero motion is CSS plus a short, self-stopping look change that respects reduced motion', () => {
   const css = fs.readFileSync('src/components/landing/hero.css', 'utf8');
   assert.match(css, /prefers-reduced-motion:no-preference/);
-  assert.match(css, /wall-rise 550ms/);
-  assert.match(css, /@keyframes wall-rise-still\{from\{transform:translateY\(16px\)\}/, 'the centre image never fades from 0');
+  assert.match(css, /prefers-reduced-motion:reduce/);
   assert.doesNotMatch(css, /infinite|rotate\(|radial-gradient|animation-timeline/);
-  const source = fs.readFileSync('src/components/landing/LandingHero.tsx', 'utf8');
-  assert.doesNotMatch(source, /use client|useState|useEffect|animejs/);
+  const source = fs.readFileSync('src/components/landing/HeroDemo.tsx', 'utf8');
+  assert.match(source, /prefers-reduced-motion: reduce/);
+  assert.match(source, /MAX_AUTO_STEPS/);
+  assert.doesNotMatch(source, /animejs|ArchetypeView|templates\/model|localStorage/);
 });
