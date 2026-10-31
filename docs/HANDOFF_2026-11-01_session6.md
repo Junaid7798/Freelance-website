@@ -1,5 +1,12 @@
 # Handoff — end of session 6 (resume here)
 
+# UPDATE (later, PR #54) — owner asked for a minimal landing; this supersedes the landing notes below
+Owner feedback after seeing #51/#52 live: the landing must be minimal and make people go "aww", with ONE interactive template demo (no strip or wall of templates), and /templates filters were heavy and ugly. Done and live in #54:
+- **Landing** = hero (headline, claim form, one real page in four looks Persona/Frame/Journal/Sound from `public/showcase/hero/*.webp` on a stage that changes colour; auto-changes 6 times then stops when touched, mouse tilt, typed address shown in the URL chip) -> three plain steps -> plans + FAQ -> Linktree importer row -> dark closing CTA. Removed: wall, strip, proof row, `PublishingStory`, `StoryStage`, `TemplateShowcase`, `TemplateSearch`. Homepage JS 203,811 gzip.
+- **/templates** = big title + one sticky row of 7 CSS-only categories (`TEMPLATE_GROUPS` in `src/lib/templates/catalog.ts`: Creators, Portfolio, Music & audio, Photo & film, Business, Shop, Community & learning) + cards with name, one line and Use. No search, look filter, count or clear button; no filtering script.
+- Ideas not done: the typed handle only shows in the URL chip (the captures are images, so it cannot appear inside the phone); plans section is still the heaviest block (6-item Free list) and could be cut to 3 bullets per card; 2x captures of the other 19 templates.
+
+
 Start a new session with "start session". Read this file first, then `docs/UPGRADE_AUDIT_2026-10-31.md` (section B, Studio top 10) and `AGENTS.md`. `docs/HANDOFF_2026-11-01_upgrade.md` is now history; its OWNER DECISION is done.
 
 ## Done and live on flought.com (verified with Playwright against production)
