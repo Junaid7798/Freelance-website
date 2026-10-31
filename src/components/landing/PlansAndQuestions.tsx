@@ -36,7 +36,7 @@ export async function PlansAndQuestions(): Promise<ReactElement> {
         <p>{trialSummary(offer)}</p>
         <p className="plan-list-label">{afterTrialHeading(offer)}</p>
         <ul>{afterTrialFeatures(offer, TEMPLATES.length).map((feature) => <li key={feature}>{feature}</li>)}</ul>
-        <a className="landing-text-link" href="#templates">Choose your template <LandingIcon /></a>
+        <Link className="landing-text-link" href="/templates" prefetch={false}>Choose your template <LandingIcon /></Link>
       </article>
       <article className="landing-plan pro-plan">
         <span className="plan-kicker">{proAvailability(offer.checkoutOpen)}</span>

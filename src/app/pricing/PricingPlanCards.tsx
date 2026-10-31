@@ -49,7 +49,7 @@ export function AfterTrialCard({ offer, templateCount }: { offer: PublicOffer; t
         <h3 className="text-sm font-semibold">{offer.checkoutOpen ? 'Included with Pro' : 'Planned for Pro'}</h3>
         <FeatureList features={paidFeatures} />
       </div>
-      <Link href="/#templates" className="pricing-trial-action min-h-12 flex items-center justify-center px-5 rounded-xl text-sm font-semibold transition-colors">Choose your template</Link>
+      <Link href="/templates" className="pricing-trial-action min-h-12 flex items-center justify-center px-5 rounded-xl text-sm font-semibold transition-colors">Choose your template</Link>
     </section>
   );
 }

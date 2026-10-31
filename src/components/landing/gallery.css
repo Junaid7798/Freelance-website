@@ -1,4 +1,3 @@
-@import './visual-collection.css';
 .template-gallery{position:relative;padding-top:64px}
 .landing-anchor{position:absolute;top:0;left:0}
 .template-grid{display:grid;gap:40px 24px;align-items:start}

@@ -107,6 +107,7 @@ export function AudiencePage({ content }: { content: AudiencePageContent }): Rea
             })}
           </ol>
           <p className="aud-note">Example content, so you can see how each page behaves. Your own details start blank.</p>
+          <Link className="landing-text-link aud-all-templates" href="/templates" prefetch={false}>See all {TEMPLATES.length} templates <LandingIcon /></Link>
         </div>
       </section>
 

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { lazy, Suspense, useEffect, useRef, type ReactElement } from 'react';
 import { getTemplateMetadata, templateStudioHref, type TemplateId } from '@/lib/templates/catalog';
 import { LandingIcon } from './LandingIcon';
+import './gallery.css';
 
 const LazyPreview = lazy(() => import('./GalleryPreview').then((module) => ({ default: module.GalleryPreview })).catch(() => ({
   default: function PreviewUnavailable(): ReactElement { return <p className="preview-message" role="alert">The full preview could not load. You can still use this template in Studio.</p>; },

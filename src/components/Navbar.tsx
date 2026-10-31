@@ -13,7 +13,7 @@ import { useNavSession } from './navigation/useNavSession';
 import './navigation/navigation.css';
 
 const primaryLinks = [
-  { href: '/#templates', label: 'Templates' },
+  { href: '/templates', label: 'Templates', match: '/templates' as const },
   { href: '/#how-it-works', label: 'How it works' },
   { href: '/pricing', label: 'Plans', match: '/pricing' as const },
 ] as const;
