@@ -12,6 +12,5 @@ export function LandingHero({ initialTemplate = 'persona' }: { readonly initialT
         <p className="hero-description">Bring your links, work, music and everyday life together in a personal page that feels like you.</p>
       </div>
     } />
-    <a className="hero-all-templates" href="#templates">Find your starting point <span aria-hidden="true">↓</span></a>
   </section>;
 }

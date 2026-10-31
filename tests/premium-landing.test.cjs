@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { loadTs } = require('./helpers.cjs');
-const { TEMPLATES, TEMPLATE_PROFESSIONS, templateStudioHref } = loadTs('src/lib/templates/catalog.ts');
+const { TEMPLATES, TEMPLATE_PROFESSIONS, TEMPLATE_STYLES, templateStudioHref } = loadTs('src/lib/templates/catalog.ts');
 
 function Anchor({ href, children, ...rest }) {
   return React.createElement('a', { href, ...rest }, children);
@@ -15,44 +15,27 @@ function findAll(element, predicate) {
   return [...(predicate(element) ? [element] : []), ...React.Children.toArray(element.props?.children).flatMap((child) => findAll(child, predicate))];
 }
 
-function styleHarness(search = '') {
-  const state = [];
-  const history = [];
-  let index = 0;
-  const { StyleGallery } = loadTs('src/components/landing/StyleGallery.tsx', {
-    react: { ...React, lazy: () => 'lazy-chunk', useState: (initial) => {
-      const current = index++;
-      if (!(current in state)) state[current] = initial;
-      return [state[current], (value) => { state[current] = value; }];
-    } },
-    'next/navigation': { useSearchParams: () => new URLSearchParams(search.startsWith('?') ? search.slice(1) : search) },
-    __globals: { window: { location: { href: `https://flought.com/${search}`, search }, history: { replaceState: (_, __, href) => history.push(href) } } },
-  });
-  return { history, render: () => { index = 0; return StyleGallery(); } };
-}
+const imageMock = (props) => React.createElement('img', { src: props.src, alt: props.alt, width: props.width, height: props.height, loading: props.loading, sizes: props.sizes });
 
-function wallMarkup(selected) {
-  const { OriginalTemplateGallery } = loadTs('src/components/landing/OriginalTemplateGallery.tsx', {
+function wallMarkup() {
+  const { TemplateLibrary } = loadTs('src/components/templates/TemplateLibrary.tsx', {
     'next/link': Anchor,
-    'next/image': (props) => React.createElement('img', { src: props.src, alt: props.alt, width: props.width, height: props.height, loading: props.loading, sizes: props.sizes }),
-    './TemplatePreviewHost': { TemplatePreviewHost: () => React.createElement('span', { 'data-host': true }) },
+    'next/image': imageMock,
+    '@/components/landing/TemplatePreviewHost': { TemplatePreviewHost: () => React.createElement('span', { 'data-host': true }) },
   });
-  return renderToStaticMarkup(React.createElement(OriginalTemplateGallery, { selected }));
+  return renderToStaticMarkup(React.createElement(TemplateLibrary));
 }
 
-test('homepage style cards use plain words, carry no repeated sample label and no longer hold the template list', () => {
-  const view = styleHarness();
-  const html = renderToStaticMarkup(view.render());
-  for (const design of ['signal', 'relief', 'mallow', 'lens']) assert.match(html, new RegExp(`/visual-designs/${design}\\.webp`));
-  assert.doesNotMatch(html, /Illustrative page|Neo-Brutalism|Neumorphism|Claymorphism|Liquid-inspired/);
-  for (const label of ['Bold and graphic', 'Soft and tactile', 'Rounded and friendly', 'Clean and glassy']) assert.match(html, new RegExp(label));
-  assert.match(html, /id="styles"/);
-  assert.doesNotMatch(html, /id="templates"|id="examples"|Explore original templates|Twenty ready-made/);
-  assert.equal(findAll(view.render(), (item) => item.type === 'article').length, 4);
-  assert.equal(findAll(view.render(), (item) => item.type === 'lazy-chunk').length, 0);
-});
+function showcaseMarkup(selected) {
+  const { TemplateShowcase, SHOWCASE_TEMPLATE_IDS } = loadTs('src/components/landing/TemplateShowcase.tsx', {
+    'next/link': Anchor,
+    'next/image': imageMock,
+    './TemplatePreviewHost': { TemplatePreviewHost: (props) => React.createElement('span', { 'data-host': true, 'data-sync': String(props.syncUrl) }) },
+  });
+  return { html: renderToStaticMarkup(React.createElement(TemplateShowcase, { selected })), ids: SHOWCASE_TEMPLATE_IDS };
+}
 
-test('the template gallery is server-rendered: every template is a captioned real render with a clear Use action', () => {
+test('the template library is server-rendered: every template is a captioned real render with a clear Use action', () => {
   const html = wallMarkup();
   assert.equal((html.match(/<article/g) ?? []).length, TEMPLATES.length);
   assert.match(html, /id="templates"/);
@@ -72,27 +55,65 @@ test('the template gallery is server-rendered: every template is a captioned rea
   assert.match(html, /data-host/);
 });
 
-test('profession chips are CSS-only radios whose values match the cards they reveal', () => {
+test('profession and look chips are CSS-only radios whose values match the cards they reveal', () => {
   const html = wallMarkup();
-  assert.equal((html.match(/type="radio"/g) ?? []).length, TEMPLATE_PROFESSIONS.length + 1);
-  assert.equal((html.match(/checked=""/g) ?? []).length, 1, 'only All starts checked');
-  const css = fs.readFileSync('src/components/landing/template-wall.css', 'utf8');
+  assert.equal((html.match(/type="radio"/g) ?? []).length, TEMPLATE_PROFESSIONS.length + TEMPLATE_STYLES.length + 2);
+  assert.equal((html.match(/checked=""/g) ?? []).length, 2, 'only All and Any start checked');
+  const css = fs.readFileSync('src/components/templates/template-library.css', 'utf8');
   for (const profession of TEMPLATE_PROFESSIONS) {
     assert.ok(html.includes(`id="template-filter-${profession.id}"`));
     assert.ok(TEMPLATES.some((template) => template.professions.includes(profession.id)), `${profession.id} has at least one template`);
     assert.ok(html.includes(profession.label.replace(/&/g, '&amp;')));
     assert.ok(css.includes(`#template-filter-${profession.id}:checked`), `${profession.id} has a filter rule`);
   }
+  for (const style of TEMPLATE_STYLES) {
+    assert.ok(html.includes(`id="template-look-${style.id}"`));
+    assert.ok(TEMPLATES.some((template) => template.styles.includes(style.id)), `${style.id} has at least one template`);
+    assert.ok(css.includes(`#template-look-${style.id}:checked`), `${style.id} has a filter rule`);
+  }
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
 
-test('a shared ?template= selects exactly one allowlisted card', () => {
-  assert.equal((wallMarkup('corner').match(/data-selected="true"/g) ?? []).length, 1);
-  assert.match(wallMarkup('corner'), /data-template-card="corner" data-selected="true"/);
-  for (const value of ['unknown', undefined, null, '']) assert.equal((wallMarkup(value).match(/data-selected="true"/g) ?? []).length, 0);
+test('every library card carries the data the filters and the search read', () => {
+  const html = wallMarkup();
+  for (const template of TEMPLATES) {
+    assert.ok(html.includes(`data-for="${template.professions.join(' ')}"`), `${template.id} profession data`);
+    assert.ok(html.includes(`data-look="${template.styles.join(' ')}"`), `${template.id} look data`);
+  }
+  assert.equal((html.match(/data-search="/g) ?? []).length, TEMPLATES.length);
+  assert.match(html, /id="template-search-input"/);
+  assert.match(html, /type="reset"/);
+  assert.match(html, /data-template-count/);
+  assert.match(html, /data-template-empty/);
+  assert.match(html, /<h1 id="library-title"/);
 });
 
-function hostHarness() {
+test('the landing showcase is a short server-rendered strip that links to the whole library', () => {
+  const { html, ids } = showcaseMarkup('frame');
+  assert.ok(ids.length >= 4 && ids.length <= 6, 'four to six renders');
+  assert.equal((html.match(/<article/g) ?? []).length, ids.length);
+  for (const id of ids) assert.ok(html.includes(`data-template-card="${id}"`), id);
+  assert.match(html, /href="\/templates"/);
+  assert.match(html, new RegExp(`See all ${TEMPLATES.length} templates`));
+  assert.match(html, /data-template-card="frame" data-selected="true"/);
+  assert.match(html, /data-sync="false"/, 'the landing hero owns ?template=, so the strip leaves the address bar alone');
+  assert.equal((html.match(/Example pages\. Names, photos and links are made up/g) ?? []).length, 1, 'one disclosure line');
+  assert.doesNotMatch(html, /Illustrative|Avery Stone|data-for=/);
+  assert.doesNotMatch(html, /template-wall-description/, 'the strip uses short captions');
+});
+
+test('the landing strip marks exactly one allowlisted card from a shared ?template=', () => {
+  assert.equal((showcaseMarkup('persona').html.match(/data-selected="true"/g) ?? []).length, 1);
+  assert.match(showcaseMarkup('persona').html, /data-template-card="persona" data-selected="true"/);
+  for (const value of ['unknown', undefined, null, '', 'market']) assert.equal((showcaseMarkup(value).html.match(/data-selected="true"/g) ?? []).length, 0, String(value));
+});
+
+test('the library reads no request data and marks nothing on the server, so /templates stays static', () => {
+  assert.equal((wallMarkup().match(/data-selected="true"/g) ?? []).length, 0);
+  assert.doesNotMatch(fs.readFileSync('src/app/templates/page.tsx', 'utf8'), /searchParams|headers\(|cookies\(/);
+});
+
+function hostHarness(search = '') {
   const state = [];
   const effects = [];
   const history = [];
@@ -113,7 +134,7 @@ function hostHarness() {
     } },
     __globals: {
       Element: FakeElement, document: { getElementById: (id) => (id === 'templates' ? root : null) },
-      window: { location: { href: 'https://flought.com/?design=signal%3Av1&purpose=canvas#styles', search: '' }, history: { replaceState: (_, __, href) => history.push(href) },
+      window: { location: { href: 'https://flought.com/?design=signal%3Av1&purpose=canvas#styles', search }, history: { replaceState: (_, __, href) => history.push(href) },
         addEventListener: (type, callback) => listeners.window.set(type, callback), removeEventListener: (type) => listeners.window.delete(type) },
     },
   });
@@ -141,6 +162,17 @@ test('clicking a thumbnail opens one preview dialog, writes only the shareable U
   assert.equal(view.listeners.window.size, 0);
 });
 
+test('a shared ?template= marks its card when the host mounts, and an unknown value marks none', () => {
+  const known = hostHarness('?template=frame');
+  known.render();
+  known.effects[0]();
+  assert.deepEqual(known.cards.map((card) => card.dataset.selected), ['false', 'true']);
+  const unknown = hostHarness('?template=nope');
+  unknown.render();
+  unknown.effects[0]();
+  assert.deepEqual(unknown.cards.map((card) => card.dataset.selected), ['false', 'false']);
+});
+
 test('modified clicks keep their normal link behaviour', () => {
   const view = hostHarness();
   view.render();
@@ -151,21 +183,6 @@ test('modified clicks keep their normal link behaviour', () => {
     assert.notEqual(event.prevented, true);
   }
   assert.equal(view.render(), null);
-});
-
-test('choosing a visual style writes its homepage URL immediately', () => {
-  const view = styleHarness('?template=frame');
-  const gallery = view.render();
-  findAll(gallery, (item) => item.type === 'button' && item.props['aria-label'] === 'Preview Signal style')[0].props.onClick();
-  assert.equal(view.history.at(-1), '/?design=signal%3Av1&purpose=canvas&layout=grid#styles');
-});
-
-test('homepage reopens a plain share URL with its visual style, purpose, and layout', () => {
-  const view = styleHarness('?design=signal%3Av1&purpose=frame&layout=stack');
-  const configurator = findAll(view.render(), (item) => item.type === 'lazy-chunk' && item.props.revision === 'signal:v1')[0];
-  assert.ok(configurator);
-  assert.equal(configurator.props.purpose, 'frame');
-  assert.equal(configurator.props.layout, 'stack');
 });
 
 test('native modal dialog opens, closes and restores the original keyboard focus', () => {

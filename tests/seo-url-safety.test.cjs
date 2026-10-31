@@ -29,12 +29,13 @@ test('sitemap lists marketing routes from the configured origin', async () => {
       '@/lib/server/profiles': { listPublishedHandles: async () => [] },
     });
     const urls = (await sitemap.default()).map((entry) => entry.url);
-    assert.equal(urls.length, 12);
+    assert.equal(urls.length, 13);
     assert.equal(urls[0], 'https://flought.test');
-    assert.equal(urls[1], 'https://flought.test/pricing');
-    assert.equal(urls[4], 'https://flought.test/privacy');
-    assert.deepEqual([...urls.slice(5, 8)], ['influencers', 'musicians', 'visual-makers'].map((slug) => 'https://flought.test/for/' + slug));
-    assert.deepEqual([...urls.slice(8)], ['/terms/acceptable-use', '/terms/refunds', '/terms/copyright', '/privacy/cookies'].map((route) => 'https://flought.test' + route));
+    assert.equal(urls[1], 'https://flought.test/templates');
+    assert.equal(urls[2], 'https://flought.test/pricing');
+    assert.equal(urls[5], 'https://flought.test/privacy');
+    assert.deepEqual([...urls.slice(6, 9)], ['influencers', 'musicians', 'visual-makers'].map((slug) => 'https://flought.test/for/' + slug));
+    assert.deepEqual([...urls.slice(9)], ['/terms/acceptable-use', '/terms/refunds', '/terms/copyright', '/privacy/cookies'].map((route) => 'https://flought.test' + route));
   } finally {
     if (previous === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
     else process.env.NEXT_PUBLIC_SITE_URL = previous;

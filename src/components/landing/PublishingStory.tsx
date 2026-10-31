@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useEffect, useState, type ReactElement } from 'react';
 import { LandingIcon } from './LandingIcon';
 
@@ -48,7 +49,7 @@ export function PublishingStory(): ReactElement {
           </button>)}
           <button type="button" className="walkthrough-play" onClick={togglePlayback} aria-label={playing ? 'Pause walkthrough' : 'Play walkthrough'}><span className="walkthrough-symbol" aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>{playing ? 'Pause walkthrough' : 'Play the walkthrough'}</button>
           <div className="customization-tools" aria-label="Customization options"><span><i aria-hidden="true" />Colors</span><span><i aria-hidden="true" />Typography</span><span><i aria-hidden="true" />Layout</span><span><i aria-hidden="true" />Your images</span></div>
-          <a href="#templates" className="landing-text-link">Find your starting point <LandingIcon /></a>
+          <Link href="/templates" prefetch={false} className="landing-text-link">Browse the templates <LandingIcon /></Link>
         </div>
         <div className="publishing-demo" id="publishing-demo">
           <div className="demo-heading"><span>Inside Flought Studio</span><span className="demo-draft">Private draft</span></div>

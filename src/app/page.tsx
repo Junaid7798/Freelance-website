@@ -9,8 +9,7 @@ import { FunnelBeacon } from '@/components/FunnelBeacon';
 import { FloughtLoading } from '@/components/FloughtLoading';
 import { BrandedStatusPage } from '@/components/BrandedStatusPage';
 import { LandingHero } from '@/components/landing/LandingHero';
-import { OriginalTemplateGallery } from '@/components/landing/OriginalTemplateGallery';
-import { StyleGallery } from '@/components/landing/StyleGallery';
+import { TemplateShowcase } from '@/components/landing/TemplateShowcase';
 import { PublishingStory } from '@/components/landing/PublishingStory';
 import { StartSection } from '@/components/landing/StartSection';
 import { LandingMotion } from '@/components/landing/LandingMotion';
@@ -49,8 +48,7 @@ async function HomeContent({ searchParams }: { searchParams: HomeQuery }): Promi
     <Navbar />
     <main id="main-content" tabIndex={-1} className="flought-main-content">
       <LandingHero initialTemplate={readHeroTemplate(requestedTemplate)} />
-      <OriginalTemplateGallery selected={Array.isArray(requestedTemplate) ? requestedTemplate[0] : requestedTemplate} />
-      <StyleGallery />
+      <TemplateShowcase selected={Array.isArray(requestedTemplate) ? requestedTemplate[0] : requestedTemplate} />
       <PublishingStory />
       <PlansAndQuestions />
       <StartSection />
