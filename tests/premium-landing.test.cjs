@@ -89,13 +89,13 @@ test('every library card carries the data the filters and the search read', () =
 });
 
 test('the landing showcase is a short server-rendered strip that links to the whole library', () => {
-  const { html, ids } = showcaseMarkup('frame');
+  const { html, ids } = showcaseMarkup('market');
   assert.ok(ids.length >= 4 && ids.length <= 6, 'four to six renders');
   assert.equal((html.match(/<article/g) ?? []).length, ids.length);
   for (const id of ids) assert.ok(html.includes(`data-template-card="${id}"`), id);
   assert.match(html, /href="\/templates"/);
   assert.match(html, new RegExp(`See all ${TEMPLATES.length} templates`));
-  assert.match(html, /data-template-card="frame" data-selected="true"/);
+  assert.match(html, /data-template-card="market" data-selected="true"/);
   assert.match(html, /data-sync="false"/, 'the landing hero owns ?template=, so the strip leaves the address bar alone');
   assert.equal((html.match(/Example pages\. Names, photos and links are made up/g) ?? []).length, 1, 'one disclosure line');
   assert.doesNotMatch(html, /Illustrative|Avery Stone|data-for=/);
@@ -103,9 +103,9 @@ test('the landing showcase is a short server-rendered strip that links to the wh
 });
 
 test('the landing strip marks exactly one allowlisted card from a shared ?template=', () => {
-  assert.equal((showcaseMarkup('persona').html.match(/data-selected="true"/g) ?? []).length, 1);
-  assert.match(showcaseMarkup('persona').html, /data-template-card="persona" data-selected="true"/);
-  for (const value of ['unknown', undefined, null, '', 'market']) assert.equal((showcaseMarkup(value).html.match(/data-selected="true"/g) ?? []).length, 0, String(value));
+  assert.equal((showcaseMarkup('journal').html.match(/data-selected="true"/g) ?? []).length, 1);
+  assert.match(showcaseMarkup('journal').html, /data-template-card="journal" data-selected="true"/);
+  for (const value of ['unknown', undefined, null, '', 'sound']) assert.equal((showcaseMarkup(value).html.match(/data-selected="true"/g) ?? []).length, 0, String(value));
 });
 
 test('the library reads no request data and marks nothing on the server, so /templates stays static', () => {

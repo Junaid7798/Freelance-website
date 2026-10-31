@@ -14,7 +14,6 @@ import { PublishingStory } from '@/components/landing/PublishingStory';
 import { StartSection } from '@/components/landing/StartSection';
 import { LandingMotion } from '@/components/landing/LandingMotion';
 import { PlansAndQuestions } from '@/components/landing/PlansAndQuestions';
-import { readHeroTemplate } from '@/lib/templates/heroSelection';
 import '@/components/landing/landing.css';
 
 export const metadata = pageMetadata({
@@ -47,7 +46,7 @@ async function HomeContent({ searchParams }: { searchParams: HomeQuery }): Promi
     <LandingMotion />
     <Navbar />
     <main id="main-content" tabIndex={-1} className="flought-main-content">
-      <LandingHero initialTemplate={readHeroTemplate(requestedTemplate)} />
+      <LandingHero />
       <TemplateShowcase selected={Array.isArray(requestedTemplate) ? requestedTemplate[0] : requestedTemplate} />
       <PublishingStory />
       <PlansAndQuestions />
