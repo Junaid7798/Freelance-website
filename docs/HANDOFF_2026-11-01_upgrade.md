@@ -1,4 +1,4 @@
-# Handoff — landing and Studio upgrade (resume here after docs/HANDOFF_2026-10-31_session5.md)
+# Handoff — landing and Studio upgrade (HISTORY: the owner decision below was done in session 6, see docs/HANDOFF_2026-11-01_session6.md)
 
 ## OWNER DECISION (2026-10-31, after seeing the live landing page) — do this FIRST next session
 The full 20-template wall on the landing page "does not look good". New direction:
