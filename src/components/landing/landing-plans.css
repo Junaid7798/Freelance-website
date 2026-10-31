@@ -29,3 +29,17 @@
 @media(min-width:760px){.landing-faq{grid-template-columns:1fr 1.65fr;gap:50px;margin-top:72px}.landing-faq>h3{font-size:34px}}
 @media(min-width:1100px){.landing-plan{padding:34px 38px}.landing-faq summary{font-size:15px}}
 @media(max-width:359px){.landing-plan{padding:22px}.plan-title>strong{font-size:26px}.landing-faq summary{font-size:13px}}
+/* Depth: the start-here card is the ink one with the button; Pro is the quieter light card. */
+.landing-plan{padding:30px;border-radius:24px;box-shadow:0 1px 0 #171B240A,0 24px 48px -32px #171B2433}
+.plan-kicker{font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.plan-title h3{font-size:clamp(1.7rem,3vw,2.2rem)}
+.plan-title>strong{font-size:clamp(2.2rem,4vw,3rem)}
+.landing-plan li{font-size:14px}
+.landing-plan:not(.pro-plan){position:relative;overflow:hidden;border-color:transparent;background:var(--landing-ink);color:#fff;box-shadow:0 40px 70px -40px #171B24}
+.landing-plan:not(.pro-plan)::after{content:'';position:absolute;inset:0;opacity:.07;background-image:var(--landing-grain);pointer-events:none}
+.landing-plan:not(.pro-plan)>*{position:relative;z-index:1}
+.landing-plan:not(.pro-plan) .plan-kicker,.landing-plan:not(.pro-plan)>p{color:#B4BBCB}
+.landing-plan:not(.pro-plan)>.plan-list-label{color:#fff}
+.landing-plan:not(.pro-plan) li:before{color:#B8C4FF}
+.landing-plan:not(.pro-plan)>.plan-claim{align-self:flex-start;min-height:56px;border-radius:14px;box-shadow:0 14px 30px -12px #3155E7B3}
+.pro-plan{align-self:start}

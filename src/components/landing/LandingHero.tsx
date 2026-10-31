@@ -10,14 +10,10 @@ import './hero.css';
  */
 export function LandingHero(): ReactElement {
   const offer = getPublicOffer();
-  return <section className="hero" aria-labelledby="landing-title">
-    <div className="hero-inner landing-container">
-      <HeroDemo
-        copy={<>
-          <h1 id="landing-title">A page as good as <em>your work.</em></h1>
-          <p className="hero-sub">Pick a designed template, add your links, and share flought.com/yourname. {offer.checkoutOpen ? '14 days of Pro, no card.' : 'Free to start.'}</p>
-        </>}
-        note={<HeroAside count={TEMPLATES.length} />} />
-    </div>
-  </section>;
+  return <HeroDemo
+    copy={<>
+      <h1 id="landing-title">A page as good as <em>your work.</em></h1>
+      <p className="hero-sub">Pick a designed template, add your links, and share flought.com/yourname. {offer.checkoutOpen ? '14 days of Pro, no card.' : 'Free to start.'}</p>
+    </>}
+    note={<HeroAside count={TEMPLATES.length} />} />;
 }
