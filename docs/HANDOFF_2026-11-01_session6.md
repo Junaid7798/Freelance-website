@@ -1,4 +1,4 @@
-# Handoff — end of session 6 (resume here)
+# Handoff — end of session 6 (earlier notes; the FINAL handoff is docs/HANDOFF_2026-11-01_session6_final.md)
 
 # UPDATE 2 (PR #56) — depth pass; supersedes the landing description in UPDATE 1
 Owner: "minimal does not mean too basic; make it outstanding". Live now:
