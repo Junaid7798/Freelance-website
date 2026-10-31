@@ -49,7 +49,7 @@ test('the dock names the sections plainly and switches view without losing the t
 });
 
 test('Quick style applies a curated palette or type pair on top of the current theme and never replaces the detailed controls', () => {
-  const { QuickStyle } = loadTs('src/components/studio/QuickStyle.tsx', { react: { ...React, useMemo: factory => factory() } });
+  const { QuickStyle } = loadTs('src/components/studio/QuickStyle.tsx', { react: { ...React, useMemo: factory => factory(), useState: initial => [initial, () => {}], useSyncExternalStore: (_subscribe, _client, server) => server() } });
   const { buildTemplatePreview } = loadTs('src/lib/templates/model.ts');
   const theme = buildTemplatePreview('persona').themeConfig;
   const applied = [];
@@ -99,4 +99,30 @@ test('the workspace keeps both panes inside the window on desktop and one pane a
   assert.match(css, /data-mobile-view=preview\] \.studio-edit-column\{display:none\}/);
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.doesNotMatch(css, /!important/);
+});
+
+test('one colour becomes a whole page palette that always reads, in light and in dark', () => {
+  const { paletteFromAccent, contrastRatio, isHexColor } = loadTs('src/lib/studio/accentPalette.ts');
+  const accents = ['#3155e7', '#e63946', '#ffd60a', '#00ff00', '#0000ff', '#ff00ff', '#000000', '#ffffff', '#808080', '#8a4b2d', '#06d6a0', '#f4a261'];
+  for (const accent of accents) {
+    for (const mode of ['light', 'dark']) {
+      const p = paletteFromAccent(accent, mode);
+      for (const value of Object.values(p)) assert.ok(isHexColor(value), `${accent} ${mode} gives hex colours`);
+      assert.ok(contrastRatio(p.titleColor, p.bgColor) >= 7, `${accent} ${mode}: title on page`);
+      assert.ok(contrastRatio(p.bioColor, p.bgColor) >= 4.5, `${accent} ${mode}: text on page`);
+      assert.ok(contrastRatio(p.accentColor, p.bgColor) >= 3, `${accent} ${mode}: accent on page`);
+      assert.ok(contrastRatio(p.buttonTextColor, p.buttonColor) >= 4.5, `${accent} ${mode}: button text`);
+    }
+  }
+  const light = paletteFromAccent('#3155e7', 'light');
+  const dark = paletteFromAccent('#3155e7', 'dark');
+  assert.ok(contrastRatio(light.bgColor, '#ffffff') < contrastRatio(dark.bgColor, '#ffffff'), 'dark is darker than light');
+  assert.equal(JSON.stringify(paletteFromAccent('not a colour', 'light')), JSON.stringify(paletteFromAccent('#3155e7', 'light')), 'a bad value falls back instead of breaking the page');
+});
+
+test('Quick style offers a one-colour palette and applies it on top of the current theme', () => {
+  const source = fs.readFileSync('src/components/studio/QuickStyle.tsx', 'utf8');
+  assert.match(source, /Start from one colour/);
+  assert.match(source, /applyTheme\(\{ \.\.\.theme, \.\.\.generated \}\)/);
+  assert.match(source, /useSyncExternalStore/, 'the screen picker appears only where the browser supports it, without a hydration mismatch');
 });
