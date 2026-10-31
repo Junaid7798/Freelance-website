@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { loadTs } = require('./helpers.cjs');
-const { TEMPLATES, TEMPLATE_PROFESSIONS, TEMPLATE_STYLES, templateStudioHref } = loadTs('src/lib/templates/catalog.ts');
+const { TEMPLATES, TEMPLATE_GROUPS, templateGroupIds, templateStudioHref } = loadTs('src/lib/templates/catalog.ts');
 
 function Anchor({ href, children, ...rest }) {
   return React.createElement('a', { href, ...rest }, children);
@@ -26,20 +26,11 @@ function wallMarkup() {
   return renderToStaticMarkup(React.createElement(TemplateLibrary));
 }
 
-function showcaseMarkup(selected) {
-  const { TemplateShowcase, SHOWCASE_TEMPLATE_IDS } = loadTs('src/components/landing/TemplateShowcase.tsx', {
-    'next/link': Anchor,
-    'next/image': imageMock,
-    './TemplatePreviewHost': { TemplatePreviewHost: (props) => React.createElement('span', { 'data-host': true, 'data-sync': String(props.syncUrl) }) },
-  });
-  return { html: renderToStaticMarkup(React.createElement(TemplateShowcase, { selected })), ids: SHOWCASE_TEMPLATE_IDS };
-}
-
 test('the template library is server-rendered: every template is a captioned real render with a clear Use action', () => {
   const html = wallMarkup();
   assert.equal((html.match(/<article/g) ?? []).length, TEMPLATES.length);
   assert.match(html, /id="templates"/);
-  assert.match(html, new RegExp(`${TEMPLATES.length} templates`));
+  assert.match(html, new RegExp(`${TEMPLATES.length} designed pages`));
   for (const template of TEMPLATES) {
     assert.ok(html.includes(`src="${template.thumbnail}"`), `${template.id} shows its capture`);
     assert.ok(html.includes(`alt="${template.name} example page"`));
@@ -51,64 +42,31 @@ test('the template library is server-rendered: every template is a captioned rea
   assert.match(html, /sizes="[^"]+"/);
   assert.equal((html.match(/Example pages\. Names, photos and links are made up/g) ?? []).length, 1, 'one disclosure line');
   assert.doesNotMatch(html, /Illustrative/);
-  assert.match(html, /For<\/span> Music/);
   assert.match(html, /data-host/);
 });
 
-test('profession and look chips are CSS-only radios whose values match the cards they reveal', () => {
+test('category tabs are CSS-only radios and every template belongs to at least one', () => {
   const html = wallMarkup();
-  assert.equal((html.match(/type="radio"/g) ?? []).length, TEMPLATE_PROFESSIONS.length + TEMPLATE_STYLES.length + 2);
-  assert.equal((html.match(/checked=""/g) ?? []).length, 2, 'only All and Any start checked');
+  assert.equal((html.match(/type="radio"/g) ?? []).length, TEMPLATE_GROUPS.length + 1);
+  assert.equal((html.match(/checked=""/g) ?? []).length, 1, 'only All starts checked');
   const css = fs.readFileSync('src/components/templates/template-library.css', 'utf8');
-  for (const profession of TEMPLATE_PROFESSIONS) {
-    assert.ok(html.includes(`id="template-filter-${profession.id}"`));
-    assert.ok(TEMPLATES.some((template) => template.professions.includes(profession.id)), `${profession.id} has at least one template`);
-    assert.ok(html.includes(profession.label.replace(/&/g, '&amp;')));
-    assert.ok(css.includes(`#template-filter-${profession.id}:checked`), `${profession.id} has a filter rule`);
+  for (const group of TEMPLATE_GROUPS) {
+    assert.ok(html.includes(`id="template-group-${group.id}"`));
+    assert.ok(html.includes(group.label.replace(/&/g, '&amp;')));
+    assert.ok(TEMPLATES.some((template) => templateGroupIds(template).includes(group.id)), `${group.id} has at least one template`);
+    assert.ok(css.includes(`#template-group-${group.id}:checked`), `${group.id} has a filter rule`);
   }
-  for (const style of TEMPLATE_STYLES) {
-    assert.ok(html.includes(`id="template-look-${style.id}"`));
-    assert.ok(TEMPLATES.some((template) => template.styles.includes(style.id)), `${style.id} has at least one template`);
-    assert.ok(css.includes(`#template-look-${style.id}:checked`), `${style.id} has a filter rule`);
+  for (const template of TEMPLATES) {
+    assert.ok(templateGroupIds(template).length >= 1, `${template.id} is in a category`);
+    assert.ok(html.includes(`data-group="${templateGroupIds(template).join(' ')}"`), `${template.id} carries its categories`);
   }
   assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(html, /<h1 id="library-title">Templates<\/h1>/);
+  assert.doesNotMatch(html, /type="search"|template-look|Clear filters|data-search|data-template-count/, 'no search box, look row, clear button or count');
 });
 
-test('every library card carries the data the filters and the search read', () => {
-  const html = wallMarkup();
-  for (const template of TEMPLATES) {
-    assert.ok(html.includes(`data-for="${template.professions.join(' ')}"`), `${template.id} profession data`);
-    assert.ok(html.includes(`data-look="${template.styles.join(' ')}"`), `${template.id} look data`);
-  }
-  assert.equal((html.match(/data-search="/g) ?? []).length, TEMPLATES.length);
-  assert.match(html, /id="template-search-input"/);
-  assert.match(html, /type="reset"/);
-  assert.match(html, /data-template-count/);
-  assert.match(html, /data-template-empty/);
-  assert.match(html, /<h1 id="library-title"/);
-});
 
-test('the landing showcase is a short server-rendered strip that links to the whole library', () => {
-  const { html, ids } = showcaseMarkup('market');
-  assert.ok(ids.length >= 4 && ids.length <= 6, 'four to six renders');
-  assert.equal((html.match(/<article/g) ?? []).length, ids.length);
-  for (const id of ids) assert.ok(html.includes(`data-template-card="${id}"`), id);
-  assert.match(html, /href="\/templates"/);
-  assert.match(html, new RegExp(`See all ${TEMPLATES.length} templates`));
-  assert.match(html, /data-template-card="market" data-selected="true"/);
-  assert.match(html, /data-sync="false"/, 'the landing hero owns ?template=, so the strip leaves the address bar alone');
-  assert.equal((html.match(/Example pages\. Names, photos and links are made up/g) ?? []).length, 1, 'one disclosure line');
-  assert.doesNotMatch(html, /Illustrative|Avery Stone|data-for=/);
-  assert.doesNotMatch(html, /template-wall-description/, 'the strip uses short captions');
-});
-
-test('the landing strip marks exactly one allowlisted card from a shared ?template=', () => {
-  assert.equal((showcaseMarkup('journal').html.match(/data-selected="true"/g) ?? []).length, 1);
-  assert.match(showcaseMarkup('journal').html, /data-template-card="journal" data-selected="true"/);
-  for (const value of ['unknown', undefined, null, '', 'sound']) assert.equal((showcaseMarkup(value).html.match(/data-selected="true"/g) ?? []).length, 0, String(value));
-});
-
-test('the library reads no request data and marks nothing on the server, so /templates stays static', () => {
+test('the library reads no request data and marks nothing on the server, so /templates stays static and script-free', () => {
   assert.equal((wallMarkup().match(/data-selected="true"/g) ?? []).length, 0);
   assert.doesNotMatch(fs.readFileSync('src/app/templates/page.tsx', 'utf8'), /searchParams|headers\(|cookies\(/);
 });
