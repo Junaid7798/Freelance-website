@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, type CSSProperties, type ReactElement } from 'react';
+import { useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactElement } from 'react';
 import type { ThemeConfig } from '@/lib/types';
+import { paletteFromAccent, type PaletteMode } from '@/lib/studio/accentPalette';
 import { currentTemplate, matchesThemePatch, recommendedFontPairs, recommendedPalettes } from '@/lib/studio/quickStyle';
 
 /**
@@ -12,6 +13,18 @@ export function QuickStyle({ theme, applyTheme, disabled = false }: { readonly t
   const id = currentTemplate(theme).id;
   const palettes = useMemo(() => (id ? recommendedPalettes(id, theme) : []), [id, theme]);
   const fonts = useMemo(() => (id ? recommendedFontPairs(id, theme) : []), [id, theme]);
+  const [accent, setAccent] = useState('#3155e7');
+  const [mode, setMode] = useState<PaletteMode>('light');
+  const generated = useMemo(() => paletteFromAccent(accent, mode), [accent, mode]);
+  // Only browsers that ship the EyeDropper API show the button; the server and the first client render agree on "no".
+  const canPickFromScreen = useSyncExternalStore(() => () => {}, () => 'EyeDropper' in window, () => false);
+  const pickFromScreen = async (): Promise<void> => {
+    try {
+      const EyeDropperApi = (window as unknown as { EyeDropper: new () => { open: () => Promise<{ sRGBHex: string }> } }).EyeDropper;
+      const result = await new EyeDropperApi().open();
+      setAccent(result.sRGBHex.toLowerCase());
+    } catch { /* The visitor closed the picker. */ }
+  };
   if (!id) return null;
   return <section className="studio-quick" aria-labelledby="studio-quick-title">
     <h3 id="studio-quick-title">Quick style</h3>
@@ -26,6 +39,20 @@ export function QuickStyle({ theme, applyTheme, disabled = false }: { readonly t
       {fonts.map(pair => <button type="button" key={pair.id} disabled={disabled} aria-pressed={matchesThemePatch(theme, pair.patch)} onClick={() => applyTheme({ ...theme, ...pair.patch })}>
         <span>{pair.name}</span>
       </button>)}
+    </div>
+    <div className="studio-quick-own">
+      <h4>Start from one colour</h4>
+      <p className="studio-quick-lede">Pick any colour you love. We build a readable page around it.</p>
+      <div className="studio-quick-own-row">
+        <input type="color" aria-label="Your colour" value={accent} disabled={disabled} onChange={event => setAccent(event.target.value.toLowerCase())} />
+        {canPickFromScreen && <button type="button" disabled={disabled} onClick={() => void pickFromScreen()}>Pick from screen</button>}
+        <div className="studio-quick-own-mode" role="group" aria-label="Light or dark page">
+          <button type="button" aria-pressed={mode === 'light'} onClick={() => setMode('light')}>Light</button>
+          <button type="button" aria-pressed={mode === 'dark'} onClick={() => setMode('dark')}>Dark</button>
+        </div>
+        <i aria-hidden="true" className="studio-quick-own-swatch" style={{ '--bg': generated.bgColor, '--ink': generated.titleColor, '--accent': generated.accentColor } as CSSProperties}><b /><b /></i>
+        <button type="button" className="studio-primary" disabled={disabled} onClick={() => applyTheme({ ...theme, ...generated })}>Use this</button>
+      </div>
     </div>
   </section>;
 }
