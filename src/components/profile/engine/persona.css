@@ -32,8 +32,6 @@
 [data-engine="2"][data-template="persona"].engine-density-compact .engine-persona-header { padding-bottom: 22px; }
 [data-engine="2"][data-template="persona"].engine-density-compact .engine-persona-story { padding-bottom: 22px; }
 @container (min-width: 620px) {
-  [data-engine="2"][data-template="persona"] .engine-persona-intro:not(:has(> .engine-cover)) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; }
-  [data-engine="2"][data-template="persona"]:not(.engine-alignment-centered) .engine-persona-intro:not(:has(> .engine-cover))::after { content: ""; justify-self: end; width: min(100%, 280px); aspect-ratio: 4 / 5; margin: 10px 10px 0 0; border-radius: 999px 999px 0 0; background: color-mix(in srgb, var(--profile-accent) 13%, transparent); outline: 1px solid color-mix(in srgb, var(--profile-accent) 45%, transparent); outline-offset: 10px; }
   [data-engine="2"][data-template="persona"] .engine-persona-header[data-name-length="long"] .engine-name { font-size: clamp(40px, 5.2cqi, 64px); }
   [data-engine="2"][data-template="persona"] .engine-persona-story:not(.engine-persona-story-text) { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 44px; align-items: end; }
   [data-engine="2"][data-template="persona"] .engine-persona-story:not(.engine-persona-story-text) .engine-owned-image { aspect-ratio: 1.3; }
@@ -57,3 +55,6 @@
 [data-engine="2"][data-template="persona"] .engine-persona-story-text figcaption { padding: 24px 0 0; border-top: 2px solid var(--profile-accent); }
 [data-engine="2"][data-template="persona"] .engine-persona-intro:not(:has(> .engine-cover)) .engine-persona-copy::before { content: ""; width: 44px; height: 2px; background: var(--profile-accent); }
 [data-engine="2"][data-template="persona"].engine-alignment-centered .engine-persona-intro:not(:has(> .engine-cover)) .engine-persona-copy::before { justify-self: center; }
+
+/* The magazine arrangement opens its first link with a double rule; the header already ends in a rule, so the two would stack. */
+[data-engine="2"][data-template="persona"][data-content-layout="editorial"] .engine-content-item[data-first-link="true"] { padding-top: 0; border-top: 0; }
