@@ -3,21 +3,8 @@
 
 .studio-shell:not(.studio-start-shell){--studio-canvas:#ECEDE7;--studio-card:#FFFFFF;--studio-radius:16px}
 
-/* Toolbar: one row, brand and page on the left, address and actions on the right. */
-.studio-shell .studio-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:64px;padding:8px 16px}
-.studio-shell .studio-toolbar-brand{order:1;flex:0 0 auto}
-.studio-shell .studio-profile-switch{order:2;flex:1 1 140px;max-width:300px}
-.studio-shell .studio-profile-switch select{border-radius:12px}
-.studio-shell .studio-status-chip{order:3;grid-column:auto;flex:0 0 auto}
-.studio-shell .studio-toolbar-viewrow{order:4;display:flex;grid-column:auto;flex:1 1 auto;justify-content:flex-end;min-width:0}
-.studio-shell .studio-toolbar .studio-mobile-switch{display:none}
-.studio-shell .studio-toolbar-history{order:5;display:flex;gap:2px}
 .studio-shell .studio-toolbar-history button{width:44px;padding:0;border-color:transparent;background:transparent}
 .studio-shell .studio-toolbar-history button:hover:not(:disabled){background:var(--studio-overlay);border-color:var(--studio-line)}
-.studio-shell .studio-save-actions{order:6;grid-column:auto;flex:0 0 auto;flex-wrap:nowrap}
-.studio-shell .studio-save-actions button{border-radius:12px}
-.studio-shell .studio-save-actions .studio-primary{padding-inline:20px;box-shadow:0 8px 20px -10px var(--studio-accent)}
-.studio-shell .studio-trial-save-hint{order:9;flex:1 0 100%}
 
 /* Identity row. */
 .studio-shell .studio-identity-row{display:flex;align-items:center;gap:12px;margin:0 0 18px}
@@ -73,21 +60,12 @@
   .studio-shell[data-mobile-view=preview] .studio-edit-column{display:none}
   .studio-shell[data-mobile-view=preview] .studio-preview-column{display:block;position:static}
   .studio-shell .studio-edit-column{max-width:none}
-  .studio-shell .studio-brand-text,.studio-shell .studio-toolbar-brand>span{display:none}
   .studio-shell .studio-tab-nav{display:none}
-  .studio-shell .studio-toolbar{padding:8px 12px}
-  .studio-shell .studio-profile-switch{max-width:none}
-  .studio-shell .studio-profile-switch{order:2;flex:1 1 0}
-  .studio-shell .studio-save-actions{order:3;margin-left:0}
-  .studio-shell .studio-status-chip{order:4}
-  .studio-shell .studio-toolbar-viewrow{order:5;flex:1 1 0}
-  .studio-shell .studio-toolbar-history{order:6;margin-left:auto}
 }
-@media(max-width:759px){.studio-shell .studio-save-actions .studio-save-draft{width:44px;padding:0}.studio-shell .studio-save-draft>span{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.studio-shell .studio-toolbar-history{display:none}.studio-shell .studio-toolbar-viewrow .studio-share-bar{max-width:100%}.studio-shell .studio-identity-new span{display:none}.studio-shell .studio-identity-new{width:44px;padding:0}}
+@media(max-width:759px){.studio-shell .studio-identity-new span{display:none}.studio-shell .studio-identity-new{width:44px;padding:0}}
 @media(min-width:1100px){
   .studio-dock{display:none}
   .studio-shell:not(.studio-start-shell){display:flex;flex-direction:column;height:100svh;padding-bottom:0;overflow:hidden}
-  .studio-shell .studio-toolbar{flex:0 0 auto;padding:8px 24px}
   .studio-shell .studio-workspace{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:0;gap:0;grid-template-columns:minmax(480px,620px) minmax(0,1fr)}
   .studio-shell .studio-edit-column{height:100%;max-width:none;margin:0;padding:24px 32px 96px;overflow-y:auto;border-right:1px solid var(--studio-line);scrollbar-gutter:stable;overscroll-behavior:contain}
   .studio-shell .studio-edit-column .studio-tab-nav{position:sticky}
@@ -158,3 +136,162 @@
 .studio-shell .studio-quick-own-swatch b{position:absolute;display:block}
 .studio-shell .studio-quick-own-swatch b:first-child{left:11%;top:24%;width:54%;height:15%;border-radius:4px;background:var(--ink)}
 .studio-shell .studio-quick-own-swatch b:last-child{left:11%;top:52%;width:36%;height:22%;border-radius:100px;background:var(--accent)}
+
+/* Studio chrome: the toolbar (page menu, status, plan, publish), the sticky tab bar, Settings dead ends and small polish. Toolbar rules skip the start wall, whose toolbar is only the brand. */
+
+/* The start wall keeps its brand-only toolbar as before. */
+.studio-shell.studio-start-shell .studio-toolbar{min-height:64px;padding:8px 16px;gap:8px 12px}
+.studio-shell.studio-start-shell .studio-toolbar-brand{flex:0 0 auto}
+@media(max-width:1099px){.studio-shell.studio-start-shell .studio-toolbar{padding:8px 12px}.studio-shell.studio-start-shell .studio-toolbar-brand>span{display:none}}
+@media(min-width:1100px){.studio-shell.studio-start-shell .studio-toolbar{padding:8px 24px}}
+
+/* Toolbar: one row at every width. Phones keep the brand mark, the page menu, Save draft and Publish; the rest moves into the menu. */
+.studio-shell:not(.studio-start-shell) .studio-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:60px;padding:8px 12px}
+.studio-shell:not(.studio-start-shell) .studio-toolbar-brand{order:1;flex:0 0 auto;gap:12px}
+.studio-shell:not(.studio-start-shell) .studio-toolbar-brand>span{display:none}
+.studio-shell:not(.studio-start-shell) .studio-switch{order:2;position:relative;flex:1 1 0;min-width:0;max-width:260px}
+.studio-shell:not(.studio-start-shell) .studio-status-chip{order:3;display:none;flex:0 0 auto}
+.studio-shell:not(.studio-start-shell) .studio-plan-chip{order:4;display:none}
+.studio-shell:not(.studio-start-shell) .studio-toolbar-viewrow{order:5;display:none;flex:1 1 auto;justify-content:flex-end;min-width:0}
+.studio-shell:not(.studio-start-shell) .studio-toolbar .studio-mobile-switch{display:none}
+.studio-shell:not(.studio-start-shell) .studio-toolbar-history{order:6;display:none;gap:2px}
+.studio-shell:not(.studio-start-shell) .studio-save-actions{order:7;flex:0 0 auto;flex-wrap:nowrap;margin-left:auto;gap:8px}
+.studio-shell:not(.studio-start-shell) .studio-save-actions button{min-height:44px;border-radius:12px;font-size:14px}
+.studio-shell:not(.studio-start-shell) .studio-save-actions .studio-save-draft{width:44px;padding:0}
+.studio-shell:not(.studio-start-shell) .studio-save-draft>span{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.studio-shell:not(.studio-start-shell) .studio-save-actions .studio-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding-inline:16px;box-shadow:0 8px 20px -10px var(--studio-accent)}
+.studio-shell .studio-trial-save-hint{order:9;flex:1 0 100%}
+
+/* Publish, Update and the quiet Published state. */
+.studio-shell .studio-save-actions .studio-primary[data-state=current]:disabled{background:transparent;border-color:var(--studio-line);color:#35523A;box-shadow:none}
+.studio-shell .studio-status-chip.is-redundant{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* The brand shrinks to its mark on phones so the page menu keeps room. */
+@media(max-width:759px){
+  .studio-shell:not(.studio-start-shell) .studio-toolbar-brand>a{width:40px;min-height:44px;align-items:center;justify-content:flex-start;overflow:hidden}
+  .studio-shell:not(.studio-start-shell) .studio-toolbar-brand>a>span{clip-path:inset(0 calc(100% - 28px) 0 0)}
+}
+@media(max-width:759px) and (forced-colors:active){
+  .studio-shell:not(.studio-start-shell) .studio-toolbar-brand>a{width:auto;overflow:visible}
+  .studio-shell:not(.studio-start-shell) .studio-toolbar-brand>a>span{clip-path:none}
+}
+@media(max-width:399px){
+  .studio-shell:not(.studio-start-shell) .studio-toolbar{gap:6px;padding-inline:10px}
+  .studio-shell:not(.studio-start-shell) .studio-save-actions{gap:6px}
+  .studio-shell:not(.studio-start-shell) .studio-save-actions .studio-primary{padding-inline:12px}
+  .studio-shell:not(.studio-start-shell) .studio-save-actions .studio-primary[data-state=current]{padding-inline:0;width:44px}
+  .studio-shell:not(.studio-start-shell) .studio-save-actions .studio-primary[data-state=current] .studio-primary-label{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
+@media(max-width:339px){.studio-shell:not(.studio-start-shell) .studio-toolbar-brand{display:none}}
+
+/* Address, Copy and Open inline once there is room; below that the page menu carries them. */
+@media(min-width:600px){
+  .studio-shell:not(.studio-start-shell) .studio-toolbar-viewrow{display:flex}
+  .studio-switch-extras.is-share{display:none}
+}
+.studio-share-text{display:none}
+.studio-share-label{display:none}
+@media(min-width:760px){
+  .studio-shell:not(.studio-start-shell) .studio-toolbar{padding:8px 16px;gap:10px}
+  .studio-shell:not(.studio-start-shell) .studio-toolbar-history{display:flex}
+  .studio-shell:not(.studio-start-shell) .studio-switch{flex:1 1 220px}
+}
+@media(min-width:1100px){
+  .studio-shell:not(.studio-start-shell) .studio-toolbar{padding:8px 24px;gap:12px}
+  .studio-shell:not(.studio-start-shell) .studio-switch{flex:0 1 260px}
+  .studio-shell:not(.studio-start-shell) .studio-status-chip{display:inline-flex;align-items:center}
+  .studio-shell:not(.studio-start-shell) .studio-plan-chip{display:inline-flex}
+  .studio-switch-extras.is-plan{display:none}
+  .studio-shell:not(.studio-start-shell) .studio-toolbar-viewrow{flex:1 1 0}
+}
+@media(min-width:1280px){
+  .studio-shell:not(.studio-start-shell) .studio-toolbar-brand>span{display:block}
+  .studio-share-text{display:grid}
+  .studio-share-label{display:inline}
+  .studio-shell:not(.studio-start-shell) .studio-save-actions .studio-save-draft{width:auto;padding:0 14px}
+  .studio-shell:not(.studio-start-shell) .studio-save-draft>span{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto}
+}
+
+/* Page menu. */
+.studio-shell .studio-switch-trigger{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 10px 6px 8px;border:1px solid var(--studio-line);border-radius:12px;background:var(--studio-surface);color:var(--studio-text);text-align:left;font-weight:550}
+.studio-shell .studio-switch-trigger:hover:not(:disabled),.studio-shell .studio-switch-trigger[aria-expanded=true]{background:var(--studio-overlay);border-color:#A5A99E}
+.studio-switch-avatar{display:grid;place-items:center;flex:0 0 auto;width:28px;height:28px;overflow:hidden;border-radius:50%;background:var(--studio-overlay);color:var(--studio-muted);font-size:13px;font-weight:650}
+.studio-switch-avatar img{width:100%;height:100%;object-fit:cover}
+.studio-switch-text{display:grid;flex:1 1 auto;min-width:0;line-height:1.25}
+.studio-switch-name{overflow:hidden;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.studio-switch-handle{display:none;overflow:hidden;color:var(--studio-muted);font-size:12px;font-weight:450;text-overflow:ellipsis;white-space:nowrap}
+.studio-switch-caret{flex:0 0 auto;color:var(--studio-muted)}
+.studio-switch-dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--studio-muted)}
+.studio-switch-dot[data-dot=unsaved]{background:#D9A21B}
+.studio-switch-dot[data-dot=progress]{background:var(--studio-accent);animation:studio-pulse 1s ease-in-out infinite}
+.studio-switch-dot[data-dot=error]{background:#C9382A}
+.studio-switch-dot[data-dot=live]{background:#3B8C4A}
+@keyframes studio-pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.studio-switch-dot[data-dot=progress]{animation:none}}
+@media(min-width:760px){.studio-switch-handle{display:block}.studio-switch-dot{display:none}}
+.studio-switch-panel{position:absolute;z-index:60;top:calc(100% + 6px);left:0;width:min(340px,calc(100vw - 24px));max-height:min(70svh,440px);overflow-y:auto;padding:6px;border:1px solid var(--studio-line);border-radius:16px;background:var(--studio-card,#fff);box-shadow:0 18px 40px -16px #171B2459;overscroll-behavior:contain}
+@media(max-width:759px){
+  .studio-shell:not(.studio-start-shell) .studio-switch{position:static}
+  .studio-switch-panel{left:12px;right:12px;width:auto;top:calc(100% + 4px)}
+}
+.studio-switch-list{display:grid;gap:2px}
+.studio-shell .studio-switch-item,.studio-shell .studio-switch-new,.studio-shell .studio-switch-extras>button,.studio-shell .studio-switch-extras>a{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:var(--studio-text);font-size:14px;font-weight:550;text-align:left;text-decoration:none}
+.studio-shell .studio-switch-item:hover,.studio-shell .studio-switch-item:focus-visible,.studio-shell .studio-switch-new:hover,.studio-shell .studio-switch-new:focus-visible,.studio-shell .studio-switch-extras>button:hover,.studio-shell .studio-switch-extras>a:hover,.studio-shell .studio-switch-extras>button:focus-visible,.studio-shell .studio-switch-extras>a:focus-visible{background:var(--studio-overlay)}
+.studio-shell .studio-switch-item[aria-checked=true]{background:var(--brand-accent-soft,#EDF1FF)}
+.studio-switch-check{flex:0 0 auto;margin-left:auto;color:var(--studio-accent)}
+.studio-switch-item .studio-switch-handle{display:block}
+.studio-shell .studio-switch-new{margin-top:4px;border-top:1px solid var(--studio-line);border-radius:0 0 12px 12px;color:var(--studio-accent)}
+.studio-switch-extras{display:grid;gap:2px;margin-top:4px;padding-top:4px;border-top:1px solid var(--studio-line)}
+
+/* Plan chip. */
+.studio-shell .studio-plan-chip{align-items:center;min-height:32px;padding:0 12px;border:1px solid var(--studio-line);border-radius:999px;background:var(--studio-surface);color:var(--studio-text);font-size:12px;font-weight:600;white-space:nowrap}
+.studio-shell .studio-plan-chip:hover{background:var(--studio-overlay);border-color:#A5A99E}
+.studio-shell .studio-plan-chip[data-tone=pro]{border-color:#B9C6F5;background:var(--brand-accent-soft,#EDF1FF);color:#2346C8}
+.studio-shell .studio-plan-chip[data-tone=trial]{border-color:#D7C48A;background:#FFF8E6;color:#5C4A12}
+.studio-shell .studio-switch-plan{min-height:48px;padding:8px 10px;border:0;border-radius:12px;background:transparent;font-size:14px;font-weight:550;text-align:left}
+.studio-shell .studio-switch-plan::before{content:'Plan: ';color:var(--studio-muted);font-weight:450}
+
+/* Sticky tab bar on the desktop workspace: the column has no top padding, so scrolled content cannot pass above it. */
+@media(min-width:1100px){
+  .studio-shell .studio-edit-column{padding-top:0}
+  .studio-shell .studio-edit-column>.studio-identity-row:first-child{margin-top:24px}
+  .studio-shell .studio-edit-column .studio-tab-nav{box-shadow:0 -12px 0 0 var(--studio-bg),0 10px 18px -14px #171B2440}
+}
+
+/* Design top: the template card keeps one height whether or not the reset link shows; Quick style cards share a row height. */
+.studio-shell .studio-style-template-copy>span,.studio-shell .studio-style-template-reset{display:flex;align-items:center;min-height:28px}
+.studio-shell .studio-style-template-reset{justify-content:flex-start;padding:0;border:0;background:transparent;color:var(--studio-accent);font-size:12px;font-weight:550;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.studio-shell .studio-quick-row{align-items:stretch}
+.studio-shell .studio-quick-row button{grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:start}
+@media(min-width:430px) and (max-width:559px){
+  .studio-shell .studio-style-template{grid-template-columns:44px minmax(0,1fr);align-items:start}
+  .studio-shell .studio-style-template-actions{grid-column:2;grid-row:auto;flex-direction:row;align-items:center}
+}
+
+/* The hidden-items hint rides at the bottom of the preview pane so the page above it keeps its place. */
+.studio-shell .studio-preview-hidden-note{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;margin:12px 0 0;background:var(--studio-card,#fff);box-shadow:0 10px 24px -14px #171B2459}
+@media(min-width:1100px){.studio-shell .studio-preview-hidden-note{bottom:14px;justify-self:center;width:min(364px,100%);border-radius:14px}}
+.studio-shell .studio-switch-new{justify-content:flex-start}
+
+/* Intro heading. */
+.studio-starter-intro h1{text-wrap:balance}
+
+/* Settings: links that behave as actions look like buttons, and the preview hint sits quietly above the phone. */
+.studio-shell .studio-section>a{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:start;min-height:44px;padding:0 18px;border:1px solid var(--studio-line);border-radius:12px;background:var(--studio-surface);color:var(--studio-text);font-size:14px;font-weight:550;text-decoration:none;transition:background .15s,border-color .15s}
+.studio-shell .studio-section>a:hover{background:var(--studio-overlay);border-color:#A5A99E}
+.studio-shell .studio-section>.studio-hint+a,.studio-shell .studio-section>a+.studio-hint{margin-top:10px}
+#studio-plan-anchor+.studio-section{scroll-margin-top:84px}
+#studio-plan-anchor+.studio-section h2:focus{outline:none}
+
+/* Disabled controls stay readable: a quieter colour, not a faded one. */
+.studio-shell button:where(:not(.studio-preview-column button,.studio-appearance-preview button)):disabled{opacity:1;border-color:#E3E4DE;color:#737781}
+.studio-shell button.studio-primary:disabled{opacity:1;border-color:#DEE2F1;background:#DEE2F1;color:#4A5169;box-shadow:none}
+.studio-shell .studio-toolbar-history button:disabled{border-color:transparent;background:transparent;color:#9A9EA6}
+
+/* Settings and Design: settings that this template cannot use read as a plain note. */
+.studio-shell .studio-style-unavailable>strong{font-weight:600;line-height:1.4}
+
+@media(forced-colors:active){
+  .studio-switch-dot{forced-color-adjust:none;background:CanvasText}
+  .studio-shell .studio-save-actions .studio-primary[data-state=current]:disabled{color:GrayText;border-color:GrayText}
+}

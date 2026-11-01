@@ -23,7 +23,7 @@ export function recommendedPalettes(id: TemplateId, current?: ThemeConfig): read
   const original: ColorPatch = {};
   for (const key of COLOR_KEYS) original[key] = theme[key];
   return [
-    { id: 'template', name: `${getTemplateMetadata(id)?.name ?? 'Template'} colors`, patch: original },
+    { id: 'template', name: getTemplateMetadata(id)?.name ?? 'Template', patch: original },
     ...recipes.map((recipe, index) => palette(`${id}-${index + 1}`, recipe)),
   ];
 }

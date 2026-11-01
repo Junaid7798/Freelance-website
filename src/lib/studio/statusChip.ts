@@ -35,3 +35,14 @@ export function studioStatusChip(state: {
   if (state.status === 'Published') return { label: 'Published', tone: 'live', live: true };
   return { label: 'Draft saved', tone: 'neutral', live: false };
 }
+
+export type StudioStatusDot = 'none' | 'unsaved' | 'progress' | 'error' | 'live';
+
+/** The small mark that stands in for the status chip where the toolbar has no room for its text. */
+export function studioStatusDot(chip: StudioStatusChipModel): StudioStatusDot {
+  if (chip.tone === 'error') return 'error';
+  if (chip.tone === 'progress') return 'progress';
+  if (chip.label === 'Unsaved changes') return 'unsaved';
+  if (chip.tone === 'live') return 'live';
+  return 'none';
+}

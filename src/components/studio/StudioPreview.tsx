@@ -21,6 +21,8 @@ interface Props {
   onModeChange: (mode: PreviewMode) => void; onCompare: (compare: boolean) => void;
   onApply: () => void; onCancel: () => void; onUndo: () => void;
   blockNote?: { text: string; onShow?: () => void } | null;
+  /** How many items are switched off, so a page that looks short or empty explains itself. */
+  hiddenNote?: { text: string; onShowAll?: () => void } | null;
   layoutChoice?: TemplateLayoutChoice; customLayoutActive?: boolean; layoutWritesEnabled?: boolean;
   onLayoutChoiceChange?: (choice: TemplateLayoutChoice) => void; undoLabel?: string;
   conversion?: ConversionPreview | null; onConversionChoiceChange?: (choice: ConversionChoice) => void;
@@ -34,7 +36,7 @@ export function templateLayoutNote(freeform: boolean, paused: boolean, shopTrial
   return `Applying this template keeps your content. ${look} The layout choice above decides whether ${arrangement} stays. Undo is available.`;
 }
 
-export function StudioPreview({ profile, templateId, visualDesignRevision, visualDesignLoading = false, compareCurrent, mode, editing, canUndo, saving, canEdit, onModeChange, onCompare, onApply, onCancel, onUndo, blockNote, layoutChoice = 'template', customLayoutActive = false, layoutWritesEnabled = true, onLayoutChoiceChange, undoLabel = 'Undo appearance change', conversion = null, onConversionChoiceChange }: Props): ReactElement {
+export function StudioPreview({ profile, templateId, visualDesignRevision, visualDesignLoading = false, compareCurrent, mode, editing, canUndo, saving, canEdit, onModeChange, onCompare, onApply, onCancel, onUndo, blockNote, hiddenNote = null, layoutChoice = 'template', customLayoutActive = false, layoutWritesEnabled = true, onLayoutChoiceChange, undoLabel = 'Undo appearance change', conversion = null, onConversionChoiceChange }: Props): ReactElement {
   const template = getTemplateMetadata(templateId);
   const visualDesign = getVisualDesignMetadata(visualDesignRevision);
   const trialName = template?.name || visualDesign?.name || conversion?.name;
@@ -58,6 +60,7 @@ export function StudioPreview({ profile, templateId, visualDesignRevision, visua
     {blockNote && mode === 'edit' && !trialActive && <div className="studio-preview-block-note" role="status"><p>{blockNote.text}</p>{blockNote.onShow && <button type="button" onClick={blockNote.onShow}>Show on page</button>}</div>}
     <PreviewViewport><Suspense fallback={<p className="studio-preview-loading" role="status">Loading preview…</p>}><ArchetypeView profile={profile} preview interactivePreview={mode === 'test' && !template} editing={mode === 'edit' ? editing : undefined} /></Suspense></PreviewViewport>
     {conversion && <ConversionReport conversion={conversion} />}
+    {hiddenNote && !trialActive && !blockNote?.onShow && <div className="studio-preview-block-note studio-preview-hidden-note" role="status"><p>{hiddenNote.text}</p>{hiddenNote.onShowAll && <button type="button" disabled={saving || !canEdit} onClick={hiddenNote.onShowAll}>Show all</button>}</div>}
     {!trialActive && canUndo && <button type="button" className="studio-preview-undo" disabled={saving || !canEdit} onClick={onUndo}>{undoLabel}</button>}
     <p className="studio-preview-note">{mode === 'test' ? 'Links and media can open here. Forms stay in preview mode; audience events are not sent.' : 'Selection mode: links, media and forms stay inactive.'}</p>
   </aside>;
