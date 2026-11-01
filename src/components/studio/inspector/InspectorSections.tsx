@@ -19,6 +19,9 @@ export interface InspectorSectionProps {
   group: (id: StyleGroupId, heading?: string) => ReactNode;
   /** The template card and Quick style that open the Style section. */
   styleSlot?: ReactNode;
+  /** The tappable role swatches that stand in for the strip at the head of Colour, and Palette from photo above its colour fields. */
+  colourVisual?: ReactNode;
+  colourSlot?: ReactNode;
 }
 
 export function InspectorStyle({ group, styleSlot }: InspectorSectionProps): ReactElement {
@@ -29,8 +32,9 @@ export function InspectorStyle({ group, styleSlot }: InspectorSectionProps): Rea
   </InspectorSection>;
 }
 
-export function InspectorColour({ theme, group }: InspectorSectionProps): ReactElement {
-  return <InspectorSection id="colour" title="Colour" visual={<ColourStrip theme={theme} />}>
+export function InspectorColour({ theme, group, colourVisual, colourSlot }: InspectorSectionProps): ReactElement {
+  return <InspectorSection id="colour" title="Colour" visual={colourVisual ?? <ColourStrip theme={theme} />}>
+    {colourSlot}
     {group('colors')}
   </InspectorSection>;
 }

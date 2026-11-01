@@ -150,3 +150,8 @@ export function fixThemeContrast(theme: ThemeConfig, options: ContrastOptions = 
   }
   return { theme: fixed.length ? next : theme, fixed };
 }
+
+/** The colours that can sit behind page text (a gradient or mesh by its stops, a photo by its dimmed fallback), or [] when none is known. */
+export function pageBackdrops(theme: ThemeConfig): string[] {
+  return backgrounds(theme).colors;
+}

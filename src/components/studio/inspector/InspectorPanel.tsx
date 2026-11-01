@@ -14,6 +14,8 @@ import { HARMONY_LABELS, randomizeColors, type Harmony, type LockKey, type Rando
 import { GroupBody } from '../StyleGroupBodies';
 import type { ColorTools } from '../RandomizeColors';
 import { useInspectorFocusRequest } from './InspectorFocus';
+import { ColourRoles } from './ColourRoles';
+import { PhotoPalette } from './PhotoPalette';
 import { InspectorNav } from './InspectorNav';
 import { InspectorBackground, InspectorButtons, InspectorColour, InspectorLayout, InspectorStyle, InspectorType, type InspectorSectionProps } from './InspectorSections';
 import { calmMotion, isScrolledToEnd, revealControl, scrollingParent, scrollToSection, syncStickyOffsets } from './reveal';
@@ -177,7 +179,9 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
       </div>}
     </div>;
   };
-  const section: InspectorSectionProps = { theme, scope, archetypeId: profile.archetypeId, avatarUrl: profile.avatarUrl, group, styleSlot };
+  const colourVisual = <ColourRoles theme={theme} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} />;
+  const colourSlot = <PhotoPalette theme={theme} avatarUrl={profile.avatarUrl} applyTheme={applyTheme} onNotice={onNotice} />;
+  const section: InspectorSectionProps = { theme, scope, archetypeId: profile.archetypeId, avatarUrl: profile.avatarUrl, group, styleSlot, colourVisual, colourSlot };
 
   return <div className="studio-styles studio-inspector" ref={root}>
     <div className="studio-style-search">
