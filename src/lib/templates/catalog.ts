@@ -81,9 +81,13 @@ export function getTemplateMetadata(value: unknown): TemplateMetadata | undefine
   return TEMPLATES.find(template => template.id === value);
 }
 
-export function templateStudioHref(id: TemplateId): string {
+/** Choices the landing editor passes on: the ids of Quick style's colours and type pairs. Studio checks them against that template's own list. */
+export interface StudioStyleChoice { palette?: string; font?: string }
+
+export function templateStudioHref(id: TemplateId, style: StudioStyleChoice = {}): string {
   if (!getTemplateMetadata(id)) throw new Error('Choose one of the available templates.');
-  return `/studio?new=1&template=${id}`;
+  const carried = (['palette', 'font'] as const).filter(key => style[key] && style[key] !== 'template').map(key => `&${key}=${encodeURIComponent(style[key] as string)}`).join('');
+  return `/studio?new=1&template=${id}${carried}`;
 }
 
 export type TemplateGroupId = 'creators' | 'portfolio' | 'music' | 'visual' | 'business' | 'shop' | 'community';

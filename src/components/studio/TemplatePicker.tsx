@@ -7,6 +7,7 @@ import { normalizeHandle } from '@/lib/handles';
 import { seedPageLayout } from '@/lib/studio/pageLayout';
 import { filterTemplates, getTemplateMetadata, TEMPLATE_PROFESSIONS, TEMPLATE_STYLES, type TemplateId, type TemplateProfession, type TemplateStyle } from '@/lib/templates/catalog';
 import { applyTemplateStarter, getTemplateDefinition, setupInputFromFields } from '@/lib/templates/model';
+import { applyStarterStyle, type StarterStyleRequest } from '@/lib/studio/starterStyle';
 import { setupFieldError } from '@/lib/templates/starterConfiguration';
 import type { TemplateSetupField } from '@/lib/templates/types';
 import { imageUrl } from '@/lib/validation/values';
@@ -27,6 +28,8 @@ interface Props {
   savedUsername: string;
   skipCards: boolean;
   initialTemplate?: TemplateId;
+  /** Colours and type carried from the landing editor; applied only while the chosen template is still the one they were made for. */
+  initialStyle?: StarterStyleRequest;
   visualDesignSelection?: { revision: VisualDesignRevision; purposeId: TemplateId; layout: ContentLayout };
   saving: boolean;
   commerceEnabled?: boolean;
@@ -43,7 +46,7 @@ function invalidImage(value: string | undefined): boolean {
   try { imageUrl(value); return false; } catch { return true; }
 }
 
-export function TemplatePicker({ profile, savedUsername, skipCards, initialTemplate, visualDesignSelection, saving, commerceEnabled = false, saveError, onSave, onApply, onStarterSaved }: Props): ReactElement {
+export function TemplatePicker({ profile, savedUsername, skipCards, initialTemplate, initialStyle, visualDesignSelection, saving, commerceEnabled = false, saveError, onSave, onApply, onStarterSaved }: Props): ReactElement {
   const initialProfile = useRef(profile);
   const title = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState<Step>(skipCards || initialTemplate || visualDesignSelection ? 'details' : 'choose');
@@ -100,7 +103,7 @@ export function TemplatePicker({ profile, savedUsername, skipCards, initialTempl
         blockValues: setupInputFromFields(fields, values) };
       const starter = visualDesignSelection && templateId
         ? (await import('@/lib/visualDesigns/starter')).applyVisualDesignStarter(visualDesignSelection.revision, templateId, initialProfile.current, input, visualDesignSelection.layout)
-        : templateId ? applyTemplateStarter(templateId, initialProfile.current, input)
+        : templateId ? applyStarterStyle(applyTemplateStarter(templateId, initialProfile.current, input), templateId, templateId === initialTemplate ? initialStyle : undefined)
         : { ...initialProfile.current, displayName: displayName.trim(), username: input.username || '', bio: bio.trim(), avatarUrl };
       const next = !templateId && commerceEnabled ? seedPageLayout(starter, 'blank') : starter;
       onApply(next, 'Content');
