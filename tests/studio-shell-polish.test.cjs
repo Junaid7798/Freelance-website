@@ -128,3 +128,21 @@ test('the toolbar shows a plan chip only when it is given a plan, and sends its 
   chip.props.onOpen();
   assert.equal(opened, 1);
 });
+
+test('the page menu renders as a closed menu button with the page, address and status, and a plan chip names its plan', () => {
+  const { renderToStaticMarkup } = require('react-dom/server');
+  const { PageSwitcher } = loadTs('src/components/studio/PageSwitcher.tsx');
+  const { PlanChip } = loadTs('src/components/studio/PlanChip.tsx');
+  const html = renderToStaticMarkup(React.createElement(PageSwitcher, { pages: [{ username: 'maya', displayName: 'Maya' }], currentKnown: true, current: { username: 'maya', displayName: 'Maya Okafor' }, statusLabel: 'Draft saved', statusDot: 'unsaved' }));
+  assert.match(html, /aria-haspopup="menu"/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /Maya Okafor/);
+  assert.match(html, /@maya/);
+  assert.match(html, /data-dot="unsaved"/);
+  assert.doesNotMatch(html, /role="menu"/, 'closed until opened');
+  assert.doesNotMatch(html, /<select/, 'no native select');
+  const trial = renderToStaticMarkup(React.createElement(PlanChip, { plan: { profileId: 'p1', planStatus: 'pro', planGrant: 'trial' } }));
+  assert.match(trial, /Pro trial/);
+  assert.match(trial, /data-tone="trial"/);
+  assert.match(renderToStaticMarkup(React.createElement(PlanChip, { plan: { profileId: 'p1', planStatus: 'free' } })), />Free</);
+});
