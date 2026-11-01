@@ -390,8 +390,8 @@ test('placement inputs and the view select are at least 24px tall, and the publi
   const nav = fs.readFileSync('src/components/navigation/navigation.css', 'utf8');
   const narrow = nav.match(/@media \(max-width: 887\.98px\) \{([^@]*?)\n\}/);
   assert.ok(narrow, 'a narrow-only rule reserves the back button row');
-  assert.match(narrow[1], /\.profile-public-shell \{ padding-top: 4rem; \}/);
-  assert.match(narrow[1], /\.profile-container:not\(\.profile-preview\) \{ min-height: calc\(100svh - 4rem\); \}/);
+  // The row is padding on the page root (not on the tinted shell), so the page's own background fills it.
+  assert.match(narrow[1], /\.profile-public-shell :is\(\.profile-page, \.visual-profile, \[data-engine="2"\]\):not\(\[data-preview\]\) \{ padding-top: 4rem; \}/);
   const back = nav.match(/\.flought-profile-back \{([^}]*)\}/)[1];
   assert.match(back, /top: \.75rem/);
   assert.match(back, /height: 44px/);
