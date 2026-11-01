@@ -3,6 +3,7 @@
 import { ReactElement, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppearancePanel } from '@/components/studio/AppearancePanel';
+import { InspectorFocusProvider } from '@/components/studio/inspector/InspectorFocus';
 import { ContentPanel } from '@/components/studio/ContentPanel';
 import { SettingsPanel } from '@/components/studio/SettingsPanel';
 import { StudioLoadingShell } from '@/components/studio/StudioLoadingShell';
@@ -158,7 +159,7 @@ function StudioContent(): ReactElement {
   const profiles = getSwitcherProfiles(state.recoveryScope);
   const currentKnown = profiles.some(item => item.username === profile.username);
 
-  return <main id="main-content" tabIndex={-1} className="studio-shell" data-mobile-view={mobileView}>
+  return <InspectorFocusProvider onOpenDesign={() => { preview.setTab('Appearance'); preview.setEntry('styles'); preview.changeView('edit', false); }}><main id="main-content" tabIndex={-1} className="studio-shell" data-mobile-view={mobileView}>
     <StudioToolbar toolbarRef={toolbarRef} state={state} dirty={dirty} saving={saving} publishReason={publishReason} trialActive={preview.trialActive}
       view={mobileView} onChangeView={preview.changeView}
       profiles={profiles} currentKnown={currentKnown} profileUsername={profile.username}
@@ -197,7 +198,7 @@ function StudioContent(): ReactElement {
     </div>
     <StudioDock tab={tab} view={mobileView} onTab={preview.setTab} onView={preview.changeView} />
     {publishedSheet && state.liveHandle && <StudioPublishedDialog address={`flought.com/${state.liveHandle}`} path={`/${state.liveHandle}`} copied={copied} onCopy={() => void copyLink()} onClose={() => setPublishRequested(false)} />}
-  </main>;
+  </main></InspectorFocusProvider>;
 }
 
 export default function StudioPage(): ReactElement {

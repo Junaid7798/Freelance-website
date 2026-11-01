@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const React = require('react');
 const { loadTs } = require('./helpers.cjs');
+const { studioHookHarness } = require('./studio-hook-harness.cjs');
 const { TEMPLATES } = loadTs('src/lib/templates/catalog.ts');
 const { getTemplateDefinition } = loadTs('src/lib/templates/model.ts', { __globals: { structuredClone } });
 const { recommendedPalettes, recommendedFontPairs, currentTemplate } = loadTs('src/lib/studio/quickStyle.ts', { __globals: { structuredClone } });
@@ -75,19 +76,24 @@ test('Appearance keeps Templates reachable, allows trial switching, and disables
   assert.equal(elements(free, node => node.type === 'button' && node.props.children === 'Back to styles').length, 1);
 });
 
-test('Styles starts with every group closed and a cover edit request opens only Header', () => {
-  const state = hookState();
-  const { StylesPanel } = loadTs('src/components/studio/StylesPanel.tsx', { react: state.hooks });
+test('the inspector opens every section at once and a cover edit request scrolls to the cover control once', () => {
+  const harness = studioHookHarness();
+  const revealed = [];
+  const { InspectorPanel } = loadTs('src/components/studio/inspector/InspectorPanel.tsx', { react: harness.react,
+    './InspectorFocus': { useInspectorFocusRequest: () => ({ pending: null, acknowledge() {} }) },
+    './reveal': { revealControl: (_root, id) => revealed.push(id), scrollToSection() {}, calmMotion: () => false, isScrolledToEnd: () => false, scrollingParent: () => null } });
   const props = { profile: { id: 'mine', themeConfig: {} }, applyTheme() {}, beginAppearanceEdit() {}, endAppearanceEdit() {} };
-  const render = () => state.render(() => StylesPanel(props));
-  const summaries = tree => elements(tree, node => node.type === 'button' && node.props.className === 'studio-style-summary');
-  assert.equal(summaries(render()).length, 8);
-  assert.equal(summaries(render()).filter(node => node.props['aria-expanded']).length, 0);
+  const render = () => harness.render(() => InspectorPanel(props));
+  const names = tree => elements(tree, node => /^Inspector(Style|Colour|Type|Background|Layout|Buttons)$/.test(node.type?.name ?? '')).map(node => node.type.name);
+  assert.equal(names(render()).length, 6);
+  assert.deepEqual(revealed, []);
   props.editRequest = { profileId: 'mine', requestId: 1, target: { kind: 'cover' } };
   render();
-  const open = summaries(render()).filter(node => node.props['aria-expanded']);
-  assert.equal(open.length, 1);
-  assert.equal(open[0].props['data-style-group'], 'header');
+  render();
+  assert.deepEqual(revealed, ['header-cover'], 'the cover control is revealed once per request');
+  props.editRequest = { profileId: 'mine', requestId: 2, target: { kind: 'cover' } };
+  render();
+  assert.deepEqual(revealed, ['header-cover', 'header-cover']);
 });
 
 test('cover removal explicitly clears the cover and never removes the page background', () => {

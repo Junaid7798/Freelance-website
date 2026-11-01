@@ -37,7 +37,7 @@
 
 /* Quick style. */
 .studio-shell .studio-quick{margin:0 0 26px;padding:18px;border:1px solid var(--studio-line);border-radius:var(--studio-radius,16px);background:var(--studio-card,#fff)}
-.studio-shell .studio-quick h3{margin:0 0 4px;font-size:16px;font-weight:650;letter-spacing:-.02em}
+.studio-shell .studio-quick>h4{margin:0 0 4px;font-size:16px;font-weight:650;letter-spacing:-.02em}
 .studio-shell .studio-quick-lede{margin:0 0 14px;color:var(--studio-muted);font-size:13px}
 .studio-shell .studio-quick-row{display:flex;flex-wrap:wrap;gap:8px}
 .studio-shell .studio-quick-row+.studio-quick-row{margin-top:12px}

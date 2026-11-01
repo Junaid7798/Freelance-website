@@ -13,7 +13,7 @@ import { Section } from './Fields';
 import { TemplateRestylePanel } from './TemplateRestylePanel';
 import { StyleTemplateCard } from './StyleTemplateCard';
 import { QuickStyle } from './QuickStyle';
-import { StylesPanel } from './StylesPanel';
+import { InspectorPanel } from './inspector/InspectorPanel';
 import { CustomLayoutControls } from './CustomLayoutControls';
 import { ShopDisplayControls } from './ShopDisplayControls';
 import './appearance.css';
@@ -56,7 +56,7 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
     keepFocus();
     onNotice?.("Restored this template's look. Your content and pictures are unchanged. Undo is available.");
   };
-  return <Section title="Design" description="Pick a starting point, then change anything: colours, fonts, background, header and layout." action={(canUndoTheme || canRedoTheme) && <div className="studio-history-actions">
+  return <Section title="Design" description="Pick a starting point, then change anything: colour, type, background, layout and buttons." action={(canUndoTheme || canRedoTheme) && <div className="studio-history-actions">
     {canUndoTheme && <button type="button" disabled={controlsLocked} onClick={() => { undoTheme(); keepFocus(); }}>{undoLabel}</button>}
     {canRedoTheme && redoTheme && <button type="button" disabled={controlsLocked} onClick={() => { redoTheme(); keepFocus(); }}>{redoLabel}</button>}
   </div>}>
@@ -68,9 +68,11 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
           onConvert={onConvertTemplate && canConvertProfile(profile, { layoutWrites: commerceEnabled, builderLayout }) ? onConvertTemplate : undefined} />
       </>}
       {entry !== 'templates' && <fieldset className="studio-appearance-fields" disabled={controlsLocked}>
-        <StyleTemplateCard theme={theme} onChangeTemplate={() => onEntryChange('templates')} onResetLook={canReset ? resetLook : undefined} />
-        <QuickStyle theme={theme} applyTheme={applyTheme} disabled={controlsLocked} />
-        <StylesPanel profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} onNotice={onNotice}
+        <InspectorPanel profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} onNotice={onNotice}
+          styleSlot={<>
+            <StyleTemplateCard theme={theme} onChangeTemplate={() => onEntryChange('templates')} onResetLook={canReset ? resetLook : undefined} />
+            <QuickStyle theme={theme} applyTheme={applyTheme} disabled={controlsLocked} />
+          </>}
           layoutControls={commerceEnabled ? <>
             {onLayoutChange ? <CustomLayoutControls profile={profile} onChange={onLayoutChange} builderLayout={builderLayout} onNotice={onNotice} /> : null}
             <ShopDisplayControls theme={theme} applyTheme={applyTheme} />

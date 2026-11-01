@@ -1,0 +1,59 @@
+import type { ReactElement, ReactNode } from 'react';
+import type { ThemeConfig } from '@/lib/types';
+import type { AppearanceScope } from '@/lib/studio/appearanceScope';
+import type { StyleGroupId } from '@/lib/studio/styleRegistry';
+import { InspectorSection } from './InspectorSection';
+import { BackgroundPreview, ButtonSample, ColourStrip, LayoutPreview, TypeSpecimen } from './InspectorVisuals';
+
+/**
+ * One small wrapper per section. Each is only a visual plus the existing controls of its registry group(s), so a later change
+ * (a richer Colour or Layout body, say) replaces the wrapper's body without touching the shell, the nav or the search.
+ */
+export interface InspectorSectionProps {
+  theme: ThemeConfig;
+  scope: AppearanceScope;
+  archetypeId?: string;
+  /** One registry group's controls with their More options toggle, Reset and unavailable notes. A heading names it when the section holds several. */
+  group: (id: StyleGroupId, heading?: string) => ReactNode;
+  /** The template card and Quick style that open the Style section. */
+  styleSlot?: ReactNode;
+}
+
+export function InspectorStyle({ group, styleSlot }: InspectorSectionProps): ReactElement {
+  return <InspectorSection id="style" title="Style">
+    {styleSlot}
+    {group('effects', 'Effects & badge')}
+    {group('start-over', 'Start over')}
+  </InspectorSection>;
+}
+
+export function InspectorColour({ theme, group }: InspectorSectionProps): ReactElement {
+  return <InspectorSection id="colour" title="Colour" visual={<ColourStrip theme={theme} />}>
+    {group('colors')}
+  </InspectorSection>;
+}
+
+export function InspectorType({ theme, group }: InspectorSectionProps): ReactElement {
+  return <InspectorSection id="type" title="Type" visual={<TypeSpecimen theme={theme} />}>
+    {group('fonts')}
+  </InspectorSection>;
+}
+
+export function InspectorBackground({ theme, group }: InspectorSectionProps): ReactElement {
+  return <InspectorSection id="background" title="Background" visual={<BackgroundPreview theme={theme} />}>
+    {group('background')}
+  </InspectorSection>;
+}
+
+export function InspectorLayout({ theme, scope, archetypeId, group }: InspectorSectionProps): ReactElement {
+  return <InspectorSection id="layout" title="Layout" visual={<LayoutPreview theme={theme} scope={scope} archetypeId={archetypeId} />}>
+    {group('header', 'Header')}
+    {group('layout', 'Page layout')}
+  </InspectorSection>;
+}
+
+export function InspectorButtons({ theme, scope, group }: InspectorSectionProps): ReactElement {
+  return <InspectorSection id="buttons" title="Buttons" visual={<ButtonSample theme={theme} scope={scope} />}>
+    {group('buttons')}
+  </InspectorSection>;
+}

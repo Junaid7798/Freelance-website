@@ -224,79 +224,76 @@ test('no control label from the old Quick style and More options panels is lost'
   assert.ok(find(start, node => node.props?.children === 'Replace the whole theme').length);
 });
 
+const SECTION_NAMES = ['InspectorStyle', 'InspectorColour', 'InspectorType', 'InspectorBackground', 'InspectorLayout', 'InspectorButtons'];
+const idleFocus = { './InspectorFocus': { useInspectorFocusRequest: () => ({ pending: null, acknowledge() {} }) } };
+
 function panel(theme, extra = {}) {
   const hooks = studioHookHarness();
-  const { StylesPanel } = loadTs('src/components/studio/StylesPanel.tsx', { react: hooks.react, ...noImage });
+  const { InspectorPanel } = loadTs('src/components/studio/inspector/InspectorPanel.tsx', { react: hooks.react, ...noImage, ...idleFocus });
   const applied = [];
   const profile = { id: 'mine', themeConfig: theme, blocks: [], avatarUrl: '', planStatus: 'free', ...extra };
   const props = { profile, applyTheme: next => applied.push(next), beginAppearanceEdit() {}, endAppearanceEdit() {} };
-  const render = () => hooks.render(() => StylesPanel(props));
-  const summaries = () => find(render(), node => node.type === 'button' && node.props.className === 'studio-style-summary');
-  const open = () => summaries().filter(node => node.props['aria-expanded']).map(node => node.props['data-style-group']);
+  const render = () => hooks.render(() => InspectorPanel(props));
+  const sections = () => find(render(), node => SECTION_NAMES.includes(node.type?.name));
+  // Every section receives the same `group` renderer, so any one of them draws any registry group.
+  const group = (id, heading) => sections()[0].props.group(id, heading);
   const type = value => find(render(), node => node.type === 'input')[0].props.onChange({ target: { value } });
   const status = () => find(render(), node => node.props?.role === 'status')[0];
   const text = node => React.Children.toArray(node.props.children).join('');
   const results = () => find(render(), node => node.type === 'button' && node.props.className === 'studio-style-result');
-  const group = id => summaries().find(node => node.props['data-style-group'] === id);
-  return { render, applied, summaries, open, type, status, text, results, group, props };
+  const depth = id => find(group(id), node => node.type === 'button' && node.props.className === 'studio-style-depth')[0];
+  const body = id => find(group(id), node => node.props?.group === id)[0];
+  return { render, applied, sections, group, depth, body, type, status, text, results, props };
 }
 
-test('only one group is open at a time and depth resets when it closes', () => {
+test('every section is always open, and depth is a per-group toggle that persists', () => {
   const ui = panel({ ...legacyTheme });
-  const text = node => ui.text(node);
-  assert.deepEqual(ui.open(), []);
-  assert.equal(ui.summaries().length, 8);
-  ui.group('colors').props.onClick();
-  assert.deepEqual(ui.open(), ['colors']);
-  ui.group('header').props.onClick();
-  assert.deepEqual(ui.open(), ['header']);
-  assert.equal(ui.group('header').props['aria-controls'], 'studio-style-group-header');
-  const depth = () => find(ui.render(), node => node.type === 'button' && node.props.className === 'studio-style-depth')[0];
-  assert.equal(depth().props['aria-expanded'], false);
-    assert.equal(text(depth()), `Show all (${settingsOf('header').length})`);
-  depth().props.onClick();
-  assert.equal(depth().props['aria-expanded'], true);
-  assert.equal(text(depth()), 'Show fewer');
-  const body = () => find(ui.render(), node => node.props?.group === 'header')[0];
+  assert.deepEqual(plain(ui.sections().map(node => node.type.name)), SECTION_NAMES);
+  assert.equal(find(ui.render(), node => node.type?.name === 'InspectorNav').length, 1);
+  assert.equal(ui.depth('header').props['aria-expanded'], false);
+  assert.equal(ui.text(ui.depth('header')), `Show all (${settingsOf('header').length})`);
+  assert.equal(ui.body('header').props.visible('header-photo-shape'), false);
+  ui.depth('header').props.onClick();
+  assert.equal(ui.depth('header').props['aria-expanded'], true);
+  assert.equal(ui.text(ui.depth('header')), 'Show fewer');
   assert.equal(isStyleVisible('header-photo-shape', 'header', true, fullScope, legacyTheme, ctx), true);
-  assert.ok(body().props.visible('header-photo-shape'));
-  ui.group('header').props.onClick();
-  assert.deepEqual(ui.open(), []);
-  ui.group('header').props.onClick();
-  assert.equal(body().props.visible('header-photo-shape'), false, 'depth resets when the group closes');
-  assert.equal(find(ui.render(), node => node.type === 'button' && node.props.className === 'studio-style-depth').length, 1);
+  assert.ok(ui.body('header').props.visible('header-photo-shape'));
+  assert.equal(ui.depth('layout').props['aria-expanded'], false, 'another group keeps its own depth');
+  ui.depth('header').props.onClick();
+  assert.equal(ui.body('header').props.visible('header-photo-shape'), false);
   // Effects has no essentials, so it has nothing to expand and its settings show at once.
-  ui.group('effects').props.onClick();
-  assert.equal(find(ui.render(), node => node.props?.className === 'studio-style-depth').length, 0);
-  assert.ok(find(ui.render(), node => node.props?.group === 'effects')[0].props.visible('effects-visual'));
+  assert.equal(ui.depth('effects'), undefined);
+  assert.ok(ui.body('effects').props.visible('effects-visual'));
+  assert.equal(ui.group('header', 'Header').props.id, 'studio-style-group-header');
 });
 
 test('Reset section restores exactly the group keys through the registry', () => {
   const theme = { ...getTemplateDefinition('canvas').themeConfig, accentColor: '#ff0000', titleColor: '#00ff00', fontFamily: 'playfair' };
   const ui = panel(theme);
-  ui.group('colors').props.onClick();
-  const reset = find(ui.render(), node => node.type === 'button' && node.props.className === 'studio-style-reset')[0];
+  const resets = (id, heading) => find(ui.group(id, heading), node => node.type === 'button' && node.props.className === 'studio-style-reset');
+  const reset = resets('colors')[0];
   assert.equal(reset.props.title, "Restores this section's styling. Your uploaded pictures are kept.");
+  assert.equal(ui.text(reset), 'Reset section');
   reset.props.onClick();
   const original = getTemplateDefinition('canvas').themeConfig;
   assert.equal(ui.applied[0].accentColor, original.accentColor);
   assert.equal(ui.applied[0].titleColor, original.titleColor);
   assert.equal(ui.applied[0].fontFamily, 'playfair', 'fonts are another group');
-  assert.equal(find(ui.render(), node => node.props?.className === 'studio-style-reset').length, 1);
-  ui.group('start-over').props.onClick();
-  assert.equal(find(ui.render(), node => node.props?.className === 'studio-style-reset').length, 0, 'Start over has its own full reset');
+  assert.equal(ui.text(resets('header', 'Header')[0]), 'Reset header', 'a section that holds several groups names which one it resets');
+  assert.equal(resets('start-over', 'Start over').length, 0, 'Start over has its own full reset');
 });
 
-test('search shows a live count, opens the group of the chosen result and clears the query', () => {
+test('search shows a live count, scrolls to the chosen result and clears the query', () => {
   const ui = panel({ ...legacyTheme });
   ui.type('cover');
   assert.match(ui.text(ui.status()), /^\d+ settings match "cover"$/);
-  assert.equal(ui.summaries().length, 0, 'results replace the groups');
+  assert.equal(ui.sections().length, 0, 'results replace the sections');
+  assert.equal(find(ui.render(), node => node.type?.name === 'InspectorNav').length, 0);
   assert.equal(ui.results()[0].props['data-result-id'], 'header-cover');
   const crumbs = find(ui.render(), node => node.props?.className === 'studio-style-crumb').map(node => ui.text(node));
   assert.equal(crumbs[0], 'Header');
   ui.results()[0].props.onClick();
-  assert.deepEqual(ui.open(), ['header']);
+  assert.equal(ui.sections().length, 6);
   assert.equal(find(ui.render(), node => node.type === 'input')[0].props.value, '');
   assert.equal(ui.text(ui.status()), '');
   ui.type('photo shape');
@@ -304,8 +301,7 @@ test('search shows a live count, opens the group of the chosen result and clears
   const advanced = ui.results().find(node => node.props['data-result-id'] === 'header-photo-shape');
   assert.ok(find(advanced, node => node.props?.className === 'studio-style-crumb').map(ui.text)[0].endsWith('More options'));
   advanced.props.onClick();
-  const header = find(ui.render(), node => node.props?.group === 'header')[0];
-  assert.equal(header.props.visible('header-photo-shape'), true, 'a result in More options expands the depth');
+  assert.equal(ui.body('header').props.visible('header-photo-shape'), true, 'a result in More options expands the depth');
   ui.type('Cöver');
   assert.equal(ui.results()[0].props['data-result-id'], 'header-cover');
   const input = () => find(ui.render(), node => node.type === 'input')[0];
@@ -313,7 +309,7 @@ test('search shows a live count, opens the group of the chosen result and clears
   input().props.onKeyDown({ key: 'Escape', preventDefault() { prevented = true; } });
   assert.equal(prevented, true);
   assert.equal(input().props.value, '');
-  assert.equal(ui.summaries().length, 8);
+  assert.equal(ui.sections().length, 6);
 });
 
 test('search explains empty results, caps the list at 12 and shows the rest on request', () => {
@@ -322,7 +318,7 @@ test('search explains empty results, caps the list at 12 and shows the rest on r
   assert.equal(ui.text(ui.status()), 'No settings match "zzzz". Try color, font, cover or buttons.');
   const clear = find(ui.render(), node => node.type === 'button' && node.props.children === 'Clear search')[0];
   clear.props.onClick();
-  assert.equal(ui.summaries().length, 8);
+  assert.equal(ui.sections().length, 6);
   ui.type('a');
   const total = searchStyleSettings('a').length;
   assert.ok(total > 12);
@@ -343,25 +339,22 @@ test('results the template cannot use show their reason and stay inert, unless a
   assert.equal(React.Children.toArray(reason.props.children).join(''), 'Add a profile photo in Content first.');
   shape.props.onClick();
   assert.equal(ui.results().length > 0, true, 'an inert result leaves the search in place');
-  assert.equal(ui.summaries().length, 0);
+  assert.equal(ui.sections().length, 0);
   ui.type('gradient');
   const custom = ui.results().find(node => node.props['data-result-id'] === 'background-gradient');
   assert.equal(custom.props['aria-disabled'], undefined);
   assert.equal(find(custom, node => node.props?.className === 'studio-style-reason').length, 1);
   custom.props.onClick();
-  assert.deepEqual(ui.open(), ['background'], 'focuses Background type instead');
-  const unavailable = find(ui.render(), node => node.props?.className === 'studio-style-unavailable-list');
-  assert.equal(unavailable.length, 0);
-  ui.group('header').props.onClick();
-  const rows = find(ui.render(), node => node.props?.className === 'studio-style-unavailable');
-  assert.equal(rows.length, 0, 'photo settings are advanced, so no row until the depth is expanded');
-  find(ui.render(), node => node.props?.className === 'studio-style-depth')[0].props.onClick();
-  const expandedRows = find(ui.render(), node => node.props?.className === 'studio-style-unavailable');
-  assert.equal(expandedRows.length, 1);
-  assert.equal(find(expandedRows[0], node => node.props?.['data-style-id'] === 'header-photo-shape').length, 1);
+  assert.equal(ui.sections().length, 6, 'focuses Background type instead and returns to the sections');
+  assert.equal(find(ui.group('background'), node => node.props?.className === 'studio-style-unavailable-list').length, 0);
+  const rows = () => find(ui.group('header'), node => node.props?.className === 'studio-style-unavailable');
+  assert.equal(rows().length, 0, 'photo settings are advanced, so no row until the depth is expanded');
+  ui.depth('header').props.onClick();
+  assert.equal(rows().length, 1);
+  assert.equal(find(rows()[0], node => node.props?.['data-style-id'] === 'header-photo-shape').length, 1);
 });
 
-test('group summaries show the current value and the setting count', () => {
+test('the summary lines that feed the section visuals name the current value', () => {
   assert.equal(settingCount(1), '1 setting');
   assert.equal(settingCount(7), '7 settings');
   const theme = { ...legacyTheme, titleFontFamily: 'fraunces', fontFamily: 'inter', headerLayout: 'hero', profileLayout: 'centered', contentLayout: 'stack', density: 'comfortable', visualEffect: 'sparkle' };
@@ -372,7 +365,4 @@ test('group summaries show the current value and the setting count', () => {
   assert.equal(groupPreviewText('start-over', theme, fullScope), 'Older themes, full reset');
   assert.equal(groupPreviewText('background', { ...theme, bgStyle: 'blur' }, fullScope), 'Blurred image');
   assert.equal(groupPreviewText('buttons', frame, bareScope), 'Follows your template');
-  const ui = panel(theme);
-  const counts = find(ui.render(), node => node.props?.className === 'studio-style-count').map(node => React.Children.toArray(node.props.children).join(''));
-  assert.deepEqual(plain(counts), plain(STYLE_GROUPS.map(group => settingCount(settingsOf(group.id).length))));
 });

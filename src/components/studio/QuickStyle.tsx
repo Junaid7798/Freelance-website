@@ -27,7 +27,7 @@ export function QuickStyle({ theme, applyTheme, disabled = false }: { readonly t
   };
   if (!id) return null;
   return <section className="studio-quick" aria-labelledby="studio-quick-title">
-    <h3 id="studio-quick-title">Quick style</h3>
+    <h4 id="studio-quick-title">Quick style</h4>
     <p className="studio-quick-lede">Start here, then fine-tune anything below. Nothing is locked.</p>
     <div className="studio-quick-row" role="group" aria-label="Color schemes">
       {palettes.map(palette => <button type="button" key={palette.id} disabled={disabled} aria-pressed={matchesThemePatch(theme, palette.patch)} onClick={() => applyTheme({ ...theme, ...palette.patch })}>
