@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement, typ
 import type { CreatorProfile, ThemeConfig } from '@/lib/types';
 import { hasPaidAddons } from '@/lib/planGrant';
 import { appearanceScope } from '@/lib/studio/appearanceScope';
+import { hasProductBlocks } from '@/lib/studio/layoutOptions';
 import { resetAppearanceSection } from '@/lib/studio/themeReset';
 import type { PreviewEditRequest } from '@/lib/studio/previewEditing';
 import {
@@ -53,7 +54,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
   const { pending, acknowledge } = useInspectorFocusRequest();
   const theme = profile.themeConfig;
   const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl, pageLayout: profile.pageLayout });
-  const ctx: StyleContext = { canHideBadge: hasPaidAddons({ planStatus: profile.planStatus ?? 'free', planGrant: profile.planGrant }), planGrant: profile.planGrant };
+  const ctx: StyleContext = { canHideBadge: hasPaidAddons({ planStatus: profile.planStatus ?? 'free', planGrant: profile.planGrant }), planGrant: profile.planGrant, hasProducts: hasProductBlocks(profile.blocks) };
   const coverRequestId = editRequest?.profileId === profile.id && editRequest.target.kind === 'cover' ? editRequest.requestId : null;
   const trimmed = query.trim();
   const searching = trimmed !== '';
@@ -175,7 +176,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
       </div>}
     </div>;
   };
-  const section: InspectorSectionProps = { theme, scope, archetypeId: profile.archetypeId, group, styleSlot };
+  const section: InspectorSectionProps = { theme, scope, archetypeId: profile.archetypeId, avatarUrl: profile.avatarUrl, group, styleSlot };
 
   return <div className="studio-styles studio-inspector" ref={root}>
     <div className="studio-style-search">

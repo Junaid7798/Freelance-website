@@ -4,6 +4,7 @@ import type { ThemeConfig } from '@/lib/types';
 import { FONT_OPTIONS, getBackgroundStyle, getButtonInlineStyle } from '@/lib/themePresets';
 import type { AppearanceScope } from '@/lib/studio/appearanceScope';
 import { backgroundName, buttonStyleName, fontName, groupPreviewText } from '@/lib/studio/styleSummary';
+import { headerSummary, resolveHeader, shownHeader } from '@/lib/studio/layoutOptions';
 
 /** The small picture at the head of each Design section: what the current value looks like, drawn from the theme itself. */
 
@@ -94,12 +95,13 @@ function contentBars(layout: ContentLayout, top: number): ReactElement {
   }
 }
 
-export function LayoutPreview({ theme, scope, archetypeId }: { readonly theme: ThemeConfig; readonly scope: AppearanceScope; readonly archetypeId?: string }): ReactElement {
-  const headerLayout = theme.headerLayout || (archetypeId === 'editorial' ? 'hero' : 'classic');
+export function LayoutPreview({ theme, scope, archetypeId, avatarUrl }: { readonly theme: ThemeConfig; readonly scope: AppearanceScope; readonly archetypeId?: string; readonly avatarUrl?: string }): ReactElement {
+  // A cover style with no cover image draws the plain header, so the picture and its caption say so.
+  const headerLayout = shownHeader(resolveHeader(theme, avatarUrl, archetypeId));
   return <div className="studio-inspector-layoutpreview">
     <LayoutThumb headerLayout={headerLayout} profileLayout={theme.profileLayout || 'centered'} contentLayout={theme.contentLayout || 'stack'} />
     <span className="studio-inspector-caption">
-      <strong>{groupPreviewText('header', theme, scope, archetypeId)}</strong>
+      <strong>{headerSummary(theme, scope, avatarUrl, archetypeId)}</strong>
       <small>{groupPreviewText('layout', theme, scope, archetypeId)}</small>
     </span>
   </div>;

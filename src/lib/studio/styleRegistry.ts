@@ -3,7 +3,11 @@ import type { AppearanceScope } from './appearanceScope';
 
 export type StyleGroupId = 'colors' | 'fonts' | 'background' | 'header' | 'layout' | 'buttons' | 'effects' | 'start-over';
 export type StyleDepth = 'essential' | 'advanced';
-export interface StyleContext { canHideBadge: boolean; planGrant?: string | null }
+export interface StyleContext {
+  canHideBadge: boolean; planGrant?: string | null;
+  /** False when the page has no product links. Absent counts as true, so callers that do not know keep every shop control. */
+  hasProducts?: boolean;
+}
 
 export interface StyleSetting {
   id: string;
@@ -42,6 +46,7 @@ export const STYLE_REASONS = {
   blur: 'Choose Blurred image first.',
   badgeGift: 'A gift year keeps the Flought name on the page.',
   badgePaid: 'Hiding the Flought name needs a paid subscription.',
+  noProducts: 'Add a product link in Content to use shop display.',
   solidFill: 'Solid backgrounds use the Background color under Colors.',
   mesh: 'Choose Mesh first.',
   bgSetByStyle: 'Set by your background',
@@ -51,6 +56,7 @@ const always = (): true => true;
 const needsButtons = (scope: AppearanceScope): true | string => scope.buttons ? true : STYLE_REASONS.buttons;
 const needsPhoto = (scope: AppearanceScope): true | string => scope.photo ? true : STYLE_REASONS.photo;
 const needsMotion = (scope: AppearanceScope): true | string => scope.motion ? true : STYLE_REASONS.motion;
+const needsProducts = (_scope: AppearanceScope, _theme: ThemeConfig, ctx: StyleContext): true | string => ctx.hasProducts === false ? STYLE_REASONS.noProducts : true;
 const needsOlder = (scope: AppearanceScope): true | string => scope.updated ? STYLE_REASONS.startOver : true;
 const kind = (theme: ThemeConfig): string => theme.bgStyle || 'solid';
 const meshOnly = (_scope: AppearanceScope, theme: ThemeConfig): true | string => kind(theme) === 'mesh' ? true : STYLE_REASONS.mesh;
@@ -111,10 +117,10 @@ export const STYLE_SETTINGS: readonly StyleSetting[] = [
 
   setting('layout-arrangement', 'Arrangement', 'layout', 'essential', ['contentLayout'], ['layout', 'single column', 'grid', 'two columns', 'magazine', 'list', 'schedule', 'stack', 'editorial']),
   setting('layout-width', 'Page width', 'layout', 'advanced', ['contentWidth'], ['narrow', 'wide', 'comfortable', 'size']),
-  setting('layout-spacing', 'Spacing between items', 'layout', 'advanced', ['density'], ['gap', 'tight', 'compact', 'padding', 'density']),
-  setting('layout-shop-view', 'Product view', 'layout', 'advanced', ['productView'], ['showcase', 'compact', 'price list', 'shop']),
-  setting('layout-shop-images', 'Product images', 'layout', 'advanced', ['catalogImageMode'], ['auto', 'hide', 'shop images']),
-  setting('layout-shop-density', 'Shop density', 'layout', 'advanced', ['catalogDensity'], ['comfortable', 'compact', 'shop']),
+  setting('layout-spacing', 'Spacing between items', 'layout', 'essential', ['density'], ['gap', 'tight', 'compact', 'padding', 'density']),
+  setting('layout-shop-view', 'Product view', 'layout', 'advanced', ['productView'], ['showcase', 'compact', 'price list', 'shop'], needsProducts),
+  setting('layout-shop-images', 'Product images', 'layout', 'advanced', ['catalogImageMode'], ['auto', 'hide', 'shop images'], needsProducts),
+  setting('layout-shop-density', 'Shop density', 'layout', 'advanced', ['catalogDensity'], ['comfortable', 'compact', 'shop'], needsProducts),
 
   setting('buttons-style', 'Button style', 'buttons', 'essential', ['buttonStyle'], ['links', 'link style', 'fill', 'outline', 'glass', 'shadow', 'solid'], needsButtons),
   setting('buttons-corners', 'Corners', 'buttons', 'advanced', ['buttonShape'], ['button corners', 'radius', 'rounded', 'pill', 'square', 'links'], needsButtons),

@@ -13,6 +13,8 @@ export interface InspectorSectionProps {
   theme: ThemeConfig;
   scope: AppearanceScope;
   archetypeId?: string;
+  /** The profile photo, which a cover style falls back to when no cover image is set. */
+  avatarUrl?: string;
   /** One registry group's controls with their More options toggle, Reset and unavailable notes. A heading names it when the section holds several. */
   group: (id: StyleGroupId, heading?: string) => ReactNode;
   /** The template card and Quick style that open the Style section. */
@@ -45,8 +47,8 @@ export function InspectorBackground({ theme, group }: InspectorSectionProps): Re
   </InspectorSection>;
 }
 
-export function InspectorLayout({ theme, scope, archetypeId, group }: InspectorSectionProps): ReactElement {
-  return <InspectorSection id="layout" title="Layout" visual={<LayoutPreview theme={theme} scope={scope} archetypeId={archetypeId} />}>
+export function InspectorLayout({ theme, scope, archetypeId, avatarUrl, group }: InspectorSectionProps): ReactElement {
+  return <InspectorSection id="layout" title="Layout" visual={<LayoutPreview theme={theme} scope={scope} archetypeId={archetypeId} avatarUrl={avatarUrl} />}>
     {group('header', 'Header')}
     {group('layout', 'Page layout')}
   </InspectorSection>;

@@ -9,6 +9,8 @@ import { BackgroundControls } from './BackgroundControls';
 import { RandomizeColors, type ColorTools } from './RandomizeColors';
 import { ColorControls, HeaderControls, LinkControls, SocialControls, SpacingControls, TypographyControls } from './ThemeControls';
 import { slot, type StyleVisible } from './StyleSlot';
+import { ArrangementPicker, HeaderPickers } from './inspector/LayoutPickers';
+import { PageLayoutControls } from './inspector/LayoutSliders';
 
 interface SuggestionProps { theme: ThemeConfig; onChange: (patch: Partial<ThemeConfig>) => void }
 
@@ -57,8 +59,14 @@ export function GroupBody({ group, profile, scope, visible, applyTheme, beginApp
     case 'colors': return <>{slot(visible, 'colors-suggestions', <PaletteSuggestions theme={theme} onChange={onChange} />)}{tools && slot(visible, 'colors-randomize', <RandomizeColors tools={tools} />)}<ColorControls {...colorControls} /></>;
     case 'fonts': return <>{slot(visible, 'fonts-pairings', <FontPairings theme={theme} onChange={onChange} />)}<TypographyControls {...controls} /></>;
     case 'background': return <BackgroundControls theme={theme} onChange={onChange} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} visible={visible} linkButtons={scope.buttons} tools={tools} onOpenColors={onOpenColors} />;
-    case 'header': return <HeaderControls {...controls} avatarUrl={profile.avatarUrl} archetypeId={profile.archetypeId} />;
-    case 'layout': return <>{layoutControls}{!profile.pageLayout?.enabled && <SpacingControls {...controls} planStatus={profile.planStatus} planGrant={profile.planGrant} />}</>;
+    case 'header': return <>
+      <HeaderPickers theme={theme} scope={scope} avatarUrl={profile.avatarUrl} archetypeId={profile.archetypeId} visible={visible} onChange={onChange} />
+      <HeaderControls {...controls} visible={id => id !== 'header-style' && id !== 'header-alignment' && visible(id)} avatarUrl={profile.avatarUrl} archetypeId={profile.archetypeId} />
+    </>;
+    case 'layout': return <>{layoutControls}{!profile.pageLayout?.enabled && <>
+      <ArrangementPicker theme={theme} visible={visible} onChange={onChange} applyTheme={applyTheme} />
+      <PageLayoutControls theme={theme} scope={scope} visible={visible} onChange={onChange} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} />
+    </>}</>;
     case 'effects': return <SpacingControls {...controls} planStatus={profile.planStatus} planGrant={profile.planGrant} />;
     case 'buttons': return <><LinkControls {...controls} /><SocialControls {...controls} /></>;
     case 'start-over': return scope.updated ? null : <StartOver theme={theme} applyTheme={applyTheme} />;

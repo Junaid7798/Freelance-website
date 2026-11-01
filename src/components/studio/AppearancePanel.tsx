@@ -6,6 +6,7 @@ import type { PreviewEditRequest } from '@/lib/studio/previewEditing';
 import type { TemplateId } from '@/lib/templates/catalog';
 import { fixThemeContrast, themeContrastIssues, themeContrastWarnings } from '@/lib/studio/contrast';
 import { appearanceScope } from '@/lib/studio/appearanceScope';
+import { hasProductBlocks } from '@/lib/studio/layoutOptions';
 import { canResetToTemplateLook, resetToTemplateLook } from '@/lib/studio/themeReset';
 import { currentTemplate } from '@/lib/studio/quickStyle';
 import { canConvertProfile } from '@/lib/templates/conversion';
@@ -75,7 +76,7 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
           </>}
           layoutControls={commerceEnabled ? <>
             {onLayoutChange ? <CustomLayoutControls profile={profile} onChange={onLayoutChange} builderLayout={builderLayout} onNotice={onNotice} /> : null}
-            <ShopDisplayControls theme={theme} applyTheme={applyTheme} />
+            {hasProductBlocks(profile.blocks) && <ShopDisplayControls theme={theme} applyTheme={applyTheme} />}
           </> : undefined} />
       </fieldset>}
       <div id="studio-appearance-status" tabIndex={-1} className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good.</p>}

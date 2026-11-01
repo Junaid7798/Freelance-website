@@ -201,10 +201,16 @@ test('the layout thumbnail is a schematic that follows the header and arrangemen
   assert.equal(find(draw({ profileLayout: 'card' }), node => node.props?.className === 'studio-thumb-card').length, 1);
   const avatar = props => find(draw(props), node => node.props?.className === 'studio-thumb-avatar')[0].props.cx;
   assert.ok(avatar({ profileLayout: 'left-aligned' }) < avatar({ profileLayout: 'centered' }), 'left-aligned moves the photo to the left');
-  const preview = visuals.LayoutPreview({ theme: { headerLayout: 'hero', profileLayout: 'centered', contentLayout: 'grid', density: 'compact' }, scope: appearanceScope(legacyTheme) });
+  const cover = 'https://example.com/cover.webp';
+  const preview = visuals.LayoutPreview({ theme: { headerLayout: 'hero', coverImageUrl: cover, profileLayout: 'centered', contentLayout: 'grid', density: 'compact' }, scope: appearanceScope(legacyTheme) });
   assert.equal(find(preview, node => node.type?.name === 'LayoutThumb')[0].props.contentLayout, 'grid');
+  assert.equal(find(preview, node => node.type?.name === 'LayoutThumb')[0].props.headerLayout, 'hero');
   assert.deepEqual(plain(find(preview, node => node.type === 'small').map(text)), ['Grid · Tight']);
   assert.deepEqual(plain(find(preview, node => node.type === 'strong').map(text)), ['Large cover · Centered']);
+  // A cover style with no cover image draws and says the plain header, never a cover that is not there.
+  const bare = visuals.LayoutPreview({ theme: { headerLayout: 'hero', profileLayout: 'left-aligned' }, scope: appearanceScope(legacyTheme) });
+  assert.equal(find(bare, node => node.type?.name === 'LayoutThumb')[0].props.headerLayout, 'classic');
+  assert.deepEqual(plain(find(bare, node => node.type === 'strong').map(text)), ['No cover image · Left aligned']);
 });
 
 test('the background and button visuals draw the current value', () => {
@@ -239,7 +245,10 @@ test('Design renders the inspector with the template card and Quick style in its
   assert.deepEqual(plain(slot), ['StyleTemplateCard', 'QuickStyle']);
   assert.equal(inspector.props.layoutControls, undefined, 'shop controls only appear with commerce on');
   const shop = find(AppearancePanel({ ...props, commerceEnabled: true, onLayoutChange() {} }), node => node.type?.name === 'InspectorPanel')[0];
-  assert.deepEqual(plain(find(shop.props.layoutControls, node => ['CustomLayoutControls', 'ShopDisplayControls'].includes(node.type?.name)).map(node => node.type.name)), ['CustomLayoutControls', 'ShopDisplayControls']);
+  assert.deepEqual(plain(find(shop.props.layoutControls, node => ['CustomLayoutControls', 'ShopDisplayControls'].includes(node.type?.name)).map(node => node.type.name)), ['CustomLayoutControls'], 'shop display waits for a product link');
+  const stocked = { ...props, profile: { ...props.profile, blocks: [{ id: 'mug', type: 'link', metadata: { product: { name: 'Mug' } } }] }, commerceEnabled: true, onLayoutChange() {} };
+  const withProducts = find(AppearancePanel(stocked), node => node.type?.name === 'InspectorPanel')[0];
+  assert.deepEqual(plain(find(withProducts.props.layoutControls, node => ['CustomLayoutControls', 'ShopDisplayControls'].includes(node.type?.name)).map(node => node.type.name)), ['CustomLayoutControls', 'ShopDisplayControls']);
   assert.equal(find(tree, node => node.props?.id === 'studio-appearance-status').length, 1, 'the readability note stays');
 });
 

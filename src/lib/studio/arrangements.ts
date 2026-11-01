@@ -15,7 +15,7 @@ export interface ArrangementOption {
 
 const ALL: readonly ContentLayout[] = ['stack', 'grid', 'editorial', 'directory', 'agenda'];
 
-const NAMES: Record<ContentLayout, { name: string; description: string }> = {
+export const NAMES: Record<ContentLayout, { name: string; description: string }> = {
   stack: { name: 'Single column', description: 'One item after another, in a single column.' },
   grid: { name: 'Two columns', description: 'Pictures sit side by side. Needs a wide screen to show.' },
   editorial: { name: 'Magazine', description: 'Fine rules between items and a larger first item.' },
