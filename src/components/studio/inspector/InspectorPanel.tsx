@@ -54,6 +54,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
   const root = useRef<HTMLDivElement>(null);
   const handledCover = useRef<number | null>(null);
   const settleUntil = useRef(0);
+  const openRoleTimer = useRef(0);
   const { pending, acknowledge } = useInspectorFocusRequest();
   const theme = profile.themeConfig;
   const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl, pageLayout: profile.pageLayout });
@@ -77,7 +78,14 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
     acknowledge(pending.turn);
     settleUntil.current = Date.now() + (calmMotion() ? 0 : NAV_SETTLE_MS);
     scrollToSection(root.current, pending.section, { focus: true });
+    // A role (a click on the page background asks for Background) opens its picker once the section has landed. The timer outlives this effect on purpose: acknowledging the request re-runs it.
+    if (pending.role) {
+      const role = pending.role;
+      window.clearTimeout(openRoleTimer.current);
+      openRoleTimer.current = window.setTimeout(() => root.current?.querySelector<HTMLButtonElement>(`.studio-role[data-role="${role}"]`)?.click(), calmMotion() ? 80 : 520);
+    }
   }, [pending, searching, acknowledge]);
+  useEffect(() => () => window.clearTimeout(openRoleTimer.current), []);
   // The chip follows the scroll. Scroll events do not bubble, so one capturing listener hears the editor column and the page alike.
   useEffect(() => {
     const host = root.current;

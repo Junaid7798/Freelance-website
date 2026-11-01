@@ -482,7 +482,7 @@ test('changing profile or account while previewing clears the preview without wr
 
 test('the preview shows choice, Converted / Current, the fidelity report and an Apply that is off for a refused result', () => {
   const globalsPreview = { ...globals };
-  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { __globals: globalsPreview, '@/components/ArchetypeView': { ArchetypeView: () => null } });
+  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { './usePreviewDesignSelect': { usePreviewDesignSelect: ({ editing }) => ({ editing, surface: undefined, chip: null }) }, __globals: globalsPreview, '@/components/ArchetypeView': { ArchetypeView: () => null } });
   const f = controllerFixture(STATES.customLayout());
   f.render().tryConversion('ledger');
   const state = f.render();

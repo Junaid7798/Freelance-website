@@ -148,7 +148,7 @@ test('profile/account/ownership changes and reload clear staged state; saving bl
 
 test('Studio renders a single preview instance and disables visitor test mode during a trial', () => {
   const View = () => null;
-  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { '@/components/ArchetypeView': { ArchetypeView: View } });
+  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { './usePreviewDesignSelect': { usePreviewDesignSelect: ({ editing }) => ({ editing, surface: undefined, chip: null }) }, '@/components/ArchetypeView': { ArchetypeView: View } });
   const props = { profile: createBlankProfile('my-page'), templateId: 'frame', compareCurrent: false, mode: 'edit', editing: { onEdit() {} }, canUndo: false, saving: false, canEdit: true, onModeChange() {}, onCompare() {}, onApply() {}, onCancel() {}, onUndo() {} };
   const tree = StudioPreview(props);
   const views = studioElements(tree, element => element.type === View);

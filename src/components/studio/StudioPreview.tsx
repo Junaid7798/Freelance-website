@@ -10,6 +10,8 @@ import type { TemplateLayoutChoice } from '@/lib/studio/stageTemplate';
 import { getVisualDesignMetadata, type VisualDesignRevision } from '@/lib/visualDesigns/registry';
 import type { ContentLayout } from '@/lib/themeTypes';
 import { PreviewViewport } from './PreviewViewport';
+import { PreviewSelectChip } from './PreviewSelectChip';
+import { usePreviewDesignSelect } from './usePreviewDesignSelect';
 import { ConversionChoiceControls, ConversionReport } from './ConversionPreviewPanel';
 import type { ConversionPreview } from './useStudioPreviewController';
 import type { ConversionChoice } from '@/lib/templates/conversion';
@@ -43,6 +45,7 @@ export function StudioPreview({ profile, templateId, visualDesignRevision, visua
   const conversionResult = conversion?.results[conversion.choice];
   const trialActive = Boolean(trialName);
   const shopTrial = templateId === 'market' || templateId === 'shelf' || templateId === 'ledger';
+  const designSelect = usePreviewDesignSelect({ profile, editing, enabled: mode === 'edit' && !trialActive && !compareCurrent });
   return <aside className="studio-preview-column studio-unified-preview" aria-label={trialActive ? 'Style preview' : 'Draft preview'}>
     <div className="studio-preview-heading"><div><h2 id="studio-preview-title" tabIndex={-1}>{conversion ? `Converting to ${trialName}` : trialActive ? `Trying ${trialName}` : 'Your page preview'}</h2><span>{conversion ? 'Your page stays unchanged until Apply. Undo restores it exactly.' : trialActive ? 'Your draft stays unchanged until Apply.' : 'Select anything on your page to edit it.'}</span></div></div>
     <div className="studio-preview-mode" role="group" aria-label="Preview interaction mode"><button type="button" aria-pressed={mode === 'edit'} onClick={() => onModeChange('edit')}>Select to edit</button><button type="button" aria-pressed={mode === 'test'} disabled={trialActive} onClick={() => onModeChange('test')}>Test links</button></div>
@@ -58,10 +61,11 @@ export function StudioPreview({ profile, templateId, visualDesignRevision, visua
       <div><button type="button" onClick={onCancel}>Cancel</button><button type="button" className="studio-primary" disabled={saving || !canEdit || visualDesignLoading || (conversion !== null && !conversionResult?.ok)} onClick={onApply}>{conversion ? `Apply ${trialName} layout` : `Apply ${trialName}`}</button></div>
     </div>}
     {blockNote && mode === 'edit' && !trialActive && <div className="studio-preview-block-note" role="status"><p>{blockNote.text}</p>{blockNote.onShow && <button type="button" onClick={blockNote.onShow}>Show on page</button>}</div>}
-    <PreviewViewport><Suspense fallback={<p className="studio-preview-loading" role="status">Loading preview…</p>}><ArchetypeView profile={profile} preview interactivePreview={mode === 'test' && !template} editing={mode === 'edit' ? editing : undefined} /></Suspense></PreviewViewport>
+    <PreviewViewport onSurfaceClick={designSelect.surface?.onClick} onSurfaceClickCapture={designSelect.surface?.onClickCapture}><Suspense fallback={<p className="studio-preview-loading" role="status">Loading preview…</p>}><ArchetypeView profile={profile} preview interactivePreview={mode === 'test' && !template} editing={mode === 'edit' ? designSelect.editing : undefined} /></Suspense></PreviewViewport>
+    {designSelect.chip && <PreviewSelectChip key={designSelect.chip.id} chip={designSelect.chip} onContent={designSelect.onContent} onStyle={designSelect.onStyle} onClose={designSelect.onClose} />}
     {conversion && <ConversionReport conversion={conversion} />}
     {hiddenNote && !trialActive && !blockNote?.onShow && <div className="studio-preview-block-note studio-preview-hidden-note" role="status"><p>{hiddenNote.text}</p>{hiddenNote.onShowAll && <button type="button" disabled={saving || !canEdit} onClick={hiddenNote.onShowAll}>Show all</button>}</div>}
     {!trialActive && canUndo && <button type="button" className="studio-preview-undo" disabled={saving || !canEdit} onClick={onUndo}>{undoLabel}</button>}
-    <p className="studio-preview-note">{mode === 'test' ? 'Links and media can open here. Forms stay in preview mode; audience events are not sent.' : 'Selection mode: links, media and forms stay inactive.'}</p>
+    <p className="studio-preview-note">{mode === 'test' ? 'Links and media can open here. Forms stay in preview mode; audience events are not sent.' : 'Selection mode: links, media and forms stay inactive. Click the empty page to restyle it.'}</p>
   </aside>;
 }

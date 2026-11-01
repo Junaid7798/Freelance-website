@@ -135,7 +135,7 @@ test('section targets route to Content and missing targets stay explicit', () =>
 });
 
 test('preview choice is a labelled radio group and both choices update the staged layout', () => {
-  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { '@/components/ArchetypeView': { ArchetypeView: () => null } });
+  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { './usePreviewDesignSelect': { usePreviewDesignSelect: ({ editing }) => ({ editing, surface: undefined, chip: null }) }, '@/components/ArchetypeView': { ArchetypeView: () => null } });
   const changed = [];
   const tree = StudioPreview({ profile: fixture().profile(), templateId: 'frame', compareCurrent: false, mode: 'edit',
     canUndo: false, saving: false, canEdit: true, layoutChoice: 'template', customLayoutActive: true,
@@ -149,7 +149,7 @@ test('preview choice is a labelled radio group and both choices update the stage
 });
 
 test('paused layout choice is disabled with an explicit style-only explanation', () => {
-  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { '@/components/ArchetypeView': { ArchetypeView: () => null } });
+  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { './usePreviewDesignSelect': { usePreviewDesignSelect: ({ editing }) => ({ editing, surface: undefined, chip: null }) }, '@/components/ArchetypeView': { ArchetypeView: () => null } });
   const tree = StudioPreview({ profile: fixture().profile(), templateId: 'frame', mode: 'edit', canUndo: false,
     saving: false, canEdit: true, layoutChoice: 'keep', customLayoutActive: true, layoutWritesEnabled: false });
   assert.equal(studioElements(tree, element => element.type === 'fieldset')[0].props.disabled, true);

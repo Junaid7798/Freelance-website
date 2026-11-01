@@ -74,7 +74,7 @@ export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginApp
         const colour = roleColour(theme, role.key);
         const id = popoverId(role.key);
         return <li key={role.key}>
-          <button type="button" className="studio-role" ref={node => { buttons.current[role.key] = node; }} popoverTarget={id} aria-haspopup="dialog" aria-expanded={open === role.key}
+          <button type="button" className="studio-role" data-role={role.key} ref={node => { buttons.current[role.key] = node; }} popoverTarget={id} aria-haspopup="dialog" aria-expanded={open === role.key}
             onClick={() => measure(role.key)}>
             <i aria-hidden="true" data-empty={colour ? undefined : 'true'} style={colour ? { background: colour } : undefined} />
             <span>{role.label}</span>
