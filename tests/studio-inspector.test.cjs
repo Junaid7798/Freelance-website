@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const React = require('react');
 const { loadTs } = require('./helpers.cjs');
-const { studioHookHarness, studioElements } = require('./studio-hook-harness.cjs');
+const { studioHookHarness, studioElements, studioExpand } = require('./studio-hook-harness.cjs');
 
 const globals = { structuredClone };
 const noImage = { './ImageUpload': { ImageUpload: () => null } };
@@ -19,7 +19,7 @@ const text = node => React.Children.toArray(node.props.children).join('');
 const legacyTheme = { themePresetId: 'template-canvas' };
 
 test('the six sections are in order and every registry group has exactly one home', () => {
-  assert.deepEqual(plain(INSPECTOR_SECTIONS.map(section => section.label)), ['Style', 'Colour', 'Type', 'Background', 'Layout', 'Buttons']);
+  assert.deepEqual(plain(INSPECTOR_SECTIONS.map(section => section.label)), ['Style', 'Colour', 'Type', 'Background', 'Layout', 'Links & icons']);
   assert.deepEqual(plain(INSPECTOR_SECTIONS.map(section => section.id)), ['style', 'colour', 'type', 'background', 'layout', 'buttons']);
   const homes = INSPECTOR_SECTIONS.flatMap(section => section.groups);
   assert.deepEqual(plain([...homes].sort()), plain(STYLE_GROUPS.map(group => group.id).sort()), 'no group is lost and none is listed twice');
@@ -74,7 +74,7 @@ test('InspectorNav is a labelled nav of buttons and marks only the current secti
   assert.equal(tree.type, 'nav');
   assert.equal(tree.props['aria-label'], 'Design sections');
   const chips = find(tree, node => node.type === 'button');
-  assert.deepEqual(plain(chips.map(text)), ['Style', 'Colour', 'Type', 'Background', 'Layout', 'Buttons']);
+  assert.deepEqual(plain(chips.map(text)), ['Style', 'Colour', 'Type', 'Background', 'Layout', 'Links & icons']);
   assert.ok(chips.every(chip => chip.props.type === 'button'));
   assert.deepEqual(chips.map(chip => chip.props['aria-current']), [undefined, undefined, 'location', undefined, undefined, undefined]);
   assert.deepEqual(plain(chips.map(chip => chip.props['aria-controls'])), plain(INSPECTOR_SECTIONS.map(section => inspectorSectionDomId(section.id))));
@@ -229,10 +229,20 @@ test('the background and button visuals draw the current value', () => {
   const frameTheme = getTemplateDefinition('frame').themeConfig;
   const quiet = visuals.ButtonSample({ theme: frameTheme, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }) });
   assert.equal(find(quiet, node => node.props?.className === 'studio-inspector-samplebtn').length, 0, 'a template that styles its own links shows a note instead');
-  assert.match(text(find(quiet, node => node.type === 'p')[0]), /Buttons appear on featured links and sign-up forms\./);
+  assert.match(text(find(quiet, node => node.type === 'p')[0]), /This template styles ordinary links itself\. Featured links and sign-up forms use these colours\./);
   assert.equal(find(quiet, node => node.type === 'button').length, 0, 'no action without a way to reach the colour');
-  const withAction = visuals.ButtonSample({ theme: frameTheme, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }), onOpenColour() {} });
-  assert.equal(text(find(withAction, node => node.type === 'button')[0]), 'Set the button colour', 'one note and one action, not the same sentence three times');
+  const withAction = studioExpand(visuals.ButtonSample({ theme: { ...frameTheme, buttonColor: undefined }, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }), onOpenColour() {} }), ['ButtonColourRow']);
+  const row = find(withAction, node => node.type === 'button')[0];
+  assert.equal(find(row, node => node.type === 'span').map(text).join(''), 'Button colour', 'a swatch row, not a text button');
+  assert.equal(text(find(row, node => node.type === 'small')[0]), 'Template default', 'an unset colour says the template supplies it');
+  assert.equal(find(row, node => node.type === 'i')[0].props['data-empty'], 'true');
+  let opened = 0;
+  const set = studioExpand(visuals.ButtonSample({ theme: { ...frameTheme, buttonColor: '#AA3355' }, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }), onOpenColour() { opened += 1; } }), ['ButtonColourRow']);
+  const setRow = find(set, node => node.type === 'button')[0];
+  assert.equal(text(find(setRow, node => node.type === 'small')[0]), '#aa3355');
+  assert.equal(find(setRow, node => node.type === 'i')[0].props.style.background, '#AA3355');
+  setRow.props.onClick();
+  assert.equal(opened, 1, 'the swatch opens the Button colour popover');
 });
 
 test('Design renders the inspector with the template card and Quick style in its Style slot, inside the locking fieldset', () => {

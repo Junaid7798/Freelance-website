@@ -67,7 +67,7 @@ export function InspectorLayout({ theme, scope, archetypeId, avatarUrl, group }:
 }
 
 export function InspectorButtons({ theme, scope, group, onOpenButtonColour }: SectionProps<'theme' | 'scope' | 'group' | 'onOpenButtonColour'>): ReactElement {
-  return <InspectorSection id="buttons" title="Buttons" visual={<ButtonSample theme={theme} scope={scope} onOpenColour={onOpenButtonColour} />}>
+  return <InspectorSection id="buttons" title="Links & icons" visual={<ButtonSample theme={theme} scope={scope} onOpenColour={onOpenButtonColour} />}>
     {group('buttons')}
   </InspectorSection>;
 }

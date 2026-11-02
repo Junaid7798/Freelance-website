@@ -52,11 +52,21 @@ export function BackgroundPreview({ theme }: { readonly theme: ThemeConfig }): R
   </div>;
 }
 
+/** The Button colour as a swatch row that opens the Button role's colour popover. Nothing is shown without a way to open it. */
+function ButtonColourRow({ colour, onOpen }: { readonly colour?: string; readonly onOpen?: () => void }): ReactElement | null {
+  if (!onOpen) return null;
+  return <button type="button" className="studio-inspector-buttoncolour" aria-haspopup="dialog" onClick={onOpen}>
+    <i aria-hidden="true" data-empty={colour ? undefined : 'true'} style={colour ? { background: colour } : undefined} />
+    <span>Button colour</span>
+    <small>{colour ? colour.toLowerCase() : 'Template default'}</small>
+  </button>;
+}
+
 export function ButtonSample({ theme, scope, onOpenColour }: { readonly theme: ThemeConfig; readonly scope: AppearanceScope; readonly onOpenColour?: () => void }): ReactElement {
-  // The one place the Buttons section says why its link settings are off. A template that styles its own links still has a Button colour, so offer it.
+  // The one place the Links & icons section says why its link-button settings are off. A template that styles its own links still has a Button colour, so offer it.
   if (!scope.buttons) return <div className="studio-inspector-quiet">
-    <p className="studio-inspector-note">Buttons appear on featured links and sign-up forms.</p>
-    {onOpenColour && <button type="button" className="studio-inspector-quiet-action" onClick={onOpenColour}>Set the button colour</button>}
+    <p className="studio-inspector-note">This template styles ordinary links itself. Featured links and sign-up forms use these colours.</p>
+    <ButtonColourRow colour={theme.buttonColor} onOpen={onOpenColour} />
   </div>;
   return <div className="studio-inspector-buttonsample">
     <span className="studio-inspector-stage" aria-hidden="true" style={getBackgroundStyle(theme, { swatch: true })}>

@@ -57,7 +57,7 @@ function resultsStatus(count: number, query: string): string {
 interface ToolsState { profileId: string; locks: RandomizeLocks; harmony: Harmony | null }
 
 /**
- * The Design tab as an inspector: find a setting, then six always-open sections (Style, Colour, Type, Background, Layout, Buttons)
+ * The Design tab as an inspector: find a setting, then six always-open sections (Style, Colour, Type, Background, Layout, Links & icons)
  * under a sticky chip nav. Every control of the former accordion is still here, in the section named for it.
  */
 export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAppearanceEdit, editRequest, onNotice, layoutControls, styleSlot, readabilitySlot, onUndo }: Readonly<InspectorPanelProps>): ReactElement {
@@ -188,7 +188,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
     const noLinkButtons = id === 'buttons' && !scope.buttons;
     const expanded = Boolean(state.expanded[id]) || noLinkButtons;
     const visible = (settingId: string): boolean => isStyleVisible(settingId, id, expanded, scope, theme, ctx);
-    // The Buttons section already says once why link-button settings are off (and offers the Button colour), so no second box repeats it.
+    // The Links & icons section already says once why link-button settings are off (and offers the Button colour), so no second box repeats it.
     const rows = noLinkButtons ? [] : unavailableRows(id, expanded, scope, theme, ctx);
     const deep = hasAdvanced(id) && hasEssential(id) && !noLinkButtons;
     const total = settingsOf(id).length;

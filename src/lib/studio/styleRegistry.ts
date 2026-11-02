@@ -31,7 +31,7 @@ export const STYLE_GROUPS: readonly StyleGroup[] = [
   { id: 'background', name: 'Background', keywords: ['wallpaper', 'backdrop'], resettable: true },
   { id: 'header', name: 'Header', keywords: ['profile'], resettable: true },
   { id: 'layout', name: 'Layout', keywords: ['arrangement', 'spacing'], resettable: true },
-  { id: 'buttons', name: 'Buttons & icons', keywords: ['links', 'socials', 'social icons'], resettable: true },
+  { id: 'buttons', name: 'Links & icons', keywords: ['links', 'buttons', 'button', 'socials', 'social icons', 'icons'], resettable: true },
   { id: 'effects', name: 'Effects & badge', keywords: ['motion', 'animation', 'footer'], resettable: true },
   { id: 'start-over', name: 'Start over', keywords: ['reset', 'older themes', 'restore'], resettable: false },
 ];
