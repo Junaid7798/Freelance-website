@@ -86,8 +86,14 @@ test('robots allows public pages and blocks private app routes', () => {
   const rule = robots.rules[0];
   assert.equal(rule.userAgent, '*');
   assert.equal(rule.allow, '/');
-  for (const path of ['/api/', '/studio$', '/studio/', '/account$', '/account/', '/analytics$', '/analytics/']) assert.ok(rule.disallow.includes(path));
+  for (const path of ['/api/', '/studio$', '/studio/', '/account$', '/account/', '/analytics$', '/analytics/', '/admin$', '/admin/']) assert.ok(rule.disallow.includes(path));
   assert.match(robots.sitemap, /\/sitemap\.xml$/);
+});
+
+test('the admin area is kept out of search results', () => {
+  const layout = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src/app/admin/layout.tsx'), 'utf8');
+  assert.match(layout, /robots: \{ index: false, follow: false \}/);
+  assert.equal(loadTs('src/app/robots.ts').default().rules[0].disallow.includes('/admin'), false);
 });
 
 test('a public page without a photo falls back to the default social image', () => {

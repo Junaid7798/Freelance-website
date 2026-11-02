@@ -33,6 +33,12 @@ Worktree: `C:\Users\Junaid\.codex\worktrees\simple-shop-templates\fix-auth-ux`. 
 - **`docs/operations/CURSOR_AUDIT_PROMPT_2026-11-02.md`**: one prompt for a read-only, whole-project go-live audit by Cursor (Grok); output file `docs/reviews/CURSOR_AUDIT_2026-11-02.md`. When that report comes back, triage P0/P1 with the owner and hand fixes to Sonnet agents.
 - This replaces the plan for the lead to delete the QA rows one by one.
 
+## Independent audit (Cursor, `docs/reviews/CURSOR_AUDIT_2026-11-02.md`) validated by the lead
+- **Confirmed and being fixed on branch `fix/audit-findings`** (free, code/copy only): F02 trial customers cannot pay (`PlanCheckout.tsx` shows "Pro is active... renews" for a trial), F17/F18/F04/F22 Terms and Privacy wording that contradicts the product, F19 reserve `www`/`support` (new migration file, lead applies it), F10 "Free profiles" error strings, F09 `/admin` in robots + noindex metadata, F12 `FLOUGHT_ADMIN_USER_IDS` in `.env.example` and deploy doc, F07 CI on push to main, small copy fixes F15/F16.
+- **Invalid:** F03 (the badge toggle "Show Flought badge" already exists for Pro and trial pages; default on).
+- **Deferred:** F21 (public rate limits fall back to per-process counter when the shared store errors), F20 (pending custom-hostname reservation), F11 (CSP `unsafe-inline`, HSTS subdomains), F23 (owner-cookie drafts, by design), self-serve account delete/export (owner decision), F13 stale operations docs (stamp superseded), F06 Sonar main analysis cancelled.
+- **F01 (billing_events empty): validated by the owner** after checking the Dodo webhook (decision D13 in the readiness doc).
+
 ## Owner actions still open (money, accounts or dashboards)
 Vercel Pro (Hobby is non-commercial), Dodo live-mode confirmation + screenshot + refund decision, Supabase Auth URL settings, Cloudflare Worker `flought-jobs` cron targets, first database backup (`FLOUGHT_DB_URL`), SonarCloud Background Tasks if main still fails, QA deletion go-ahead (above), the "$1" meaning (assumed: owner makes a $1 test purchase, no pricing change). Full table: readiness doc sections 3 and 5.
 

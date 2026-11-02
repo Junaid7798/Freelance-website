@@ -123,10 +123,10 @@ export function assertFreeProfileChange(previous: CreatorProfile | null, next: C
   if (pro) return;
   const floor = freeLinkFloor();
   if (countBlocks(next, LINK_TYPES) > Math.max(floor, countBlocks(previous, LINK_TYPES))) {
-    throw new HttpError(403, `Free profiles support up to ${floor} destination links. Upgrade this profile to add more.`);
+    throw new HttpError(403, `A page without Pro supports up to ${floor} destination links. Choose a plan to add more.`);
   }
   if (countBlocks(next, new Set(['lead_capture'])) > Math.max(1, countBlocks(previous, new Set(['lead_capture'])))) {
-    throw new HttpError(403, 'Free profiles support one newsletter block. Upgrade this profile to add more.');
+    throw new HttpError(403, 'A page without Pro supports one newsletter block. Choose a plan to add more.');
   }
   if (paidSignature(next) !== paidSignature(previous)) throw new HttpError(403, 'Upgrade this profile to change tracking pixels or custom SEO.');
   if (scheduleSignature(next) !== scheduleSignature(previous)) {

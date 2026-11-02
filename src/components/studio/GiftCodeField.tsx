@@ -32,7 +32,7 @@ export function GiftCodeField({ savedUsername, disabled }: { savedUsername: stri
           disabled={disabled || busy} onChange={(event) => setCode(event.target.value.toUpperCase())} />
       </label>
       <button type="button" className="studio-primary" disabled={disabled || busy || code.trim().length < 10} onClick={() => void redeem()}>{busy ? 'Applying…' : 'Apply one free year'}</button>
-      <p className="studio-hint">Applies to @{handle}. Save the page to this account before using a code.</p>
+      <p className="studio-hint">Applies to @{handle}.</p>
       {message && <p className="studio-hint" role="status">{message}</p>}
       {error && <p className="studio-error" role="alert">{error}</p>}
     </> : <p className="studio-hint">Save this page to your account, then enter a gift code here.</p>}

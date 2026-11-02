@@ -75,7 +75,7 @@ export default function TermsPage(): ReactElement {
       </LegalSection>
 
       <LegalSection {...S.accounts}>
-        <p>When Supabase auth is enabled, you sign in with an email address and password, or with Google where that option is shown. A new account can be used immediately; email confirmation is not required. Forgot password sends a reset link by email.</p>
+        <p>When Supabase auth is enabled, you sign in with an email address and password, or with Google where that option is shown. You need to confirm your email address before your drafts are saved to your account or your page can be published. Forgot password sends a reset link by email.</p>
         <ul>
           <li>Give a real email address that you can receive mail at. Billing notices, renewal reminders and security messages go there.</li>
           <li>Keep your password private and do not share your account. You are responsible for what happens under your account until you tell us it has been compromised.</li>
@@ -91,7 +91,7 @@ export default function TermsPage(): ReactElement {
 
       <LegalSection {...S.content}>
         <p>You control profile text, links, themes, and images you upload. Published pages are visible to the public. Drafts stay private until you publish. You must have rights to anything you upload or link.</p>
-        <p>You keep ownership of your content. To run the service, you give Flought a worldwide, non-exclusive, royalty-free licence to host, store, copy, resize, format, display and transmit your content, only as needed to operate, secure and improve Flought and to show your published page to visitors. This licence ends when your content is deleted from our systems, except for copies kept in backups for a limited time or where the law requires us to keep them.</p>
+        <p>You keep ownership of your content. To run the service, you give Flought a worldwide, non-exclusive, royalty-free licence to host, store, copy, resize, format, display and transmit your content, only as needed to operate, secure and improve Flought and to show your published page to visitors. This licence ends when your content is deleted from our systems, except for copies our database provider keeps in its own backups for a limited time or where the law requires us to keep them.</p>
         <p>We do not claim ownership of your content and we do not sell it. We will not use your published page in Flought advertising without asking you first.</p>
       </LegalSection>
 
@@ -160,7 +160,7 @@ export default function TermsPage(): ReactElement {
 
       <LegalSection {...S.downgrade}>
         <p>When a trial or paid period ends, or a payment is refunded, the page moves to the plan without Pro. Your page stays public with the Flought badge, and saved content, designs and subscribers are kept. You can still edit your text, swap your photo, use up to {offer.freeLinkLimit} links and export subscribers. Pro-only tools stop or become read-only, and new subscriber sign-ups stop once the page holds {offer.freeSubscriberLimit} stored addresses.</p>
-        <p>Tracking pixels and search settings you added during Pro stay as they were and cannot be changed without Pro. If you want a pixel removed after Pro ends, contact us and we will remove it.</p>
+        <p>When Pro ends, your public page stops loading tracking pixels and your custom search settings. The values you saved stay in your draft and apply again if you return to Pro. If you want a pixel or search setting removed from your draft, contact us.</p>
       </LegalSection>
 
       <LegalSection {...S.availability}>
@@ -176,7 +176,7 @@ export default function TermsPage(): ReactElement {
 
       <LegalSection {...S.export}>
         <p>Subscriber CSV export is available to the signed-in owner on every plan, including after a trial or after Pro ends. Your published page and its content remain visible in Studio while your account is open.</p>
-        <p>Account deletion is handled on request today: contact us from your account email, and we will delete your account, pages, uploaded images and subscriber lists, except records we must keep for tax, accounting, fraud prevention or legal reasons, and copies that remain in backups until they are overwritten. Before you ask, export anything you want to keep. See the <Link href="/privacy#retention">Privacy policy</Link> for how long data is kept.</p>
+        <p>Account deletion is handled on request today: contact us from your account email, and we will delete your account, pages, uploaded images and subscriber lists, except records we must keep for tax, accounting, fraud prevention or legal reasons, and anything our database provider keeps in its own backups under its own retention. We do not currently keep separate backups of our own, and deleted data is removed from the live database promptly. Before you ask, export anything you want to keep. See the <Link href="/privacy#retention">Privacy policy</Link> for how long data is kept.</p>
       </LegalSection>
 
       <LegalSection {...S.disclaimers}>

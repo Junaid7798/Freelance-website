@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import Link from 'next/link';
 import { EARLY_CUSTOMER_CAP, PRICE_CENTS, formatUsdCents, isSelectablePriceKey, type SelectablePriceKey } from '@/lib/pricing/catalog';
 import { reportFunnel } from '@/lib/funnelClient';
+import { activePlanKind, activePlanText, planEndDate, trialPlanText } from '@/lib/studio/planPanel';
 import { Section } from './Fields';
 
 function paymentUrl(value: unknown): string | null {
@@ -15,9 +16,27 @@ function paymentUrl(value: unknown): string | null {
   } catch { return null; }
 }
 
-export function PlanCheckout({ profileId, requested, disabled }: {
-  profileId: string; requested: string | null; disabled: boolean;
-}): ReactElement {
+function ActivePlanPanel({ kind, until }: Readonly<{ kind: 'gift' | 'paid'; until: string | null }>): ReactElement {
+  return <Section title="Plan" description="Pro is active on this page.">
+    <p className="studio-hint">{activePlanText(kind, until)}</p>
+    {kind === 'paid' && <Link href="/account#billing">Manage billing</Link>}
+  </Section>;
+}
+
+function PriceHints({ live, product, early, earlyRemaining, hasMessage }: Readonly<{
+  live: boolean | null; product: SelectablePriceKey | null; early: boolean; earlyRemaining: number; hasMessage: boolean;
+}>): ReactElement {
+  return <>
+    {live === null && <p className="studio-hint">Checking payment status.</p>}
+    {live === false && !hasMessage && <p className="studio-hint">Live card payments are off. This page is not charged.</p>}
+    {live && product && !early && <p className="studio-hint">{product === 'proMonthly' ? `Pro monthly: ${formatUsdCents(PRICE_CENTS.proMonthly)} a month.` : `Pro annual: ${formatUsdCents(PRICE_CENTS.proAnnual)} a year.`} Tax such as GST or VAT is added at checkout where it applies.</p>}
+    {live && early && <p className="studio-hint">{`Early-customer price: ${formatUsdCents(PRICE_CENTS.proAnnualEarly)} a year, ${earlyRemaining} of ${EARLY_CUSTOMER_CAP} places left. You keep it while you stay subscribed.`}</p>}
+  </>;
+}
+
+export function PlanCheckout({ profileId, requested, disabled, planGrant = null, planStatus = null }: Readonly<{
+  profileId: string; requested: string | null; disabled: boolean; planGrant?: string | null; planStatus?: string | null;
+}>): ReactElement {
   const product: SelectablePriceKey | null = isSelectablePriceKey(requested) ? requested : null;
   const [live, setLive] = useState<boolean | null>(null);
   const [earlyRemaining, setEarlyRemaining] = useState(0);
@@ -35,7 +54,8 @@ export function PlanCheckout({ profileId, requested, disabled }: {
         if (!response.ok) { setLive(false); setMessage(body.error || 'Checkout status could not be checked.'); return; }
         reportFunnel('upgrade_view');
         setLive(body.liveCheckout === true);
-        setProUntil(body.plan === 'pro' ? (typeof body.validUntil === 'string' ? body.validUntil : '') : null);
+        const validUntil = typeof body.validUntil === 'string' ? body.validUntil : '';
+        setProUntil(body.plan === 'pro' ? validUntil : null);
         setEarlyRemaining(typeof body.earlyRemaining === 'number' && body.earlyRemaining > 0 ? Math.floor(body.earlyRemaining) : 0);
       })
       .catch(() => { if (!cancelled) setLive(false); });
@@ -64,19 +84,13 @@ export function PlanCheckout({ profileId, requested, disabled }: {
   };
 
   const early = product === 'proAnnual' && earlyRemaining > 0;
-  if (proUntil !== null) {
-    const time = proUntil ? Date.parse(proUntil) : NaN;
-    const until = Number.isFinite(time) ? new Date(time).toLocaleDateString('en-US', { dateStyle: 'long' }) : null;
-    return <Section title="Plan" description="Pro is active on this page.">
-      <p className="studio-hint">{until ? `Pro is active until ${until}.` : 'Pro is active.'} You can view the plan, cancel or see when it renews in your account.</p>
-      <Link href="/account#billing">Manage billing</Link>
-    </Section>;
-  }
+  const kind = proUntil === null ? null : activePlanKind({ planGrant, planStatus });
+  const until = planEndDate(proUntil);
+  if (kind === 'gift' || kind === 'paid') return <ActivePlanPanel kind={kind} until={until} />;
+  // A trial has no card and does not renew, so the person can still pick a plan to keep Pro after it ends.
   return <Section title="Plan" description={live ? 'Your 14-day trial needs no card. A card is only asked for when you choose a plan.' : 'Nothing is charged until live payments are turned on.'}>
-    {live === null && <p className="studio-hint">Checking payment status.</p>}
-    {live === false && !message && <p className="studio-hint">Live card payments are off. This page is not charged.</p>}
-    {live && product && !early && <p className="studio-hint">{product === 'proMonthly' ? `Pro monthly: ${formatUsdCents(PRICE_CENTS.proMonthly)} a month.` : `Pro annual: ${formatUsdCents(PRICE_CENTS.proAnnual)} a year.`} Tax such as GST or VAT is added at checkout where it applies.</p>}
-    {live && early && <p className="studio-hint">{`Early-customer price: ${formatUsdCents(PRICE_CENTS.proAnnualEarly)} a year, ${earlyRemaining} of ${EARLY_CUSTOMER_CAP} places left. You keep it while you stay subscribed.`}</p>}
+    {kind === 'trial' && <p className="studio-hint">{trialPlanText(until)}</p>}
+    <PriceHints live={live} product={product} early={early} earlyRemaining={earlyRemaining} hasMessage={Boolean(message)} />
     {live && product && <button type="button" disabled={disabled || busy} onClick={() => void start()}>{busy ? 'Opening checkout…' : 'Continue to secure checkout'}</button>}
     {live && !product && <Link href="/pricing">Choose a plan</Link>}
     {message && <p role="status" className="studio-hint">{message}</p>}
