@@ -632,10 +632,21 @@ test('on-page swatches are named for the roles that use them', () => {
 test('the colour popover keeps its title and Done in view, hover tints stay off touch screens, and the readability card is opaque', () => {
   const fs = require('node:fs');
   const css = fs.readFileSync('src/components/studio/inspector/colour.css', 'utf8');
-  assert.match(css, /\.studio-colour-head\{position:sticky;top:0/);
+  assert.match(css, /\.studio-colour-pinned\{position:sticky;top:0/);
+  assert.match(css, /\.studio-colour-pinned>\.studio-colour-contrast\{/, 'the readability result and Fix for me sit in the pinned block, under the title');
   assert.match(css, /@media\(hover:hover\)\{\.studio-shell \.studio-role:hover/);
   assert.match(css, /@container \(min-width:380px\)\{\.studio-roles\{grid-template-columns:repeat\(5,/);
   assert.match(css, /\.studio-colour-swatches,\.studio-photo-swatches\{display:grid;grid-template-columns:repeat\(auto-fill,minmax\(44px/);
   const appearance = fs.readFileSync('src/components/studio/appearance.css', 'utf8');
   assert.match(appearance, /\.studio-contrast-status\.has-warning\{[^}]*background:linear-gradient\([^)]*\),var\(--inspector-bg/, 'a see-through tint lets the controls behind it show');
+});
+
+test('a popover that wants more room than is under the swatches opens above them when that side is roomier', () => {
+  const anchor = { left: 40, top: 400, width: 90, height: 120 };
+  const roomy = placement.placePopover({ ...anchor, top: 120 }, { width: 1440, height: 900 }, 340, 560);
+  assert.ok(roomy.top !== undefined, 'plenty of room below: under the swatches');
+  const flipped = placement.placePopover(anchor, { width: 1440, height: 900 }, 340, 560);
+  assert.ok(flipped.bottom !== undefined && flipped.top === undefined, 'less room below than above, and not enough for its content: above');
+  const defaultNeed = placement.placePopover(anchor, { width: 1440, height: 900 });
+  assert.ok(defaultNeed.top !== undefined, 'without a stated need the old threshold applies');
 });

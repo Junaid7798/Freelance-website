@@ -20,6 +20,9 @@
 :where(.studio-pick-tag){justify-self:center;max-width:100%;padding:2px 8px;border:1px solid var(--studio-line);border-radius:999px;background:var(--studio-card,#fff);color:var(--studio-muted);font-size:10.5px;font-style:normal;font-weight:550;line-height:1.35}
 .studio-pick-art .studio-thumb-avatar{stroke:var(--thumb-bg,#fff)}
 :where(.studio-pick-hint){margin:0}
+:where(.studio-pick-pending){display:block;margin-top:2px;font-weight:600}
+/* The chosen tile that cannot show yet says "Pending" in text, so the grey tick is not the only sign. */
+.studio-shell .studio-pick>button[data-inactive]>.studio-pick-tag{border-style:dashed;color:var(--studio-text);font-weight:650}
 .studio-shell .studio-pick-default{justify-self:start;min-height:44px;font-size:13px}
 
 /* A hint about wide screens names the Wide toggle only where there is one (760px and up). */

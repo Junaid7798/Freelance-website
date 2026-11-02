@@ -72,9 +72,9 @@ const GAP = 10;
 
 /**
  * Where the chip sits, in viewport pixels: under the selected region and centred on the click (or on the region for a key press),
- * above it when there is no room below, and pulled inside the window whatever happens, so it is never cut off.
+ * above it (and above the selection's name tag, `labelHeight` tall) when there is no room below, and pulled inside the window whatever happens, so it is never cut off.
  */
-export function placeChip(anchor: Box, point: { x: number; y: number } | null, chip: Size, view: Size, insets: ChipInsets): { left: number; top: number } {
+export function placeChip(anchor: Box, point: { x: number; y: number } | null, chip: Size, view: Size, insets: ChipInsets, labelHeight = 0): { left: number; top: number } {
   const minLeft = insets.left ?? insets.side;
   const maxLeft = Math.max(minLeft, view.width - chip.width - (insets.right ?? insets.side));
   const minTop = insets.top;
@@ -82,7 +82,8 @@ export function placeChip(anchor: Box, point: { x: number; y: number } | null, c
   const centre = point ? point.x : anchor.left + anchor.width / 2;
   const left = Math.min(Math.max(centre - chip.width / 2, minLeft), maxLeft);
   const below = anchor.top + anchor.height + GAP;
-  const above = anchor.top - chip.height - GAP;
+  // The selection's name tag sits on its top edge, so a chip above the selection stops short of the tag instead of covering it.
+  const above = anchor.top - labelHeight - chip.height - GAP;
   let top: number;
   if (below <= maxTop) top = below;
   else if (above >= minTop) top = above;

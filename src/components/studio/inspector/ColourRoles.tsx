@@ -26,6 +26,8 @@ const SHEET_MAX_HEIGHT = 640;
 /** Room kept above the swatch for the sticky toolbar and chips. */
 const STICKY_CLEARANCE = 140;
 const GAP = 8;
+/** The height the panel likes to have; with less room under the tiles it opens above them when that side is roomier. */
+const WANTED_HEIGHT = 560;
 /** Which readability check judges which role tile. The Button tile is judged by its text. */
 const ISSUE_ROLE: Record<string, RoleKey> = { titleColor: 'titleColor', bioColor: 'bioColor', accentColor: 'accentColor', buttonTextColor: 'buttonColor' };
 
@@ -49,7 +51,10 @@ function visibleHeight(): number {
  * swatch would be covered); wider, a panel that stays inside the editor column and is never taller than the room on its side.
  */
 function place(button: HTMLElement): Shown {
-  const box = button.getBoundingClientRect();
+  const own = button.getBoundingClientRect();
+  // The panel opens under (or over) the whole row of tiles, never over a neighbour's readability flag.
+  const row = button.closest('.studio-roles')?.getBoundingClientRect();
+  const box = row ? { left: own.left, top: row.top, bottom: row.bottom, width: own.width, height: row.height } : own;
   const height = visibleHeight();
   if (window.innerWidth < SHEET_BELOW_WIDTH) {
     const cap = Math.min(SHEET_MAX_HEIGHT, height * 0.86);
@@ -62,7 +67,7 @@ function place(button: HTMLElement): Shown {
   }
   const column = button.closest('.studio-edit-column')?.getBoundingClientRect();
   const right = column ? Math.min(column.right, window.innerWidth) : window.innerWidth;
-  const placed = placePopover({ left: box.left, top: box.top, width: box.width, height: box.height }, { width: right, height });
+  const placed = placePopover({ left: box.left, top: box.top, width: box.width, height: box.height }, { width: right, height }, undefined, WANTED_HEIGHT);
   if (placed.mode === 'sheet') return { mode: 'sheet', maxHeight: Math.floor(Math.min(SHEET_MAX_HEIGHT, height * 0.86)) };
   return { ...placed, left: Math.max((column?.left ?? 0) + GAP, placed.left) };
 }

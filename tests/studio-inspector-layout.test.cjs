@@ -65,7 +65,7 @@ test('the header resolves the same cover the controls always did, and says so wh
 
 test('the header summary no longer names a cover that is not there', () => {
   const updated = { ...updatedScope };
-  assert.equal(options.headerSummary({ headerLayout: 'hero', profileLayout: 'left-aligned' }, legacyScope, ''), 'Large cover chosen, add a cover image to see it · Left aligned');
+  assert.equal(options.headerSummary({ headerLayout: 'hero', profileLayout: 'left-aligned' }, legacyScope, ''), 'No cover yet · Left aligned');
   assert.equal(options.headerSummary({ headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' }, legacyScope, ''), 'Large cover · Centered');
   assert.equal(options.headerSummary({ headerLayout: 'classic' }, updated, ''), 'No cover image · Centered');
   assert.equal(options.headerSummary({}, legacyScope, ''), 'Avatar on top · Centered');
@@ -200,7 +200,8 @@ test('the header pickers write headerLayout and profileLayout through the one ch
   groups[1].onPick('card');
   assert.deepEqual(plain(patches), [{ headerLayout: 'banner' }, { profileLayout: 'card' }]);
   assert.match(text(find(tree, node => node.props?.id === 'studio-header-cover-hint')[0]), /no cover image yet/i);
-  assert.deepEqual(plain(groups[0].tiles.map(tile => tile.tag ?? null)), [null, 'Needs a cover image', 'Needs a cover image']);
+  assert.equal(text(find(tree, node => node.props?.className === 'studio-pick-pending')[0]), 'Large cover shows once you add an image', 'the note carries the follow-up as its second line');
+  assert.deepEqual(plain(groups[0].tiles.map(tile => tile.tag ?? null)), [null, 'Pending', 'Needs a cover image']);
   // A page with a cover has no hint, and a plain header never asks for one.
   const covered = render({ headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' });
   assert.equal(find(covered, node => node.props?.id === 'studio-header-cover-hint').length, 0);
@@ -374,7 +375,8 @@ test('a cover style that is chosen but has no cover image is marked inactive, no
   const tiles = theme => find(pickers.HeaderPickers({ theme, scope: legacyScope, onChange() {} }), node => node.type === pickers.ThumbPicker)[0].props.tiles;
   const bare = tiles({ headerLayout: 'hero' });
   assert.deepEqual(plain(bare.map(tile => Boolean(tile.inactive))), [false, true, false], 'only the chosen cover style is inactive');
-  assert.equal(bare[2].tag, 'Needs a cover image', 'every cover style without an image carries the same tag');
+  assert.equal(bare[1].tag, 'Pending', 'the chosen cover style that cannot show yet says Pending in words');
+  assert.equal(bare[2].tag, 'Needs a cover image', 'every other cover style without an image says what it needs');
   assert.ok(tiles({ headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' }).every(tile => !tile.inactive && !tile.tag));
   const radio = find(pickers.ThumbPicker({ label: 'Header', value: 'hero', onPick() {}, tiles: bare }), node => node.props?.role === 'radio')[1];
   assert.equal(radio.props['data-inactive'], 'true');

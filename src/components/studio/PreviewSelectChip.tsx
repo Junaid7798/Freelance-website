@@ -53,10 +53,10 @@ function previewRoom(view: { width: number; height: number }, dock: boolean, chi
 }
 
 /** Scrolls the preview just enough that the chip fits under the selection (never so far that the selection's top leaves the view). Returns the selection's box after the move. */
-function makeRoom(anchor: Box, chipHeight: number, room: Room): Box {
+function makeRoom(anchor: Box, chipHeight: number, room: Room, labelHeight: number): Box {
   const need = chipHeight + CHIP_GAP;
   const below = room.bottom - (anchor.top + anchor.height);
-  const above = anchor.top - room.top;
+  const above = anchor.top - room.top - labelHeight;
   if (below >= need || above >= need) return anchor;
   const delta = Math.min(need - below, anchor.top - room.top - SIDE_INSET);
   if (delta <= 0) return anchor;
@@ -66,6 +66,12 @@ function makeRoom(anchor: Box, chipHeight: number, room: Room): Box {
   scroller.scrollBy({ top: delta, behavior: 'instant' });
   const moved = scroller.scrollTop - before;
   return moved === 0 ? anchor : { left: anchor.left, top: anchor.top - moved, width: anchor.width, height: anchor.height };
+}
+
+/** How much room the selection's name tag takes above the selection (the chip must never cover it, so it goes on the other side or clear of it). */
+function selectionLabelHeight(): number {
+  const tag = document.querySelector<HTMLElement>('.studio-preview-wide .profile-edit-region[data-selected=true]>.profile-edit-button>span');
+  return Math.ceil(tag?.getBoundingClientRect().height ?? 22) + 3;
 }
 
 function insideChip(node: EventTarget | null, chip: HTMLElement | null): boolean {
@@ -93,8 +99,9 @@ export function PreviewSelectChip({ chip, onContent, onStyle, onClose }: Props):
     const dock = window.matchMedia('(max-width: 1099px)').matches;
     const room = previewRoom(view, dock, box.width);
     // Neither side of the selection has room for the chip: move the page under it so the chip never has to cover what was chosen.
-    const anchor = makeRoom(chip.anchor, box.height, room);
-    const at = placeChip(anchor, chip.point && { x: chip.point.x, y: chip.point.y + anchor.top - chip.anchor.top }, { width: box.width, height: box.height }, view, room.insets);
+    const labelHeight = selectionLabelHeight();
+    const anchor = makeRoom(chip.anchor, box.height, room, labelHeight);
+    const at = placeChip(anchor, chip.point && { x: chip.point.x, y: chip.point.y + anchor.top - chip.anchor.top }, { width: box.width, height: box.height }, view, room.insets, labelHeight);
     element.style.left = `${at.left}px`;
     element.style.top = `${at.top}px`;
     element.style.visibility = 'visible';

@@ -269,8 +269,14 @@
 .studio-shell .studio-preview-hidden-note{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;margin:12px 0 0;background:var(--studio-card,#fff);box-shadow:0 10px 24px -14px #171B2459}
 /* While something is chosen (or its choice chip is open) on a phone the hint steps aside, so it never covers the selection (hidden, not removed, so the page does not jump). */
 @media(max-width:1099px){.studio-shell .studio-unified-preview:is([data-chip-open],:has([data-selected=true])) .studio-preview-hidden-note{visibility:hidden}}
-/* Beside the preview it sits below the phone frame, not over its bottom edge. */
-@media(min-width:1100px){.studio-shell .studio-preview-hidden-note{position:static;margin:8px 0 0;justify-self:center;width:min(364px,100%);border-radius:14px;box-shadow:none}}
+/* Beside the preview it is one compact row under the device toggles, above the phone, so it is fully in view without scrolling (below the frame it fell off the bottom of a 900px window). The frame gives up the row's height. */
+@media(min-width:1100px){
+  .studio-shell .studio-preview-column>:is(.studio-preview-mode,.studio-preview-size){order:-2}
+  .studio-shell .studio-preview-hidden-note{position:static;order:-1;margin:0;padding:6px 6px 6px 14px;justify-self:center;width:min(364px,100%);border-radius:14px;box-shadow:none}
+  .studio-shell .studio-preview-block-note.studio-preview-hidden-note button{min-height:36px;padding:4px 12px}
+  .studio-shell .studio-unified-preview:has(.studio-preview-hidden-note) .studio-responsive-frame{height:calc(100svh - var(--studio-toolbar-height,64px) - 130px - 58px)}
+}
+@media(min-width:1100px) and (pointer:coarse){.studio-shell .studio-preview-block-note.studio-preview-hidden-note button{min-height:44px}}
 .studio-shell .studio-switch-new{justify-content:flex-start}
 
 /* Intro heading. */

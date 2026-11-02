@@ -2,7 +2,7 @@ import type { KeyboardEvent, ReactElement, ReactNode } from 'react';
 import type { ThemeConfig } from '@/lib/types';
 import type { AppearanceScope } from '@/lib/studio/appearanceScope';
 import {
-  ALIGNMENT_OPTIONS, arrangementPicks, canReturnToDefaultArrangement, coverHint, defaultArrangementTheme, headerStyleOptions, nextRadioIndex, resolveHeader,
+  ALIGNMENT_OPTIONS, arrangementPicks, canReturnToDefaultArrangement, coverHint, pendingCoverLine, defaultArrangementTheme, headerStyleOptions, nextRadioIndex, resolveHeader,
   shownHeader, type PickerOption,
 } from '@/lib/studio/layoutOptions';
 import { arrangementNeedsWideScreen } from '@/lib/studio/arrangements';
@@ -55,17 +55,20 @@ export function HeaderPickers({ theme, scope, avatarUrl = '', archetypeId, visib
   const resolved = resolveHeader(theme, avatarUrl, archetypeId);
   const align = theme.profileLayout || 'centered';
   const hint = coverHint(resolved);
+  const pendingLine = pendingCoverLine(resolved, scope);
   const palette = thumbPalette(theme);
   const styleTiles: PickerTile<typeof resolved.header>[] = headerStyleOptions(scope.updated).map(option => {
     const needsCover = option.value !== 'classic' && !resolved.hasCover;
-    return { ...option, art: <HeaderArt style={option.value} align={align} palette={palette} />, tag: needsCover ? 'Needs a cover image' : undefined, inactive: needsCover && option.value === resolved.header };
+    const pending = needsCover && option.value === resolved.header;
+    // The chosen tile says in words that it is waiting; the others say what they need.
+    return { ...option, art: <HeaderArt style={option.value} align={align} palette={palette} />, tag: pending ? 'Pending' : needsCover ? 'Needs a cover image' : undefined, inactive: pending };
   });
   const shown = shownHeader(resolved);
   const alignTiles = ALIGNMENT_OPTIONS.map(option => ({ ...option, art: <HeaderArt style={shown} align={option.value} palette={palette} /> }));
   return <>
     {slot(visible, 'header-style', <>
       <ThumbPicker label={scope.updated ? 'Cover photo' : 'Header style'} value={resolved.header} tiles={styleTiles} onPick={headerLayout => onChange({ headerLayout })} describedBy={hint ? 'studio-header-cover-hint' : undefined} />
-      {hint && <p className="studio-hint studio-pick-hint" id="studio-header-cover-hint" role="status">{hint}</p>}
+      {hint && <p className="studio-hint studio-pick-hint" id="studio-header-cover-hint" role="status">{hint}{pendingLine && <span className="studio-pick-pending">{pendingLine}</span>}</p>}
     </>)}
     {slot(visible, 'header-alignment', <ThumbPicker label="Alignment" value={align} tiles={alignTiles} onPick={profileLayout => onChange({ profileLayout })} />)}
   </>;

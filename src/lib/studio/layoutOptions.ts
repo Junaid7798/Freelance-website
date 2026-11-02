@@ -49,6 +49,13 @@ export function coverHint(resolved: ResolvedHeader): string | null {
   return isCoverStyle(resolved.header) && !resolved.hasCover ? NO_COVER_HINT : null;
 }
 
+/** The second line of the note under the header picker: which chosen cover style is waiting for an image. Null when nothing is waiting. */
+export function pendingCoverLine(resolved: ResolvedHeader, scope: AppearanceScope): string | null {
+  if (!isCoverStyle(resolved.header) || resolved.hasCover) return null;
+  const chosen = headerStyleOptions(scope.updated).find(option => option.value === resolved.header)?.label ?? 'The cover';
+  return `${chosen} shows once you add an image`;
+}
+
 /** The header style that really shows: a cover style with no cover image draws the plain header. */
 export function shownHeader(resolved: ResolvedHeader): HeaderStyle {
   return isCoverStyle(resolved.header) && !resolved.hasCover ? 'classic' : resolved.header;
@@ -62,8 +69,8 @@ export function headerSummary(theme: ThemeConfig, scope: AppearanceScope, avatar
   const options = headerStyleOptions(scope.updated);
   const inactive = isCoverStyle(resolved.header) && !resolved.hasCover;
   const chosen = options.find(option => option.value === resolved.header)?.label ?? 'Avatar on top';
-  // A cover style that is picked but has no image says so, rather than contradicting the highlighted choice.
-  const name = inactive ? `${chosen} chosen, add a cover image to see it` : chosen;
+  // A cover style that is picked but has no image says so briefly, rather than contradicting the highlighted choice; the note under the picker says what to do.
+  const name = inactive ? 'No cover yet' : chosen;
   return `${name} · ${ALIGNMENT_NAMES[theme.profileLayout || 'centered']}`;
 }
 

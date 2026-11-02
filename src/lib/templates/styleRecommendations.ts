@@ -25,7 +25,7 @@ export const PALETTE_RECIPES: Record<TemplateId, readonly [PaletteRecipe, Palett
   ],
   sound: [
     ['Acid frequency', '#191D18', '#EFF5DF', '#B8C5A8', '#D5EF73', '#303C25', '#EFF5DF'],
-    ['Analog warmth', '#2C1D2A', '#FFF0E7', '#D5B5C0', '#FFB18A', '#4D2D42', '#FFF0E7'],
+    ['Analogue warmth', '#2C1D2A', '#FFF0E7', '#D5B5C0', '#FFB18A', '#4D2D42', '#FFF0E7'],
   ],
   motion: [
     ['Director’s cut', '#161B21', '#F4F0E8', '#AFBBC6', '#E8B77B', '#29333F', '#F4F0E8'],
@@ -88,9 +88,9 @@ export const FONT_RECIPES: Record<TemplateId, readonly [FontRecipe, FontRecipe]>
   persona: [['Personal journal', 'playfair', 'outfit'], ['Easygoing', 'outfit', 'inter']],
   journal: [['Literary notes', 'dm-serif', 'crimson'], ['Modern essay', 'space-grotesk', 'inter']],
   frame: [['Photographic', 'playfair', 'inter'], ['Quiet modern', 'space-grotesk', 'geist']],
-  sound: [['Club type', 'outfit', 'geist'], ['Analog sleeve', 'dm-serif', 'inter']],
+  sound: [['Club type', 'outfit', 'geist'], ['Analogue sleeve', 'dm-serif', 'inter']],
   motion: [['Opening titles', 'space-grotesk', 'inter'], ['Art-house', 'playfair', 'geist']],
-  corner: [['Neighborhood', 'playfair', 'inter'], ['Everyday welcome', 'outfit', 'geist']],
+  corner: [['Neighbourhood', 'playfair', 'inter'], ['Everyday welcome', 'outfit', 'geist']],
   practice: [['Considered', 'dm-serif', 'inter'], ['Clear & direct', 'space-grotesk', 'geist']],
   market: [['Shop window', 'outfit', 'inter'], ['Artisan label', 'dm-serif', 'geist']],
   relay: [['On air', 'space-grotesk', 'inter'], ['Conversation', 'playfair', 'outfit']],

@@ -43,7 +43,7 @@ test('desktop/mobile view selection creates no history and mobile reset preserve
   editor.view('mobile');
   assert.equal(editor.commits.length, 0);
   assert.equal(editor.inspector(), undefined);
-  editor.button('Customize mobile placement').props.onClick();
+  editor.button('Customise mobile placement').props.onClick();
   assert.equal(editor.commits.length, 1);
   assert.equal(editor.inspector().props.viewport, 'mobile');
   editor.inspector().props.onChange({ ...placement, xPercent: 10, yPx: 8 });
@@ -99,7 +99,7 @@ test('return to responsive flow clears both placements in one history entry and 
   const editor = controls();
   editor.select('one');
   editor.view('mobile');
-  editor.button('Customize mobile placement').props.onClick();
+  editor.button('Customise mobile placement').props.onClick();
   const before = plain(editor.current);
   const scope = 'profile:one:canvas:mobile:instance';
   editor.inspector().props.onPendingChange(scope, true);

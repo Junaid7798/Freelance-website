@@ -210,7 +210,7 @@ test('the layout thumbnail is a schematic that follows the header and arrangemen
   // A cover style with no cover image draws and says the plain header, never a cover that is not there.
   const bare = visuals.LayoutPreview({ theme: { headerLayout: 'hero', profileLayout: 'left-aligned' }, scope: appearanceScope(legacyTheme) });
   assert.equal(find(bare, node => node.type?.name === 'LayoutThumb')[0].props.headerLayout, 'classic');
-  assert.deepEqual(plain(find(bare, node => node.type === 'strong').map(text)), ['Large cover chosen, add a cover image to see it · Left aligned']);
+  assert.deepEqual(plain(find(bare, node => node.type === 'strong').map(text)), ['No cover yet · Left aligned']);
 });
 
 test('the background and button visuals draw the current value', () => {
@@ -229,10 +229,10 @@ test('the background and button visuals draw the current value', () => {
   const frameTheme = getTemplateDefinition('frame').themeConfig;
   const quiet = visuals.ButtonSample({ theme: frameTheme, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }) });
   assert.equal(find(quiet, node => node.props?.className === 'studio-inspector-samplebtn').length, 0, 'a template that styles its own links shows a note instead');
-  assert.match(text(find(quiet, node => node.type === 'p')[0]), /Your template styles ordinary links/);
+  assert.match(text(find(quiet, node => node.type === 'p')[0]), /Buttons appear on featured links and sign-up forms\./);
   assert.equal(find(quiet, node => node.type === 'button').length, 0, 'no action without a way to reach the colour');
   const withAction = visuals.ButtonSample({ theme: frameTheme, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }), onOpenColour() {} });
-  assert.equal(text(find(withAction, node => node.type === 'button')[0]), 'Set the Button colour', 'one note and one action, not the same sentence three times');
+  assert.equal(text(find(withAction, node => node.type === 'button')[0]), 'Set the button colour', 'one note and one action, not the same sentence three times');
 });
 
 test('Design renders the inspector with the template card and Quick style in its Style slot, inside the locking fieldset', () => {

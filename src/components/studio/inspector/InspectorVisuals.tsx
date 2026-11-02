@@ -4,7 +4,6 @@ import type { ThemeConfig } from '@/lib/types';
 import { FONT_OPTIONS, getBackgroundStyle, getButtonInlineStyle } from '@/lib/themePresets';
 import type { AppearanceScope } from '@/lib/studio/appearanceScope';
 import { backgroundName, buttonStyleName, fontName, groupPreviewText } from '@/lib/studio/styleSummary';
-import { STYLE_REASONS } from '@/lib/studio/styleRegistry';
 import { headerSummary, resolveHeader, shownHeader } from '@/lib/studio/layoutOptions';
 import { thumbPalette } from './LayoutThumbs';
 
@@ -56,8 +55,8 @@ export function BackgroundPreview({ theme }: { readonly theme: ThemeConfig }): R
 export function ButtonSample({ theme, scope, onOpenColour }: { readonly theme: ThemeConfig; readonly scope: AppearanceScope; readonly onOpenColour?: () => void }): ReactElement {
   // The one place the Buttons section says why its link settings are off. A template that styles its own links still has a Button colour, so offer it.
   if (!scope.buttons) return <div className="studio-inspector-quiet">
-    <p className="studio-inspector-note">{STYLE_REASONS.buttons}</p>
-    {onOpenColour && <button type="button" className="studio-inspector-quiet-action" onClick={onOpenColour}>Set the Button colour</button>}
+    <p className="studio-inspector-note">Buttons appear on featured links and sign-up forms.</p>
+    {onOpenColour && <button type="button" className="studio-inspector-quiet-action" onClick={onOpenColour}>Set the button colour</button>}
   </div>;
   return <div className="studio-inspector-buttonsample">
     <span className="studio-inspector-stage" aria-hidden="true" style={getBackgroundStyle(theme, { swatch: true })}>

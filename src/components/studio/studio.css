@@ -16,7 +16,8 @@
 .studio-shell :where(button,input,select,textarea):not(:where(.studio-preview-column *,.studio-appearance-preview *)){font:inherit}
 .studio-shell button,.studio-shell a,.studio-shell summary{touch-action:manipulation}
 .studio-shell button:where(:not(.studio-preview-column button,.studio-appearance-preview button)),.studio-share-actions a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 13px;border:1px solid var(--studio-line);border-radius:10px;background:var(--studio-surface);color:var(--studio-text);font-weight:550;cursor:pointer;transition:background .15s,border-color .15s}
-.studio-shell button:where(:not(.studio-preview-column button,.studio-appearance-preview button)):hover,.studio-share-actions a:hover{background:var(--studio-overlay);border-color:#A5A99E}
+/* Hover styling only where there is a real hover; on touch a tap would leave the tile filled (a sticky hover) after the finger lifts. */
+@media(hover:hover){.studio-shell button:where(:not(.studio-preview-column button,.studio-appearance-preview button)):hover,.studio-share-actions a:hover{background:var(--studio-overlay);border-color:#A5A99E}}
 .studio-shell button:where(:not(.studio-preview-column button,.studio-appearance-preview button)):disabled{opacity:.4;cursor:not-allowed}
 .studio-shell button.studio-primary{background:var(--studio-accent);border-color:var(--studio-accent);color:var(--on-accent,#FFF);font-weight:650}
 .studio-shell button.studio-primary:hover{background:var(--brand-accent-hover,#2346C8)}

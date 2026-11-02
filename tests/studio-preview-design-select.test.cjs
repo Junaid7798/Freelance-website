@@ -133,3 +133,13 @@ test('the chip can be kept inside the preview frame, not only the window', () =>
   assert.ok(at.left >= 60 && at.left + 250 <= 390 - 60 + 0.5);
   assert.ok(at.top >= 120 && at.top + 56 <= 800 - 300);
 });
+
+test('a chip above the selection stops short of the selection name tag instead of covering it', () => {
+  const anchor = { left: 40, top: 640, width: 300, height: 60 };
+  const plainAbove = targets.placeChip(anchor, { x: 200, y: 660 }, chip, view, insets);
+  const clear = targets.placeChip(anchor, { x: 200, y: 660 }, chip, view, insets, 26);
+  assert.equal(plainAbove.top - clear.top, 26, 'the chip moves up by the tag height');
+  assert.ok(clear.top + 56 <= 640 - 26, 'its bottom edge is above the tag');
+  const below = targets.placeChip({ left: 40, top: 300, width: 300, height: 60 }, { x: 200, y: 320 }, chip, view, insets, 26);
+  assert.equal(below.top, 370, 'with room below the chip still goes under the selection, away from the tag');
+});

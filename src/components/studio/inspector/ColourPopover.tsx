@@ -76,7 +76,7 @@ function contrastRows(theme: ThemeConfig, roleKey: RoleKey, hex: string): Contra
   return [{ label: null, against: single.against, ratio: single.ratio, grade: single.grade, pass: single.pass, required: single.required }];
 }
 
-/** What goes inside the popover: the area, the typed codes, the screen picker, the contrast check and the colours to reuse. */
+/** What goes inside the popover: the title with the contrast check pinned under it (always in view), then the area, the typed codes, the screen picker and the colours to reuse. */
 export function ColourPopover({ roleKey = 'bgColor', theme = {}, recent = [], onCommit = () => undefined, onStart, onEnd, onUndo }: Props): ReactElement {
   const role = colourRole(roleKey);
   const hex = roleStart(theme, roleKey);
@@ -144,10 +144,25 @@ export function ColourPopover({ roleKey = 'bgColor', theme = {}, recent = [], on
   }
   const gesture = { onFocus: onStart, onBlur: () => { setDraft(null); onEnd?.(); } };
   return <div className="studio-colour-body">
-    <div className="studio-colour-head">
-      <i aria-hidden="true" className="studio-colour-now" style={{ background: hex }} />
-      <h3>{role.label} colour</h3>
-      <button type="button" className="studio-colour-done" popoverTarget={`studio-colour-pop-${roleKey}`} popoverTargetAction="hide">Done</button>
+    <div className="studio-colour-pinned">
+      <div className="studio-colour-head">
+        <i aria-hidden="true" className="studio-colour-now" style={{ background: hex }} />
+        <h3>{role.label} colour</h3>
+        <button type="button" className="studio-colour-done" popoverTarget={`studio-colour-pop-${roleKey}`} popoverTargetAction="hide">Done</button>
+      </div>
+      <div className="studio-colour-contrast" data-pass={Array.isArray(contrast) ? String(!failing) : undefined}>
+        {Array.isArray(contrast)
+          ? <>
+            <ul className="studio-contrast-rows">{contrast.map(row => <li key={row.label ?? 'role'} data-pass={String(row.pass)}>
+              {row.label && <b>{row.label}</b>}
+              <strong className="studio-contrast-badge">{formatRatio(row.ratio)} · {row.grade}</strong>
+              <span>{row.against ? `Against ${row.against.toLowerCase()}. ` : ''}{row.pass ? 'Easy to read.' : `Needs ${row.required}:1.`}</span>
+            </li>)}</ul>
+            {failing && <button type="button" className="studio-colour-fix" onClick={fix}>Fix for me</button>}
+          </>
+          : <p>{contrast.note}</p>}
+        <p className="studio-colour-message" role="status">{message}{undoable && onUndo && <> <button type="button" className="studio-colour-undo" onClick={undo}>Undo</button></>}</p>
+      </div>
     </div>
     <ColourArea hex={hex} label={role.label} onChange={commit} onStart={onStart} onEnd={onEnd} />
     <div className="studio-colour-modes">
@@ -165,19 +180,6 @@ export function ColourPopover({ roleKey = 'bgColor', theme = {}, recent = [], on
           aria-describedby={boxBad ? 'studio-colour-error' : undefined} inputMode="numeric" maxLength={3} autoComplete="off" spellCheck={false} onChange={event => typeBox(box.name, event.target.value)} /></label>)}</div>}
     {(hexBad || boxBad) && <small id="studio-colour-error" className="studio-error" role="alert">{hexBad ? 'Use a colour like #1a2b3c, rgb(26, 43, 60) or hsl(210, 40%, 18%). Your last good colour is kept.' : BOX_ERROR[format as 'rgb' | 'hsl']}</small>}
     <small className="studio-colour-formatted">{formatRgb(hex)} · {formatHsl(hex)}</small>
-    <div className="studio-colour-contrast" data-pass={Array.isArray(contrast) ? String(!failing) : undefined}>
-      {Array.isArray(contrast)
-        ? <>
-          <ul className="studio-contrast-rows">{contrast.map(row => <li key={row.label ?? 'role'} data-pass={String(row.pass)}>
-            {row.label && <b>{row.label}</b>}
-            <strong className="studio-contrast-badge">{formatRatio(row.ratio)} · {row.grade}</strong>
-            <span>{row.against ? `Against ${row.against.toLowerCase()}. ` : ''}{row.pass ? 'Easy to read.' : `Needs ${row.required}:1.`}</span>
-          </li>)}</ul>
-          {failing && <button type="button" className="studio-colour-fix" onClick={fix}>Fix for me</button>}
-        </>
-        : <p>{contrast.note}</p>}
-      <p className="studio-colour-message" role="status">{message}{undoable && onUndo && <> <button type="button" className="studio-colour-undo" onClick={undo}>Undo</button></>}</p>
-    </div>
     <Swatches title="Recent" colours={recent.filter(colour => colour !== hex)} onPick={commit} />
     <Swatches title="On this page" colours={onPage} onPick={commit} names={names} />
   </div>;
