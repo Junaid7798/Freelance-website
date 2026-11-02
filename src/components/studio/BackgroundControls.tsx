@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type KeyboardEvent, type ReactElement } from 'react';
-import { Image as ImageIcon } from '@phosphor-icons/react/dist/csr/Image';
+import { Plus } from '@phosphor-icons/react/dist/csr/Plus';
 import type { BgStyle } from '@/lib/themeTypes';
 import { ThemeConfig } from '@/lib/types';
 import { GRADIENT_PRESETS } from '@/lib/themePresets';
@@ -15,6 +15,7 @@ import { slot, type StyleVisible } from './StyleSlot';
 import { MeshAdvancedControls, MeshControls, meshChipStyle } from './MeshControls';
 import type { ColorTools } from './RandomizeColors';
 import { mixHex, thumbPalette } from './inspector/LayoutThumbs';
+import { focusStyleControl } from './inspector/reveal';
 
 /** A typed gradient is saved only once it is complete, so half-typed text never reaches the theme. */
 function GradientField({ value, onChange, onFocus, onBlur }: { value: string; onChange: (gradient: string) => void; onFocus?: () => void; onBlur?: () => void }): ReactElement {
@@ -60,11 +61,21 @@ function tileStyle(theme: ThemeConfig, value: BgStyle): CSSProperties {
   }
 }
 
+/** Image and Blur are built on a picture; until the page has one, choosing them leads to the upload. */
+function needsBackgroundImage(theme: ThemeConfig, value: BgStyle): boolean {
+  return (value === 'image' || value === 'blur') && !safeCssImageUrl(theme.bgImageUrl);
+}
+
+/** The upload only exists once Image or Blur is the chosen type, so focus waits for the page to draw it. */
+function addBackgroundImage(): void {
+  window.requestAnimationFrame(() => { focusStyleControl('background-image'); });
+}
+
 /**
  * Five visual choices in place of a drop-down. Only the chosen tile is in the tab order; arrow keys, Home and End move the choice and the focus together.
  * Space or Enter also picks the focused tile. Hook-free, called as a function.
  */
-function BackgroundTypeTiles({ theme, style, onPick }: { theme: ThemeConfig; style: BgStyle; onPick: (value: BgStyle) => void }): ReactElement {
+function BackgroundTypeTiles({ theme, style, onPick, onAddImage = addBackgroundImage }: { theme: ThemeConfig; style: BgStyle; onPick: (value: BgStyle) => void; onAddImage?: () => void }): ReactElement {
   const checked = Math.max(TYPE_TILES.findIndex(tile => tile.value === style), 0);
   const move = (event: KeyboardEvent<HTMLDivElement>): void => {
     const at = TYPE_TILES.findIndex(tile => tile.value === (event.target as HTMLElement).dataset?.bgType);
@@ -74,10 +85,15 @@ function BackgroundTypeTiles({ theme, style, onPick }: { theme: ThemeConfig; sty
     onPick(TYPE_TILES[to].value);
     event.currentTarget.querySelectorAll<HTMLElement>('[role=radio]')[to]?.focus();
   };
+  // Activating a tile that has no picture yet also takes the creator to the upload. Arrow keys only choose, so they keep their place in the group.
+  const activate = (value: BgStyle): void => { onPick(value); if (needsBackgroundImage(theme, value)) onAddImage(); };
   return <div className="studio-bg-types" role="radiogroup" aria-label="Background type" onKeyDown={move}>
-    {TYPE_TILES.map((tile, index) => <button type="button" role="radio" key={tile.value} aria-checked={style === tile.value} tabIndex={index === checked ? 0 : -1} data-bg-type={tile.value} onClick={() => onPick(tile.value)}>
-      <span className="studio-bg-tile-art" aria-hidden="true" data-placeholder={(tile.value === 'image' || tile.value === 'blur') && !safeCssImageUrl(theme.bgImageUrl) ? 'true' : undefined} style={tileStyle(theme, tile.value)}>
-        {(tile.value === 'image' || tile.value === 'blur') && !safeCssImageUrl(theme.bgImageUrl) && <ImageIcon size={18} weight="duotone" />}{tile.value === 'blur' && <i />}</span><strong>{tile.label}</strong></button>)}
+    {TYPE_TILES.map((tile, index) => {
+      const empty = needsBackgroundImage(theme, tile.value);
+      return <button type="button" role="radio" key={tile.value} aria-checked={style === tile.value} tabIndex={index === checked ? 0 : -1} data-bg-type={tile.value} onClick={() => activate(tile.value)}>
+        <span className="studio-bg-tile-art" aria-hidden="true" data-placeholder={empty ? 'true' : undefined} style={tileStyle(theme, tile.value)}>
+          {empty && <Plus size={18} weight="bold" />}{tile.value === 'blur' && <i />}</span><strong>{tile.label}</strong></button>;
+    })}
   </div>;
 }
 
@@ -85,9 +101,11 @@ interface BackgroundControlsProps {
   theme: ThemeConfig; onChange: (patch: Partial<ThemeConfig>) => void; beginAppearanceEdit?: () => void; endAppearanceEdit?: () => void; visible?: StyleVisible;
   /** Whether link buttons show on this page, for the readability check that follows choosing Mesh. */
   linkButtons?: boolean; tools?: ColorTools; onOpenColors?: () => void;
+  /** Runs when Image or Blur is activated with no background picture yet. Defaults to focusing the Background image upload. */
+  onAddImage?: () => void;
 }
 
-export function BackgroundControls({ theme, onChange, beginAppearanceEdit, endAppearanceEdit, visible, linkButtons, tools, onOpenColors }: BackgroundControlsProps): ReactElement {
+export function BackgroundControls({ theme, onChange, beginAppearanceEdit, endAppearanceEdit, visible, linkButtons, tools, onOpenColors, onAddImage }: BackgroundControlsProps): ReactElement {
   const change = (patch: Partial<ThemeConfig>): void => onChange({ ...patch, bgFromBrand: undefined });
   const style = theme.bgStyle || 'solid';
   const overlay = Math.min(BG_OVERLAY_MAX, theme.bgOverlayOpacity ?? BG_OVERLAY_DEFAULT);
@@ -102,7 +120,7 @@ export function BackgroundControls({ theme, onChange, beginAppearanceEdit, endAp
   };
   const meshProps = { theme, onChange: change, visible, tools, linkButtons, beginAppearanceEdit, endAppearanceEdit };
   return <>
-    {slot(visible, 'background-type', BackgroundTypeTiles({ theme, style, onPick: pick }))}
+    {slot(visible, 'background-type', BackgroundTypeTiles({ theme, style, onPick: pick, onAddImage }))}
     {style === 'solid' ? !visible || visible('background-type') ? <p className="studio-hint studio-bg-solid-hint">Change the background colour under Colours.{onOpenColors && <> <button type="button" className="studio-link-button" onClick={onOpenColors}>Open Colours</button></>}</p> : null : null}
     {style === 'mesh' && <MeshControls {...meshProps} />}
     {style !== 'solid' && slot(visible, 'background-color', <ColorField beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} label={style === 'image' || style === 'blur' ? 'Colour behind the image' : style === 'mesh' ? 'Base colour behind the mesh' : 'Fallback colour'} value={theme.bgColor} fallback="#101114" onChange={bgColor => change({ bgColor })} />)}

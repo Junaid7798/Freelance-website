@@ -8,20 +8,16 @@
 .studio-shell .studio-pick>button[aria-checked=true]{border-color:var(--studio-accent);background:var(--brand-accent-soft,#EDF1FF);box-shadow:0 0 0 2px var(--studio-accent)}
 /* The chosen tile also carries a tick, so selection never rests on colour alone. */
 .studio-shell .studio-pick>button[aria-checked=true]::after{content:"";position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:var(--studio-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m5 9.5 2.6 2.6L13 6.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
-/* Chosen but not showing yet (a cover style with no cover image): dashed, so it does not claim to be in effect. */
-.studio-shell .studio-pick>button[aria-checked=true][data-inactive]{border-style:dashed;box-shadow:none;background:var(--studio-overlay)}
-.studio-shell .studio-pick>button[aria-checked=true][data-inactive]::after{background-color:var(--studio-muted)}
 /* Keyboard focus: a dark ring set off from the tile, clearly different from the accent border of the chosen one. */
-.studio-shell .studio-pick>button:focus-visible,.studio-shell .studio-slider-track input[type=range]:focus-visible,.studio-shell .studio-pick-default:focus-visible{outline:3px solid var(--studio-text);outline-offset:3px}
+.studio-shell .studio-pick>button:focus-visible,.studio-shell .studio-slider-track input[type=range]:focus-visible,.studio-shell .studio-pick-default:focus-visible,.studio-shell .studio-pick-add:focus-visible{outline:3px solid var(--studio-text);outline-offset:3px}
 .studio-shell .studio-pick>button>strong{font-size:12px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 .studio-shell .studio-pick>button>small{display:none;color:var(--studio-muted);font-size:11px;font-weight:400;line-height:1.4}
 :where(.studio-pick-art){display:block;width:100%;max-width:132px;height:auto;margin-inline:auto;aspect-ratio:64/48}
 :where(.studio-pick-tag){justify-self:center;max-width:100%;padding:2px 8px;border:1px solid var(--studio-line);border-radius:999px;background:var(--studio-card,#fff);color:var(--studio-muted);font-size:10.5px;font-style:normal;font-weight:550;line-height:1.35}
 .studio-pick-art .studio-thumb-avatar{stroke:var(--thumb-bg,#fff)}
 :where(.studio-pick-hint){margin:0}
-:where(.studio-pick-pending){display:block;margin-top:2px;font-weight:600}
-/* The chosen tile that cannot show yet says "Pending" in text, so the grey tick is not the only sign. */
-.studio-shell .studio-pick>button[data-inactive]>.studio-pick-tag{border-style:dashed;color:var(--studio-text);font-weight:650}
+:where(.studio-pick-ask){display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.studio-shell .studio-pick-add{min-height:44px;font-size:13px}
 .studio-shell .studio-pick-default{justify-self:start;min-height:44px;font-size:13px}
 
 /* A hint about wide screens names the Wide toggle only where there is one (760px and up). */

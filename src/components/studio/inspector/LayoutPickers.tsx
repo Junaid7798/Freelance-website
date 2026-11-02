@@ -2,16 +2,16 @@ import type { KeyboardEvent, ReactElement, ReactNode } from 'react';
 import type { ThemeConfig } from '@/lib/types';
 import type { AppearanceScope } from '@/lib/studio/appearanceScope';
 import {
-  ALIGNMENT_OPTIONS, arrangementPicks, canReturnToDefaultArrangement, coverHint, pendingCoverLine, defaultArrangementTheme, headerStyleOptions, nextRadioIndex, resolveHeader,
+  ALIGNMENT_OPTIONS, arrangementPicks, canReturnToDefaultArrangement, coverHint, defaultArrangementTheme, headerStyleOptions, nextRadioIndex, resolveHeader,
   shownHeader, type PickerOption,
 } from '@/lib/studio/layoutOptions';
 import { arrangementNeedsWideScreen } from '@/lib/studio/arrangements';
 import { slot, type StyleVisible } from '../StyleSlot';
 import { ArrangementArt, HeaderArt, thumbPalette } from './LayoutThumbs';
+import { focusStyleControl } from './reveal';
 import './inspector-layout.css';
 
-/** `inactive` marks a tile that is chosen but cannot show yet (a cover style with no cover image). */
-export interface PickerTile<T extends string> extends PickerOption<T> { art: ReactNode; tag?: string; inactive?: boolean }
+export interface PickerTile<T extends string> extends PickerOption<T> { art: ReactNode; tag?: string }
 
 interface ThumbPickerProps<T extends string> {
   /** Names the group for assistive technology and is also the visible heading. */
@@ -38,7 +38,7 @@ export function ThumbPicker<T extends string>({ label, value, tiles, onPick, des
   return <div className="studio-pick-group">
     <p className="studio-pick-label" id={`studio-pick-${slug}`}>{label}</p>
     <div className="studio-pick" role="radiogroup" aria-labelledby={`studio-pick-${slug}`} aria-describedby={describedBy} onKeyDown={move}>
-      {tiles.map((tile, index) => <button type="button" role="radio" key={tile.value} data-value={tile.value} aria-checked={tile.value === value} aria-describedby={tagId(tile)} data-inactive={tile.inactive ? 'true' : undefined} tabIndex={index === Math.max(checked, 0) ? 0 : -1}
+      {tiles.map((tile, index) => <button type="button" role="radio" key={tile.value} data-value={tile.value} aria-checked={tile.value === value} aria-describedby={tagId(tile)} tabIndex={index === Math.max(checked, 0) ? 0 : -1}
         onClick={() => { if (tile.value !== value) onPick(tile.value); }}>
         {tile.art}
         <strong>{tile.label}</strong>
@@ -49,12 +49,6 @@ export function ThumbPicker<T extends string>({ label, value, tiles, onPick, des
   </div>;
 }
 
-/** The chosen tile says in words that it is waiting; the others say what they need. */
-function styleTag(pending: boolean, needsCover: boolean): string | undefined {
-  if (pending) return 'Pending';
-  return needsCover ? 'Needs a cover image' : undefined;
-}
-
 function arrangementTag(pick: { designed?: boolean; plain?: boolean }): string | undefined {
   if (pick.designed) return 'Designed for this template';
   return pick.plain ? 'Plain rows' : undefined;
@@ -62,27 +56,32 @@ function arrangementTag(pick: { designed?: boolean; plain?: boolean }): string |
 
 interface HeaderPickersProps {
   theme: ThemeConfig; scope: AppearanceScope; avatarUrl?: string; archetypeId?: string; visible?: StyleVisible; onChange: (patch: Partial<ThemeConfig>) => void;
+  /** Takes the creator to the Cover image upload. Defaults to focusing it in the inspector. */
+  onAddCover?: () => void;
+}
+
+function addCover(): void {
+  focusStyleControl('header-cover');
 }
 
 /** Header style (none, large or slim cover) and where the photo and name sit. The pictures follow the page's other choice, so they match the preview. */
-export function HeaderPickers({ theme, scope, avatarUrl = '', archetypeId, visible, onChange }: Readonly<HeaderPickersProps>): ReactElement {
+export function HeaderPickers({ theme, scope, avatarUrl = '', archetypeId, visible, onChange, onAddCover = addCover }: Readonly<HeaderPickersProps>): ReactElement {
   const resolved = resolveHeader(theme, avatarUrl, archetypeId);
   const align = theme.profileLayout || 'centered';
   const hint = coverHint(resolved);
-  const pendingLine = pendingCoverLine(resolved, scope);
   const palette = thumbPalette(theme);
-  const styleTiles: PickerTile<typeof resolved.header>[] = headerStyleOptions(scope.updated).map(option => {
-    const needsCover = option.value !== 'classic' && !resolved.hasCover;
-    const pending = needsCover && option.value === resolved.header;
-    // The chosen tile says in words that it is waiting; the others say what they need.
-    return { ...option, art: <HeaderArt style={option.value} align={align} palette={palette} />, tag: styleTag(pending, needsCover), inactive: pending };
-  });
+  const styleTiles: PickerTile<typeof resolved.header>[] = headerStyleOptions(scope.updated).map(option => ({
+    ...option, art: <HeaderArt style={option.value} align={align} palette={palette} />,
+  }));
   const shown = shownHeader(resolved);
   const alignTiles = ALIGNMENT_OPTIONS.map(option => ({ ...option, art: <HeaderArt style={shown} align={option.value} palette={palette} /> }));
   return <>
     {slot(visible, 'header-style', <>
       <ThumbPicker label={scope.updated ? 'Cover photo' : 'Header style'} value={resolved.header} tiles={styleTiles} onPick={headerLayout => onChange({ headerLayout })} describedBy={hint ? 'studio-header-cover-hint' : undefined} />
-      {hint && <p className="studio-hint studio-pick-hint" id="studio-header-cover-hint" role="status">{hint}{pendingLine && <span className="studio-pick-pending">{pendingLine}</span>}</p>}
+      {hint && <div className="studio-pick-ask">
+        <p className="studio-hint studio-pick-hint" id="studio-header-cover-hint" role="status">{hint}</p>
+        <button type="button" className="studio-pick-add" onClick={onAddCover}>Add a cover photo</button>
+      </div>}
     </>)}
     {slot(visible, 'header-alignment', <ThumbPicker label="Alignment" value={align} tiles={alignTiles} onPick={profileLayout => onChange({ profileLayout })} />)}
   </>;

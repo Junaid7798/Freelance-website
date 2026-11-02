@@ -42,18 +42,11 @@ export function isCoverStyle(style: HeaderStyle): boolean {
   return style !== 'classic';
 }
 
-export const NO_COVER_HINT = 'There is no cover image yet, so the page shows no cover. Add one under Cover image below.';
+export const NO_COVER_HINT = 'Add a cover photo to see this.';
 
 /** Said under the header picker when the chosen style has nothing to draw. Null when it is fine. */
 export function coverHint(resolved: ResolvedHeader): string | null {
   return isCoverStyle(resolved.header) && !resolved.hasCover ? NO_COVER_HINT : null;
-}
-
-/** The second line of the note under the header picker: which chosen cover style is waiting for an image. Null when nothing is waiting. */
-export function pendingCoverLine(resolved: ResolvedHeader, scope: AppearanceScope): string | null {
-  if (!isCoverStyle(resolved.header) || resolved.hasCover) return null;
-  const chosen = headerStyleOptions(scope.updated).find(option => option.value === resolved.header)?.label ?? 'The cover';
-  return `${chosen} shows once you add an image`;
 }
 
 /** The header style that really shows: a cover style with no cover image draws the plain header. */
