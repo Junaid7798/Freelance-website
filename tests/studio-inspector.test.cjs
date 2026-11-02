@@ -19,7 +19,7 @@ const text = node => React.Children.toArray(node.props.children).join('');
 const legacyTheme = { themePresetId: 'template-canvas' };
 
 test('the six sections are in order and every registry group has exactly one home', () => {
-  assert.deepEqual(plain(INSPECTOR_SECTIONS.map(section => section.label)), ['Style', 'Colour', 'Type', 'Background', 'Layout', 'Links & icons']);
+  assert.deepEqual(plain(INSPECTOR_SECTIONS.map(section => section.label)), ['Template', 'Colour', 'Type', 'Background', 'Layout', 'Links & icons']);
   assert.deepEqual(plain(INSPECTOR_SECTIONS.map(section => section.id)), ['style', 'colour', 'type', 'background', 'layout', 'buttons']);
   const homes = INSPECTOR_SECTIONS.flatMap(section => section.groups);
   assert.deepEqual(plain([...homes].sort()), plain(STYLE_GROUPS.map(group => group.id).sort()), 'no group is lost and none is listed twice');
@@ -74,7 +74,7 @@ test('InspectorNav is a labelled nav of buttons and marks only the current secti
   assert.equal(tree.type, 'nav');
   assert.equal(tree.props['aria-label'], 'Design sections');
   const chips = find(tree, node => node.type === 'button');
-  assert.deepEqual(plain(chips.map(text)), ['Style', 'Colour', 'Type', 'Background', 'Layout', 'Links & icons']);
+  assert.deepEqual(plain(chips.map(text)), ['Template', 'Colour', 'Type', 'Background', 'Layout', 'Links & icons']);
   assert.ok(chips.every(chip => chip.props.type === 'button'));
   assert.deepEqual(chips.map(chip => chip.props['aria-current']), [undefined, undefined, 'location', undefined, undefined, undefined]);
   assert.deepEqual(plain(chips.map(chip => chip.props['aria-controls'])), plain(INSPECTOR_SECTIONS.map(section => inspectorSectionDomId(section.id))));
@@ -245,7 +245,7 @@ test('the background and button visuals draw the current value', () => {
   assert.equal(opened, 1, 'the swatch opens the Button colour popover');
 });
 
-test('Design renders the inspector with the template card and Quick style in its Style slot, inside the locking fieldset', () => {
+test('Design renders the inspector with only the template card in its Template slot, inside the locking fieldset', () => {
   const { AppearancePanel } = loadTs('src/components/studio/AppearancePanel.tsx', { __globals: globals });
   const props = { profile: { id: 'mine', themeConfig: getTemplateDefinition('canvas').themeConfig, blocks: [] }, entry: 'styles', tryingTemplateId: null, appearanceLocked: true, canUndoTheme: false, onEntryChange() {}, onTryTemplate() {}, applyTheme() {}, applyAppearance() {}, undoTheme() {}, beginAppearanceEdit() {}, endAppearanceEdit() {} };
   const tree = AppearancePanel(props);
@@ -255,7 +255,7 @@ test('Design renders the inspector with the template card and Quick style in its
   assert.ok(inspector, 'the inspector replaces the accordion list');
   assert.equal(find(tree, node => node.type?.name === 'StylesPanel').length, 0);
   const slot = find(inspector.props.styleSlot, node => ['StyleTemplateCard', 'QuickStyle'].includes(node.type?.name)).map(node => node.type.name);
-  assert.deepEqual(plain(slot), ['StyleTemplateCard', 'QuickStyle']);
+  assert.deepEqual(plain(slot), ['StyleTemplateCard'], 'palettes and pairings live in Colour and Type, so there is no Quick style duplicate');
   assert.equal(inspector.props.layoutControls, undefined, 'shop controls only appear with commerce on');
   const shop = find(AppearancePanel({ ...props, commerceEnabled: true, onLayoutChange() {} }), node => node.type?.name === 'InspectorPanel')[0];
   assert.deepEqual(plain(find(shop.props.layoutControls, node => ['CustomLayoutControls', 'ShopDisplayControls'].includes(node.type?.name)).map(node => node.type.name)), ['CustomLayoutControls'], 'shop display waits for a product link');

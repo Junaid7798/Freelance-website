@@ -515,7 +515,7 @@ test('the preview shows choice, Converted / Current, the fidelity report and an 
   assert.equal(toggle[0].props['aria-pressed'], true);
 });
 
-test('the template list offers conversion only when the page can save the result, listing every unavailable template with its reason', () => {
+test('the template gallery offers conversion only when the page can save the result, and lists only templates that can really be converted', () => {
   const { TemplateRestylePanel } = loadTs('src/components/studio/TemplateRestylePanel.tsx', { __globals: globals });
   const profile = STATES.finished();
   const none = studioElements(TemplateRestylePanel({ profile, tryingTemplateId: null, onTryTemplate() {} }), node => node.props?.className === 'studio-convert-templates');
@@ -526,8 +526,39 @@ test('the template list offers conversion only when the page can save the result
   assert.deepEqual(plain(buttons.map(node => node.props['data-convert-template-id'])), ['shelf', 'ledger']);
   buttons[0].props.onClick({ currentTarget: 'trigger' });
   assert.deepEqual(plain(attempts), [['shelf', 'trigger']]);
+  const details = studioElements(tree, node => node.props?.className === 'studio-convert-templates')[0];
+  assert.equal(studioElements(details, node => node.type === 'summary')[0].props.children, 'Advanced: make a template fully editable');
   const list = JSON.stringify(studioElements(tree, node => node.props?.className === 'studio-convert-list')[0]);
-  for (const entry of TEMPLATE_CONVERSIONS.filter(item => item.status === 'unavailable')) assert.ok(list.includes(entry.reason.slice(0, 60)), `${entry.id} shows its reason`);
+  for (const entry of TEMPLATE_CONVERSIONS.filter(item => item.status === 'unavailable')) assert.ok(!list.includes(entry.reason.slice(0, 40)), `${entry.id} is not listed as "not available yet"`);
+  assert.doesNotMatch(JSON.stringify(tree), /Not available yet/);
+  const rootChildren = tree.props.children.filter(Boolean);
+  assert.equal(rootChildren.at(-1).props.className, 'studio-convert-templates', 'the advanced entry comes last, after the gallery');
+  const noneConvertible = loadTs('src/components/studio/TemplateRestylePanel.tsx', { __globals: globals, '@/lib/templates/conversion': { TEMPLATE_CONVERSIONS: TEMPLATE_CONVERSIONS.filter(entry => entry.status !== 'convertible') } });
+  const hidden = noneConvertible.TemplateRestylePanel({ profile, tryingTemplateId: null, onTryTemplate() {}, onConvert() {} });
+  assert.equal(studioElements(hidden, node => node.props?.className === 'studio-convert-templates').length, 0, 'hidden entirely when nothing is convertible for this page');
+});
+
+test('Change template is one gallery of templates and updated designs without internal jargon', () => {
+  const { TemplateRestylePanel } = loadTs('src/components/studio/TemplateRestylePanel.tsx', { __globals: globals });
+  const { VISUAL_DESIGNS } = loadTs('src/lib/visualDesigns/registry.ts', { __globals: globals });
+  const profile = STATES.finished();
+  const tries = [];
+  const tree = TemplateRestylePanel({ profile, tryingTemplateId: 'sound', onTryTemplate() {}, tryingVisualDesignRevision: 'relief:v1', tryingVisualDesignLayout: 'stack', onTryVisualDesign: (revision, layout) => tries.push([revision, layout]) });
+  const grids = studioElements(tree, node => node.props?.className === 'studio-template-restyle-grid');
+  assert.equal(grids.length, 1, 'a single grid');
+  assert.deepEqual(studioElements(tree, node => node.type === 'h3').map(node => node.props.children), ['Templates']);
+  assert.equal(studioElements(grids[0], node => node.type === 'button' && node.props['data-template-id']).length, TEMPLATES.length, 'every template is a card');
+  assert.equal(studioElements(grids[0], node => node.type === 'article').length, VISUAL_DESIGNS.length, 'every updated design is a card in the same grid');
+  const trial = studioElements(grids[0], node => node.type === 'button' && node.props['data-visual-design-id'] === 'relief:v1' && node.props['aria-pressed']);
+  assert.equal(trial.length, 1, 'the layout being tried is pressed');
+  studioElements(grids[0], node => node.type === 'button' && node.props['data-visual-design-id'] === 'signal:v1')[0].props.onClick({ currentTarget: 'x' });
+  assert.deepEqual(plain(tries), [['signal:v1', 'grid']]);
+  assert.equal(studioElements(grids[0], node => node.type === 'small' && node.props.children === 'Trying in preview').length, 1);
+  assert.doesNotMatch(JSON.stringify(tree), /Visual system|Original templates|Previous design/i);
+});
+
+test('the Studio hands Convert to the gallery only when the page can save a converted layout', () => {
+  const profile = STATES.finished();
   const { AppearancePanel } = loadTs('src/components/studio/AppearancePanel.tsx', { __globals: globals });
   const panelProps = { profile, entry: 'templates', tryingTemplateId: null, appearanceLocked: false, canUndoTheme: false, undoTheme() {}, applyTheme() {}, applyAppearance() {}, onTryTemplate() {}, onConvertTemplate() {}, onEntryChange() {}, beginAppearanceEdit() {}, endAppearanceEdit() {} };
   const restyle = (extra) => studioElements(AppearancePanel({ ...panelProps, ...extra }), node => node.type?.name === 'TemplateRestylePanel')[0];

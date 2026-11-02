@@ -79,7 +79,7 @@ test('Motion setup accepts video URLs and keeps unsupported destinations as ordi
   assert.equal(other.blocks[0].metadata?.embedId, undefined);
 });
 
-test('a legacy template remains a previous design until an explicit restyle', () => {
+test('a legacy template remains its original design until an explicit restyle', () => {
   const theme = { ...getTemplateDefinition('persona').themeConfig };
   delete theme.presentation;
   assert.equal(currentTemplate(theme).previousDesign, true);
@@ -90,6 +90,7 @@ test('a legacy template remains a previous design until an explicit restyle', ()
   assert.equal(JSON.stringify(profile), original);
   const { TemplateRestylePanel } = loadTs('src/components/studio/TemplateRestylePanel.tsx', { __globals: globals });
   const tree = TemplateRestylePanel({ profile, tryingTemplateId: null, onTryTemplate() {} });
-  assert.ok(elements(tree, node => node.type === 'strong' && String(node.props.children).includes('Previous design')).length);
+  assert.ok(elements(tree, node => node.type === 'strong' && String(node.props.children).includes('Original design')).length);
+  assert.equal(elements(tree, node => node.type === 'strong' && String(node.props.children).includes('Previous design')).length, 0, 'no internal jargon in the title');
   assert.ok(elements(tree, node => node.type === 'span' && node.props.children === 'Try updated design').length);
 });

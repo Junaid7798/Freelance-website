@@ -15,7 +15,7 @@ interface StyleTemplateCardProps {
 export function StyleTemplateCard({ theme, onChangeTemplate, onResetLook }: StyleTemplateCardProps): ReactElement {
   const current = currentTemplate(theme);
   const metadata = getTemplateMetadata(current.id);
-  const state = metadata ? `${metadata.name}${current.previousDesign ? ' · Previous design' : current.customized ? ' · Customised' : ''}` : 'Custom appearance';
+  const state = metadata ? `${metadata.name}${current.previousDesign ? ' · Original design' : current.customized ? ' · Customised' : ''}` : 'Custom appearance';
   return <div className="studio-style-template">
     {metadata ? <Image className="studio-style-template-thumb" src={metadata.thumbnail} alt="" width={44} height={72} unoptimized />
       : <span className="studio-style-template-thumb studio-style-template-blank" aria-hidden="true" style={{ background: theme.bgColor || '#101114' }}><i style={{ background: theme.accentColor || '#e9b86b' }} /></span>}

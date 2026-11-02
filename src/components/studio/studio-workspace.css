@@ -23,19 +23,6 @@
 .studio-shell .studio-tab-nav button[aria-pressed=true] svg{color:var(--studio-accent)}
 
 /* Quick style. */
-.studio-shell .studio-quick{margin:0 0 26px;padding:18px;border:1px solid var(--studio-line);border-radius:var(--studio-radius,16px);background:var(--studio-card,#fff)}
-.studio-shell .studio-quick>h4{margin:0 0 4px;font-size:16px;font-weight:650;letter-spacing:-.02em}
-.studio-shell .studio-quick-lede{margin:0 0 14px;color:var(--studio-muted);font-size:13px}
-.studio-shell .studio-quick-row{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
-.studio-shell .studio-quick-row+.studio-quick-row{margin-top:12px}
-.studio-shell .studio-quick-row button{display:grid;gap:7px;justify-items:stretch;width:96px;min-height:0;padding:8px;border-radius:14px;text-align:left;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:start}
-.studio-shell .studio-quick-row button i{position:relative;display:block;aspect-ratio:3/2;overflow:hidden;border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px #171B2420}
-.studio-shell .studio-quick-row button i b{position:absolute;display:block}
-.studio-shell .studio-quick-row button i b:first-child{left:11%;top:24%;width:54%;height:15%;border-radius:4px;background:var(--ink)}
-.studio-shell .studio-quick-row button i b:last-child{left:11%;top:52%;width:36%;height:22%;border-radius:100px;background:var(--accent)}
-.studio-shell .studio-quick-row button span{overflow:hidden;font-size:12px;font-weight:550;line-height:1.25;text-overflow:ellipsis}
-.studio-shell .studio-quick-fonts button{display:inline-flex;width:auto;min-height:40px;padding:0 14px;border-radius:100px}
-.studio-shell .studio-quick-row button[aria-pressed=true]{border-color:var(--studio-accent);background:var(--brand-accent-soft,#EDF1FF);box-shadow:0 0 0 1px var(--studio-accent)}
 
 /* "Your page is live" sheet. */
 .studio-shell .studio-published{width:min(440px,calc(100% - 24px));padding:26px;border-radius:24px}
@@ -122,17 +109,6 @@
 .studio-fontpicker-empty{padding:18px 8px;color:var(--studio-muted);font-size:13px}
 
 /* Quick style: start from one colour. */
-.studio-shell .studio-quick-own{margin-top:18px;padding-top:16px;border-top:1px solid var(--studio-line)}
-.studio-shell .studio-quick-own h4{margin:0 0 4px;font-size:14px;font-weight:650}
-.studio-shell .studio-quick-own-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.studio-shell .studio-quick-own-row input[type=color]{width:52px;height:44px;padding:4px;border:1px solid var(--studio-line);border-radius:12px;background:var(--studio-input);cursor:pointer}
-.studio-shell .studio-quick-own-mode{display:inline-flex;padding:3px;border:1px solid var(--studio-line);border-radius:12px;background:#F2F2ED}
-.studio-shell .studio-quick-own-mode button{min-height:36px;padding:0 12px;border-color:transparent;border-radius:9px;background:transparent;font-size:13px}
-.studio-shell .studio-quick-own-mode button[aria-pressed=true]{background:var(--studio-card,#fff);box-shadow:0 1px 2px #171B2426}
-.studio-shell .studio-quick-own-swatch{position:relative;display:block;width:64px;aspect-ratio:3/2;overflow:hidden;border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px #171B2420}
-.studio-shell .studio-quick-own-swatch b{position:absolute;display:block}
-.studio-shell .studio-quick-own-swatch b:first-child{left:11%;top:24%;width:54%;height:15%;border-radius:4px;background:var(--ink)}
-.studio-shell .studio-quick-own-swatch b:last-child{left:11%;top:52%;width:36%;height:22%;border-radius:100px;background:var(--accent)}
 
 /* Studio chrome: the toolbar (page menu, status, plan, publish), the sticky tab bar, Settings dead ends and small polish. Toolbar rules skip the start wall, whose toolbar is only the brand. */
 

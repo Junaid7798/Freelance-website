@@ -32,7 +32,7 @@ interface PanelState { expanded: Partial<Record<StyleGroupId, boolean>>; found: 
 
 interface InspectorPanelProps {
   layoutControls?: ReactNode;
-  /** The template card and Quick style, which open the Style section. */
+  /** The template card, which opens the Template section. */
   styleSlot?: ReactNode;
   /** The Readability card. It sits in the Colour section, right under the role row, because that is where a colour is fixed. */
   readabilitySlot?: ReactNode;
@@ -57,7 +57,7 @@ function resultsStatus(count: number, query: string): string {
 interface ToolsState { profileId: string; locks: RandomizeLocks; harmony: Harmony | null }
 
 /**
- * The Design tab as an inspector: find a setting, then six always-open sections (Style, Colour, Type, Background, Layout, Links & icons)
+ * The Design tab as an inspector: find a setting, then six always-open sections (Template, Colour, Type, Background, Layout, Links & icons)
  * under a sticky chip nav. Every control of the former accordion is still here, in the section named for it.
  */
 export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAppearanceEdit, editRequest, onNotice, layoutControls, styleSlot, readabilitySlot, onUndo }: Readonly<InspectorPanelProps>): ReactElement {
