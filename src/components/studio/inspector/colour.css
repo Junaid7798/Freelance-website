@@ -37,6 +37,14 @@
 }
 
 .studio-colour-body{display:grid;gap:14px;padding:0 16px 18px;min-width:0}
+/* A short desktop window has room for less than the whole panel, so the panel tightens up first: the colour code is then in view without scrolling at 800px and taller. */
+@media(min-width:1100px) and (max-height:940px){
+  .studio-colour-pop:not([data-mode=sheet]) .studio-colour-body{gap:10px;padding-bottom:12px}
+  .studio-colour-pop:not([data-mode=sheet]) .studio-colour-area{aspect-ratio:5/2}
+  .studio-colour-pop:not([data-mode=sheet]) .studio-colour-head{padding-block:8px 6px}
+  .studio-colour-pop:not([data-mode=sheet]) .studio-colour-pinned>.studio-colour-contrast{margin-bottom:8px}
+}
+@media(min-width:1100px) and (max-height:860px){.studio-colour-pop:not([data-mode=sheet]) .studio-colour-formatted{display:none}}
 /* The title and Done stay put while the rest scrolls, so closing is always one tap away. */
 .studio-colour-pinned{position:sticky;top:0;z-index:2;margin:0 -16px;background:var(--studio-surface);border-bottom:1px solid var(--studio-line)}
 .studio-colour-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 16px 8px}

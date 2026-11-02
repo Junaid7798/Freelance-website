@@ -391,7 +391,9 @@ test('a cover style with no cover image stays a normal choice and offers one act
   assert.equal(find(render({ headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' }), node => node.props?.className === 'studio-pick-add').length, 0, 'a page with a cover has nothing to ask for');
   assert.equal(find(render({ headerLayout: 'classic' }), node => node.props?.className === 'studio-pick-add').length, 0, 'a plain header has nothing to ask for');
   const css = fs.readFileSync('src/components/studio/inspector/inspector-layout.css', 'utf8');
-  assert.match(css, /\.studio-pick-add\{[^}]*min-height:44px/, 'the action keeps a 44px touch target');
+  const shared = fs.readFileSync('src/components/studio/inspector/inspector.css', 'utf8');
+  assert.match(shared, /--studio-btn-h:44px/, 'secondary buttons keep a 44px touch target');
+  assert.match(shared, /\.studio-pick-add[^{]*\{[^}]*min-height:var\(--studio-btn-h\)/, 'and the add-cover action is one of them');
   assert.doesNotMatch(css, /data-inactive/);
 });
 

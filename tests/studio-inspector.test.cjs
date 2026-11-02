@@ -84,7 +84,8 @@ test('InspectorNav is a labelled nav of buttons and marks only the current secti
 });
 
 test('InspectorNav keeps the current chip inside the sideways scroll', () => {
-  const row = { scrollLeft: 0, clientWidth: 200, querySelector: () => chip };
+  const listeners = {};
+  const row = { scrollLeft: 0, clientWidth: 200, scrollWidth: 560, dataset: {}, querySelector: () => chip, addEventListener: (name, run) => { listeners[name] = run; }, removeEventListener() {} };
   const chip = { offsetLeft: 420, offsetWidth: 90 };
   const probe = studioHookHarness();
   const { InspectorNav: Probe } = loadTs('src/components/studio/inspector/InspectorNav.tsx', { react: { ...probe.react, useRef: () => ({ current: row }) } });
@@ -93,6 +94,26 @@ test('InspectorNav keeps the current chip inside the sideways scroll', () => {
   chip.offsetLeft = 2;
   probe.render(() => Probe({ active: 'style' }));
   assert.equal(row.scrollLeft, 0);
+  listeners.scroll();
+  // The edge fade follows the scroll position through a data attribute, so a scroll never re-renders the nav.
+  assert.equal(row.dataset.fade, 'end');
+  row.scrollLeft = 150;
+  listeners.scroll();
+  assert.equal(row.dataset.fade, 'both');
+  row.scrollLeft = 360;
+  listeners.scroll();
+  assert.equal(row.dataset.fade, 'start');
+});
+
+test('chipFadeState fades only an edge the chip row can still scroll toward', () => {
+  const { chipFadeState } = loadTs('src/components/studio/inspector/chipFade.ts');
+  assert.equal(chipFadeState(0, 375, 375), 'none', 'a row that fits is never faded');
+  assert.equal(chipFadeState(0, 375, 376), 'none', 'a pixel of overflow is not worth a fade');
+  assert.equal(chipFadeState(0, 300, 520), 'end');
+  assert.equal(chipFadeState(100, 300, 520), 'both');
+  assert.equal(chipFadeState(220, 300, 520), 'start', 'scrolled to the end: only the start fades');
+  assert.equal(chipFadeState(219.4, 300, 520), 'start', 'sub-pixel positions still count as the end');
+  assert.equal(chipFadeState(1.5, 300, 520), 'end', 'sub-pixel positions still count as the start');
 });
 
 test('InspectorFocusProvider turns focusSection into a pending request that is cleared once handled', () => {

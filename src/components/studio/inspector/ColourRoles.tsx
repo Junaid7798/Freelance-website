@@ -47,6 +47,12 @@ function visibleHeight(): number {
   return window.visualViewport?.height ?? window.innerHeight;
 }
 
+/** What scrolls the tiles: the editor column on a wide window (it is its own scroll area there), the page itself otherwise. */
+function scrollerOf(button: HTMLElement): { scrollBy: (options: ScrollToOptions) => void } {
+  const column = button.closest<HTMLElement>('.studio-edit-column');
+  return column && /auto|scroll/.test(getComputedStyle(column).overflowY) ? column : window;
+}
+
 /**
  * Where the popover goes for this swatch. Under 1100px it is a sheet that leaves the swatch in view (the page scrolls a little if the
  * swatch would be covered); wider, a panel that stays inside the editor column and is never taller than the room on its side.
@@ -68,7 +74,18 @@ function place(button: HTMLElement): Shown {
   }
   const column = button.closest('.studio-edit-column')?.getBoundingClientRect();
   const right = column ? Math.min(column.right, window.innerWidth) : window.innerWidth;
-  const placed = placePopover({ left: box.left, top: box.top, width: box.width, height: box.height }, { width: right, height }, undefined, WANTED_HEIGHT);
+  const beside = (anchor: { left: number; top: number; width: number; height: number }): ReturnType<typeof placePopover> => placePopover(anchor, { width: right, height }, undefined, WANTED_HEIGHT);
+  let placed = beside({ left: box.left, top: box.top, width: box.width, height: box.height });
+  // On a short window the room under the tiles is less than the panel wants, so its last field (the colour code) would sit past the bottom edge.
+  // Bring the tiles up, as far as the sticky toolbar and chips allow, and measure again; whatever still does not fit scrolls inside the panel.
+  if (placed.mode === 'anchored' && placed.top !== undefined && placed.maxHeight < WANTED_HEIGHT) {
+    const shift = Math.min(WANTED_HEIGHT - placed.maxHeight, Math.max(0, box.top - STICKY_CLEARANCE));
+    if (shift > 0) {
+      scrollerOf(button).scrollBy({ top: shift, behavior: 'auto' });
+      const moved = (button.closest('.studio-roles') ?? button).getBoundingClientRect();
+      placed = beside({ left: own.left, top: moved.top, width: own.width, height: moved.height });
+    }
+  }
   if (placed.mode === 'sheet') return { mode: 'sheet', maxHeight: Math.floor(Math.min(SHEET_MAX_HEIGHT, height * 0.86)) };
   return { ...placed, left: Math.max((column?.left ?? 0) + GAP, placed.left) };
 }

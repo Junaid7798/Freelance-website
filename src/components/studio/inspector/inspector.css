@@ -1,34 +1,46 @@
 /* Design inspector: a sticky chip nav, then always-open sections that each open with a picture of their current value.
    Loaded before studio-workspace.css (page.tsx imports that last). Button rules carry .studio-shell so they beat the generic Studio button rule; the rest stay low. */
 
+/* Design tokens. Everything selectable in the Design tab (palette, type, layout, background, segmented choices) shares ONE selected look: a 2px accent
+   border (1px border + 1px ring) on a light accent fill. Tick badges are optional on top of it and never replace it. Buttons come in three kinds:
+   primary (.studio-primary, solid accent), secondary (white, outlined; one shared size) and chip (pill). Summaries are tinted and not clickable;
+   interactive cards are white. */
+.studio-shell{
+  --studio-select-border:var(--studio-accent);
+  --studio-select-fill:var(--brand-accent-soft,#EDF1FF);
+  --studio-select-ring:0 0 0 1px var(--studio-select-border);
+  --studio-focus-ring:3px solid var(--studio-text);
+  --studio-tile-radius:12px;
+  --studio-card-radius:16px;
+  --studio-card-pad:16px;
+  --studio-gap-1:6px;
+  --studio-gap-2:10px;
+  --studio-gap-3:16px;
+  --studio-btn-h:44px;
+  --studio-btn-radius:10px;
+  --studio-summary-bg:var(--studio-overlay);
+  --studio-summary-border:var(--studio-line);
+}
+
 .studio-inspector{--inspector-top:var(--studio-toolbar-height,64px);--inspector-nav-h:66px;--inspector-gutter:16px;--inspector-bg:var(--studio-bg);min-width:0}
 /* The Design card keeps its own padding from 760px up; the desktop editor column also holds the sticky Content / Design / Settings control above the chips. */
 @media(min-width:760px){.studio-inspector{--inspector-gutter:22px;--inspector-bg:var(--studio-card,#fff)}}
 @media(min-width:1100px){.studio-inspector{--inspector-top:62px}}
 
 /* Sticky chip row. It bleeds to the edges of its container so nothing scrolls into view beside it. */
-:where(.studio-inspector-nav){container-type:inline-size;position:sticky;top:var(--inspector-top);z-index:15;margin:12px calc(var(--inspector-gutter) * -1) 0;padding:8px var(--inspector-gutter);background:var(--inspector-bg);border-bottom:1px solid var(--studio-line)}
-.studio-inspector-chips{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px;scroll-padding-inline:36px;scrollbar-width:none}
+:where(.studio-inspector-nav){container-type:inline-size;position:sticky;top:var(--inspector-top);z-index:15;margin:12px calc(var(--inspector-gutter) * -1) 0;padding:8px 0;background:var(--inspector-bg);border-bottom:1px solid var(--studio-line)}
+/* The chips run to the edges of the panel (padding stands in for the gutter), so a chip that does not fit is seen to be cut off, not hidden behind the gutter. */
+.studio-inspector-chips{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px calc(var(--inspector-gutter) + 3px);scroll-padding-inline:36px;scrollbar-width:none}
 .studio-inspector-chips::-webkit-scrollbar{display:none}
 .studio-shell .studio-inspector-chip{flex:0 0 auto;min-height:44px;padding:0 13px;border-radius:100px;font-size:14px;white-space:nowrap}
 .studio-shell .studio-inspector-chip[aria-current]{border-color:var(--studio-text);background:var(--studio-text);color:#fff}
 .studio-shell .studio-inspector-chip[aria-current]:hover{background:var(--studio-text);border-color:var(--studio-text)}
 /* Fade an edge only while the row can scroll that way, so a clipped chip reads as scrollable and a row that fits is never touched.
-   The fade width follows the scroll position (scroll-driven animation); browsers without it simply show no fade. scroll-padding keeps a chip brought
-   into view clear of the fade, so the active tab is never faded. */
-@property --chips-fade-start{syntax:"<length>";inherits:false;initial-value:0px}
-@property --chips-fade-end{syntax:"<length>";inherits:false;initial-value:0px}
-@supports (animation-timeline:scroll()){
-  .studio-inspector-chips{
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--chips-fade-start),#000 calc(100% - var(--chips-fade-end)),transparent);
-    mask-image:linear-gradient(90deg,transparent,#000 var(--chips-fade-start),#000 calc(100% - var(--chips-fade-end)),transparent);
-    animation:studio-chips-fade-start linear both,studio-chips-fade-end linear both;
-    animation-timeline:scroll(self inline),scroll(self inline);
-    animation-range:0 28px,calc(100% - 28px) 100%;
-  }
-  @keyframes studio-chips-fade-start{from{--chips-fade-start:0px}to{--chips-fade-start:28px}}
-  @keyframes studio-chips-fade-end{from{--chips-fade-end:28px}to{--chips-fade-end:0px}}
-}
+   InspectorNav sets data-fade (none, start, end, both) from the scroll position. scroll-padding keeps a chip brought into view clear of the fade, so the
+   active tab is never faded. */
+.studio-inspector-chips[data-fade=end]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.studio-inspector-chips[data-fade=start]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.studio-inspector-chips[data-fade=both]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 @media(prefers-reduced-motion:no-preference){.studio-inspector-chips{scroll-behavior:smooth}}
 
 /* Sections. scroll-margin keeps a section's heading clear of the sticky chips after a jump. */
@@ -122,12 +134,12 @@
 }
 
 /* Links & icons: short choices side by side, each with a tiny drawing. The same look as the picture-card pickers, in a smaller size. */
-:where(.studio-seg-group){display:grid;gap:8px;margin:0 0 16px;min-width:0;container-type:inline-size}
+:where(.studio-seg-group){display:grid;gap:8px;margin:0 0 var(--studio-gap-3);min-width:0;container-type:inline-size}
 :where(.studio-seg-label){margin:0;font-size:13px;font-weight:550}
-:where(.studio-seg){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+:where(.studio-seg){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--studio-gap-2);min-width:0}
 .studio-shell .studio-seg>button{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;justify-items:center;align-content:center;gap:6px;min-width:0;min-height:44px;padding:10px 8px;border-radius:12px;text-align:center;font-size:13px;font-weight:550;line-height:1.3;position:relative}
-.studio-shell .studio-seg>button[aria-checked=true]{border-color:var(--studio-accent);background:var(--brand-accent-soft,#EDF1FF);box-shadow:0 0 0 2px var(--studio-accent)}
-.studio-shell .studio-seg>button:focus-visible{outline:3px solid var(--studio-text);outline-offset:3px}
+.studio-shell .studio-seg>button[aria-checked=true]{border-color:var(--studio-select-border);background:var(--studio-select-fill);box-shadow:var(--studio-select-ring)}
+.studio-shell .studio-seg>button:focus-visible{outline:var(--studio-focus-ring);outline-offset:3px}
 @container (min-width:360px){:where(.studio-seg[data-count="3"]){grid-template-columns:repeat(3,minmax(0,1fr))}:where(.studio-seg[data-count="4"]){grid-template-columns:repeat(4,minmax(0,1fr))}}
 :where(.studio-seg-mark){display:grid;place-items:center;height:26px;color:var(--studio-text)}
 :where(.studio-seg-mark)>svg{display:block;fill:currentColor}
@@ -148,3 +160,35 @@
 :where(.studio-seg-mark)>i[data-corner=rounded]{border-radius:8px}
 :where(.studio-seg-mark)>i[data-corner=rounded-lg]{border-radius:4px}
 :where(.studio-seg-mark)>i[data-corner=square]{border-radius:0}
+
+/* ONE selected look for every other tile in the Design tab. The ancestor (.studio-edit-column) outranks each tile's own older rule without !important.
+   Layout pickers (.studio-pick) and segmented choices (.studio-seg) use the same tokens in their own sheets. A type pairing keeps its own page-coloured
+   fill (it is a preview of the page), so it takes the border only. */
+.studio-shell .studio-edit-column :is(
+  .studio-palette-options>button,.studio-button-choices>button,.studio-arrangement-options>button,.studio-bg-types>button,.studio-mesh-variants>button,.studio-mesh-motion>button,
+  .studio-mesh-grid>button,.studio-theme-grid button,.studio-layout-grid button,.studio-gradient-grid button,.studio-shop-row button,.studio-conversion-toggle button,
+  .studio-quick-row button):is([aria-pressed=true],[aria-checked=true]){
+  border-color:var(--studio-select-border);background:var(--studio-select-fill);box-shadow:var(--studio-select-ring);outline:0}
+.studio-shell .studio-edit-column .studio-font-pairs>button[aria-pressed=true]{border-color:var(--studio-select-border);box-shadow:var(--studio-select-ring)}
+.studio-shell .studio-edit-column :is(
+  .studio-palette-options>button,.studio-button-choices>button,.studio-arrangement-options>button,.studio-bg-types>button,.studio-mesh-variants>button,.studio-mesh-motion>button,
+  .studio-mesh-grid>button,.studio-theme-grid button,.studio-layout-grid button,.studio-gradient-grid button,.studio-font-pairs>button){border-radius:var(--studio-tile-radius)}
+.studio-shell .studio-edit-column :is(
+  .studio-palette-options>button,.studio-button-choices>button,.studio-arrangement-options>button,.studio-bg-types>button,.studio-mesh-variants>button,.studio-mesh-motion>button,
+  .studio-mesh-grid>button,.studio-theme-grid button,.studio-layout-grid button,.studio-gradient-grid button,.studio-font-pairs>button,.studio-quick-row button):focus-visible{outline:var(--studio-focus-ring);outline-offset:3px}
+
+/* Tile grids share one gap and one space below. */
+.studio-shell .studio-edit-column :is(.studio-palette-options,.studio-font-pairs,.studio-button-choices,.studio-arrangement-options,.studio-bg-types,.studio-mesh-grid,.studio-mesh-variants,.studio-pick,.studio-theme-grid,.studio-layout-grid,.studio-gradient-grid){gap:var(--studio-gap-2)}
+.studio-shell .studio-edit-column :is(.studio-font-pairs,.studio-button-choices,.studio-arrangement-options,.studio-bg-types){margin-bottom:var(--studio-gap-3)}
+
+/* Randomise sits clear of the palette tiles above it (twice the gap between tiles), and its helper line sits a little below the button. */
+.studio-shell .studio-edit-column .studio-randomize{margin-top:calc(var(--studio-gap-2) * 2);row-gap:var(--studio-gap-1)}
+
+/* Secondary buttons: white, outlined, one size. Primary (.studio-primary) and chips are styled elsewhere. */
+.studio-shell .studio-inspector :is(.studio-style-footer>button,.studio-style-template-actions>button,.studio-randomize>button,.studio-pick-add,.studio-pick-default,.studio-photo-toggle,
+  .studio-mesh-actions>button,.studio-mesh-seed>button,.studio-upload>button:not(.studio-icon-button)){min-height:var(--studio-btn-h);padding:9px 16px;border-radius:var(--studio-btn-radius);font-size:13px;font-weight:550;line-height:1.2}
+
+/* Cards. A summary shows a current value and is tinted; a card you work in is white. Both share one radius and padding. */
+.studio-inspector-visual{border-color:var(--studio-summary-border);border-radius:var(--studio-card-radius);background:var(--studio-summary-bg);padding:var(--studio-card-pad)}
+.studio-shell .studio-edit-column :is(.studio-style-template,.studio-contrast-status){padding:var(--studio-card-pad);border-radius:var(--studio-card-radius)}
+.studio-shell .studio-edit-column .studio-style-template{background:var(--studio-card,#fff)}

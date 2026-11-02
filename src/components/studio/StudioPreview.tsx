@@ -95,6 +95,6 @@ export function StudioPreview({ profile, templateId, visualDesignRevision, visua
     {conversion && <ConversionReport conversion={conversion} />}
     {hiddenNote && !trialActive && !blockNote?.onShow && <div className="studio-preview-block-note studio-preview-hidden-note" role="status"><p>{hiddenNote.text}</p>{hiddenNote.onShowAll && <button type="button" disabled={saving || !canEdit} onClick={hiddenNote.onShowAll}>Show all</button>}</div>}
     {!trialActive && canUndo && <button type="button" className="studio-preview-undo" disabled={saving || !canEdit} onClick={onUndo}>{undoLabel}</button>}
-    <p className="studio-preview-note">{mode === 'test' ? 'Links and media can open here. Forms stay in preview mode; audience events are not sent.' : 'Selection mode: links, media and forms stay inactive. Click the empty page to restyle it.'}</p>
+    <p className="studio-preview-note">{mode === 'test' ? 'Links and media can open here. Forms stay in preview mode; audience events are not sent.' : 'Click anything on the page to edit it. Links stay inactive here; use Test links to try them.'}</p>
   </aside>;
 }
