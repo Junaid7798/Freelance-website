@@ -76,7 +76,7 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
     keepFocus();
     onNotice?.("Restored this template's look. Your content and pictures are unchanged. Undo is available.");
   };
-  return <Section title="Design" description="Pick a starting point, then change anything: colour, type, background, layout and buttons." action={(canUndoTheme || canRedoTheme) && <div className="studio-history-actions">
+  return <Section title="Design" description="Pick a starting point, then change anything: colour, type, background, layout, links and icons." action={(canUndoTheme || canRedoTheme) && <div className="studio-history-actions">
     {canUndoTheme && <button type="button" disabled={controlsLocked} onClick={() => { undoTheme(); keepFocus(); }}>{undoLabel}</button>}
     {canRedoTheme && redoTheme && <button type="button" disabled={controlsLocked} onClick={() => { redoTheme(); keepFocus(); }}>{redoLabel}</button>}
   </div>}>

@@ -467,25 +467,31 @@ test('the role row lists five buttons that open their own popover, and an unset 
   assert.equal(text(find(buttons[0], node => node.type === 'small')[0]), '#f5f1e8');
 });
 
-test('Palette from photo is disabled with a hint until the page has a picture, and offers a choice when it has two', () => {
+test('Palette from photo leads to the cover upload until the page has a picture, and offers a choice when it has two', () => {
   const harness = studioHookHarness();
   const { PhotoPalette } = loadTs('src/components/studio/inspector/PhotoPalette.tsx', { react: harness.react });
-  let tree = harness.render(() => PhotoPalette({ theme }));
+  let added = 0;
+  let tree = harness.render(() => PhotoPalette({ theme, onAddPhoto: () => { added += 1; } }));
   let toggle = find(tree, node => node.props?.className === 'studio-photo-toggle')[0];
-  assert.equal(toggle.props.disabled, true);
+  assert.notEqual(toggle.props.disabled, true, 'the button is never greyed out');
   assert.equal(toggle.props['aria-describedby'], 'studio-photo-palette-hint');
-  assert.match(text(find(tree, node => node.props?.id === 'studio-photo-palette-hint')[0]), /profile photo or cover image/);
-  tree = harness.render(() => PhotoPalette({ theme, avatarUrl: '/a.webp' }));
+  assert.equal(toggle.props['aria-expanded'], undefined, 'with nothing to open it is not a disclosure');
+  assert.match(text(find(tree, node => node.props?.id === 'studio-photo-palette-hint')[0]), /^Add a cover photo/);
+  toggle.props.onClick();
+  assert.equal(added, 1, 'clicking performs the missing step');
+  assert.equal(find(harness.render(() => PhotoPalette({ theme, onAddPhoto() {} })), node => node.props?.id === 'studio-photo-palette-panel').length, 0, 'and no empty panel opens');
+  tree = harness.render(() => PhotoPalette({ theme, avatarUrl: '/a.webp', onAddPhoto: () => { added += 1; } }));
   toggle = find(tree, node => node.props?.className === 'studio-photo-toggle')[0];
-  assert.equal(toggle.props.disabled, false);
+  assert.equal(toggle.props.disabled, undefined);
+  assert.equal(toggle.props['aria-controls'], 'studio-photo-palette-panel');
   assert.equal(toggle.props['aria-expanded'], false);
   assert.equal(find(tree, node => node.props?.id === 'studio-photo-palette-hint').length, 0);
   // A cover that is only the avatar fallback is not offered as a second picture.
   const covered = { ...theme, coverImageUrl: '/c.webp' };
   const both = harness.render(() => PhotoPalette({ theme: covered, avatarUrl: '/a.webp' }));
-  assert.equal(find(both, node => node.props?.className === 'studio-photo-toggle')[0].props.disabled, false);
+  assert.equal(find(both, node => node.props?.className === 'studio-photo-toggle')[0].props.disabled, undefined);
   const cleared = harness.render(() => PhotoPalette({ theme: { ...theme, coverImageUrl: '' } }));
-  assert.equal(find(cleared, node => node.props?.className === 'studio-photo-toggle')[0].props.disabled, true, 'an explicitly cleared cover is not a picture');
+  assert.equal(find(cleared, node => node.props?.id === 'studio-photo-palette-hint').length, 1, 'an explicitly cleared cover is not a picture');
 });
 
 test('photo reading never throws: no document, a failed fetch and a failed image all come back as a message', async () => {

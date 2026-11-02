@@ -19,7 +19,7 @@ export const INSPECTOR_SECTIONS: readonly InspectorSectionDef[] = [
   { id: 'type', label: 'Type', groups: ['fonts'] },
   { id: 'background', label: 'Background', groups: ['background'] },
   { id: 'layout', label: 'Layout', groups: ['header', 'layout'] },
-  { id: 'buttons', label: 'Buttons', groups: ['buttons'] },
+  { id: 'buttons', label: 'Links & icons', groups: ['buttons'] },
 ];
 
 export function isInspectorSectionId(value: unknown): value is InspectorSectionId {
