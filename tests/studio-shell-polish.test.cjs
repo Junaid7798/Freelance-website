@@ -37,6 +37,18 @@ test('the plan chip names Not on Pro, Pro, a gift year and a trial with its days
   assert.equal(daysLeft(null, now), null);
 });
 
+test('a trial that has just started reads 14 days when measured from the moment its end date was read, not from page load', () => {
+  const day = 86_400_000;
+  const pageLoad = Date.parse('2026-11-01T12:00:00Z');
+  const publishedAt = pageLoad + 90_000;
+  const validUntil = new Date(publishedAt + 14 * day).toISOString();
+  const readAt = publishedAt + 400;
+  assert.equal(daysLeft(validUntil, readAt), 14);
+  assert.equal(studioPlanChip({ planStatus: 'pro', planGrant: 'trial', validUntil, now: readAt }).label, 'Pro trial · 14 days left');
+  assert.equal(daysLeft(validUntil, pageLoad), 15, 'a stale page-load reading overstates it, which is why the read time is used');
+  assert.equal(daysLeft(new Date(readAt + 14 * day).toISOString(), readAt), 14, 'exactly 14 days is 14');
+});
+
 test('menu keys wrap around and Home and End jump to the ends', () => {
   assert.equal(menuTarget('ArrowDown', 0, 3), 1);
   assert.equal(menuTarget('ArrowDown', 2, 3), 0);
