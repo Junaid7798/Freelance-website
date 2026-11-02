@@ -160,8 +160,8 @@
    fill (it is a preview of the page), so it takes the border only. */
 .studio-shell .studio-edit-column :is(
   .studio-palette-options>button,.studio-button-choices>button,.studio-arrangement-options>button,.studio-bg-types>button,.studio-mesh-variants>button,.studio-mesh-motion>button,
-  .studio-mesh-grid>button,.studio-theme-grid button,.studio-layout-grid button,.studio-gradient-grid button,.studio-shop-row button,.studio-conversion-toggle button,
-  .studio-quick-row button):is([aria-pressed=true],[aria-checked=true]){
+  .studio-mesh-grid>button,.studio-theme-grid button,.studio-layout-grid button,.studio-gradient-grid button,.studio-shop-row button,.studio-conversion-toggle button
+  ):is([aria-pressed=true],[aria-checked=true]){
   border-color:var(--studio-select-border);background:var(--studio-select-fill);box-shadow:var(--studio-select-ring);outline:0}
 .studio-shell .studio-edit-column .studio-font-pairs>button[aria-pressed=true]{border-color:var(--studio-select-border);box-shadow:var(--studio-select-ring)}
 .studio-shell .studio-edit-column :is(
@@ -169,7 +169,7 @@
   .studio-mesh-grid>button,.studio-theme-grid button,.studio-layout-grid button,.studio-gradient-grid button,.studio-font-pairs>button){border-radius:var(--studio-tile-radius)}
 .studio-shell .studio-edit-column :is(
   .studio-palette-options>button,.studio-button-choices>button,.studio-arrangement-options>button,.studio-bg-types>button,.studio-mesh-variants>button,.studio-mesh-motion>button,
-  .studio-mesh-grid>button,.studio-theme-grid button,.studio-layout-grid button,.studio-gradient-grid button,.studio-font-pairs>button,.studio-quick-row button):focus-visible{outline:var(--studio-focus-ring);outline-offset:3px}
+  .studio-mesh-grid>button,.studio-theme-grid button,.studio-layout-grid button,.studio-gradient-grid button,.studio-font-pairs>button):focus-visible{outline:var(--studio-focus-ring);outline-offset:3px}
 
 /* Tile grids share one gap and one space below. */
 .studio-shell .studio-edit-column :is(.studio-palette-options,.studio-font-pairs,.studio-button-choices,.studio-arrangement-options,.studio-bg-types,.studio-mesh-grid,.studio-mesh-variants,.studio-pick,.studio-theme-grid,.studio-layout-grid,.studio-gradient-grid){gap:var(--studio-gap-2)}
