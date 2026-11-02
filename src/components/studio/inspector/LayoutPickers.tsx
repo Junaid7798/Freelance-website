@@ -22,7 +22,7 @@ interface ThumbPickerProps<T extends string> {
  * A radio group of small pictures. Arrow keys, Home and End move the choice and the focus together; Space and Enter pick the focused tile.
  * Only the chosen tile is in the tab order. Hook-free, called as a function.
  */
-export function ThumbPicker<T extends string>({ label, value, tiles, onPick, describedBy }: ThumbPickerProps<T>): ReactElement {
+export function ThumbPicker<T extends string>({ label, value, tiles, onPick, describedBy }: Readonly<ThumbPickerProps<T>>): ReactElement {
   const checked = tiles.findIndex(tile => tile.value === value);
   const move = (event: KeyboardEvent<HTMLDivElement>): void => {
     const at = tiles.findIndex(tile => tile.value === (event.target as HTMLElement).dataset?.value);
@@ -51,7 +51,7 @@ interface HeaderPickersProps {
 }
 
 /** Header style (none, large or slim cover) and where the photo and name sit. The pictures follow the page's other choice, so they match the preview. */
-export function HeaderPickers({ theme, scope, avatarUrl = '', archetypeId, visible, onChange }: HeaderPickersProps): ReactElement {
+export function HeaderPickers({ theme, scope, avatarUrl = '', archetypeId, visible, onChange }: Readonly<HeaderPickersProps>): ReactElement {
   const resolved = resolveHeader(theme, avatarUrl, archetypeId);
   const align = theme.profileLayout || 'centered';
   const hint = coverHint(resolved);
@@ -79,7 +79,7 @@ interface ArrangementPickerProps {
 }
 
 /** The five arrangements as pictures, offering only what this template can keep. Leaving the choice unset keeps the older look, so a way back is offered. */
-export function ArrangementPicker({ theme, visible, onChange, applyTheme }: ArrangementPickerProps): ReactElement | null {
+export function ArrangementPicker({ theme, visible, onChange, applyTheme }: Readonly<ArrangementPickerProps>): ReactElement | null {
   const picks = arrangementPicks(theme);
   const selected = theme.contentLayout || 'stack';
   const palette = thumbPalette(theme);

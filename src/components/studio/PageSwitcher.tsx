@@ -31,7 +31,7 @@ interface PageSwitcherProps {
   plan?: ReactElement | null;
 }
 
-function Avatar({ page }: { page: SwitcherPage }): ReactElement {
+function Avatar({ page }: Readonly<{ page: SwitcherPage }>): ReactElement {
   const name = (page.displayName || page.username || '?').trim();
   return <span className="studio-switch-avatar" aria-hidden="true">{page.avatarUrl
     // eslint-disable-next-line @next/next/no-img-element
@@ -43,7 +43,7 @@ function Avatar({ page }: { page: SwitcherPage }): ReactElement {
  * Which page you are editing, as a menu instead of the browser's own select: avatar, name, address and status for each page,
  * and "New page" at the end. Arrow keys move, Escape and a click outside close it and Escape returns focus to the button.
  */
-export function PageSwitcher({ pages = [], currentKnown = true, current = { username: '' }, currentLabel = '', statusLabel = '', statusDot = 'none', disabled = false, onSwitch = () => {}, onNew, share, copied = false, onCopyLink = () => {}, plan = null }: PageSwitcherProps): ReactElement {
+export function PageSwitcher({ pages = [], currentKnown = true, current = { username: '' }, currentLabel = '', statusLabel = '', statusDot = 'none', disabled = false, onSwitch = () => {}, onNew, share, copied = false, onCopyLink = () => {}, plan = null }: Readonly<PageSwitcherProps>): ReactElement {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -98,8 +98,8 @@ export function PageSwitcher({ pages = [], currentKnown = true, current = { user
         })}
       </div>}
       {onNew && <button type="button" role="menuitem" tabIndex={-1} className="studio-switch-new" onClick={() => { close(false); onNew(); }}><Plus size={16} aria-hidden="true" />New page</button>}
-      {plan && <div className="studio-switch-extras is-plan" onClick={() => setOpen(false)}>{plan}</div>}
-      {share?.live && <div className="studio-switch-extras is-share" onClick={event => { if (!(event.target as HTMLElement).closest('[data-keep-open]')) setOpen(false); }}>
+      {plan && <div className="studio-switch-extras is-plan" role="presentation" onClick={() => setOpen(false)}>{plan}</div>}
+      {share?.live && <div className="studio-switch-extras is-share" role="presentation" onClick={event => { if (!(event.target as HTMLElement).closest('[data-keep-open]')) setOpen(false); }}>
         <button type="button" role="menuitem" tabIndex={-1} data-keep-open onClick={onCopyLink}>{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? 'Link copied' : `Copy ${share.address}`}</button>
         <a role="menuitem" tabIndex={-1} href={share.path} target="_blank" rel="noopener"><ArrowSquareOut size={16} aria-hidden="true" />Open live page</a>
       </div>}

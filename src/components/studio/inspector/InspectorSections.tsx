@@ -28,7 +28,10 @@ export interface InspectorSectionProps {
   onOpenButtonColour?: () => void;
 }
 
-export function InspectorStyle({ group, styleSlot }: InspectorSectionProps): ReactElement {
+/** Each section takes only the props it reads; the panel hands every one the whole set. */
+type SectionProps<K extends keyof InspectorSectionProps> = Readonly<Pick<InspectorSectionProps, K>>;
+
+export function InspectorStyle({ group, styleSlot }: SectionProps<'group' | 'styleSlot'>): ReactElement {
   return <InspectorSection id="style" title="Style">
     {styleSlot}
     {group('effects', 'Effects & badge')}
@@ -36,7 +39,7 @@ export function InspectorStyle({ group, styleSlot }: InspectorSectionProps): Rea
   </InspectorSection>;
 }
 
-export function InspectorColour({ theme, group, colourVisual, colourSlot, readabilitySlot }: InspectorSectionProps): ReactElement {
+export function InspectorColour({ theme, group, colourVisual, colourSlot, readabilitySlot }: SectionProps<'theme' | 'group' | 'colourVisual' | 'colourSlot' | 'readabilitySlot'>): ReactElement {
   return <InspectorSection id="colour" title="Colour" visual={colourVisual ?? <ColourStrip theme={theme} />}>
     {readabilitySlot}
     {colourSlot}
@@ -44,26 +47,26 @@ export function InspectorColour({ theme, group, colourVisual, colourSlot, readab
   </InspectorSection>;
 }
 
-export function InspectorType({ theme, group }: InspectorSectionProps): ReactElement {
+export function InspectorType({ theme, group }: SectionProps<'theme' | 'group'>): ReactElement {
   return <InspectorSection id="type" title="Type" visual={<TypeSpecimen theme={theme} />}>
     {group('fonts')}
   </InspectorSection>;
 }
 
-export function InspectorBackground({ theme, group }: InspectorSectionProps): ReactElement {
+export function InspectorBackground({ theme, group }: SectionProps<'theme' | 'group'>): ReactElement {
   return <InspectorSection id="background" title="Background" visual={<BackgroundPreview theme={theme} />}>
     {group('background')}
   </InspectorSection>;
 }
 
-export function InspectorLayout({ theme, scope, archetypeId, avatarUrl, group }: InspectorSectionProps): ReactElement {
+export function InspectorLayout({ theme, scope, archetypeId, avatarUrl, group }: SectionProps<'theme' | 'scope' | 'archetypeId' | 'avatarUrl' | 'group'>): ReactElement {
   return <InspectorSection id="layout" title="Layout" visual={<LayoutPreview theme={theme} scope={scope} archetypeId={archetypeId} avatarUrl={avatarUrl} />}>
     {group('header', 'Header')}
     {group('layout', 'Page layout')}
   </InspectorSection>;
 }
 
-export function InspectorButtons({ theme, scope, group, onOpenButtonColour }: InspectorSectionProps): ReactElement {
+export function InspectorButtons({ theme, scope, group, onOpenButtonColour }: SectionProps<'theme' | 'scope' | 'group' | 'onOpenButtonColour'>): ReactElement {
   return <InspectorSection id="buttons" title="Buttons" visual={<ButtonSample theme={theme} scope={scope} onOpenColour={onOpenButtonColour} />}>
     {group('buttons')}
   </InspectorSection>;

@@ -9,10 +9,10 @@ export interface Hsv { h: number; s: number; v: number }
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const NUMBER = '[+-]?(?:\\d+\\.?\\d*|\\.\\d+)';
-const FUNCTION = /^(rgb|hsl)a?\s*\(\s*([^)]*?)\s*\)$/i;
+const FUNCTION = /^(rgb|hsl)a?\s*\(([^)]*)\)$/i;
 
 function numbers(body: string): string[] | null {
-  const parts = body.split(/\s*[,\s]\s*|\s*\/\s*/).filter(part => part !== '');
+  const parts = body.split(/[\s,/]+/).filter(part => part !== '');
   return parts.length === 3 || parts.length === 4 ? parts : null;
 }
 
@@ -36,7 +36,7 @@ function fromRgb(parts: string[]): string | null {
     const scaled = part.endsWith('%') ? value * 2.55 : value;
     return value < 0 || scaled > 255.0001 ? null : scaled;
   });
-  return channels.some(channel => channel === null) ? null : rgbToHex({ r: channels[0]!, g: channels[1]!, b: channels[2]! });
+  return channels.includes(null) ? null : rgbToHex({ r: channels[0]!, g: channels[1]!, b: channels[2]! });
 }
 
 function fromHsl(parts: string[]): string | null {
@@ -63,7 +63,7 @@ export function parseColorCode(text: string): string | null {
   }
   const call = FUNCTION.exec(value);
   if (call) {
-    const parts = numbers(call[2]);
+    const parts = numbers(call[2].trim());
     if (!parts) return null;
     return call[1].toLowerCase() === 'rgb' ? fromRgb(parts) : fromHsl(parts);
   }
@@ -81,7 +81,7 @@ export function boundedInt(text: string, min: number, max: number): number | nul
 
 export function hexFromRgbBoxes(r: string, g: string, b: string): string | null {
   const channels = [r, g, b].map(part => boundedInt(part, 0, 255));
-  return channels.some(channel => channel === null) ? null : rgbToHex({ r: channels[0]!, g: channels[1]!, b: channels[2]! });
+  return channels.includes(null) ? null : rgbToHex({ r: channels[0]!, g: channels[1]!, b: channels[2]! });
 }
 
 export function hexFromHslBoxes(h: string, s: string, l: string): string | null {

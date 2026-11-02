@@ -12,8 +12,10 @@ export interface SliderGesture { beginAppearanceEdit?: () => void; endAppearance
 
 interface SteppedSliderProps<T extends string> extends SliderGesture {
   id: string; label: string; stops: readonly Stop<T>[]; value: T | undefined; fallback: T; onPick: (value: T) => void;
-  /** A tiny picture of the current stop. */
-  sample: (stop: Stop<T>) => ReactNode;
+  /** The page's theme, handed to `sample` so the pictures use its own button colours. */
+  theme: ThemeConfig;
+  /** A tiny picture of the current stop. A plain function, so no component is defined while rendering. `unavailable` is true when the slider cannot move. */
+  sample: (stop: Stop<T>, theme: ThemeConfig, unavailable: boolean) => ReactNode;
   /** When set the slider is shown but cannot move, and this says why. */
   unavailable?: string | null;
 }
@@ -24,14 +26,14 @@ interface SteppedSliderProps<T extends string> extends SliderGesture {
  * so dragging across several stops records one undo step. A tick under each stop marks where the thumb rests. With only two stops the label row is the
  * readout (the chosen one is bold), so the written value is kept for assistive technology but not repeated on screen. Hook-free, called as a function.
  */
-export function SteppedSlider<T extends string>({ id, label, stops, value, fallback, onPick, sample, unavailable, beginAppearanceEdit, endAppearanceEdit }: SteppedSliderProps<T>): ReactElement {
+export function SteppedSlider<T extends string>({ id, label, stops, value, fallback, onPick, theme, sample, unavailable, beginAppearanceEdit, endAppearanceEdit }: SteppedSliderProps<T>): ReactElement {
   const index = stopIndex(stops, value, fallback);
   const current = stops[index];
   const reasonId = `${id}-reason`;
   return <div className="studio-slider" data-disabled={unavailable ? 'true' : undefined} data-stops={stops.length}>
     <div className="studio-slider-head"><label htmlFor={id}>{label}</label><output htmlFor={id}>{current.label}</output></div>
     <div className="studio-slider-row">
-      <span className="studio-slider-sample" aria-hidden="true">{sample(current)}</span>
+      <span className="studio-slider-sample" aria-hidden="true">{sample(current, theme, Boolean(unavailable))}</span>
       <div className="studio-slider-track">
         <input id={id} type="range" min={0} max={stops.length - 1} step={1} value={index} disabled={Boolean(unavailable)} aria-valuetext={current.label} aria-describedby={unavailable ? reasonId : undefined}
           onChange={event => { const next = stopAt(stops, Number(event.target.value)); if (next.value !== current.value) onPick(next.value); }}
@@ -56,6 +58,21 @@ function SpacingSample({ gap }: { gap: number }): ReactElement {
   return <span className="studio-slider-bars" style={{ gap }}><i /><i /><i /></span>;
 }
 
+type ButtonShapeValue = NonNullable<ThemeConfig['buttonShape']>;
+type ButtonStyleValue = NonNullable<ThemeConfig['buttonStyle']>;
+type DensityValue = NonNullable<ThemeConfig['density']>;
+
+/** Sample pictures for the three sliders. */
+function spacingSample(stop: Stop<DensityValue>): ReactNode {
+  return <SpacingSample gap={SPACING_STOPS.find(item => item.value === stop.value)?.gap ?? 9} />;
+}
+function radiusSample(stop: Stop<ButtonShapeValue>, theme: ThemeConfig): ReactNode {
+  return <ButtonSwatch theme={theme} patch={{ buttonShape: stop.value }} />;
+}
+function shadowSample(stop: Stop<ButtonStyleValue>, theme: ThemeConfig, unavailable: boolean): ReactNode {
+  return <ButtonSwatch theme={theme} patch={{ buttonStyle: unavailable ? theme.buttonStyle : stop.value }} />;
+}
+
 interface PageLayoutControlsProps extends SliderGesture {
   theme: ThemeConfig; scope: AppearanceScope; visible?: StyleVisible; onChange: (patch: Partial<ThemeConfig>) => void;
 }
@@ -68,14 +85,14 @@ export function PageLayoutControls({ theme, scope, visible, onChange, beginAppea
   return <div className="studio-layout-controls">
     {slot(visible, 'layout-width', <Select label="Page width" value={theme.contentWidth || 'comfortable'} options={[{ value: 'compact', label: 'Narrow' }, { value: 'comfortable', label: 'Comfortable' }, { value: 'wide', label: 'Wide' }]} onChange={contentWidth => onChange({ contentWidth })} />)}
     {slot(visible, 'layout-spacing', <SteppedSlider id="studio-slider-spacing" label="Spacing between items" stops={SPACING_STOPS} value={theme.density} fallback="comfortable" {...gesture}
-      onPick={density => onChange({ density })} sample={stop => <SpacingSample gap={SPACING_STOPS.find(item => item.value === stop.value)?.gap ?? 9} />} />)}
+      onPick={density => onChange({ density })} theme={theme} sample={spacingSample} />)}
     <div className="studio-slider-set" data-style-id="layout-shape">
       <p className="studio-style-subhead">Corners and shadow</p>
       {cornerReason ? <p className="studio-hint">{cornerReason}</p> : <>
         <SteppedSlider id="studio-slider-radius" label="Corner radius" stops={RADIUS_STOPS} value={theme.buttonShape} fallback="rounded" {...gesture}
-          onPick={buttonShape => onChange({ buttonShape })} sample={stop => <ButtonSwatch theme={theme} patch={{ buttonShape: stop.value }} />} />
+          onPick={buttonShape => onChange({ buttonShape })} theme={theme} sample={radiusSample} />
         <SteppedSlider id="studio-slider-shadow" label="Button shadow" stops={SHADOW_STOPS} value={theme.buttonStyle} fallback="fill" {...gesture} unavailable={shadowReason}
-          onPick={buttonStyle => onChange({ buttonStyle })} sample={stop => <ButtonSwatch theme={theme} patch={{ buttonStyle: shadowReason ? theme.buttonStyle : stop.value }} />} />
+          onPick={buttonStyle => onChange({ buttonStyle })} theme={theme} sample={shadowSample} />
       </>}
     </div>
   </div>;

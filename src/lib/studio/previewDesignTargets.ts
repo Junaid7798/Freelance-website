@@ -59,7 +59,7 @@ export const NOT_BLANK_SELECTOR = '.profile-edit-region, [data-edit-target], but
 
 /** True when the click landed on the page itself, not on content. `surface` is the preview, so a click elsewhere never counts. */
 export function isBlankPageClick(target: Element | null, surface: Element | null): boolean {
-  if (!target || !surface || !surface.contains(target)) return false;
+  if (!target || !surface?.contains(target)) return false;
   return target.closest(NOT_BLANK_SELECTOR) === null;
 }
 

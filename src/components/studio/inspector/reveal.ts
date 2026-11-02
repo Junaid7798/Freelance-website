@@ -22,7 +22,7 @@ function scrollPaneTo(root: HTMLElement, target: HTMLElement, block: 'start' | '
   const page = pane === document.scrollingElement || pane === document.documentElement;
   const view = page ? { top: 0, height: window.innerHeight } : pane.getBoundingClientRect();
   const box = target.getBoundingClientRect();
-  const margin = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+  const margin = Number.parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
   const delta = block === 'start' ? box.top - view.top - margin : box.top + box.height / 2 - (view.top + view.height / 2);
   const behavior = calmMotion() ? 'auto' : 'smooth';
   if (page) window.scrollBy({ top: delta, behavior });

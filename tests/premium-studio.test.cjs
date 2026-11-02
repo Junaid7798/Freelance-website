@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const React = require('react');
 const crypto = require('node:crypto');
 const { loadTs } = require('./helpers.cjs');
+const { studioExpand } = require('./studio-hook-harness.cjs');
+const expandPicker = tree => studioExpand(tree, ['ChooseStep', 'DetailsFields', 'EssentialsFields', 'PickerActions', 'PickerIntro']);
 
 function hookHarness() {
   const slots = [];
@@ -163,8 +165,8 @@ test('template preselection saves privately, retains details after failure and s
   let saves = 0;
   let completed = '';
   const { TemplatePicker } = loadTs('src/components/studio/TemplatePicker.tsx', { react: state.hooks, './HandleField': { HandleField: () => null }, './ImageUpload': { ImageUpload: () => null }, __globals: { ...globals, window: {}, sessionStorage: { setItem() {} } } });
-  const render = () => state.render(() => TemplatePicker({ profile, initialTemplate: 'practice', savedUsername: '', skipCards: false, saving: false,
-    onSave: async () => ++saves > 1, onApply: next => { profile = next; }, onStarterSaved: username => { completed = username; } }));
+  const render = () => state.render(() => expandPicker(TemplatePicker({ profile, initialTemplate: 'practice', savedUsername: '', skipCards: false, saving: false,
+    onSave: async () => ++saves > 1, onApply: next => { profile = next; }, onStarterSaved: username => { completed = username; } })));
   let tree = render();
   assert.equal(elements(tree, node => node.props?.className === 'studio-starter-grid').length, 0);
   elements(tree, node => node.props?.onAvailabilityChange)[0].props.onAvailabilityChange({ availability: 'available', validationError: null });
@@ -195,7 +197,7 @@ test('changing templates ignores invalid destinations belonging to the previous 
   const profile = createBlankProfile('my-page');
   let saved = false;
   const { TemplatePicker } = loadTs('src/components/studio/TemplatePicker.tsx', { react: state.hooks, './HandleField': { HandleField: () => null }, './ImageUpload': { ImageUpload: () => null }, __globals: globals });
-  const render = () => state.render(() => TemplatePicker({ profile, initialTemplate: 'canvas', savedUsername: '', skipCards: false, saving: false, onSave: async () => { saved = true; return true; }, onApply() {}, onStarterSaved() {} }));
+  const render = () => state.render(() => expandPicker(TemplatePicker({ profile, initialTemplate: 'canvas', savedUsername: '', skipCards: false, saving: false, onSave: async () => { saved = true; return true; }, onApply() {}, onStarterSaved() {} })));
   elements(render(), node => node.props?.onAvailabilityChange)[0].props.onAvailabilityChange({ availability: 'available', validationError: null });
   elements(render(), node => node.props?.label === 'Display name')[0].props.onChange('My page');
   button(render(), 'Continue to essentials').props.onClick();

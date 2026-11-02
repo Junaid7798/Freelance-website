@@ -2,7 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { loadTs } = require('./helpers.cjs');
-const { studioHookHarness, studioElements } = require('./studio-hook-harness.cjs');
+const { studioHookHarness, studioElements, studioExpand } = require('./studio-hook-harness.cjs');
+const expandPreview = tree => studioExpand(tree, ['TrialActions']);
 const globals = { crypto, structuredClone, window: { matchMedia: () => ({ matches: false }), requestAnimationFrame: callback => callback() },
   document: { getElementById: () => null, querySelector: () => null } };
 const { createBlankProfile } = loadTs('src/lib/studio/model.ts', { __globals: globals });
@@ -137,9 +138,9 @@ test('section targets route to Content and missing targets stay explicit', () =>
 test('preview choice is a labelled radio group and both choices update the staged layout', () => {
   const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { './usePreviewDesignSelect': { usePreviewDesignSelect: ({ editing }) => ({ editing, surface: undefined, chip: null }) }, '@/components/ArchetypeView': { ArchetypeView: () => null } });
   const changed = [];
-  const tree = StudioPreview({ profile: fixture().profile(), templateId: 'frame', compareCurrent: false, mode: 'edit',
+  const tree = expandPreview(StudioPreview({ profile: fixture().profile(), templateId: 'frame', compareCurrent: false, mode: 'edit',
     canUndo: false, saving: false, canEdit: true, layoutChoice: 'template', customLayoutActive: true,
-    onLayoutChoiceChange: next => changed.push(next), onModeChange() {}, onCompare() {}, onApply() {}, onCancel() {}, onUndo() {} });
+    onLayoutChoiceChange: next => changed.push(next), onModeChange() {}, onCompare() {}, onApply() {}, onCancel() {}, onUndo() {} }));
   const radios = studioElements(tree, element => element.type === 'input' && element.props.type === 'radio');
   assert.equal(radios.length, 2);
   assert.deepEqual(radios.map(radio => radio.props.checked), [true, false]);
@@ -150,8 +151,8 @@ test('preview choice is a labelled radio group and both choices update the stage
 
 test('paused layout choice is disabled with an explicit style-only explanation', () => {
   const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { './usePreviewDesignSelect': { usePreviewDesignSelect: ({ editing }) => ({ editing, surface: undefined, chip: null }) }, '@/components/ArchetypeView': { ArchetypeView: () => null } });
-  const tree = StudioPreview({ profile: fixture().profile(), templateId: 'frame', mode: 'edit', canUndo: false,
-    saving: false, canEdit: true, layoutChoice: 'keep', customLayoutActive: true, layoutWritesEnabled: false });
+  const tree = expandPreview(StudioPreview({ profile: fixture().profile(), templateId: 'frame', mode: 'edit', canUndo: false,
+    saving: false, canEdit: true, layoutChoice: 'keep', customLayoutActive: true, layoutWritesEnabled: false }));
   assert.equal(studioElements(tree, element => element.type === 'fieldset')[0].props.disabled, true);
   assert.ok(studioElements(tree, element => element.type === 'p' && /Layout changes are paused.*look changes to the template's style.*Undo is available/.test(element.props.children)).length);
 });

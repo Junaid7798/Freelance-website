@@ -41,7 +41,7 @@ export function HeaderArt({ style = 'classic', align = 'centered', palette }: { 
   const left = align !== 'centered'; // the card is left-set too
   const cardTop = cover ? cover + 5 : 6;
   // The photo sits on the cover's lower edge; without a cover it sits near the top. A card holds the photo beside the name instead.
-  const cy = card ? cardTop + 10 : cover ? cover : 12;
+  const cy = card ? cardTop + 10 : (cover || 12);
   const cx = card ? 15 : left ? 14 : 32;
   const lineY = card ? cy - 4 : cy + radius + 4;
   const lineX = card ? 25 : left ? 8 : 20;

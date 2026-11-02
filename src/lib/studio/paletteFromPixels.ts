@@ -98,7 +98,7 @@ export function extractSwatches(data: ArrayLike<number>, count = 5): Swatch[] {
       near.r = (near.r * near.count + colour.r * weight) / sum; near.g = (near.g * near.count + colour.g * weight) / sum; near.b = (near.b * near.count + colour.b * weight) / sum; near.count = sum;
     } else merged.push({ ...colour, count: population(box) });
   }
-  return merged.sort((a, b) => b.count - a.count).slice(0, count).map(item => ({ hex: rgbToHex(item), share: item.count / total }));
+  return merged.toSorted((a, b) => b.count - a.count).slice(0, count).map(item => ({ hex: rgbToHex(item), share: item.count / total }));
 }
 
 /** How vivid a swatch is: saturation, weighted down toward black and white where colour is hard to see. */
