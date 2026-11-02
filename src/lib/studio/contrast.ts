@@ -1,6 +1,8 @@
 import type { ThemeConfig } from '../types';
 import { normalizePickerHex } from './colorInput';
 import { meshStops } from '../meshBackground';
+import { contrastInk } from '../themeColors';
+import { fixForContrast } from './colorContrast';
 
 const MIN_CONTRAST = 4.5;
 const MIN_GRAPHIC_CONTRAST = 3;
@@ -109,7 +111,35 @@ function firstPassingStep(start: number[], end: number[], behind: readonly strin
   return null;
 }
 
+/**
+ * The fill a filled link button is drawn on and the label colour drawn on it, read the way getButtonInlineStyle picks them (that function is not
+ * changed or called here). A label the person never set is derived from the fill, so it is only as good as that derivation. `surface` overrides the
+ * fill, to judge a colour that is being tried before it is applied.
+ */
+export interface LinkLabelPair { label: string; surface: string; derived: boolean }
+
+function buttonFill(theme: ThemeConfig): string {
+  const style = theme.buttonStyle || 'fill';
+  if (style === 'soft-shadow') return theme.buttonColor || '#ffffff';
+  if (style === 'glass') return theme.buttonColor || 'rgba(39, 39, 42, 0.6)';
+  return theme.buttonColor || theme.accentColor || '#27272a';
+}
+
+/** Null for outline buttons, which have no fill: their label sits on the page. */
+export function linkLabelPair(theme: ThemeConfig, surface?: string): LinkLabelPair | null {
+  if (theme.buttonStyle === 'outline') return null;
+  const fill = surface ?? buttonFill(theme);
+  const own = normalizePickerHex(theme.buttonTextColor);
+  return { label: own ?? contrastInk(fill, theme.bgColor), surface: fill, derived: own === null };
+}
+
 interface Check { key: ContrastKey; label: string; color: string | undefined; fallback?: string; behind: string[]; required: number }
+
+function linkTextCheck(theme: ThemeConfig, behind: string[]): Check {
+  const pair = linkLabelPair(theme);
+  if (!pair) return { key: 'buttonTextColor', label: 'Link text', color: theme.buttonTextColor, fallback: '#20251F', behind, required: MIN_CONTRAST };
+  return { key: 'buttonTextColor', label: 'Link text', color: pair.label, behind: [pair.surface], required: MIN_CONTRAST };
+}
 
 function checks(theme: ThemeConfig, behind: string[], options: ContrastOptions): Check[] {
   const list: Check[] = [
@@ -118,11 +148,17 @@ function checks(theme: ThemeConfig, behind: string[], options: ContrastOptions):
     { key: 'accentColor', label: 'Accent', color: theme.accentColor, behind, required: MIN_GRAPHIC_CONTRAST },
   ];
   if (theme.socialIconStyle !== 'colored') list.push({ key: 'socialIconColor', label: 'Social icon', color: theme.socialIconColor, behind, required: MIN_GRAPHIC_CONTRAST });
-  if (options.linkButtons !== false) {
-    const buttonBehind = theme.buttonStyle === 'outline' ? behind : [theme.buttonColor || '#FFFFFF'];
-    list.push({ key: 'buttonTextColor', label: 'Link text', color: theme.buttonTextColor, fallback: '#20251F', behind: buttonBehind, required: MIN_CONTRAST });
-  }
+  if (options.linkButtons !== false) list.push(linkTextCheck(theme, behind));
   return list;
+}
+
+/** The colour a failing check moves to. The social icon changes lightness only (hue and saturation stay); the rest take the nearest lighter or darker mix. */
+function replacementFor(check: Check, color: string): string | null {
+  if (check.key === 'socialIconColor') {
+    const fix = fixForContrast(color, check.behind, check.required + SAFETY_MARGIN);
+    if (fix.status === 'fixed') return fix.color;
+  }
+  return nudgeColorForContrast(color, check.behind, check.required);
 }
 
 export function themeContrastIssues(theme: ThemeConfig, options: ContrastOptions = {}): ContrastIssue[] {
@@ -134,7 +170,7 @@ export function themeContrastIssues(theme: ThemeConfig, options: ContrastOptions
     if (!color) continue;
     const ratio = worstRatio(color, check.behind);
     if (ratio === null || ratio >= check.required) continue;
-    issues.push({ key: check.key, label: check.label, ratio, required: check.required, fixable: nudgeColorForContrast(color, check.behind, check.required) !== null,
+    issues.push({ key: check.key, label: check.label, ratio, required: check.required, fixable: replacementFor(check, color) !== null,
       message: `${check.label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker colour to reach ${check.required}:1.` });
   }
   return issues;
@@ -156,7 +192,7 @@ export function fixThemeContrast(theme: ThemeConfig, options: ContrastOptions = 
     if (!color) continue;
     const ratio = worstRatio(color, check.behind);
     if (ratio === null || ratio >= check.required) continue;
-    const replacement = nudgeColorForContrast(color, check.behind, check.required);
+    const replacement = replacementFor(check, color);
     if (replacement) { next[check.key] = replacement; fixed.push(check.label); }
   }
   return { theme: fixed.length ? next : theme, fixed };

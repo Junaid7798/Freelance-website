@@ -6,6 +6,7 @@ import { GRADIENT_PRESETS } from '@/lib/themePresets';
 import { safeCssImageUrl } from '@/lib/urlSafety';
 import { startMesh } from '@/lib/meshStarters';
 import { parseThemeGradient } from '@/lib/studio/colorInput';
+import { nextRadioIndex } from '@/lib/studio/layoutOptions';
 import { BG_BLUR_MAX, BG_OVERLAY_DEFAULT, BG_OVERLAY_MAX } from '@/lib/validation/theme';
 import { Field, Select } from './Fields';
 import { ColorField } from './ThemeControls';
@@ -59,20 +60,22 @@ function tileStyle(theme: ThemeConfig, value: BgStyle): CSSProperties {
   }
 }
 
-/** Five visual choices in place of a drop-down. Arrow keys move between tiles; Space or Enter picks one. Hook-free, called as a function. */
+/**
+ * Five visual choices in place of a drop-down. Only the chosen tile is in the tab order; arrow keys, Home and End move the choice and the focus together.
+ * Space or Enter also picks the focused tile. Hook-free, called as a function.
+ */
 function BackgroundTypeTiles({ theme, style, onPick }: { theme: ThemeConfig; style: BgStyle; onPick: (value: BgStyle) => void }): ReactElement {
+  const checked = Math.max(TYPE_TILES.findIndex(tile => tile.value === style), 0);
   const move = (event: KeyboardEvent<HTMLDivElement>): void => {
-    const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-    const step = keys[event.key];
-    if (!step) return;
-    const tiles = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role=radio]')];
-    const at = tiles.indexOf(document.activeElement as HTMLButtonElement);
-    if (at < 0) return;
+    const at = TYPE_TILES.findIndex(tile => tile.value === (event.target as HTMLElement).dataset?.bgType);
+    const to = nextRadioIndex(event.key, at, TYPE_TILES.length);
+    if (to === null) return;
     event.preventDefault();
-    tiles[(at + step + tiles.length) % tiles.length].focus();
+    onPick(TYPE_TILES[to].value);
+    event.currentTarget.querySelectorAll<HTMLElement>('[role=radio]')[to]?.focus();
   };
   return <div className="studio-bg-types" role="radiogroup" aria-label="Background type" onKeyDown={move}>
-    {TYPE_TILES.map(tile => <button type="button" role="radio" key={tile.value} aria-checked={style === tile.value} data-bg-type={tile.value} onClick={() => onPick(tile.value)}>
+    {TYPE_TILES.map((tile, index) => <button type="button" role="radio" key={tile.value} aria-checked={style === tile.value} tabIndex={index === checked ? 0 : -1} data-bg-type={tile.value} onClick={() => onPick(tile.value)}>
       <span className="studio-bg-tile-art" aria-hidden="true" data-placeholder={(tile.value === 'image' || tile.value === 'blur') && !safeCssImageUrl(theme.bgImageUrl) ? 'true' : undefined} style={tileStyle(theme, tile.value)}>
         {(tile.value === 'image' || tile.value === 'blur') && !safeCssImageUrl(theme.bgImageUrl) && <ImageIcon size={18} weight="duotone" />}{tile.value === 'blur' && <i />}</span><strong>{tile.label}</strong></button>)}
   </div>;

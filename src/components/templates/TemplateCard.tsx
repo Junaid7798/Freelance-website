@@ -16,7 +16,7 @@ export function TemplateCard({ template, selected = false, sizes }: { readonly t
       <span className="template-wall-preview" aria-hidden="true">Preview <LandingIcon /></span>
     </Link>
     <div className="template-wall-caption">
-      <div className="template-wall-head"><h3>{template.name}</h3><Link href={templateStudioHref(template.id)} prefetch={false} aria-label={`Use ${template.name} template`}>Use <LandingIcon /></Link></div>
+      <div className="template-wall-head"><h2>{template.name}</h2><Link href={templateStudioHref(template.id)} prefetch={false} aria-label={`Use ${template.name} template`}>Use <LandingIcon /></Link></div>
       <p className="template-wall-purpose">{template.purpose}</p>
     </div>
   </article>;

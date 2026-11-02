@@ -5,7 +5,7 @@ import { CreatorProfile, PixelConfig, SeoConfig } from '@/lib/types';
 import { exportLeadsToCsv } from '@/lib/leads';
 import { normalizeHandle } from '@/lib/handles';
 import { isTimezone } from '@/lib/studio/scheduling';
-import { timezoneOptions } from '@/lib/studio/timezones';
+import { displayTimezone, timezoneOptions } from '@/lib/studio/timezones';
 import { hasProductBlocks } from '@/lib/studio/layoutOptions';
 import { Field, Section, Select, TextArea, Toggle } from './Fields';
 import { HandleAvailability, HandleField } from './HandleField';
@@ -35,6 +35,8 @@ export function SettingsPanel({ profile, onChange, savedUsername, published = fa
     onPlanFocused?.();
   }, [focusPlan, onPlanFocused]);
   const timezone = profile.timezone ?? 'UTC';
+  // A legacy alias such as Asia/Calcutta shows under its listed name; the saved value changes only when the person picks a zone.
+  const shownTimezone = displayTimezone(timezone);
   const handle = normalizeHandle(profile.username);
   const seo = profile.seoConfig || {};
   const pixels = profile.pixelConfig || {};
@@ -59,7 +61,7 @@ export function SettingsPanel({ profile, onChange, savedUsername, published = fa
       <HandleField username={profile.username} profileId={profile.id} savedUsername={savedUsername} disabled={disabled} published={published}
         onChange={username => onChange({ ...profile, username })} onSaveHandle={onSaveHandle} onAvailabilityChange={onHandleAvailabilityChange} />
       <p className="studio-hint">Changing your address moves your live page right away. Other draft edits stay private until you publish.</p>
-      <Select label="Timezone" value={timezone} options={timezoneOptions(timezone)} onChange={value => onChange({ ...profile, timezone: value })} />
+      <Select label="Timezone" value={shownTimezone} options={timezoneOptions(shownTimezone)} onChange={value => onChange({ ...profile, timezone: value })} />
       <p className="studio-hint">Used for opening hours and scheduled content.</p>
       {!isTimezone(timezone) && <p className="studio-error" role="alert">This saved timezone is not recognised. Choose one from the list.</p>}
     </Section>
@@ -78,7 +80,7 @@ export function SettingsPanel({ profile, onChange, savedUsername, published = fa
     <Section title="Analytics connections" description="Optional measurement on your public page.">
       <details className="studio-disclosure"><summary>Manage tracking IDs</summary>
         <Field label="Meta Pixel ID" value={pixels.metaPixelId || ''} placeholder="1234567890" onChange={metaPixelId => updatePixels({ metaPixelId })} />
-        <Field label="TikTok Pixel ID" value={pixels.tiktokPixelId || ''} onChange={tiktokPixelId => updatePixels({ tiktokPixelId })} />
+        <Field label="TikTok Pixel ID" value={pixels.tiktokPixelId || ''} placeholder="ABCDEFGHIJ1234567890" onChange={tiktokPixelId => updatePixels({ tiktokPixelId })} />
         <Field label="Google Analytics 4 measurement ID" value={pixels.ga4MeasurementId || ''} placeholder="G-XXXXXXXXXX" onChange={ga4MeasurementId => updatePixels({ ga4MeasurementId })} />
         <p className="studio-hint">Configured trackers load on your public page. Preview visits do not send audience events.</p>
       </details>

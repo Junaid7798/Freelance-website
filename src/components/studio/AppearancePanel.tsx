@@ -4,7 +4,7 @@ import type { AppearanceSnapshot } from '@/lib/studio/themeHistory';
 import type { AppearanceEntry } from '@/lib/studio/studioTypes';
 import type { PreviewEditRequest } from '@/lib/studio/previewEditing';
 import type { TemplateId } from '@/lib/templates/catalog';
-import { fixThemeContrast, themeContrastIssues, themeContrastWarnings } from '@/lib/studio/contrast';
+import { fixThemeContrast, themeContrastIssues, themeContrastWarnings, type ContrastKey } from '@/lib/studio/contrast';
 import { appearanceScope } from '@/lib/studio/appearanceScope';
 import { hasProductBlocks } from '@/lib/studio/layoutOptions';
 import { canResetToTemplateLook, resetToTemplateLook } from '@/lib/studio/themeReset';
@@ -15,10 +15,22 @@ import { TemplateRestylePanel } from './TemplateRestylePanel';
 import { StyleTemplateCard } from './StyleTemplateCard';
 import { QuickStyle } from './QuickStyle';
 import { InspectorPanel } from './inspector/InspectorPanel';
+import { ReadabilityAction, type ReadabilityTarget } from './inspector/ReadabilityAction';
 import { CustomLayoutControls } from './CustomLayoutControls';
 import { ShopDisplayControls } from './ShopDisplayControls';
 import './appearance.css';
 import './section-editor.css';
+
+/** Readability lines that name a colour with no tile of its own, or one the person may prefer to pick by hand, say where to change it. */
+const READABILITY_TARGETS: Partial<Record<ContrastKey, ReadabilityTarget>> = {
+  socialIconColor: { label: 'Change icon colour', section: 'buttons', options: { control: 'buttons-icon-color' } },
+  buttonTextColor: { label: 'Open button colour', section: 'colour', options: { role: 'buttonColor' } },
+};
+
+function issueLine(key: ContrastKey, message: string, disabled: boolean): ReactElement {
+  const target = READABILITY_TARGETS[key];
+  return <p key={key}>{message}{target && <> <ReadabilityAction target={target} disabled={disabled} /></>}</p>;
+}
 
 interface AppearancePanelProps {
   onLayoutChange?: (next: CreatorProfile, label?: string) => boolean | void; commerceEnabled?: boolean; builderLayout?: boolean; undoLabel?: string; redoLabel?: string;
@@ -38,7 +50,8 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
   const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl, pageLayout: profile.pageLayout });
   const contrast = { linkButtons: scope.buttons };
   const warnings = themeContrastWarnings(theme, contrast);
-  const canFix = themeContrastIssues(theme, contrast).some(issue => issue.fixable);
+  const issues = themeContrastIssues(theme, contrast);
+  const canFix = issues.some(issue => issue.fixable);
   const controlsLocked = appearanceLocked || disabled;
   const canReset = canResetToTemplateLook(theme) && currentTemplate(theme).customized;
   // These buttons disappear once they have done their job; keep keyboard focus on a stable element instead of dropping it.
@@ -51,7 +64,8 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
     onNotice?.(`Made ${fixed.join(', ').toLowerCase()} easier to read. Your content is unchanged. Undo is available.`);
   };
   // The card lives in the Colour section, straight under the role row, so a warning sits next to the colours it is about.
-  const readability = <div id="studio-appearance-status" tabIndex={-1} className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good.</p>}
+  const readability = <div id="studio-appearance-status" tabIndex={-1} className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{issues.map(issue => issueLine(issue.key, issue.message, controlsLocked))}
+    {!issues.length && (warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good.</p>)}
     {canFix && <button type="button" className="studio-fix-contrast" disabled={controlsLocked} onClick={fixReadability}>Fix for me</button>}
     {['image', 'blur', 'gradient', 'mesh'].includes(theme.bgStyle || '') && <p>Check text against every part of your background. An image overlay can improve readability.</p>}
   </div>;

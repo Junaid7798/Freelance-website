@@ -3,7 +3,7 @@ import { Eyedropper } from '@phosphor-icons/react/dist/csr/Eyedropper';
 import type { ThemeConfig } from '@/lib/types';
 import { formatHsl, formatRgb, hexFromHslBoxes, hexFromRgbBoxes, hslParts, parseColorCode, rgbParts } from '@/lib/studio/colorCodes';
 import { contrastBetween, contrastGrade, fixForContrast, formatRatio } from '@/lib/studio/colorContrast';
-import { colourRole, pageColours, roleCheck, roleColour, roleContrast, roleStart, type ColourField, type ColourRole, type RoleKey } from '@/lib/studio/colourRoles';
+import { LINK_LABEL_ON_BUTTON, colourRole, pageColours, roleCheck, roleColour, roleContrast, roleStart, type ColourField, type ColourRole, type RoleKey } from '@/lib/studio/colourRoles';
 import { ColourArea } from './ColourArea';
 
 type Format = 'hex' | 'rgb' | 'hsl';
@@ -75,7 +75,8 @@ function contrastRows(theme: ThemeConfig, roleKey: RoleKey, hex: string): Contra
   }
   const single = roleContrast(theme, roleKey, hex);
   if ('note' in single) return single;
-  return [{ label: null, against: single.against, ratio: single.ratio, grade: single.grade, pass: single.pass, required: single.required }];
+  const link = roleKey === 'buttonColor';
+  return [{ label: link ? LINK_LABEL_ON_BUTTON : null, against: link ? null : single.against, ratio: single.ratio, grade: single.grade, pass: single.pass, required: single.required }];
 }
 
 /** Only browsers that ship the EyeDropper API show its button. The popover mounts after a tap, never on the server, so this is safe to read. */
@@ -104,7 +105,7 @@ function swatchNames(theme: ThemeConfig): Record<string, string> {
 
 /** What Fix for me does with the current colour: a message, and the new colour when lightness alone could fix it. */
 function fixOutcome(theme: ThemeConfig, roleKey: RoleKey, hex: string): { message: string; color?: string } {
-  const check = roleCheck(theme, roleKey);
+  const check = roleCheck(theme, roleKey, hex);
   if (check.kind !== 'check') return { message: CANNOT };
   const { behind, required } = check.check;
   // Aim a little above the line; if that is out of reach by lightness alone, settle for reaching the line itself.

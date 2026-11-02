@@ -9,6 +9,7 @@ import { buildTemplatePreview } from '@/lib/templates/model';
 import { getTemplateMetadata, templateStudioHref, type TemplateId } from '@/lib/templates/catalog';
 import { recommendedFontPairs, recommendedPalettes } from '@/lib/studio/quickStyle';
 import { validateTheme } from '@/lib/validation/theme';
+import { dropRedundantCardLabels } from './cardLabels';
 import { LandingIcon } from './LandingIcon';
 import { PLAYGROUND_LOOKS } from './playgroundLooks';
 
@@ -39,6 +40,8 @@ export function PlaygroundApp(): ReactElement {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  // The example cards are named by their visible text, so a label in the name matches what is on screen.
+  useEffect(() => { if (screen.current) dropRedundantCardLabels(screen.current); }, [profile]);
   const choose = (id: TemplateId): void => { setLookId(id); setPaletteIndex(0); setFontIndex(0); scrollToTop(screen.current); };
   const metadata = getTemplateMetadata(lookId);
   const name = metadata?.name ?? 'Template';
@@ -68,7 +71,7 @@ export function PlaygroundApp(): ReactElement {
     <div className="pg-device">
       <div className="pg-phone">
         <div className={`pg-screen creator-font-scope ${creatorFontVariables}`} ref={screen} tabIndex={0} role="region" aria-label={`${name} example page, live. Scroll to explore.`}>
-          <div className="pg-render" style={{ zoom: scale, '--pg-bg': profile.themeConfig.bgColor } as CSSProperties}><ArchetypeView profile={profile} preview interactivePreview={false} /></div>
+          <div className="pg-render" style={{ zoom: scale, '--pg-zoom': scale, '--pg-bg': profile.themeConfig.bgColor } as CSSProperties}><ArchetypeView profile={profile} preview interactivePreview={false} /></div>
         </div>
       </div>
       <p className="pg-caption" aria-live="polite">{name}. Example page, made-up details.</p>

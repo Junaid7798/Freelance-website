@@ -1,6 +1,6 @@
 import type { PlanStatus } from '../coreTypes';
 
-export type PlanChipTone = 'free' | 'pro' | 'trial';
+export type PlanChipTone = 'none' | 'pro' | 'trial';
 
 export interface PlanChipModel {
   label: string;
@@ -21,7 +21,7 @@ export function daysLeft(validUntil: string | null | undefined, now: number): nu
  * Only a trial needs the end date, which the caller fetches read-only from billing status; without it the chip still names the trial.
  */
 export function studioPlanChip(input: { planStatus: PlanStatus | undefined; planGrant: string | null | undefined; validUntil?: string | null; now: number }): PlanChipModel {
-  if (input.planStatus !== 'pro' && input.planStatus !== 'trial') return { label: 'Free', tone: 'free' };
+  if (input.planStatus !== 'pro' && input.planStatus !== 'trial') return { label: 'Not on Pro', tone: 'none' };
   if (input.planGrant === 'trial' || input.planStatus === 'trial') {
     const days = daysLeft(input.validUntil, input.now);
     if (days === null) return { label: 'Pro trial', tone: 'trial' };

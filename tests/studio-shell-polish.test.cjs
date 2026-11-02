@@ -20,11 +20,11 @@ test('the primary action says Publish before the first publish, Update when the 
   assert.equal(studioPublishAction({ status: 'Publishing…', published: false, dirty: false }).state, 'working');
 });
 
-test('the plan chip names Free, Pro, a gift year and a trial with its days left', () => {
+test('the plan chip names Not on Pro, Pro, a gift year and a trial with its days left', () => {
   const now = Date.parse('2026-11-01T12:00:00Z');
   const day = 86_400_000;
-  assert.deepEqual({ ...studioPlanChip({ planStatus: 'free', planGrant: 'free', now }) }, { label: 'Free', tone: 'free' });
-  assert.equal(studioPlanChip({ planStatus: undefined, planGrant: undefined, now }).label, 'Free');
+  assert.deepEqual({ ...studioPlanChip({ planStatus: 'free', planGrant: 'free', now }) }, { label: 'Not on Pro', tone: 'none' });
+  assert.equal(studioPlanChip({ planStatus: undefined, planGrant: undefined, now }).label, 'Not on Pro');
   assert.equal(studioPlanChip({ planStatus: 'pro', planGrant: 'paid', now }).label, 'Pro');
   assert.equal(studioPlanChip({ planStatus: 'pro', planGrant: undefined, now }).label, 'Pro');
   assert.equal(studioPlanChip({ planStatus: 'pro', planGrant: 'gift', now }).label, 'Pro · gift year');
@@ -63,7 +63,7 @@ test('hidden items are counted, described and switched back on without touching 
 });
 
 const { joinLabels, labelSeparator } = loadTs('src/lib/studio/labelList.ts');
-const { timezoneOptions } = loadTs('src/lib/studio/timezones.ts');
+const { timezoneOptions, displayTimezone } = loadTs('src/lib/studio/timezones.ts');
 const { isTimezone } = loadTs('src/lib/studio/scheduling.ts');
 
 test('unavailable settings read as a sentence, not a comma run', () => {
@@ -86,6 +86,18 @@ test('the timezone select offers valid common zones and never rewrites a saved o
   assert.equal(legacy.length, options.length + 1);
   assert.match(timezoneOptions('Mars/Base')[0].label, /not recognised/);
   assert.equal(timezoneOptions('Europe/Paris').length, options.length);
+});
+
+test('legacy IANA aliases display under the listed name without being rewritten', () => {
+  assert.equal(displayTimezone('Asia/Calcutta'), 'Asia/Kolkata');
+  assert.equal(displayTimezone('Asia/Saigon'), 'Asia/Ho_Chi_Minh');
+  assert.equal(displayTimezone('Asia/Katmandu'), 'Asia/Kathmandu');
+  assert.equal(displayTimezone('Asia/Rangoon'), 'Asia/Yangon');
+  assert.equal(displayTimezone('Europe/Paris'), 'Europe/Paris');
+  assert.equal(displayTimezone('Mars/Base'), 'Mars/Base');
+  assert.equal(displayTimezone('toString'), 'toString');
+  assert.equal(timezoneOptions(displayTimezone('Asia/Calcutta')).length, timezoneOptions('UTC').length, 'India is already in the list, so no raw alias is added');
+  assert.equal(timezoneOptions(displayTimezone('Asia/Calcutta')).some(option => option.value === 'Asia/Calcutta'), false);
 });
 
 const React = require('react');
@@ -144,5 +156,5 @@ test('the page menu renders as a closed menu button with the page, address and s
   const trial = renderToStaticMarkup(React.createElement(PlanChip, { plan: { profileId: 'p1', planStatus: 'pro', planGrant: 'trial' } }));
   assert.match(trial, /Pro trial/);
   assert.match(trial, /data-tone="trial"/);
-  assert.match(renderToStaticMarkup(React.createElement(PlanChip, { plan: { profileId: 'p1', planStatus: 'free' } })), />Free</);
+  assert.match(renderToStaticMarkup(React.createElement(PlanChip, { plan: { profileId: 'p1', planStatus: 'free' } })), />Not on Pro</);
 });

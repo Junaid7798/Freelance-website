@@ -17,6 +17,7 @@ import { hiddenBlockCount, hiddenBlocksText, showAllBlocks } from '@/lib/studio/
 import { useStudioPreviewController, type StudioPreviewController } from '@/components/studio/useStudioPreviewController';
 import { useStudioHistoryControls } from '@/components/studio/useStudioHistoryControls';
 import { studioCanvasEditing } from '@/components/studio/studioCanvasEditing';
+import { StudioToast, TOAST_DISMISS_MS } from '@/components/studio/StudioToast';
 import { EditorNotices, hasStarterContent, needsAccountSignIn, retryAction, StartShell, studioHandleHref } from '@/components/studio/StudioPageChrome';
 import { TemplatePicker, readPickerDone } from '@/components/studio/TemplatePicker';
 import { HandleAvailability, publishHandleReason } from '@/components/studio/HandleField';
@@ -127,10 +128,10 @@ function toolbarHistory(controls: StudioControls, appearance: StudioHistory['app
   return { canUndo: controls.canUndo, canRedo: controls.canRedo, undoLabel: appearance.undoLabel || 'Undo', redoLabel: appearance.redoLabel || 'Redo', onUndo: () => { controls.undo(); }, onRedo: () => { controls.redo(); } };
 }
 
-function StudioNotices({ shareError, notice, layoutDegraded }: Readonly<{ shareError: string; notice: string; layoutDegraded?: boolean }>): ReactElement {
+function StudioNotices({ shareError, notice, layoutDegraded, onDismissNotice }: Readonly<{ shareError: string; notice: string; layoutDegraded?: boolean; onDismissNotice: () => void }>): ReactElement {
   return <>
     {shareError && <p className="studio-error studio-controller-notice" role="alert">{shareError}</p>}
-    {notice && <p className="studio-notice studio-controller-notice" role="status">{notice}</p>}
+    {notice && <StudioToast text={notice} autoDismissMs={TOAST_DISMISS_MS} onDismiss={onDismissNotice} />}
     {layoutDegraded && <p className="studio-notice studio-controller-notice" role="status">The saved layout of this page could not be loaded, so it is shown without it. Saving replaces the saved layout with what you see here.</p>}
   </>;
 }
@@ -274,7 +275,7 @@ function StudioContent(): ReactElement {
       draftHandle={profile.username} copied={copied} onCopyLink={() => void copyLink()}
       onSwitch={switchProfile} onSaveDraft={() => { setPublishRequested(false); void saveDraft(false); }} onPublish={() => { reportFunnel('publish_click', audience); setPublishRequested(true); void saveDraft(true); }}
       history={toolbarHistory(controls, appearance)} />
-    <StudioNotices shareError={shareError} notice={preview.notice} layoutDegraded={state.layoutDegraded} />
+    <StudioNotices shareError={shareError} notice={preview.notice} layoutDegraded={state.layoutDegraded} onDismissNotice={() => preview.reportNotice('')} />
     <div className="studio-workspace">
       <EditorColumn profile={profile} handle={handle || ''} state={state} saving={saving} tab={tab} publishReason={publishReason} preview={preview} controls={controls} studioHistory={studioHistory}
         checkout={params.get('checkout')} planFocus={planFocus} onPlanFocused={() => setPlanFocus(false)} startNew={startNew} saveDraft={saveDraft} convertTemplate={convertTemplate}

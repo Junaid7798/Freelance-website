@@ -15,16 +15,18 @@ function fixture() {
   const details = () => find(render(), element => Boolean(element.props.draft));
   const detailFields = () => ProductDetailFields(details().props);
   const gallery = () => ProductGalleryFields(find(detailFields(), element => Array.isArray(element.props.images)).props);
-  const upload = index => {
+  const upload = async index => {
     const state = hooksHarness();
     let resolve;
     const { ImageUpload } = loadTs('src/components/studio/ImageUpload.tsx', { react: state.hooks,
-      '@/lib/profileApi': { uploadImage: () => new Promise(done => { resolve = done; }) } });
+      '@/lib/profileApi': { uploadImage: () => new Promise(done => { resolve = done; }) },
+      '@/lib/studio/prepareImage': { prepareImage: async file => file, checkDecodable: async () => {}, sizeError: () => '', MAX_IMAGE_EDGE: 1920, MAX_SOURCE_BYTES: 30 * 1024 * 1024 } });
     const uploadProps = elements(gallery(), element => Boolean(element.props.operationKey))[index].props;
     const tree = state.render(() => ImageUpload(uploadProps));
     find(tree, element => element.type === 'input' && element.props.type === 'file').props.onChange({
       target: { files: [new File(['image'], `product-${index}.jpg`, { type: 'image/jpeg' })], value: '' },
     });
+    await new Promise(done => setImmediate(done));
     return { finish: url => resolve(url), state };
   };
   return { props, details, gallery, detailFields, upload };
@@ -32,8 +34,8 @@ function fixture() {
 
 test('concurrent gallery uploads merge into the latest draft and retain intervening alt and price edits', async () => {
   const f = fixture();
-  const first = f.upload(0);
-  const second = f.upload(1);
+  const first = await f.upload(0);
+  const second = await f.upload(1);
   find(f.gallery(), element => element.props.label === 'Image 1 description').props.onChange('Edited alt');
   find(f.detailFields(), element => element.props.label === 'Price amount').props.onChange('12.50');
   first.finish('https://images.test/first.jpg');
@@ -48,7 +50,7 @@ test('concurrent gallery uploads merge into the latest draft and retain interven
 
 test('gallery completion callbacks from the previous profile cannot update the new draft', async () => {
   const f = fixture();
-  const first = f.upload(0);
+  const first = await f.upload(0);
   f.props.profileId = 'second';
   f.props.block = { ...f.props.block, id: 'another', metadata: { product: { v: 1, relationship: 'own' } } };
   f.details();

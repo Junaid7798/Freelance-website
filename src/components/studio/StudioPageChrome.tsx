@@ -6,6 +6,7 @@ import { FLOUGHT_LIGHT_PRESET_ID } from '@/lib/brandTheme';
 import type { TemplateMetadata } from '@/lib/templates/catalog';
 import type { useStudioProfile } from './useStudioProfile';
 import { StudioReloadNotice } from './StudioReloadNotice';
+import { DismissibleToast } from './StudioToast';
 
 export type StudioState = ReturnType<typeof useStudioProfile>['state'];
 export type StudioProfile = NonNullable<StudioState['profile']>;
@@ -59,7 +60,7 @@ export function EditorNotices({ state, busy, deletedTitle, onMakeCopy, onRetry, 
   return <>
     {state.reloadRequired && <StudioReloadNotice onReload={onReloadPage} />}
     {!state.canEdit && !state.error && <div className="studio-notice"><span>This page belongs to another creator. Make a copy to start your own.</span><button type="button" onClick={onMakeCopy}>Make a copy</button></div>}
-    {state.notice && <p className="studio-notice" role="status">{state.notice}</p>}
+    {state.notice && <DismissibleToast text={state.notice} />}
     {state.error && !state.reloadRequired && <div className="studio-error-banner" role="alert"><p>{state.error}</p><button type="button" disabled={busy} onClick={onRetry}>{saveFailedLabel(state)}</button></div>}
     {state.recovery && <div className="studio-notice"><span>A browser draft is available from before your latest saved version.</span><button type="button" onClick={onReview}>Review browser draft</button></div>}
     {deletedTitle !== null && <div className="studio-notice" role="status"><span>Deleted “{deletedTitle}”.</span><button type="button" onClick={onUndoDelete}>Undo</button></div>}

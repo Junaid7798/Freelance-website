@@ -10,10 +10,10 @@ const offer = getPublicOffer();
 export const metadata = pageMetadata({
   title: 'Plans',
   description: offer.checkoutOpen
-    ? `Pro costs ${monthly} a month or ${annual} a year, with a 14-day trial and no card. Free includes up to ${offer.freeLinkLimit} links.`
+    ? `Pro costs ${monthly} a month or ${annual} a year, with a 14-day trial and no card. A page without Pro includes up to ${offer.freeLinkLimit} links.`
     : `Free pages are available now with up to ${offer.freeLinkLimit} links. Pro tools and paid checkout are coming soon.`,
   shareDescription: offer.checkoutOpen
-    ? 'Choose Free or try Pro for 14 days with no card.'
+    ? 'Try Pro for 14 days with no card. Your page stays live afterward.'
     : 'Free pages are available now. Pro tools and paid checkout are coming soon.',
 });
 

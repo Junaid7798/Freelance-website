@@ -32,15 +32,18 @@ export function ThumbPicker<T extends string>({ label, value, tiles, onPick, des
     if (tiles[to].value !== value) onPick(tiles[to].value);
     event.currentTarget.querySelectorAll<HTMLElement>('[role=radio]')[to]?.focus();
   };
+  const slug = label.replace(/\W+/g, '-').toLowerCase();
+  // The tag is read as the radio's description, not as part of its name, so it is announced once.
+  const tagId = (tile: PickerTile<T>): string | undefined => tile.tag ? `studio-pick-tag-${slug}-${tile.value}` : undefined;
   return <div className="studio-pick-group">
-    <p className="studio-pick-label" id={`studio-pick-${label.replace(/\W+/g, '-').toLowerCase()}`}>{label}</p>
-    <div className="studio-pick" role="radiogroup" aria-labelledby={`studio-pick-${label.replace(/\W+/g, '-').toLowerCase()}`} aria-describedby={describedBy} onKeyDown={move}>
-      {tiles.map((tile, index) => <button type="button" role="radio" key={tile.value} data-value={tile.value} aria-checked={tile.value === value} data-inactive={tile.inactive ? 'true' : undefined} tabIndex={index === Math.max(checked, 0) ? 0 : -1}
+    <p className="studio-pick-label" id={`studio-pick-${slug}`}>{label}</p>
+    <div className="studio-pick" role="radiogroup" aria-labelledby={`studio-pick-${slug}`} aria-describedby={describedBy} onKeyDown={move}>
+      {tiles.map((tile, index) => <button type="button" role="radio" key={tile.value} data-value={tile.value} aria-checked={tile.value === value} aria-describedby={tagId(tile)} data-inactive={tile.inactive ? 'true' : undefined} tabIndex={index === Math.max(checked, 0) ? 0 : -1}
         onClick={() => { if (tile.value !== value) onPick(tile.value); }}>
         {tile.art}
         <strong>{tile.label}</strong>
         <small>{tile.hint}</small>
-        {tile.tag && <em className="studio-pick-tag">{tile.tag}</em>}
+        {tile.tag && <em className="studio-pick-tag" id={tagId(tile)} aria-hidden="true">{tile.tag}</em>}
       </button>)}
     </div>
   </div>;

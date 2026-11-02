@@ -66,6 +66,7 @@
 .studio-start-list{display:flex;flex-wrap:wrap;gap:8px}
 .studio-shell .studio-start-list button{min-height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500}
 .studio-shell .studio-start-list .studio-start-more{border-style:dashed;color:var(--studio-muted)}
+@media (pointer:coarse){.studio-shell .studio-start-list button{min-height:44px}}
 .studio-content-empty{margin:0 0 16px;padding:28px 20px;border:1px dashed #A5A99E;border-radius:12px;text-align:center;color:var(--studio-muted)}
 .studio-content-empty>svg{margin:0 auto 10px;color:var(--studio-accent)}
 .studio-content-empty h3{margin:0 0 6px;color:var(--studio-text);font-size:19px;font-weight:600;line-height:1.3}

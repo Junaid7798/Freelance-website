@@ -1,3 +1,4 @@
+import { styleSetting } from '@/lib/studio/styleRegistry';
 import { inspectorSectionDomId, type InspectorSectionId } from './sections';
 
 const FLASH_MS = 1300;
@@ -44,6 +45,22 @@ export function revealControl(root: HTMLElement | null, id: string): void {
     target.querySelector<HTMLElement>('input, select, button, textarea')?.focus({ preventScroll: true });
     flash(target, 'is-found');
   });
+}
+
+/**
+ * Shows a setting by its style id, opening its group's Show all first when it sits there, then scrolls to it and focuses it. Works on the page as it is:
+ * false when the setting cannot be shown on this page (the caller shows the section instead), so no state is read or written here.
+ */
+export function openSettingControl(root: HTMLElement | null, id: string): boolean {
+  const item = styleSetting(id);
+  if (!root || !item) return false;
+  if (root.querySelector(`[data-style-id="${id}"]`)) { revealControl(root, id); return true; }
+  const toggle = item.depth === 'advanced' ? root.querySelector<HTMLButtonElement>(`[data-style-group="${item.group}"] .studio-style-depth[aria-expanded="false"]`) : null;
+  if (!toggle) return false;
+  toggle.click();
+  // The group re-renders open on the next frame; revealControl then looks a frame later still, so the control is there to find.
+  window.requestAnimationFrame(() => revealControl(root, id));
+  return true;
 }
 
 /** Scrolls a section to just under the sticky nav (the section's own scroll-margin). `focus` also moves keyboard focus there and flags it, for jumps that did not come from the nav. */

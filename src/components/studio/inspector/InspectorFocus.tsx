@@ -3,9 +3,9 @@ import type { RoleKey } from '@/lib/studio/colourRoles';
 import { inspectorSectionDomId, type InspectorSectionId } from './sections';
 import { scrollingParent } from './reveal';
 
-/** `role` also opens that colour role's picker once the Colour section is in view. */
-export interface InspectorFocusOptions { readonly role?: RoleKey }
-export interface InspectorFocusRequest { readonly section: InspectorSectionId; readonly turn: number; readonly role?: RoleKey }
+/** `role` also opens that colour role's picker once the Colour section is in view. `control` is a style setting id (such as buttons-icon-color): it is shown, opened if it sits behind Show all, and focused. */
+export interface InspectorFocusOptions { readonly role?: RoleKey; readonly control?: string }
+export interface InspectorFocusRequest { readonly section: InspectorSectionId; readonly turn: number; readonly role?: RoleKey; readonly control?: string }
 
 interface InspectorFocusValue {
   focusSection: (section: InspectorSectionId, options?: InspectorFocusOptions) => void;
@@ -58,8 +58,9 @@ export function InspectorFocusProvider({ onOpenDesign = () => { /* no-op default
   const [pending, setPending] = useState<InspectorFocusRequest | null>(null);
   const focusSection = useCallback((section: InspectorSectionId, options?: InspectorFocusOptions): void => {
     onOpenDesign();
-    setPending(previous => ({ section, turn: (previous?.turn ?? 0) + 1, role: options?.role }));
-    if (typeof window === 'undefined') return;
+    setPending(previous => ({ section, turn: (previous?.turn ?? 0) + 1, role: options?.role, control: options?.control }));
+    // A named control is centred by the inspector itself; the section correction below would pull it back to the section heading.
+    if (typeof window === 'undefined' || options?.control) return;
     // A reader who takes over (wheel, touch, key) is never fought: the correction stands down.
     let moved = false;
     const stop = (): void => { moved = true; };

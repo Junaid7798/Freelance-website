@@ -28,7 +28,8 @@ export function TemplateLibrary(): ReactElement {
     <ul className="template-wall-grid">{TEMPLATES.map(template => <li key={template.id} data-group={templateGroupIds(template).join(' ')}>
       <TemplateCard template={template} sizes={SIZES} />
     </li>)}</ul>
-    <p className="template-wall-note">Example pages. Names, photos and links are made up, and your new page starts with your own details. <Link href="/studio?new=1&amp;blank=1" prefetch={false}>Prefer a clean slate? Start blank <LandingIcon /></Link></p>
+    <p className="template-wall-note template-wall-illustrative">Example photos and people in these previews are illustrative and may be AI-generated; your page shows only what you add.</p>
+    <p className="template-wall-note template-wall-note-follow">Example pages. Names, photos and links are made up, and your new page starts with your own details. <Link href="/studio?new=1&amp;blank=1" prefetch={false}>Prefer a clean slate? Start blank <LandingIcon /></Link></p>
     <TemplatePreviewHost />
   </section>;
 }
