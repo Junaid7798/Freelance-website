@@ -34,8 +34,8 @@
 .profile-public-shell { --profile-ink: #20251F; --profile-accent: #E6B64A; --profile-surface: #fff; min-height: 100svh; width: 100%; background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--profile-accent) 16%, transparent), transparent 55%), color-mix(in srgb, var(--profile-ink) 4%, var(--profile-surface)); }
 /* The fixed back button sits in the page's left gutter from 888px (760px page + 44px button + .75rem inset, each side); below that it gets its own row above the page so it never covers the handle or heading. */
 @media (max-width: 887.98px) {
-  .profile-public-shell { padding-top: 4rem; }
-  .profile-public-shell .profile-container:not(.profile-preview) { min-height: calc(100svh - 4rem); }
+  /* The row belongs to the page itself (padding on the page root, whose own background covers it) so it matches the page instead of showing the shell tint. */
+  .profile-public-shell :is(.profile-page, .visual-profile, [data-engine="2"]):not([data-preview]) { padding-top: 4rem; }
 }
 @media (min-width: 600px) {
   .flought-nav-bar { padding-inline: 2rem; }
