@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { loadTs } = require('./helpers.cjs');
-const { studioHookHarness, studioElements } = require('./studio-hook-harness.cjs');
+const { studioHookHarness, studioElements, studioExpand } = require('./studio-hook-harness.cjs');
 const { createBlankProfile } = loadTs('src/lib/studio/model.ts', { __globals: { crypto, structuredClone } });
 
 function fixture(commerceEnabled = true) {
@@ -20,7 +20,7 @@ function fixture(commerceEnabled = true) {
   let status = 'Unsaved changes';
   let canEdit = true;
   const globals = { crypto, structuredClone,
-    window: { matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {}, requestAnimationFrame: callback => callback() },
+    window: { matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {}, requestAnimationFrame: callback => callback(), scrollTo() {}, scrollY: 0 },
     document: { querySelector: () => null, getElementById: () => null } };
   const mocks = { react: hooks.react, __globals: globals,
     'next/navigation': { useSearchParams: () => new URLSearchParams('handle=mine'), useRouter: () => ({ replace() {}, push() {} }) },
@@ -39,7 +39,8 @@ function fixture(commerceEnabled = true) {
     }) } };
   const { default: StudioPage } = loadTs('src/app/studio/page.tsx', mocks);
   const PageContent = StudioPage().props.children.type;
-  const render = () => hooks.render(() => PageContent());
+  // The page is split into hook-free pieces (notices, editor column, preview pane); expanding them gives one tree, as before the split.
+  const render = () => studioExpand(hooks.render(() => PageContent()), ['StudioNotices', 'EditorColumn', 'PreviewPane']);
   const element = (tree, type) => studioElements(tree, item => item.type === type)[0];
   return { render, profile: () => profile, saves, capability: value => { commerceEnabled = value; }, ownership: value => { canEdit = value; },
     content: tree => element(tree, Content)?.props, appearance: tree => element(tree, Appearance)?.props,

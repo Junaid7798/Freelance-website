@@ -6,7 +6,7 @@ const { loadTs } = require('./helpers.cjs');
 const { studioHookHarness, studioElements } = require('./studio-hook-harness.cjs');
 const { createBlankProfile } = loadTs('src/lib/studio/model.ts', { __globals: { crypto, structuredClone } });
 
-function controllerFixture(mobile = true) {
+function controllerFixture(mobile = true, width = null) {
   const hooks = studioHookHarness();
   const focus = [];
   const scroll = [];
@@ -14,7 +14,7 @@ function controllerFixture(mobile = true) {
   let writes = 0;
   const options = { scope: 'account:a', canEdit: true, saving: false, initialSettings: false, endAppearanceEdit() {}, applyAppearance(next) { writes++; profile = { ...profile, ...next }; } };
   const { useStudioPreviewController } = loadTs('src/components/studio/useStudioPreviewController.ts', { react: hooks.react, __globals: {
-    crypto, structuredClone, window: { matchMedia: () => ({ matches: mobile }), scrollY: 123, scrollTo: value => scroll.push(value.top), requestAnimationFrame: callback => callback() },
+    crypto, structuredClone, window: { matchMedia: query => ({ matches: width === null ? mobile : Number(/max-width:\s*(\d+)px/.exec(query)?.[1] ?? 0) >= width }), scrollY: 123, scrollTo: value => scroll.push(value.top), requestAnimationFrame: callback => callback() },
     document: { getElementById: id => ({ focus: () => focus.push(id) }), querySelector: () => ({ focus: () => focus.push('template-card') }) },
   } });
   return { render: () => hooks.render(() => useStudioPreviewController({ ...options, profile })), options, focus, scroll, profile: () => profile, replace: value => { profile = value; }, writes: () => writes };
@@ -39,6 +39,68 @@ test('template trial uses one staged look with latest content; compare and Cance
   assert.equal(fixture.profile().bio, 'Changed during trial');
   assert.equal(fixture.writes(), 0);
   assert.ok(fixture.focus.includes('template-card'));
+});
+
+test('the dock and the view switching share one breakpoint, so Preview works between 1024 and 1099px', () => {
+  const fs = require('node:fs');
+  const hook = fs.readFileSync('src/components/studio/useStudioPreviewController.ts', 'utf8');
+  const css = fs.readFileSync('src/components/studio/studio-workspace.css', 'utf8').replace(/\r\n/g, '\n');
+  const query = /DOCK_MEDIA = '\(max-width: (\d+)px\)'/.exec(hook);
+  assert.ok(query, 'the controller names the dock breakpoint once');
+  assert.ok(css.includes(`@media(min-width:${Number(query[1]) + 1}px){\n  .studio-dock{display:none}`), 'the dock hides exactly one pixel above the switching breakpoint');
+  for (const width of [375, 800, 1023, 1024, 1050, 1099]) {
+    const fixture = controllerFixture(true, width);
+    fixture.render().changeView('preview');
+    assert.equal(fixture.render().mobileView, 'preview', `Preview shows at ${width}px`);
+    fixture.render().changeView('edit', false);
+    assert.equal(fixture.render().mobileView, 'edit', `Content and Design switch back at ${width}px`);
+  }
+  const desktop = controllerFixture(true, 1100);
+  desktop.render().changeView('preview');
+  assert.equal(desktop.render().mobileView, 'edit', 'both panes are on screen from 1100px, so there is nothing to switch');
+});
+
+test('a new editor section starts at its top, and a preview click is not sent back to an old scroll position', () => {
+  const fixture = controllerFixture(true, 800);
+  fixture.render().setTab('Settings');
+  assert.equal(fixture.render().tab, 'Settings');
+  assert.deepEqual(fixture.scroll, [0], 'switching section scrolls the editor to the top');
+  fixture.render().setTab('Settings');
+  assert.deepEqual(fixture.scroll, [0], 'choosing the section already open does not move the page');
+
+  const back = controllerFixture(true, 800);
+  back.render().changeView('preview');
+  back.render().changeView('edit');
+  assert.ok(back.scroll.includes(123), 'the dock sends you back to where you were');
+  const jump = controllerFixture(true, 800);
+  jump.render().changeView('preview');
+  jump.scroll.length = 0;
+  jump.render().requestEdit({ kind: 'name' });
+  assert.equal(jump.render().mobileView, 'edit');
+  assert.equal(jump.render().tab, 'Content');
+  assert.deepEqual(jump.scroll, [0], 'a preview click starts at the top, so the control can reveal itself instead of an old position hiding it');
+});
+
+test('revealUnderStickyBars lands a card clear of the toolbar and tab bar, and leaves a visible one alone', () => {
+  const scrolled = [];
+  const pane = { getBoundingClientRect: () => ({ bottom: 900 }), scrollBy: value => scrolled.push(['pane', value.top]) };
+  const bar = bottom => ({ getClientRects: () => [{}], getBoundingClientRect: () => ({ bottom }) });
+  const hidden = { getClientRects: () => [], getBoundingClientRect: () => ({ bottom: 999 }) };
+  const make = (bars, scroller) => loadTs('src/components/studio/editorReveal.ts', {
+    './inspector/reveal': { scrollingParent: () => scroller },
+    __globals: { window: { innerHeight: 800, scrollBy: value => scrolled.push(['page', value.top]) }, document: { scrollingElement: 'page-element', documentElement: 'root', querySelectorAll: () => ({ forEach: callback => bars.forEach(callback) }) } },
+  }).revealUnderStickyBars;
+  const card = top => ({ getBoundingClientRect: () => ({ top }) });
+  const wide = make([bar(60), bar(114), hidden], pane);
+  wide(card(40));
+  wide(card(500));
+  wide(card(880));
+  wide(card(100), { always: true });
+  assert.deepEqual(scrolled, [['pane', 40 - 130], ['pane', 880 - 130], ['pane', 100 - 130]], 'the tallest bar plus a gap is the line; a card already below it and on screen stays put unless the jump is the point');
+  scrolled.length = 0;
+  make([bar(61)], 'page-element')(card(-300));
+  assert.deepEqual(scrolled, [['page', -300 - 77]], 'a narrow window scrolls the page, not the shell');
+  assert.doesNotThrow(() => wide(null));
 });
 
 test('visual system trials freeze revision and supported layout while using latest content', async () => {
@@ -148,7 +210,7 @@ test('profile/account/ownership changes and reload clear staged state; saving bl
 
 test('Studio renders a single preview instance and disables visitor test mode during a trial', () => {
   const View = () => null;
-  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { '@/components/ArchetypeView': { ArchetypeView: View } });
+  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { './usePreviewDesignSelect': { usePreviewDesignSelect: ({ editing }) => ({ editing, surface: undefined, chip: null }) }, '@/components/ArchetypeView': { ArchetypeView: View } });
   const props = { profile: createBlankProfile('my-page'), templateId: 'frame', compareCurrent: false, mode: 'edit', editing: { onEdit() {} }, canUndo: false, saving: false, canEdit: true, onModeChange() {}, onCompare() {}, onApply() {}, onCancel() {}, onUndo() {} };
   const tree = StudioPreview(props);
   const views = studioElements(tree, element => element.type === View);

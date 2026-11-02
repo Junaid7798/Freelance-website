@@ -96,23 +96,23 @@ test('account scope changes reset history even when a profile id is retained', (
 
 test('content requests open the correct disclosure and focus once after commit', () => {
   const hooks = studioHookHarness();
-  const { useContentEditRequest } = loadTs('src/components/studio/useContentEditRequest.ts', { react: hooks.react });
+  const { useContentEditRequest } = loadTs('src/components/studio/useContentEditRequest.ts', { react: hooks.react, './editorReveal': { revealUnderStickyBars: () => focus.push('reveal') } });
   let profile = { ...createBlankProfile('my-page'), displayName: 'My name', blocks: [{ id: 'block-1' }] };
   let request = { profileId: profile.id, requestId: 1, target: { kind: 'name' } };
   const focus = [];
   const notices = [];
   const mount = refs => {
-    for (const key of ['name', 'bio', 'avatar', 'socials', 'block']) refs[`${key}Ref`].current = { querySelector: () => ({ focus: () => focus.push(key) }) };
+    for (const key of ['name', 'bio', 'avatar', 'socials', 'block']) refs[`${key}Ref`].current = { querySelector: () => ({ focus: () => focus.push(key), closest: () => null }) };
     refs.headingRef.current = { focus: () => focus.push('heading') };
   };
   const notify = notice => notices.push(notice);
   const render = selected => hooks.render(() => useContentEditRequest(profile, selected, request, notify), mount);
   assert.equal(render(null).identityOpen, true);
   render(null);
-  assert.deepEqual(focus, ['name']);
+  assert.deepEqual(focus, ['name', 'reveal'], 'the introduction card is revealed under the sticky bars after the focus');
   request = { ...request, requestId: 2, target: { kind: 'block', blockId: 'block-1' } };
   render('block-1');
-  assert.equal(focus.at(-1), 'block');
+  assert.equal(focus.at(-1), 'block', 'a block keeps the browser own scroll');
   profile = { ...profile, blocks: [] };
   render('block-1'); render('block-1');
   assert.equal(focus.at(-1), 'heading');

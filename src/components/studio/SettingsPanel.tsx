@@ -1,25 +1,39 @@
-import { ReactElement, useState } from 'react';
+import { ReactElement, useEffect, useRef, useState } from 'react';
+import { ArrowSquareOut } from '@phosphor-icons/react/dist/csr/ArrowSquareOut';
 import { DownloadSimple } from '@phosphor-icons/react/dist/csr/DownloadSimple';
 import { CreatorProfile, PixelConfig, SeoConfig } from '@/lib/types';
 import { exportLeadsToCsv } from '@/lib/leads';
 import { normalizeHandle } from '@/lib/handles';
 import { isTimezone } from '@/lib/studio/scheduling';
-import { Field, Section, TextArea, Toggle } from './Fields';
+import { timezoneOptions } from '@/lib/studio/timezones';
+import { hasProductBlocks } from '@/lib/studio/layoutOptions';
+import { Field, Section, Select, TextArea, Toggle } from './Fields';
 import { HandleAvailability, HandleField } from './HandleField';
 import { ImageUpload } from './ImageUpload';
 import { GiftCodeField } from './GiftCodeField';
 import { PlanCheckout } from './PlanCheckout';
 import { ProductDisclosureSettings } from './product/ProductDisclosureSettings';
 import Link from 'next/link';
+import { revealUnderStickyBars } from './editorReveal';
 
-export function SettingsPanel({ profile, onChange, savedUsername, published = false, disabled, onSaveHandle, onHandleAvailabilityChange, requestedCheckout = null, commerceEnabled = false }: {
+export function SettingsPanel({ profile, onChange, savedUsername, published = false, disabled, onSaveHandle, onHandleAvailabilityChange, requestedCheckout = null, commerceEnabled = false, focusPlan = false, onPlanFocused }: {
   profile: CreatorProfile; onChange: (profile: CreatorProfile) => void; savedUsername: string; published?: boolean; disabled: boolean;
   onSaveHandle: () => Promise<boolean>; onHandleAvailabilityChange?: (state: { availability: HandleAvailability; validationError: string | null }) => void;
   requestedCheckout?: string | null;
   commerceEnabled?: boolean;
+  /** Set when the toolbar's plan chip sent you here: scroll to the Plan card and move focus to it. */
+  focusPlan?: boolean; onPlanFocused?: () => void;
 }): ReactElement {
   const [exportState, setExportState] = useState('');
   const [exporting, setExporting] = useState(false);
+  const planAnchor = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!focusPlan) return;
+    const heading = planAnchor.current?.nextElementSibling?.querySelector('h2');
+    // A frame later: opening Settings queued its own scroll-to-top first, and the Plan card has to land after it.
+    if (heading instanceof HTMLElement) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); window.requestAnimationFrame(() => revealUnderStickyBars(heading.closest('section'), { always: true })); }
+    onPlanFocused?.();
+  }, [focusPlan, onPlanFocused]);
   const timezone = profile.timezone ?? 'UTC';
   const handle = normalizeHandle(profile.username);
   const seo = profile.seoConfig || {};
@@ -34,19 +48,20 @@ export function SettingsPanel({ profile, onChange, savedUsername, published = fa
   };
   return <>
     <Section title="Your account" description="Keep your saved pages with you across devices.">
-      <Link href="/account">Manage your account ↗</Link>
+      <Link className="studio-action-link" href="/account" target="_blank" rel="noopener">Manage your account<ArrowSquareOut size={16} aria-hidden="true" /></Link>
       <p className="studio-hint">Connect pages from this browser before switching devices. Unsaved changes remain in this browser until you save.</p>
     </Section>
+    <span ref={planAnchor} id="studio-plan-anchor" />
     <PlanCheckout profileId={profile.id} requested={requestedCheckout} disabled={disabled} />
     <GiftCodeField savedUsername={savedUsername} disabled={disabled} />
-    {commerceEnabled && <ProductDisclosureSettings profile={profile} onChange={onChange} />}
+    {commerceEnabled && (hasProductBlocks(profile.blocks) || Boolean(profile.commerce?.disclosureText)) && <ProductDisclosureSettings profile={profile} onChange={onChange} />}
     <Section title="Profile address" description="Choose the link you will share everywhere.">
       <HandleField username={profile.username} profileId={profile.id} savedUsername={savedUsername} disabled={disabled} published={published}
         onChange={username => onChange({ ...profile, username })} onSaveHandle={onSaveHandle} onAvailabilityChange={onHandleAvailabilityChange} />
       <p className="studio-hint">Changing your address moves your live page right away. Other draft edits stay private until you publish.</p>
-      <Field label="Timezone" value={timezone} maxLength={80} list="studio-timezones" onChange={value => onChange({ ...profile, timezone: value })} hint="Used for opening hours and scheduled content." />
-      <datalist id="studio-timezones">{['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney'].map(value => <option key={value} value={value} />)}</datalist>
-      {!isTimezone(timezone) && <p className="studio-error" role="alert">Enter an IANA timezone such as Asia/Kolkata or Europe/London.</p>}
+      <Select label="Timezone" value={timezone} options={timezoneOptions(timezone)} onChange={value => onChange({ ...profile, timezone: value })} />
+      <p className="studio-hint">Used for opening hours and scheduled content.</p>
+      {!isTimezone(timezone) && <p className="studio-error" role="alert">This saved timezone is not recognised. Choose one from the list.</p>}
     </Section>
     <Section title="Search & sharing" description="Custom search text, a share image, and tracking IDs are part of Pro. Without Pro, your page still saves and publishes without those changes.">
       <Field label="Search title" value={seo.metaTitle || ''} maxLength={60} placeholder={`${profile.displayName || 'Your name'} — Flought`} onChange={metaTitle => updateSeo({ metaTitle })} />

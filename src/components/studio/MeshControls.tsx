@@ -17,7 +17,7 @@ import { Field } from './Fields';
 import { ColorField } from './ThemeControls';
 import { slot, type StyleVisible } from './StyleSlot';
 
-export const SETTLE_HINT = 'Settle: the colors drift into place once, over 4 seconds, then stay still. Visitors who ask their device for less motion see it still.';
+export const SETTLE_HINT = 'Settle: the colours drift into place once, over 4 seconds, then stay still. Visitors who ask their device for less motion see it still.';
 const VARIANT_NAMES: Record<MeshVariant, string> = { mesh: 'Mesh', blobs: 'Blobs', haze: 'Haze' };
 const VARIANT_HINTS: Record<MeshVariant, string> = { mesh: 'Soft overlapping fields', blobs: 'Distinct rounded shapes', haze: 'One quiet wash' };
 const MOTIONS: readonly { value: MeshMotion; label: string }[] = [{ value: 'still', label: 'Still' }, { value: 'settle', label: 'Settle' }];
@@ -98,17 +98,17 @@ export function MeshControls({ theme, onChange, visible, tools, linkButtons, beg
       <div className="studio-mesh-variants">{MESH_VARIANTS.map(item => <button type="button" role="radio" key={item} aria-checked={variant === item} tabIndex={variant === item ? 0 : -1} onClick={() => onChange({ bgMeshVariant: item })}>
         <span className="studio-mesh-chip" aria-hidden="true" style={meshChipStyle(theme, { bgMeshColors: stops.join(','), bgMeshVariant: item })} /><strong>{VARIANT_NAMES[item]}</strong><small>{VARIANT_HINTS[item]}</small></button>)}</div>
     </div>)}
-    {slot(visible, 'background-mesh-colors', <fieldset className="studio-mesh-group"><legend>Colors</legend>
+    {slot(visible, 'background-mesh-colors', <fieldset className="studio-mesh-group"><legend>Colours</legend>
       <div className="studio-mesh-stops">{stops.map((stop, index) => <div className="studio-mesh-stop" key={index}>
-        <ColorField beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} label={`Mesh color ${index + 1}`} value={stop} fallback="#c9d8d2" onChange={color => changeStop(index, color)}
+        <ColorField beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} label={`Mesh colour ${index + 1}`} value={stop} fallback="#c9d8d2" onChange={color => changeStop(index, color)}
           lock={tools ? { locked: Boolean(tools.locks.mesh?.[index]), onToggle: () => tools.onToggleMeshLock(index) } : undefined} />
-        {stops.length > MESH_MIN_COLORS && <button type="button" className="studio-mesh-remove" aria-label={`Remove mesh color ${index + 1}`} onClick={() => removeStop(index)}><X size={16} aria-hidden="true" /></button>}
+        {stops.length > MESH_MIN_COLORS && <button type="button" className="studio-mesh-remove" aria-label={`Remove mesh colour ${index + 1}`} onClick={() => removeStop(index)}><X size={16} aria-hidden="true" /></button>}
       </div>)}</div>
       <div className="studio-mesh-actions">
-        {stops.length < MESH_MAX_COLORS && <button type="button" onClick={addStop}><Plus size={16} aria-hidden="true" />Add color</button>}
-        {tools && <button type="button" onClick={tools.onRandomize}><Shuffle size={16} aria-hidden="true" />Randomize colors</button>}
+        {stops.length < MESH_MAX_COLORS && <button type="button" onClick={addStop}><Plus size={16} aria-hidden="true" />Add colour</button>}
+        {tools && <button type="button" onClick={tools.onRandomize}><Shuffle size={16} aria-hidden="true" />Randomise colours</button>}
       </div>
-      {tools && <p className="studio-hint">Lock a color to keep it when you randomize. Text colors adjust to stay readable.</p>}
+      {tools && <p className="studio-hint">Lock a colour to keep it when you randomise. Text colours adjust to stay readable.</p>}
     </fieldset>)}
     {slot(visible, 'background-mesh-motion', <div className="studio-mesh-group" role="radiogroup" aria-labelledby="studio-mesh-motion-label" onKeyDown={moveRadio}><p id="studio-mesh-motion-label" className="studio-style-subhead">Motion</p>
       <div className="studio-mesh-motion">{MOTIONS.map(item => <button type="button" role="radio" key={item.value} aria-checked={motion === item.value} tabIndex={motion === item.value ? 0 : -1} onClick={() => onChange({ bgMeshMotion: item.value })}>{item.label}</button>)}
@@ -127,6 +127,6 @@ export function MeshAdvancedControls({ theme, onChange, visible, beginAppearance
     {slot(visible, 'background-mesh-scale', <Field label={`Size · ${scale.toFixed(1)}x`} type="range" {...gesture} min={String(MESH_SCALE_MIN)} max={String(MESH_SCALE_MAX)} step="0.1" value={scale} onChange={value => onChange({ bgMeshScale: Number(value) })} />)}
     {slot(visible, 'background-mesh-intensity', <Field label={`Strength · ${Math.round(intensity * 100)}%`} type="range" {...gesture} min="0" max="1" step="0.05" value={intensity} onChange={value => onChange({ bgMeshIntensity: Number(value) })} />)}
     {slot(visible, 'background-mesh-seed', <div className="studio-mesh-seed"><button type="button" onClick={() => onChange({ bgMeshSeed: Math.floor(Math.random() * (MESH_SEED_MAX + 1)) })}><ArrowsClockwise size={16} aria-hidden="true" />New arrangement</button>
-      <small className="studio-hint">Same colors, shapes in new places.</small></div>)}
+      <small className="studio-hint">Same colours, shapes in new places.</small></div>)}
   </>;
 }

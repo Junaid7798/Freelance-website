@@ -50,20 +50,27 @@ function gradientStops(gradient: string | undefined): string[] {
   return matches.map(match => normalizePickerHex(match)).filter((color): color is string => Boolean(color));
 }
 
+function gradientBackground(theme: ThemeConfig): string[] {
+  const stops = gradientStops(theme.bgGradient);
+  if (theme.bgColor && !stops.length) return [theme.bgColor];
+  return stops;
+}
+
+/** A photo is dimmed by an overlay; the colour that shows behind text is that overlay blended over the base colour. */
+function photoBackground(theme: ThemeConfig): string[] {
+  const opacity = theme.bgOverlayOpacity ?? 0.42;
+  if (opacity <= 0) return [];
+  const overlay = theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000';
+  const blended = blendHex(theme.bgColor || '#111114', overlay, opacity);
+  return blended ? [blended] : [];
+}
+
 function backgrounds(theme: ThemeConfig): { colors: string[]; photo: boolean } {
   const style = theme.bgStyle || 'solid';
   if (style === 'solid') return { colors: theme.bgColor ? [theme.bgColor] : [], photo: false };
-  if (style === 'gradient') {
-    const stops = gradientStops(theme.bgGradient);
-    if (theme.bgColor && !stops.length) return { colors: [theme.bgColor], photo: false };
-    return { colors: stops, photo: false };
-  }
+  if (style === 'gradient') return { colors: gradientBackground(theme), photo: false };
   if (style === 'mesh') return { colors: [...meshStops(theme), ...(theme.bgColor ? [theme.bgColor] : [])], photo: false };
-  const opacity = theme.bgOverlayOpacity ?? 0.42;
-  if (opacity <= 0) return { colors: [], photo: true };
-  const overlay = theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000';
-  const blended = blendHex(theme.bgColor || '#111114', overlay, opacity);
-  return { colors: blended ? [blended] : [], photo: true };
+  return { colors: photoBackground(theme), photo: true };
 }
 
 function worstRatio(text: string, behind: readonly string[]): number | null {
@@ -76,7 +83,7 @@ function worstRatio(text: string, behind: readonly string[]): number | null {
 export function contrastWarning(text: string, background: string, label: string, required = MIN_CONTRAST): string | null {
   const ratio = worstRatio(text, [background]);
   if (ratio === null) return null;
-  return ratio < required ? `${label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker color to reach ${required}:1.` : null;
+  return ratio < required ? `${label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker colour to reach ${required}:1.` : null;
 }
 
 /** Nearest lighter or darker version of `color` that reads clearly on every background, or null if none can. */
@@ -86,16 +93,20 @@ export function nudgeColorForContrast(color: string, behind: readonly string[], 
   const target = required + SAFETY_MARGIN;
   let best: { step: number; color: string } | null = null;
   for (const end of [[0, 0, 0], [255, 255, 255]]) {
-    for (let step = 0; step <= 100; step++) {
-      const candidate = toHex(start.map((value, index) => value + (end[index] - value) * (step / 100)));
-      const ratio = worstRatio(candidate, behind);
-      if (ratio !== null && ratio >= target) {
-        if (!best || step < best.step) best = { step, color: candidate };
-        break;
-      }
-    }
+    const found = firstPassingStep(start, end, behind, target);
+    if (found && (!best || found.step < best.step)) best = found;
   }
   return best?.color ?? null;
+}
+
+/** Walks from `start` towards `end` in 1% steps and returns the first colour that reaches `target` against every background. */
+function firstPassingStep(start: number[], end: number[], behind: readonly string[], target: number): { step: number; color: string } | null {
+  for (let step = 0; step <= 100; step++) {
+    const candidate = toHex(start.map((value, index) => value + (end[index] - value) * (step / 100)));
+    const ratio = worstRatio(candidate, behind);
+    if (ratio !== null && ratio >= target) return { step, color: candidate };
+  }
+  return null;
 }
 
 interface Check { key: ContrastKey; label: string; color: string | undefined; fallback?: string; behind: string[]; required: number }
@@ -124,14 +135,14 @@ export function themeContrastIssues(theme: ThemeConfig, options: ContrastOptions
     const ratio = worstRatio(color, check.behind);
     if (ratio === null || ratio >= check.required) continue;
     issues.push({ key: check.key, label: check.label, ratio, required: check.required, fixable: nudgeColorForContrast(color, check.behind, check.required) !== null,
-      message: `${check.label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker color to reach ${check.required}:1.` });
+      message: `${check.label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker colour to reach ${check.required}:1.` });
   }
   return issues;
 }
 
 export function themeContrastWarnings(theme: ThemeConfig, options: ContrastOptions = {}): string[] {
   const { colors, photo } = backgrounds(theme);
-  if (!colors.length) return photo ? ['Check readability on your photo. Adjust the overlay or text colors if needed.'] : [];
+  if (!colors.length) return photo ? ['Check readability on your photo. Adjust the overlay or text colours if needed.'] : [];
   return themeContrastIssues(theme, options).map(issue => issue.message);
 }
 
@@ -149,4 +160,9 @@ export function fixThemeContrast(theme: ThemeConfig, options: ContrastOptions = 
     if (replacement) { next[check.key] = replacement; fixed.push(check.label); }
   }
   return { theme: fixed.length ? next : theme, fixed };
+}
+
+/** The colours that can sit behind page text (a gradient or mesh by its stops, a photo by its dimmed fallback), or [] when none is known. */
+export function pageBackdrops(theme: ThemeConfig): string[] {
+  return backgrounds(theme).colors;
 }

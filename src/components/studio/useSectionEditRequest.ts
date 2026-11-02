@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { CreatorProfile } from '@/lib/types';
 import type { PreviewEditRequest } from '@/lib/studio/previewEditing';
+import { revealUnderStickyBars } from './editorReveal';
 
 interface Options {
   profile: CreatorProfile; enabled: boolean; request?: PreviewEditRequest | null;
@@ -24,6 +25,7 @@ export function useSectionEditRequest({ profile, enabled, request, listRef, head
     handled.current = request.requestId;
     disclosure.open = true;
     onSelect(sectionId);
-    disclosure.querySelector<HTMLElement>('input,select')?.focus();
+    disclosure.querySelector<HTMLElement>('input,select')?.focus({ preventScroll: true });
+    revealUnderStickyBars(disclosure);
   }, [request, profile.id, profile.pageLayout, enabled, listRef, headingRef, onSelect, onMissing]);
 }

@@ -1,0 +1,122 @@
+/* Design inspector: a sticky chip nav, then always-open sections that each open with a picture of their current value.
+   Loaded before studio-workspace.css (page.tsx imports that last). Button rules carry .studio-shell so they beat the generic Studio button rule; the rest stay low. */
+
+.studio-inspector{--inspector-top:var(--studio-toolbar-height,64px);--inspector-nav-h:66px;--inspector-gutter:16px;--inspector-bg:var(--studio-bg);min-width:0}
+/* The Design card keeps its own padding from 760px up; the desktop editor column also holds the sticky Content / Design / Settings control above the chips. */
+@media(min-width:760px){.studio-inspector{--inspector-gutter:22px;--inspector-bg:var(--studio-card,#fff)}}
+@media(min-width:1100px){.studio-inspector{--inspector-top:62px}}
+
+/* Sticky chip row. It bleeds to the edges of its container so nothing scrolls into view beside it. */
+:where(.studio-inspector-nav){container-type:inline-size;position:sticky;top:var(--inspector-top);z-index:15;margin:12px calc(var(--inspector-gutter) * -1) 0;padding:8px var(--inspector-gutter);background:var(--inspector-bg);border-bottom:1px solid var(--studio-line)}
+.studio-inspector-chips{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px;scroll-padding-inline:36px;scrollbar-width:none}
+.studio-inspector-chips::-webkit-scrollbar{display:none}
+.studio-shell .studio-inspector-chip{flex:0 0 auto;min-height:44px;padding:0 13px;border-radius:100px;font-size:14px;white-space:nowrap}
+.studio-shell .studio-inspector-chip[aria-current]{border-color:var(--studio-text);background:var(--studio-text);color:#fff}
+.studio-shell .studio-inspector-chip[aria-current]:hover{background:var(--studio-text);border-color:var(--studio-text)}
+/* Fade an edge only while the row can scroll that way, so a clipped chip reads as scrollable and a row that fits is never touched.
+   The fade width follows the scroll position (scroll-driven animation); browsers without it simply show no fade. scroll-padding keeps a chip brought
+   into view clear of the fade, so the active tab is never faded. */
+@property --chips-fade-start{syntax:"<length>";inherits:false;initial-value:0px}
+@property --chips-fade-end{syntax:"<length>";inherits:false;initial-value:0px}
+@supports (animation-timeline:scroll()){
+  .studio-inspector-chips{
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--chips-fade-start),#000 calc(100% - var(--chips-fade-end)),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 var(--chips-fade-start),#000 calc(100% - var(--chips-fade-end)),transparent);
+    animation:studio-chips-fade-start linear both,studio-chips-fade-end linear both;
+    animation-timeline:scroll(self inline),scroll(self inline);
+    animation-range:0 28px,calc(100% - 28px) 100%;
+  }
+  @keyframes studio-chips-fade-start{from{--chips-fade-start:0px}to{--chips-fade-start:28px}}
+  @keyframes studio-chips-fade-end{from{--chips-fade-end:28px}to{--chips-fade-end:0px}}
+}
+@media(prefers-reduced-motion:no-preference){.studio-inspector-chips{scroll-behavior:smooth}}
+
+/* Sections. scroll-margin keeps a section's heading clear of the sticky chips after a jump. */
+:where(.studio-inspector-sections){display:block;min-width:0}
+.studio-inspector-section{min-width:0;padding:26px 0 12px;border-top:1px solid var(--studio-line);outline:none;scroll-margin-top:var(--inspector-scroll-margin,calc(var(--inspector-top) + var(--inspector-nav-h)))}
+.studio-inspector-section:first-child{padding-top:20px;border-top:0}
+/* The last section is tall enough to reach the top of the panel, so its chip can land it there like every other section. */
+.studio-inspector-section:last-of-type{min-height:max(320px,calc(100dvh - var(--inspector-top) - var(--inspector-nav-h)))}
+.studio-inspector-head{display:grid;gap:12px;margin-bottom:18px;min-width:0}
+.studio-inspector-head>h3{margin:0;font-size:18px;font-weight:650;letter-spacing:-.02em}
+.studio-inspector-visual{min-width:0;padding:14px;border:1px solid var(--studio-line);border-radius:14px;background:var(--studio-overlay)}
+.studio-inspector-body{display:grid;gap:22px;min-width:0}
+.studio-inspector-group{min-width:0}
+.studio-inspector-group+.studio-inspector-group{padding-top:22px;border-top:1px dashed var(--studio-line)}
+.studio-inspector-subhead{margin:0 0 14px;font-size:14px;font-weight:650}
+.studio-shell .studio-inspector-body>.studio-quick{margin:0}
+.studio-inspector-section.is-focused{border-radius:12px;box-shadow:0 0 0 6px var(--brand-accent-soft,#EDF1FF);background:var(--brand-accent-soft,#EDF1FF)}
+@media(prefers-reduced-motion:no-preference){
+  .studio-inspector-section.is-focused{animation:studio-inspector-focus 1.3s ease-out both}
+  @keyframes studio-inspector-focus{from{box-shadow:0 0 0 6px var(--brand-accent-soft,#EDF1FF);background:var(--brand-accent-soft,#EDF1FF)}to{box-shadow:0 0 0 6px transparent;background:transparent}}
+}
+
+/* Colour: one swatch per role. */
+.studio-inspector-colours{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.studio-inspector-colours>li{display:grid;gap:3px;min-width:0}
+.studio-inspector-colours i{display:block;height:44px;border-radius:10px;box-shadow:inset 0 0 0 1px #171B2426}
+.studio-inspector-colours i[data-empty]{background:repeating-linear-gradient(135deg,#FFFFFF 0 5px,#E4E5DE 5px 10px)}
+.studio-inspector-colours span{font-size:12px;font-weight:550;line-height:1.3}
+.studio-inspector-colours small{overflow:hidden;color:var(--studio-muted);font-size:11px;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
+
+/* Type: a specimen in the chosen heading and body typefaces. */
+.studio-inspector-specimen{display:flex;align-items:center;gap:16px;min-width:0}
+.studio-inspector-aa{flex:0 0 auto;font-size:48px;line-height:1;letter-spacing:-.02em}
+.studio-inspector-fonts{display:grid;gap:3px;min-width:0}
+.studio-inspector-fonts>strong{overflow:hidden;font-size:18px;font-weight:600;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+.studio-inspector-fonts>span{overflow:hidden;color:var(--studio-muted);font-size:14px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+
+/* Background, Buttons and Layout: a picture on the left, a two-line caption on the right. */
+.studio-inspector-bgpreview,.studio-inspector-buttonsample,.studio-inspector-layoutpreview{display:flex;align-items:center;gap:14px;min-width:0}
+.studio-inspector-bgchip{flex:0 0 auto;display:block;width:104px;height:64px;border-radius:10px;box-shadow:inset 0 0 0 1px #171B2426}
+.studio-inspector-stage{flex:0 0 auto;display:grid;place-items:center;width:132px;height:64px;padding:0 8px;overflow:hidden;border-radius:10px;box-shadow:inset 0 0 0 1px #171B2426}
+.studio-inspector-samplebtn{max-width:100%;overflow:hidden;padding:9px 18px;font-size:13px;font-weight:600;line-height:1.2;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.studio-inspector-caption{display:grid;gap:2px;min-width:0}
+.studio-inspector-caption>strong{font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.studio-inspector-caption>small{color:var(--studio-muted);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.studio-inspector-note{margin:0;color:var(--studio-muted);font-size:13px;line-height:1.55}
+
+/* Layout thumbnails: bars drawn from the header and arrangement choices. The pickers set --thumb-bg, --thumb-ink and --thumb-accent from the page's own
+   colours; without them (older callers) the neutral light set below applies. */
+.studio-inspector-thumb{flex:0 0 auto;width:60px;height:96px}
+.studio-thumb-frame{fill:var(--thumb-bg,#fff);stroke:var(--thumb-frame,#B9BCB2)}
+/* Chosen but not showing yet (a cover style with no cover image): the same dashed outline the chosen picker tile gets. */
+.studio-inspector-layoutpreview[data-inactive] .studio-thumb-frame{stroke:var(--thumb-bar,#8C9082);stroke-width:1.4;stroke-dasharray:3 2.2}
+.studio-thumb-cover{fill:var(--thumb-cover,#D6D9CE)}
+.studio-thumb-card{fill:var(--thumb-card,#EFF0EA);stroke:var(--thumb-cover,#D6D9CE);stroke-width:.6}
+.studio-thumb-avatar{fill:var(--thumb-avatar,#8C9082);stroke:var(--thumb-bg,transparent)}
+.studio-thumb-ink{fill:var(--thumb-ink,#4A4E45)}
+.studio-thumb-bar{fill:var(--thumb-bar,#B9BCB2)}
+.studio-thumb-blocks>*{fill:var(--thumb-block,#C9CCC1)}
+.studio-thumb-blocks circle,.studio-thumb-blocks g>circle{fill:var(--thumb-avatar,#8C9082)}
+@supports (color:color-mix(in srgb,red,blue)){
+  [style*="--thumb-bg"]{
+    --thumb-frame:color-mix(in srgb,var(--thumb-ink) 38%,var(--thumb-bg));
+    --thumb-cover:color-mix(in srgb,var(--thumb-ink) 20%,var(--thumb-bg));
+    --thumb-card:color-mix(in srgb,var(--thumb-ink) 8%,var(--thumb-bg));
+    --thumb-avatar:var(--thumb-accent);
+    --thumb-bar:color-mix(in srgb,var(--thumb-ink) 42%,var(--thumb-bg));
+    --thumb-block:color-mix(in srgb,var(--thumb-ink) 24%,var(--thumb-bg));
+  }
+}
+
+/* Background: the type tiles are drawn from the page's own colours. A placeholder (Image or Blur with no picture yet) is a soft tint of the page with an
+   image icon, never stripes. --thumb-* are set inline by BackgroundControls. */
+.studio-shell .studio-inspector .studio-bg-tile-art{display:grid;place-items:center}
+.studio-shell .studio-inspector .studio-bg-tile-art[data-placeholder]{background:color-mix(in srgb,var(--thumb-ink,#4A4E45) 14%,var(--thumb-bg,#ffffff));color:color-mix(in srgb,var(--thumb-ink,#4A4E45) 62%,var(--thumb-bg,#ffffff))}
+.studio-shell .studio-inspector .studio-bg-tile-art>svg{position:relative;z-index:1}
+/* "Open Colours" reads as a link inside its sentence, not as a separate boxed button that drifts when the text wraps. */
+.studio-shell .studio-inspector .studio-link-button{display:inline;min-height:0;padding:0;border:0;border-radius:4px;background:none;color:var(--studio-accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.studio-shell .studio-inspector .studio-link-button:focus-visible{outline:3px solid var(--studio-text);outline-offset:2px}
+
+/* Quick style: swatches share the row in equal columns, and the type pairings grow to fill theirs. */
+.studio-shell .studio-inspector .studio-quick-row:not(.studio-quick-fonts){display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.studio-shell .studio-inspector .studio-quick-row:not(.studio-quick-fonts) button{width:auto;min-width:0}
+.studio-shell .studio-inspector .studio-quick-fonts button{flex:1 1 auto;justify-content:center}
+.studio-shell .studio-inspector .studio-quick-row button:focus-visible{outline:3px solid var(--studio-text);outline-offset:2px}
+
+/* Small text actions get a full-size target on touch screens and narrow windows. */
+@media(pointer:coarse),(max-width:759px){
+  .studio-shell button.studio-style-template-reset{min-height:44px}
+  .studio-shell .studio-inspector .studio-link-button{display:inline-block;min-height:44px;padding-inline:4px;vertical-align:middle}
+}

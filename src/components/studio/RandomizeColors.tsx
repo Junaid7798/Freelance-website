@@ -10,8 +10,8 @@ export interface ColorTools {
 
 export function RandomizeColors({ tools }: { tools: ColorTools }): ReactElement {
   return <div className="studio-randomize">
-    <button type="button" onClick={tools.onRandomize}><Shuffle size={18} aria-hidden="true" />Randomize colors</button>
+    <button type="button" onClick={tools.onRandomize}><Shuffle size={18} aria-hidden="true" />Randomise colours</button>
     {tools.harmony && <span className="studio-randomize-harmony" aria-hidden="true">Last: {HARMONY_LABELS[tools.harmony]}</span>}
-    <p className="studio-hint">New colors from your accent, always readable. Lock a color to keep it.</p>
+    <p className="studio-hint">New colours from your accent, always readable. Lock a colour to keep it.</p>
   </div>;
 }

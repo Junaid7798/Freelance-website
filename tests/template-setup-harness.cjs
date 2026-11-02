@@ -2,6 +2,8 @@ const React = require('react');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { loadTs } = require('./helpers.cjs');
+const { studioExpand } = require('./studio-hook-harness.cjs');
+const expandPicker = tree => studioExpand(tree, ['ChooseStep', 'DetailsFields', 'EssentialsFields', 'PickerActions', 'PickerIntro']);
 const globals = { crypto, structuredClone };
 const { createBlankProfile } = loadTs('src/lib/studio/model.ts', { __globals: globals });
 
@@ -29,8 +31,8 @@ function pickerHarness(templateId, saveResult = true, visualDesignSelection, com
   };
   const { TemplatePicker } = loadTs('src/components/studio/TemplatePicker.tsx', { react,
     './HandleField': { HandleField: () => null }, './ImageUpload': { ImageUpload: () => null }, __globals: globals });
-  const render = () => { index = 0; return TemplatePicker({ profile, initialTemplate: templateId, visualDesignSelection, savedUsername: '', skipCards: false, saving: false, commerceEnabled,
-    onSave: async () => { saves++; return nextSaveResult; }, onApply: next => { profile = next; }, onStarterSaved: handle => { completed = handle; } }); };
+  const render = () => { index = 0; return expandPicker(TemplatePicker({ profile, initialTemplate: templateId, visualDesignSelection, savedUsername: '', skipCards: false, saving: false, commerceEnabled,
+    onSave: async () => { saves++; return nextSaveResult; }, onApply: next => { profile = next; }, onStarterSaved: handle => { completed = handle; } })); };
   const find = label => { const found = elements(render(), node => node.props?.label === label)[0]; assert.ok(found, `Field ${label}`); return found; };
   const click = label => { const found = elements(render(), node => node.type === 'button' && text(node).includes(label))[0]; assert.ok(found, `Button ${label}`); return found.props.onClick(); };
   const details = () => {

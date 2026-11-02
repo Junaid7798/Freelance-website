@@ -2,7 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { loadTs } = require('./helpers.cjs');
-const { studioHookHarness, studioElements } = require('./studio-hook-harness.cjs');
+const { studioHookHarness, studioElements, studioExpand } = require('./studio-hook-harness.cjs');
+const expandPreview = tree => studioExpand(tree, ['TrialActions']);
 const { builderProfile } = require('./builder-profile-fixture.cjs');
 
 const globals = { crypto, structuredClone, window: { addEventListener() {}, removeEventListener() {}, requestAnimationFrame: callback => callback(), matchMedia: () => ({ matches: false }), scrollY: 0, scrollTo() {} },
@@ -482,14 +483,14 @@ test('changing profile or account while previewing clears the preview without wr
 
 test('the preview shows choice, Converted / Current, the fidelity report and an Apply that is off for a refused result', () => {
   const globalsPreview = { ...globals };
-  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { __globals: globalsPreview, '@/components/ArchetypeView': { ArchetypeView: () => null } });
+  const { StudioPreview } = loadTs('src/components/studio/StudioPreview.tsx', { './usePreviewDesignSelect': { usePreviewDesignSelect: ({ editing }) => ({ editing, surface: undefined, chip: null }) }, __globals: globalsPreview, '@/components/ArchetypeView': { ArchetypeView: () => null } });
   const f = controllerFixture(STATES.customLayout());
   f.render().tryConversion('ledger');
   const state = f.render();
   const props = { profile: state.previewProfile, templateId: null, compareCurrent: false, mode: 'edit', canUndo: false, saving: false, canEdit: true, onModeChange() {}, onCompare() {}, onApply() {}, onCancel() {}, onUndo() {},
     conversion: state.conversion, onConversionChoiceChange() {} };
   const text = value => JSON.stringify(value);
-  const tree = StudioPreview(props);
+  const tree = expandPreview(StudioPreview(props));
   assert.match(text(tree), /Converting to Ledger/);
   assert.match(text(tree), /Apply Ledger layout/);
   const report = studioElements(tree, node => node.type?.name === 'ConversionReport')[0];
@@ -498,7 +499,7 @@ test('the preview shows choice, Converted / Current, the fidelity report and an 
   assert.ok(controls);
   const apply = studioElements(tree, node => node.type === 'button' && node.props.className === 'studio-primary')[0];
   assert.equal(apply.props.disabled, false);
-  const refused = StudioPreview({ ...props, conversion: { ...state.conversion, results: { ...state.conversion.results, keep: { ok: false, reason: 'No.' }, use: { ok: false, reason: 'No.' } } } });
+  const refused = expandPreview(StudioPreview({ ...props, conversion: { ...state.conversion, results: { ...state.conversion.results, keep: { ok: false, reason: 'No.' }, use: { ok: false, reason: 'No.' } } } }));
   assert.equal(studioElements(refused, node => node.type === 'button' && node.props.className === 'studio-primary')[0].props.disabled, true);
   const panels = loadTs('src/components/studio/ConversionPreviewPanel.tsx', { __globals: globals });
   const rendered = text(panels.ConversionReport({ conversion: state.conversion }));

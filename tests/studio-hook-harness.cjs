@@ -64,4 +64,12 @@ function studioElements(tree, predicate) {
   if (!tree || typeof tree !== 'object') return [];
   return [...(predicate(tree) ? [tree] : []), ...React.Children.toArray(tree.props?.children).flatMap(child => studioElements(child, predicate))];
 }
-module.exports = { studioHookHarness, studioElements };
+/** Renders the named hook-free pieces a Studio component was split into, so a test sees the same tree as before the split. */
+function studioExpand(tree, names) {
+  if (Array.isArray(tree)) return tree.map(child => studioExpand(child, names));
+  if (!tree || typeof tree !== 'object' || !tree.props) return tree;
+  if (typeof tree.type === 'function' && names.includes(tree.type.name)) return studioExpand(tree.type(tree.props), names);
+  if (tree.props.children === undefined) return tree;
+  return { ...tree, props: { ...tree.props, children: studioExpand(tree.props.children, names) } };
+}
+module.exports = { studioHookHarness, studioElements, studioExpand };

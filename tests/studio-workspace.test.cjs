@@ -54,10 +54,10 @@ test('Quick style applies a curated palette or type pair on top of the current t
   const theme = buildTemplatePreview('persona').themeConfig;
   const applied = [];
   const tree = QuickStyle({ theme, applyTheme: next => applied.push(next) });
-  const colorRow = find(tree, node => node.props?.['aria-label'] === 'Color schemes')[0];
+  const colorRow = find(tree, node => node.props?.['aria-label'] === 'Colour schemes')[0];
   const schemes = find(colorRow, node => node.type === 'button');
-  assert.ok(schemes.length >= 3, "the template's own colors plus two recipes");
-  assert.equal(schemes[0].props['aria-pressed'], true, "the page starts on the template's own colors");
+  assert.ok(schemes.length >= 3, "the template's own colours plus two recipes");
+  assert.equal(schemes[0].props['aria-pressed'], true, "the page starts on the template's own colours");
   schemes[1].props.onClick();
   assert.notEqual(applied[0].bgColor, theme.bgColor);
   assert.equal(applied[0].titleFontFamily, theme.titleFontFamily, 'colors never touch the fonts');

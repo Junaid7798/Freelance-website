@@ -125,7 +125,7 @@ test('background sliders never exceed what validation keeps', () => {
   // An unsaved overlay is rendered at 42%, so the slider must say so.
   const unsaved = find(BackgroundControls({ theme: { bgStyle: 'image' }, onChange() {} }), node => node.props?.type === 'range')[0];
   assert.equal(unsaved.props.value, 0.42);
-  assert.ok(!labels(BackgroundControls({ theme: { bgStyle: 'solid' }, onChange() {} })).includes('Base color'));
+  assert.ok(!labels(BackgroundControls({ theme: { bgStyle: 'solid' }, onChange() {} })).includes('Base colour'));
 });
 
 test('section reset keeps uploaded pictures; whole-page reset keeps content and pictures', () => {
@@ -178,7 +178,7 @@ test('readability checks cover gradients, accent and icons, and one tap moves fa
   assert.equal(themeContrastIssues(split).find(item => item.key === 'titleColor').fixable, false);
   assert.equal(fixThemeContrast(split).theme, split);
   assert.deepEqual(plain(fixThemeContrast(split).fixed), []);
-  assert.deepEqual(plain(themeContrastWarnings({ bgStyle: 'image', bgColor: '#111114', bgOverlayOpacity: 0 })), ['Check readability on your photo. Adjust the overlay or text colors if needed.']);
+  assert.deepEqual(plain(themeContrastWarnings({ bgStyle: 'image', bgColor: '#111114', bgOverlayOpacity: 0 })), ['Check readability on your photo. Adjust the overlay or text colours if needed.']);
 });
 
 test('the shipped template colors never trigger readability warnings', () => {

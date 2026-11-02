@@ -3,7 +3,11 @@ import type { AppearanceScope } from './appearanceScope';
 
 export type StyleGroupId = 'colors' | 'fonts' | 'background' | 'header' | 'layout' | 'buttons' | 'effects' | 'start-over';
 export type StyleDepth = 'essential' | 'advanced';
-export interface StyleContext { canHideBadge: boolean; planGrant?: string | null }
+export interface StyleContext {
+  canHideBadge: boolean; planGrant?: string | null;
+  /** False when the page has no product links. Absent counts as true, so callers that do not know keep every shop control. */
+  hasProducts?: boolean;
+}
 
 export interface StyleSetting {
   id: string;
@@ -22,7 +26,7 @@ export interface StyleSetting {
 export interface StyleGroup { id: StyleGroupId; name: string; keywords: readonly string[]; resettable: boolean }
 
 export const STYLE_GROUPS: readonly StyleGroup[] = [
-  { id: 'colors', name: 'Colors', keywords: ['colour', 'palette', 'theme'], resettable: true },
+  { id: 'colors', name: 'Colour', keywords: ['colour', 'color', 'colors', 'colours', 'palette', 'theme'], resettable: true },
   { id: 'fonts', name: 'Fonts', keywords: ['typeface', 'text', 'type'], resettable: true },
   { id: 'background', name: 'Background', keywords: ['wallpaper', 'backdrop'], resettable: true },
   { id: 'header', name: 'Header', keywords: ['profile'], resettable: true },
@@ -42,7 +46,8 @@ export const STYLE_REASONS = {
   blur: 'Choose Blurred image first.',
   badgeGift: 'A gift year keeps the Flought name on the page.',
   badgePaid: 'Hiding the Flought name needs a paid subscription.',
-  solidFill: 'Solid backgrounds use the Background color under Colors.',
+  noProducts: 'Add a product link in Content to use shop display.',
+  solidFill: 'Solid backgrounds use the Background colour under Colour.',
   mesh: 'Choose Mesh first.',
   bgSetByStyle: 'Set by your background',
 } as const;
@@ -51,6 +56,7 @@ const always = (): true => true;
 const needsButtons = (scope: AppearanceScope): true | string => scope.buttons ? true : STYLE_REASONS.buttons;
 const needsPhoto = (scope: AppearanceScope): true | string => scope.photo ? true : STYLE_REASONS.photo;
 const needsMotion = (scope: AppearanceScope): true | string => scope.motion ? true : STYLE_REASONS.motion;
+const needsProducts = (_scope: AppearanceScope, _theme: ThemeConfig, ctx: StyleContext): true | string => ctx.hasProducts === false ? STYLE_REASONS.noProducts : true;
 const needsOlder = (scope: AppearanceScope): true | string => scope.updated ? STYLE_REASONS.startOver : true;
 const kind = (theme: ThemeConfig): string => theme.bgStyle || 'solid';
 const meshOnly = (_scope: AppearanceScope, theme: ThemeConfig): true | string => kind(theme) === 'mesh' ? true : STYLE_REASONS.mesh;
@@ -63,12 +69,12 @@ function setting(id: string, label: string, group: StyleGroupId, depth: StyleDep
 const BG_TYPE = 'background-type';
 /** Registry order is display order and the final tie-break in search. */
 export const STYLE_SETTINGS: readonly StyleSetting[] = [
-  setting('colors-suggestions', 'Color suggestions', 'colors', 'essential', ['bgColor', 'titleColor', 'bioColor', 'accentColor'], ['palette', 'palettes', 'colour suggestions', 'scheme', 'recommended']),
-  setting('colors-randomize', 'Randomize colors', 'colors', 'essential', ['bgColor', 'titleColor', 'bioColor', 'accentColor'], ['shuffle', 'random', 'surprise me', 'new colours', 'lock', 'palette', 'harmony']),
-  setting('colors-background', 'Background color', 'colors', 'essential', ['bgColor'], ['colour', 'page color', 'backdrop', 'wallpaper']),
-  setting('colors-title', 'Title color', 'colors', 'essential', ['titleColor'], ['colour', 'heading color', 'name color', 'ink']),
-  setting('colors-text', 'Text color', 'colors', 'essential', ['bioColor'], ['colour', 'bio color', 'body color', 'description']),
-  setting('colors-accent', 'Accent color', 'colors', 'essential', ['accentColor'], ['colour', 'highlight', 'brand color', 'link color']),
+  setting('colors-suggestions', 'Colour suggestions', 'colors', 'essential', ['bgColor', 'titleColor', 'bioColor', 'accentColor'], ['color suggestions', 'palette', 'palettes', 'colour suggestions', 'scheme', 'recommended']),
+  setting('colors-randomize', 'Randomise colours', 'colors', 'essential', ['bgColor', 'titleColor', 'bioColor', 'accentColor'], ['randomize colors', 'randomize', 'randomise', 'shuffle', 'random', 'surprise me', 'new colours', 'lock', 'palette', 'harmony']),
+  setting('colors-background', 'Background colour', 'colors', 'essential', ['bgColor'], ['colour', 'color', 'background color', 'page color', 'backdrop', 'wallpaper']),
+  setting('colors-title', 'Title colour', 'colors', 'essential', ['titleColor'], ['colour', 'color', 'title color', 'heading color', 'name color', 'ink']),
+  setting('colors-text', 'Text colour', 'colors', 'essential', ['bioColor'], ['colour', 'color', 'text color', 'bio color', 'body color', 'description']),
+  setting('colors-accent', 'Accent colour', 'colors', 'essential', ['accentColor'], ['colour', 'color', 'accent color', 'highlight', 'brand color', 'link color']),
 
   setting('fonts-pairings', 'Font pairings', 'fonts', 'essential', ['titleFontFamily', 'fontFamily'], ['typeface', 'typography', 'fonts together', 'recommended']),
   setting('fonts-heading', 'Heading font', 'fonts', 'essential', ['titleFontFamily'], ['typeface', 'title font', 'name font', 'headline']),
@@ -76,11 +82,11 @@ export const STYLE_SETTINGS: readonly StyleSetting[] = [
   setting('fonts-size', 'Text size', 'fonts', 'advanced', ['textSize'], ['font size', 'bigger', 'smaller', 'larger', 'type size']),
 
   setting(BG_TYPE, 'Background type', 'background', 'essential', ['bgStyle', 'bgFromBrand'], ['solid', 'gradient', 'image', 'photo', 'blur', 'wallpaper', 'backdrop', 'mesh']),
-  setting('background-color', 'Fallback color', 'background', 'essential', ['bgColor'], ['colour', 'behind the image', 'base color', 'wallpaper'],
+  setting('background-color', 'Fallback colour', 'background', 'essential', ['bgColor'], ['colour', 'color', 'fallback color', 'behind the image', 'base color', 'wallpaper'],
     (_scope, theme) => kind(theme) === 'solid' ? STYLE_REASONS.solidFill : true, 'colors-background'),
   setting('background-mesh-starters', 'Mesh palettes', 'background', 'essential', ['bgMeshColors'], ['mesh', 'starter', 'starters', 'palette', 'colour blend', 'wallpaper', 'curated'], meshOnly, BG_TYPE),
   setting('background-mesh-variant', 'Mesh style', 'background', 'essential', ['bgMeshVariant'], ['mesh', 'blobs', 'haze', 'gradient', 'wallpaper', 'variant'], meshOnly, BG_TYPE),
-  setting('background-mesh-colors', 'Mesh colors', 'background', 'essential', ['bgMeshColors'], ['mesh', 'colour', 'stops', 'lock', 'randomize', 'wallpaper'], meshOnly, BG_TYPE),
+  setting('background-mesh-colors', 'Mesh colours', 'background', 'essential', ['bgMeshColors'], ['mesh', 'colour', 'color', 'mesh colors', 'stops', 'lock', 'randomize', 'wallpaper'], meshOnly, BG_TYPE),
   setting('background-mesh-motion', 'Mesh motion', 'background', 'essential', ['bgMeshMotion'], ['mesh', 'animation', 'settle', 'still', 'replay', 'reduced motion'], meshOnly, BG_TYPE),
   setting('background-gradient-presets', 'Gradient presets', 'background', 'essential', ['bgGradient'], ['gradient', 'colour blend', 'wallpaper'],
     (_scope, theme) => kind(theme) === 'gradient' ? true : STYLE_REASONS.gradient, BG_TYPE),
@@ -111,10 +117,10 @@ export const STYLE_SETTINGS: readonly StyleSetting[] = [
 
   setting('layout-arrangement', 'Arrangement', 'layout', 'essential', ['contentLayout'], ['layout', 'single column', 'grid', 'two columns', 'magazine', 'list', 'schedule', 'stack', 'editorial']),
   setting('layout-width', 'Page width', 'layout', 'advanced', ['contentWidth'], ['narrow', 'wide', 'comfortable', 'size']),
-  setting('layout-spacing', 'Spacing between items', 'layout', 'advanced', ['density'], ['gap', 'tight', 'compact', 'padding', 'density']),
-  setting('layout-shop-view', 'Product view', 'layout', 'advanced', ['productView'], ['showcase', 'compact', 'price list', 'shop']),
-  setting('layout-shop-images', 'Product images', 'layout', 'advanced', ['catalogImageMode'], ['auto', 'hide', 'shop images']),
-  setting('layout-shop-density', 'Shop density', 'layout', 'advanced', ['catalogDensity'], ['comfortable', 'compact', 'shop']),
+  setting('layout-spacing', 'Spacing between items', 'layout', 'essential', ['density'], ['gap', 'tight', 'compact', 'padding', 'density']),
+  setting('layout-shop-view', 'Product view', 'layout', 'advanced', ['productView'], ['showcase', 'compact', 'price list', 'shop'], needsProducts),
+  setting('layout-shop-images', 'Product images', 'layout', 'advanced', ['catalogImageMode'], ['auto', 'hide', 'shop images'], needsProducts),
+  setting('layout-shop-density', 'Shop density', 'layout', 'advanced', ['catalogDensity'], ['comfortable', 'compact', 'shop'], needsProducts),
 
   setting('buttons-style', 'Button style', 'buttons', 'essential', ['buttonStyle'], ['links', 'link style', 'fill', 'outline', 'glass', 'shadow', 'solid'], needsButtons),
   setting('buttons-corners', 'Corners', 'buttons', 'advanced', ['buttonShape'], ['button corners', 'radius', 'rounded', 'pill', 'square', 'links'], needsButtons),
@@ -122,7 +128,7 @@ export const STYLE_SETTINGS: readonly StyleSetting[] = [
   setting('buttons-text', 'Button text', 'buttons', 'advanced', ['buttonTextColor'], ['button colour', 'link text', 'label color'], needsButtons),
   setting('buttons-border', 'Button border', 'buttons', 'advanced', ['buttonBorderColor'], ['button colour', 'link border', 'outline color'], needsButtons),
   setting('buttons-icon-style', 'Icon style', 'buttons', 'advanced', ['socialIconStyle'], ['socials', 'social icons', 'minimal', 'circle', 'pill', 'platform colors']),
-  setting('buttons-icon-color', 'Icon color', 'buttons', 'advanced', ['socialIconColor'], ['socials', 'social icons', 'colour']),
+  setting('buttons-icon-color', 'Icon colour', 'buttons', 'advanced', ['socialIconColor'], ['socials', 'social icons', 'colour', 'color', 'icon color']),
   setting('buttons-icon-placement', 'Icon placement', 'buttons', 'advanced', ['socialPosition'], ['socials', 'social icons', 'above', 'below', 'position']),
 
   setting('effects-visual', 'Visual effect', 'effects', 'advanced', ['visualEffect'], ['sparkle', 'glow', 'gradient shift', 'animation', 'motion'], needsMotion),
@@ -204,6 +210,28 @@ function bestPrefix(token: string, pool: readonly string[]): boolean {
 }
 
 export interface StyleMatch { setting: StyleSetting; score: number }
+
+/** The points for one query word: 3 in the label, 2 in a keyword, 1 in the group name, 0 when it starts none of them. */
+function wordPoints(word: string, label: readonly string[], keywords: readonly string[], groupWords: readonly string[]): number {
+  if (bestPrefix(word, label)) return 3;
+  if (bestPrefix(word, keywords)) return 2;
+  return bestPrefix(word, groupWords) ? 1 : 0;
+}
+
+/** Null when any query word matches nothing about the setting; otherwise the summed points plus the whole-query label bonus. */
+function scoreSetting(item: StyleSetting, words: readonly string[], folded: string): number | null {
+  const label = tokens(item.label);
+  const keywords = item.keywords.flatMap(tokens);
+  const group = styleGroup(item.group);
+  const groupWords = [...tokens(group.name), ...group.keywords.flatMap(tokens)];
+  let score = 0;
+  for (const word of words) {
+    const points = wordPoints(word, label, keywords, groupWords);
+    if (!points) return null;
+    score += points;
+  }
+  return foldText(item.label).startsWith(folded) ? score + 2 : score;
+}
 /**
  * Every query word must start a word in the label (3 points), a keyword (2) or the group name (1). A label that
  * starts with the whole query earns 2 more. Ties go to essential settings, then registry order.
@@ -214,19 +242,8 @@ export function searchStyleSettings(query: string): StyleMatch[] {
   const folded = foldText(query);
   const matches: StyleMatch[] = [];
   for (const item of STYLE_SETTINGS) {
-    const label = tokens(item.label);
-    const keywords = item.keywords.flatMap(tokens);
-    const group = styleGroup(item.group);
-    const groupWords = [...tokens(group.name), ...group.keywords.flatMap(tokens)];
-    let score = 0;
-    for (const word of words) {
-      const points = bestPrefix(word, label) ? 3 : bestPrefix(word, keywords) ? 2 : bestPrefix(word, groupWords) ? 1 : 0;
-      if (!points) { score = -1; break; }
-      score += points;
-    }
-    if (score < 0) continue;
-    if (foldText(item.label).startsWith(folded)) score += 2;
-    matches.push({ setting: item, score });
+    const score = scoreSetting(item, words, folded);
+    if (score !== null) matches.push({ setting: item, score });
   }
   const position = new Map(STYLE_SETTINGS.map((item, index) => [item.id, index]));
   return matches.sort((a, b) => b.score - a.score

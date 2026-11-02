@@ -61,7 +61,7 @@ export function PlaygroundApp(): ReactElement {
         <div className="pg-chips">{fonts.map((pair, index) => <button type="button" key={pair.id} aria-pressed={index === fontIndex} onClick={() => setFontIndex(index)}><span>{pair.name}</span></button>)}</div>
       </fieldset>
       <div className="pg-cta">
-        <Link className="landing-button pg-use" href={templateStudioHref(lookId)} prefetch={false}>Start with {name} <LandingIcon /></Link>
+        <Link className="landing-button pg-use" href={templateStudioHref(lookId, { palette: palettes[paletteIndex].id, font: fonts[fontIndex].id })} prefetch={false}>Start with {name} <LandingIcon /></Link>
         <Link className="landing-text-link pg-all" href="/templates" prefetch={false}>See all 20 templates <LandingIcon /></Link>
       </div>
     </div>

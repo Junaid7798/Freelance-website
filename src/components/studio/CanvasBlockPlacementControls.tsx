@@ -44,7 +44,7 @@ export function CanvasBlockPlacementControls({ profile, block, onCommit, onError
       : placement ? <CanvasPlacementInspector key={`${block.id}-${viewport}`} placement={placement} viewport={viewport}
         pendingScope={`${profile.id}:${block.id}:canvas:${viewport}`} onPendingChange={reportPending}
         onChange={next => commit(viewport, next)} onResetMobile={() => commit('mobile', null)} />
-        : <><p className="studio-hint">Mobile content uses normal flow.</p><button type="button" onClick={() => commit('mobile', initial('mobile'))}>Customize mobile placement</button></>}
+        : <><p className="studio-hint">Mobile content uses normal flow.</p><button type="button" onClick={() => commit('mobile', initial('mobile'))}>Customise mobile placement</button></>}
     {element && <button type="button" disabled={hasPending} onClick={() => runIfClear(() => {
       const result = clearCanvasPlacement(profile, block.id);
       if (!result.ok) { onError(result.error); return; }

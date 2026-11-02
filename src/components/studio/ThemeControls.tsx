@@ -30,17 +30,19 @@ const FULL_SCOPE: AppearanceScope = { updated: false, motion: true, buttons: tru
  */
 export function ColorField({ label, value, fallback, onChange, beginAppearanceEdit, endAppearanceEdit, lock }: { label: string; value?: string; fallback: string; onChange: (color: string) => void; lock?: ColorLockState } & Gestures): ReactElement {
   const color = value || fallback;
+  // Shown in lowercase like every other hex in the Studio; what is saved is whatever the creator typed or picked.
+  const shown = /^#[0-9a-f]{3,8}$/i.test(color) ? color.toLowerCase() : color;
   const swatch = pickerHex(color, fallback);
   const [draft, setDraft] = useState<{ text: string; from: string } | null>(null);
   const typing = draft && draft.from === color ? draft.text : null;
   const invalid = typing !== null && parseThemeColor(typing) === null;
   const errorId = `studio-color-${label.replace(/\s+/g, '-').toLowerCase()}-error`;
   const field = <label className="studio-field"><span>{label}</span><span className="studio-color-field">
-    <input onFocus={beginAppearanceEdit} onBlur={endAppearanceEdit} aria-label={`${label} color picker`} type="color" value={swatch} onChange={event => { setDraft(null); onChange(event.target.value); }} />
-    <input onFocus={beginAppearanceEdit} onBlur={() => { setDraft(null); endAppearanceEdit?.(); }} aria-label={`${label} color code`} value={typing ?? color} placeholder="#ffffff" maxLength={100} autoComplete="off" spellCheck={false}
+    <input onFocus={beginAppearanceEdit} onBlur={endAppearanceEdit} aria-label={`${label} colour picker`} type="color" value={swatch} onChange={event => { setDraft(null); onChange(event.target.value); }} />
+    <input onFocus={beginAppearanceEdit} onBlur={() => { setDraft(null); endAppearanceEdit?.(); }} aria-label={`${label} colour code`} value={typing ?? shown} placeholder="#ffffff" maxLength={100} autoComplete="off" spellCheck={false}
       aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined}
       onChange={event => { const text = event.target.value; setDraft({ text, from: color }); const parsed = parseThemeColor(text); if (parsed) onChange(parsed); }} />
-  </span>{invalid && <small id={errorId} className="studio-error" role="alert">Use a color like #1a2b3c. Your last good color is kept.</small>}</label>;
+  </span>{invalid && <small id={errorId} className="studio-error" role="alert">Use a colour like #1a2b3c. Your last good colour is kept.</small>}</label>;
   return lock ? <div className="studio-color-lockable">{field}<ColorLock label={label} {...lock} /></div> : field;
 }
 
@@ -87,7 +89,7 @@ export function ColorControls({ theme, onChange, scope = FULL_SCOPE, visible, lo
       {slot(visible, 'colors-text', <ColorField {...gesture} lock={lockOf('bioColor')} label="Text" value={theme.bioColor} fallback="#bdc0c7" onChange={bioColor => onChange({ bioColor })} />)}
       {slot(visible, 'colors-accent', <ColorField {...gesture} lock={lockOf('accentColor')} label="Accent" value={theme.accentColor} fallback="#e9b86b" onChange={accentColor => onChange({ accentColor })} />)}
     </div>
-    <p className="studio-hint">{scope.updated ? 'Accent colors the rules, numbers and highlights on your page.' : 'Accent colors highlights such as links and badges.'}</p>
+    <p className="studio-hint">{scope.updated ? 'Accent colours the rules, numbers and highlights on your page.' : 'Accent colours highlights such as links and badges.'}</p>
   </>;
 }
 
@@ -128,8 +130,8 @@ export function LinkControls({ theme, onChange, scope = FULL_SCOPE, visible, ...
 
 export function SocialControls({ theme, onChange, visible, ...gesture }: Props): ReactElement {
   return <>
-    {slot(visible, 'buttons-icon-style', <Select label="Icon style" value={theme.socialIconStyle || 'minimal'} options={[{ value: 'minimal', label: 'Minimal' }, { value: 'circle', label: 'Circle' }, { value: 'pill', label: 'Pill' }, { value: 'colored', label: 'Platform colors' }]} onChange={socialIconStyle => onChange({ socialIconStyle })} />)}
-    {slot(visible, 'buttons-icon-color', <ColorField {...gesture} label="Icon color" value={theme.socialIconColor} fallback="#f7f5f0" onChange={socialIconColor => onChange({ socialIconColor })} />)}
+    {slot(visible, 'buttons-icon-style', <Select label="Icon style" value={theme.socialIconStyle || 'minimal'} options={[{ value: 'minimal', label: 'Minimal' }, { value: 'circle', label: 'Circle' }, { value: 'pill', label: 'Pill' }, { value: 'colored', label: 'Platform colours' }]} onChange={socialIconStyle => onChange({ socialIconStyle })} />)}
+    {slot(visible, 'buttons-icon-color', <ColorField {...gesture} label="Icon colour" value={theme.socialIconColor} fallback="#f7f5f0" onChange={socialIconColor => onChange({ socialIconColor })} />)}
     {slot(visible, 'buttons-icon-placement', <Select label="Icon placement" value={theme.socialPosition || 'above'} options={[{ value: 'above', label: 'Above content' }, { value: 'below', label: 'Below content' }]} onChange={socialPosition => onChange({ socialPosition })} />)}
   </>;
 }

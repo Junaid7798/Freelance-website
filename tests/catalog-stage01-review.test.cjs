@@ -61,14 +61,15 @@ test('visual design restyle keeps products, custom layout and shop display', () 
 
 test('Styles Reset section restores a visual design color and undo returns the creator color', () => {
   const state = hookState();
-  const { StylesPanel } = loadTs('src/components/studio/StylesPanel.tsx', { react: state.hooks, __globals: { structuredClone } });
+  const { InspectorPanel } = loadTs('src/components/studio/inspector/InspectorPanel.tsx', { react: state.hooks, __globals: { structuredClone },
+    './InspectorFocus': { useInspectorFocusRequest: () => ({ pending: null, acknowledge() {} }) } });
   const theme = { designRevision: 'signal:v1', bgColor: '#123456', titleColor: '#17171A', fontFamily: 'inter', coverImageUrl: 'https://example.com/cover.webp' };
   const applied = [];
   const props = { profile: { id: 'mine', blocks: [], themeConfig: theme }, applyTheme(next) { applied.push(next); }, beginAppearanceEdit() {}, endAppearanceEdit() {} };
-  const closed = state.render(() => StylesPanel(props));
-  elements(closed, node => node.props['data-style-group'] === 'colors')[0].props.onClick();
-  const opened = state.render(() => StylesPanel(props));
-  elements(opened, node => node.props.className === 'studio-style-reset')[0].props.onClick();
+  const panel = state.render(() => InspectorPanel(props));
+  // Colour is always open: its group renders without a click first.
+  const colour = elements(panel, node => node.type?.name === 'InspectorColour')[0];
+  elements(colour.props.group('colors'), node => node.props.className === 'studio-style-reset')[0].props.onClick();
   assert.equal(applied.at(-1).bgColor, '#F7F1D0');
   assert.equal(applied.at(-1).coverImageUrl, 'https://example.com/cover.webp');
   const history = pushThemeHistory([], { archetypeId: 'bento', themeConfig: theme });

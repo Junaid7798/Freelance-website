@@ -187,7 +187,7 @@ test('mesh sliders use the gesture hooks so a drag is one undo step', () => {
 
 test('motion copy and Replay are present, Replay is off while motion is still', () => {
   const tree = mesh.MeshControls({ theme: { bgStyle: 'mesh', bgMeshMotion: 'still' }, onChange() {} });
-  assert.ok(JSON.stringify(plain(tree)).includes('Settle: the colors drift into place once, over 4 seconds, then stay still. Visitors who ask their device for less motion see it still.'));
+  assert.ok(JSON.stringify(plain(tree)).includes('Settle: the colours drift into place once, over 4 seconds, then stay still. Visitors who ask their device for less motion see it still.'));
   assert.equal(find(tree, node => node.type === mesh.ReplayButton)[0].props.disabled, true);
   const settle = mesh.MeshControls({ theme: { bgStyle: 'mesh', bgMeshMotion: 'settle' }, onChange() {} });
   assert.equal(find(settle, node => node.type === mesh.ReplayButton)[0].props.disabled, false);
@@ -281,9 +281,9 @@ test('Randomize with locked stops is deterministic and leaves locked colours alo
 
 test('lock labels do not repeat the word colour', () => {
   const { ColorLock } = loadTs('src/components/studio/ColorLock.tsx');
-  const tree = ColorLock({ label: 'Mesh color 1', locked: false, onToggle() {} });
+  const tree = ColorLock({ label: 'Mesh colour 1', locked: false, onToggle() {} });
   const button = find(tree, node => node.props?.['aria-label'])[0];
-  assert.equal(button.props['aria-label'], 'Lock mesh color 1');
+  assert.equal(button.props['aria-label'], 'Lock mesh colour 1');
   const plainName = ColorLock({ label: 'Background', locked: true, onToggle() {} });
-  assert.match(find(plainName, node => node.props?.['aria-label'])[0].props['aria-label'], /^Lock background color$/);
+  assert.match(find(plainName, node => node.props?.['aria-label'])[0].props['aria-label'], /^Lock background colour$/);
 });

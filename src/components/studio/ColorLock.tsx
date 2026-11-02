@@ -9,7 +9,7 @@ export function ColorLock({ label, locked, onToggle, disabled, reason }: { label
   const name = label.toLowerCase();
   const reasonId = reason ? `studio-lock-reason-${name.replace(/[^a-z0-9]+/g, '-')}` : undefined;
   return <span className="studio-color-lock">
-    <button type="button" className="studio-lock-toggle" aria-pressed={locked} disabled={disabled} aria-label={/colou?r( \d+)?$/.test(name) ? `Lock ${name}` : `Lock ${name} color`} aria-describedby={reasonId}
+    <button type="button" className="studio-lock-toggle" aria-pressed={locked} disabled={disabled} aria-label={/colou?r( \d+)?$/.test(name) ? `Lock ${name}` : `Lock ${name} colour`} aria-describedby={reasonId}
       title={reason ?? (locked ? `${label} stays the same when you randomize` : `Keep ${name} when you randomize`)} onClick={onToggle}>
       {locked ? <Lock size={18} weight="fill" aria-hidden="true" /> : <LockOpen size={18} aria-hidden="true" />}
     </button>

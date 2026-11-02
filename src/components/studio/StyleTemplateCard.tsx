@@ -15,14 +15,16 @@ interface StyleTemplateCardProps {
 export function StyleTemplateCard({ theme, onChangeTemplate, onResetLook }: StyleTemplateCardProps): ReactElement {
   const current = currentTemplate(theme);
   const metadata = getTemplateMetadata(current.id);
-  const state = metadata ? `${metadata.name}${current.previousDesign ? ' · Previous design' : current.customized ? ' · Customized' : ''}` : 'Custom appearance';
+  const state = metadata ? `${metadata.name}${current.previousDesign ? ' · Previous design' : current.customized ? ' · Customised' : ''}` : 'Custom appearance';
   return <div className="studio-style-template">
     {metadata ? <Image className="studio-style-template-thumb" src={metadata.thumbnail} alt="" width={44} height={72} unoptimized />
       : <span className="studio-style-template-thumb studio-style-template-blank" aria-hidden="true" style={{ background: theme.bgColor || '#101114' }}><i style={{ background: theme.accentColor || '#e9b86b' }} /></span>}
-    <div className="studio-style-template-copy"><strong>{state}</strong><span>{metadata ? 'Your template' : 'Not based on a template'}</span></div>
+    <div className="studio-style-template-copy"><strong>{state}</strong>
+      {onResetLook
+        ? <button type="button" className="studio-style-template-reset" data-style-id="reset-template-look" onClick={onResetLook}>{"Reset to this template's look"}</button>
+        : <span>{metadata ? 'Your template' : 'Not based on a template'}</span>}</div>
     <div className="studio-style-template-actions">
       <button type="button" onClick={onChangeTemplate}>{metadata ? 'Change template' : 'Browse templates'}</button>
-      {onResetLook && <button type="button" data-style-id="reset-template-look" onClick={onResetLook}>{"Reset to this template's look"}</button>}
     </div>
   </div>;
 }
