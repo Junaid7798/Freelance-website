@@ -24,6 +24,24 @@ export const COLOUR_ROLES: readonly ColourRole[] = [
   { key: 'buttonColor', label: 'Button', fallback: '#22252b' },
 ];
 
+/**
+ * What a role does not do, said in one line under the tiles. Measured by recolouring every template: the roles reach the preview
+ * everywhere except where a template draws a part from another role (Canvas colours its cards from Accent) or leaves a part
+ * alone (Canvas and Press body text follows the title colour, so Text only reaches form notes and the footer).
+ */
+const TEMPLATE_ROLE_NOTES: Readonly<Record<string, readonly string[]>> = {
+  canvas: ['In Canvas, Accent also colours the cards, and Text only reaches form notes and the footer.'],
+  press: ['In Press, Text only reaches form notes and the footer.'],
+};
+
+const BUTTON_IDLE_NOTE = 'Button colour shows once the page has a featured link or a sign-up form.';
+
+export function roleNotes(templateId: string | null, linkButtons: boolean): string[] {
+  const notes = [...(templateId ? TEMPLATE_ROLE_NOTES[templateId] ?? [] : [])];
+  if (!linkButtons) notes.push(BUTTON_IDLE_NOTE);
+  return notes;
+}
+
 export function colourRole(key: RoleKey): ColourRole {
   return COLOUR_ROLES.find(role => role.key === key) ?? COLOUR_ROLES[0];
 }

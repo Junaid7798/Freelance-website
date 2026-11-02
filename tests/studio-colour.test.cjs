@@ -651,3 +651,14 @@ test('a popover that wants more room than is under the swatches opens above them
   const defaultNeed = placement.placePopover(anchor, { width: 1440, height: 900 });
   assert.ok(defaultNeed.top !== undefined, 'without a stated need the old threshold applies');
 });
+
+test('role notes say what a template does not do and when Button has nothing to colour', () => {
+  assert.deepEqual([...roles.roleNotes('persona', true)], []);
+  assert.deepEqual([...roles.roleNotes(null, true)], []);
+  assert.match(roles.roleNotes('canvas', true)[0], /Accent also colours the cards/);
+  assert.match(roles.roleNotes('press', true)[0], /Text only reaches form notes/);
+  const idle = roles.roleNotes('persona', false);
+  assert.equal(idle.length, 1);
+  assert.match(idle[0], /featured link or a sign-up form/);
+  assert.equal(roles.roleNotes('canvas', false).length, 2);
+});

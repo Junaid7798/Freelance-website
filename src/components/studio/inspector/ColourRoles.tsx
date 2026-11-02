@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement, type ToggleEvent } from 'react';
 import type { ThemeConfig } from '@/lib/types';
-import { COLOUR_ROLES, roleColour, withRoleColour, type RoleKey } from '@/lib/studio/colourRoles';
+import { COLOUR_ROLES, roleColour, roleNotes, withRoleColour, type RoleKey } from '@/lib/studio/colourRoles';
+import { currentTemplate } from '@/lib/studio/quickStyle';
 import { formatRatio } from '@/lib/studio/colorContrast';
 import { themeContrastIssues } from '@/lib/studio/contrast';
 import { placePopover } from '@/lib/studio/popoverPlacement';
@@ -131,6 +132,7 @@ export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginApp
     if (committed.current) { writeRecent(addRecent(readRecent(), committed.current)); committed.current = null; }
   };
 
+  const notes = roleNotes(currentTemplate(theme).id, linkButtons);
   const commit = (key: RoleKey, hex: string): void => { committed.current = hex; applyTheme(withRoleColour(theme, key, hex)); };
 
   return <div className="studio-colour-tools">
@@ -140,7 +142,7 @@ export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginApp
         const id = popoverId(role.key);
         const flag = flags[role.key];
         return <li key={role.key}>
-          <button type="button" className="studio-role" data-role={role.key} data-flag={flag ? 'fail' : undefined} ref={node => { buttons.current[role.key] = node; }} popoverTarget={id} aria-haspopup="dialog" aria-expanded={open === role.key}
+          <button type="button" className="studio-role" data-role={role.key} data-flag={flag ? 'fail' : undefined} data-idle={role.key === 'buttonColor' && !linkButtons ? 'true' : undefined} ref={node => { buttons.current[role.key] = node; }} popoverTarget={id} aria-haspopup="dialog" aria-expanded={open === role.key}
             onClick={() => measure(role.key)}>
             <i aria-hidden="true" data-empty={colour ? undefined : 'true'} style={colour ? { background: colour } : undefined} />
             <span>{role.label}</span>
@@ -155,5 +157,6 @@ export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginApp
       })}
     </ul>
     <small className="studio-hint">Tap a colour to change it. Any colour is allowed.</small>
+    {notes.length > 0 && <small className="studio-hint studio-role-notes">{notes.join(' ')}</small>}
   </div>;
 }
