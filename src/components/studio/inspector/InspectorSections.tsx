@@ -17,7 +17,7 @@ export interface InspectorSectionProps {
   avatarUrl?: string;
   /** One registry group's controls with their More options toggle, Reset and unavailable notes. A heading names it when the section holds several. */
   group: (id: StyleGroupId, heading?: string) => ReactNode;
-  /** The template card and Quick style that open the Style section. */
+  /** The template card that opens the Template section. */
   styleSlot?: ReactNode;
   /** The tappable role swatches that stand in for the strip at the head of Colour, and Palette from photo above its colour fields. */
   colourVisual?: ReactNode;
@@ -32,7 +32,7 @@ export interface InspectorSectionProps {
 type SectionProps<K extends keyof InspectorSectionProps> = Readonly<Pick<InspectorSectionProps, K>>;
 
 export function InspectorStyle({ group, styleSlot }: SectionProps<'group' | 'styleSlot'>): ReactElement {
-  return <InspectorSection id="style" title="Style">
+  return <InspectorSection id="style" title="Template">
     {styleSlot}
     {group('effects', 'Effects & badge')}
     {group('start-over', 'Start over')}

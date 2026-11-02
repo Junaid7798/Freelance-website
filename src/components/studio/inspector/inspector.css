@@ -56,7 +56,6 @@
 .studio-inspector-group{min-width:0}
 .studio-inspector-group+.studio-inspector-group{padding-top:22px;border-top:1px dashed var(--studio-line)}
 .studio-inspector-subhead{margin:0 0 14px;font-size:14px;font-weight:650}
-.studio-shell .studio-inspector-body>.studio-quick{margin:0}
 .studio-inspector-section.is-focused{border-radius:12px;box-shadow:0 0 0 6px var(--brand-accent-soft,#EDF1FF);background:var(--brand-accent-soft,#EDF1FF)}
 @media(prefers-reduced-motion:no-preference){
   .studio-inspector-section.is-focused{animation:studio-inspector-focus 1.3s ease-out both}
@@ -121,11 +120,6 @@
 .studio-shell .studio-inspector .studio-link-button{display:inline;min-height:0;padding:0;border:0;border-radius:4px;background:none;color:var(--studio-accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .studio-shell .studio-inspector .studio-link-button:focus-visible{outline:3px solid var(--studio-text);outline-offset:2px}
 
-/* Quick style: swatches share the row in equal columns, and the type pairings grow to fill theirs. */
-.studio-shell .studio-inspector .studio-quick-row:not(.studio-quick-fonts){display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
-.studio-shell .studio-inspector .studio-quick-row:not(.studio-quick-fonts) button{width:auto;min-width:0}
-.studio-shell .studio-inspector .studio-quick-fonts button{flex:1 1 auto;justify-content:center}
-.studio-shell .studio-inspector .studio-quick-row button:focus-visible{outline:3px solid var(--studio-text);outline-offset:2px}
 
 /* Small text actions get a full-size target on touch screens and narrow windows. */
 @media(pointer:coarse),(max-width:759px){

@@ -11,10 +11,10 @@ export interface InspectorSectionDef {
 
 /**
  * The Design tab as a list of always-open sections. Every registry group has exactly one home here, so no control is lost:
- * Style also carries the template card and Quick style, and Layout covers the header as well as the arrangement.
+ * Template (id `style`) carries the template card, and Layout covers the header as well as the arrangement.
  */
 export const INSPECTOR_SECTIONS: readonly InspectorSectionDef[] = [
-  { id: 'style', label: 'Style', groups: ['effects', 'start-over'] },
+  { id: 'style', label: 'Template', groups: ['effects', 'start-over'] },
   { id: 'colour', label: 'Colour', groups: ['colors'] },
   { id: 'type', label: 'Type', groups: ['fonts'] },
   { id: 'background', label: 'Background', groups: ['background'] },

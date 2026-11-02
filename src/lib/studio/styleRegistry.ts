@@ -71,6 +71,7 @@ const BG_TYPE = 'background-type';
 export const STYLE_SETTINGS: readonly StyleSetting[] = [
   setting('colors-suggestions', 'Colour suggestions', 'colors', 'essential', ['bgColor', 'titleColor', 'bioColor', 'accentColor'], ['color suggestions', 'palette', 'palettes', 'colour suggestions', 'scheme', 'recommended']),
   setting('colors-randomize', 'Randomise colours', 'colors', 'essential', ['bgColor', 'titleColor', 'bioColor', 'accentColor'], ['randomize colors', 'randomize', 'randomise', 'shuffle', 'random', 'surprise me', 'new colours', 'lock', 'palette', 'harmony']),
+  setting('colors-from-one', 'Start from one colour', 'colors', 'essential', ['bgColor', 'titleColor', 'bioColor', 'accentColor'], ['one colour', 'one color', 'single colour', 'generate', 'generator', 'build a palette', 'light', 'dark', 'dark mode', 'pick from screen', 'eyedropper', 'brand colour', 'palette']),
   setting('colors-background', 'Background colour', 'colors', 'essential', ['bgColor'], ['colour', 'color', 'background color', 'page color', 'backdrop', 'wallpaper']),
   setting('colors-title', 'Title colour', 'colors', 'essential', ['titleColor'], ['colour', 'color', 'title color', 'heading color', 'name color', 'ink']),
   setting('colors-text', 'Text colour', 'colors', 'essential', ['bioColor'], ['colour', 'color', 'text color', 'bio color', 'body color', 'description']),
