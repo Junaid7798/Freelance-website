@@ -79,7 +79,7 @@ export function syncStickyOffsets(host: HTMLElement): void {
   const nav = host.querySelector<HTMLElement>('.studio-inspector-nav');
   if (!above || !nav) return;
   const top = Math.ceil(above.getBoundingClientRect().height);
-  const padding = parseFloat(window.getComputedStyle(scrollingParent(host)).paddingTop) || 0;
+  const padding = Number.parseFloat(window.getComputedStyle(scrollingParent(host)).paddingTop) || 0;
   host.style.setProperty('--inspector-top', `${top}px`);
   host.style.setProperty('--inspector-scroll-margin', `${Math.ceil(padding + top + nav.getBoundingClientRect().height)}px`);
 }

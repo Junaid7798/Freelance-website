@@ -42,7 +42,7 @@ export interface SectionOffset { readonly id: InspectorSectionId; readonly top: 
  */
 export function pickActiveSection(offsets: readonly SectionOffset[], line: number, atEnd: boolean): InspectorSectionId {
   if (!offsets.length) return 'style';
-  if (atEnd) return offsets[offsets.length - 1].id;
+  if (atEnd) return offsets.at(-1)?.id ?? 'style';
   let active = offsets[0].id;
   for (const offset of offsets) if (offset.top <= line) active = offset.id;
   return active;

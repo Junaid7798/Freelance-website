@@ -82,7 +82,7 @@ function WarnIcon(): ReactElement {
  * colour area, typed codes, contrast check and reusable colours. It is the swatch strip at the head of the section, made tappable;
  * the colour fields below stay as they were. A role that is hard to read on the page shows its ratio on the tile.
  */
-export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginAppearanceEdit, endAppearanceEdit, linkButtons = true, onUndo }: Props): ReactElement {
+export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginAppearanceEdit, endAppearanceEdit, linkButtons = true, onUndo }: Readonly<Props>): ReactElement {
   const [open, setOpen] = useState<RoleKey | null>(null);
   const [placed, setPlaced] = useState<{ key: RoleKey; placement: Shown } | null>(null);
   const [recent, setRecent] = useState<string[]>([]);

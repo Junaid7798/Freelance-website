@@ -89,7 +89,7 @@ export function extractSwatches(data: ArrayLike<number>, count = 5): Swatch[] {
     boxes.splice(pick, 1, first, second);
   }
   const merged: { r: number; g: number; b: number; count: number }[] = [];
-  for (const box of boxes.sort((a, b) => population(b) - population(a))) {
+  for (const box of boxes.toSorted((a, b) => population(b) - population(a))) {
     const colour = average(box);
     const near = merged.find(existing => gap(existing, colour) < MERGE_DISTANCE);
     if (near) {

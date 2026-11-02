@@ -26,7 +26,7 @@ interface SteppedSliderProps<T extends string> extends SliderGesture {
  * so dragging across several stops records one undo step. A tick under each stop marks where the thumb rests. With only two stops the label row is the
  * readout (the chosen one is bold), so the written value is kept for assistive technology but not repeated on screen. Hook-free, called as a function.
  */
-export function SteppedSlider<T extends string>({ id, label, stops, value, fallback, onPick, theme, sample, unavailable, beginAppearanceEdit, endAppearanceEdit }: SteppedSliderProps<T>): ReactElement {
+export function SteppedSlider<T extends string>({ id, label, stops, value, fallback, onPick, theme, sample, unavailable, beginAppearanceEdit, endAppearanceEdit }: Readonly<SteppedSliderProps<T>>): ReactElement {
   const index = stopIndex(stops, value, fallback);
   const current = stops[index];
   const reasonId = `${id}-reason`;
@@ -78,7 +78,7 @@ interface PageLayoutControlsProps extends SliderGesture {
 }
 
 /** Page width, spacing between items, and the corner and shadow feel of link buttons. Corners and shadow follow the Buttons settings, so they share its availability. */
-export function PageLayoutControls({ theme, scope, visible, onChange, beginAppearanceEdit, endAppearanceEdit }: PageLayoutControlsProps): ReactElement {
+export function PageLayoutControls({ theme, scope, visible, onChange, beginAppearanceEdit, endAppearanceEdit }: Readonly<PageLayoutControlsProps>): ReactElement {
   const gesture = { beginAppearanceEdit, endAppearanceEdit };
   const cornerReason = cornerUnavailable(scope);
   const shadowReason = shadowUnavailable(theme, scope);

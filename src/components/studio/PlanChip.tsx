@@ -27,7 +27,7 @@ function useTrialEnd(profileId: string, enabled: boolean): string | null {
 }
 
 /** What plan this page is on, one tap from the Plan card in Settings. */
-export function PlanChip({ plan = { profileId: '' }, onOpen = () => {}, className = 'studio-plan-chip', menu = false }: { plan?: PlanSummary; onOpen?: () => void; className?: string; menu?: boolean }): ReactElement {
+export function PlanChip({ plan = { profileId: '' }, onOpen = () => {}, className = 'studio-plan-chip', menu = false }: Readonly<{ plan?: PlanSummary; onOpen?: () => void; className?: string; menu?: boolean }>): ReactElement {
   const trial = plan.planGrant === 'trial' || plan.planStatus === 'trial';
   const validUntil = useTrialEnd(plan.profileId, trial);
   const [now] = useState(() => Date.now());

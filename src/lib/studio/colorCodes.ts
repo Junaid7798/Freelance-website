@@ -8,7 +8,7 @@ import { hexToHsl, hexToRgb, hslToHex, rgbToHex, type Hsl, type Rgb } from '../c
 export interface Hsv { h: number; s: number; v: number }
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
-const NUMBER = '[+-]?(?:\\d+\\.?\\d*|\\.\\d+)';
+const NUMBER = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)`;
 const FUNCTION = /^(rgb|hsl)a?\s*\(([^)]*)\)$/i;
 
 function numbers(body: string): string[] | null {
@@ -68,7 +68,7 @@ export function parseColorCode(text: string): string | null {
     return call[1].toLowerCase() === 'rgb' ? fromRgb(parts) : fromHsl(parts);
   }
   const bare = /^[\d.%\s,+-]+$/.test(value) ? numbers(value) : null;
-  return bare && bare.length === 3 ? fromRgb(bare) : null;
+  return bare?.length === 3 ? fromRgb(bare) : null;
 }
 
 /** A whole number in a bounded range, or null: the shape the three RGB boxes and the H, S and L boxes accept. */

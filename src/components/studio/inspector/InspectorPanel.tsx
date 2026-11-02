@@ -42,6 +42,17 @@ interface InspectorPanelProps {
   beginAppearanceEdit: () => void; endAppearanceEdit: () => void; editRequest?: PreviewEditRequest | null; onNotice?: (message: string) => void;
 }
 
+/** The setting a search result opens: itself when it can be used here, otherwise the setting that stands in for it. */
+function settingTarget(item: StyleSetting, available: boolean): StyleSetting | undefined {
+  if (available) return item;
+  return item.focusInstead ? styleSetting(item.focusInstead) : undefined;
+}
+
+function resultsStatus(count: number, query: string): string {
+  if (!count) return `No settings match "${query}". Try colour, font, cover or buttons.`;
+  return `${count} ${count === 1 ? 'setting matches' : 'settings match'} "${query}"`;
+}
+
 /** Randomize locks are interface state for one profile: never saved, and dropped when another profile opens. */
 interface ToolsState { profileId: string; locks: RandomizeLocks; harmony: Harmony | null }
 
@@ -49,7 +60,7 @@ interface ToolsState { profileId: string; locks: RandomizeLocks; harmony: Harmon
  * The Design tab as an inspector: find a setting, then six always-open sections (Style, Colour, Type, Background, Layout, Buttons)
  * under a sticky chip nav. Every control of the former accordion is still here, in the section named for it.
  */
-export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAppearanceEdit, editRequest, onNotice, layoutControls, styleSlot, readabilitySlot, onUndo }: InspectorPanelProps): ReactElement {
+export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAppearanceEdit, editRequest, onNotice, layoutControls, styleSlot, readabilitySlot, onUndo }: Readonly<InspectorPanelProps>): ReactElement {
   const [state, setState] = useState<PanelState>({ expanded: {}, found: null });
   const [query, setQuery] = useState('');
   const [showAllResults, setShowAllResults] = useState(false);
@@ -151,7 +162,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
   };
   const choose = (item: StyleSetting): void => {
     const available = settingAvailability(item, scope, theme, ctx);
-    const target = available === true ? item : item.focusInstead ? styleSetting(item.focusInstead) : undefined;
+    const target = settingTarget(item, available === true);
     if (!target) return;
     setQuery('');
     setShowAllResults(false);
@@ -164,9 +175,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
 
   const matches = searching ? searchStyleSettings(trimmed) : [];
   const shown = showAllResults ? matches : matches.slice(0, RESULT_LIMIT);
-  const status = !searching ? '' : matches.length
-    ? `${matches.length} ${matches.length === 1 ? 'setting matches' : 'settings match'} "${trimmed}"`
-    : `No settings match "${trimmed}". Try colour, font, cover or buttons.`;
+  const status = searching ? resultsStatus(matches.length, trimmed) : '';
   const reset = (group: StyleGroupId): void => applyTheme(resetAppearanceSection(theme, groupResetKeys(group)));
 
   /** One registry group inside its section: the controls, what this template cannot use, and the depth toggle and reset. */

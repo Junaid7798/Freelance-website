@@ -11,9 +11,14 @@ const DARK_INK = '#17191f';
 /** Mixes two six-digit hex colours; `amount` is how much of `to` there is (0 to 1). Anything that is not a six-digit hex returns `from` unchanged. */
 export function mixHex(from: string, to: string, amount: number): string {
   if (!HEX.test(from) || !HEX.test(to)) return from;
-  const channel = (hex: string, index: number): number => parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+  const channel = (hex: string, index: number): number => Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
   const part = (index: number): string => Math.round(channel(from, index) * (1 - amount) + channel(to, index) * amount).toString(16).padStart(2, '0');
   return `#${part(0)}${part(1)}${part(2)}`;
+}
+
+/** Whichever of the two stock inks reads better on this background. */
+function readableInk(bg: string): string {
+  return contrastRatio(DARK_INK, bg) >= contrastRatio(LIGHT_INK, bg) ? DARK_INK : LIGHT_INK;
 }
 
 /**
@@ -23,7 +28,7 @@ export function mixHex(from: string, to: string, amount: number): string {
 export function thumbPalette(theme: Pick<ThemeConfig, 'bgColor' | 'titleColor' | 'accentColor'>): CSSProperties {
   const bg = theme.bgColor && HEX.test(theme.bgColor) ? theme.bgColor : '#ffffff';
   const wanted = theme.titleColor && HEX.test(theme.titleColor) ? theme.titleColor : null;
-  const ink = wanted && contrastRatio(wanted, bg) >= 3 ? wanted : contrastRatio(DARK_INK, bg) >= contrastRatio(LIGHT_INK, bg) ? DARK_INK : LIGHT_INK;
+  const ink = wanted && contrastRatio(wanted, bg) >= 3 ? wanted : readableInk(bg);
   const accent = theme.accentColor && HEX.test(theme.accentColor) && contrastRatio(theme.accentColor, bg) >= 1.6 ? theme.accentColor : ink;
   return { '--thumb-bg': bg, '--thumb-ink': ink, '--thumb-accent': accent } as CSSProperties;
 }
@@ -34,17 +39,35 @@ export function thumbPalette(theme: Pick<ThemeConfig, 'bgColor' | 'titleColor' |
  */
 const FRAME = { width: 64, height: 48 } as const;
 
-export function HeaderArt({ style = 'classic', align = 'centered', palette }: { readonly style?: HeaderStyle; readonly align?: ProfileLayout; readonly palette?: CSSProperties }): ReactElement {
-  const cover = style === 'hero' ? 24 : style === 'banner' ? 12 : 0;
+const COVER_HEIGHT: Record<HeaderStyle, number> = { hero: 24, banner: 12, classic: 0 };
+
+/** Where the photo, name and line sit in the 64 by 48 frame for one header style and alignment. */
+function headerGeometry(style: HeaderStyle, align: ProfileLayout) {
+  const cover = COVER_HEIGHT[style] ?? 0;
   const radius = 5;
   const card = align === 'card';
   const left = align !== 'centered'; // the card is left-set too
   const cardTop = cover ? cover + 5 : 6;
   // The photo sits on the cover's lower edge; without a cover it sits near the top. A card holds the photo beside the name instead.
   const cy = card ? cardTop + 10 : (cover || 12);
-  const cx = card ? 15 : left ? 14 : 32;
+  const cx = photoX(card, left);
   const lineY = card ? cy - 4 : cy + radius + 4;
-  const lineX = card ? 25 : left ? 8 : 20;
+  const lineX = lineStart(card, left);
+  return { cover, radius, card, left, cardTop, cy, cx, lineY, lineX };
+}
+
+function photoX(card: boolean, left: boolean): number {
+  if (card) return 15;
+  return left ? 14 : 32;
+}
+
+function lineStart(card: boolean, left: boolean): number {
+  if (card) return 25;
+  return left ? 8 : 20;
+}
+
+export function HeaderArt({ style = 'classic', align = 'centered', palette }: { readonly style?: HeaderStyle; readonly align?: ProfileLayout; readonly palette?: CSSProperties }): ReactElement {
+  const { cover, radius, card, left, cardTop, cy, cx, lineY, lineX } = headerGeometry(style, align);
   return <svg className="studio-pick-art" viewBox={`0 0 ${FRAME.width} ${FRAME.height}`} aria-hidden="true" focusable="false" style={palette} data-header={style} data-align={align}>
     <rect x="0.5" y="0.5" width="63" height="47" rx="6" className="studio-thumb-frame" />
     {cover > 0 && <path className="studio-thumb-cover" d={`M1 ${cover}V7a6 6 0 0 1 6-6h50a6 6 0 0 1 6 6v${cover - 7}Z`} />}

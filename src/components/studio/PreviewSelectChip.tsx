@@ -83,7 +83,7 @@ function insideChip(node: EventTarget | null, chip: HTMLElement | null): boolean
  * It is a popover, so it sits in the top layer where no pane can clip it, closes on Esc or a click elsewhere, and its buttons are
  * ordinary focusable buttons. Where both panes are visible the content edit has already happened and the chip fades away by itself.
  */
-export function PreviewSelectChip({ chip, onContent, onStyle, onClose }: Props): ReactElement {
+export function PreviewSelectChip({ chip, onContent, onStyle, onClose }: Readonly<Props>): ReactElement {
   const node = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
   const closeRef = useRef(onClose);

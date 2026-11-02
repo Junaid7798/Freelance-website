@@ -17,7 +17,7 @@ const percent = (value: number): number => Math.round(value * 100);
  * A saturation/brightness square with a hue slider under it. Works by pointer, touch and keyboard (arrows, Shift for bigger steps).
  * The hue is remembered while the colour is grey, so dragging through black, white or grey does not lose it.
  */
-export function ColourArea({ hex = '#000000', label = 'Colour', onChange = () => undefined, onStart, onEnd }: Props): ReactElement {
+export function ColourArea({ hex = '#000000', label = 'Colour', onChange = () => undefined, onStart, onEnd }: Readonly<Props>): ReactElement {
   const [live, setLive] = useState<Hsv | null>(null);
   const surface = useRef<HTMLDivElement>(null);
   const shown = live && hsvToHex(live) === hex ? live : hexToHsv(hex);
@@ -28,7 +28,7 @@ export function ColourArea({ hex = '#000000', label = 'Colour', onChange = () =>
   };
   const fromPointer = (event: PointerEvent<HTMLDivElement>): void => {
     const box = surface.current?.getBoundingClientRect();
-    if (!box || !box.width || !box.height) return;
+    if (!box?.width || !box.height) return;
     update({ h: shown.h, s: clamp((event.clientX - box.left) / box.width), v: 1 - clamp((event.clientY - box.top) / box.height) });
   };
   const onKey = (event: KeyboardEvent<HTMLDivElement>): void => {

@@ -35,7 +35,7 @@ export function ThumbPicker<T extends string>({ label, value, tiles, onPick, des
   return <div className="studio-pick-group">
     <p className="studio-pick-label" id={`studio-pick-${label.replace(/\W+/g, '-').toLowerCase()}`}>{label}</p>
     <div className="studio-pick" role="radiogroup" aria-labelledby={`studio-pick-${label.replace(/\W+/g, '-').toLowerCase()}`} aria-describedby={describedBy} onKeyDown={move}>
-      {tiles.map((tile, index) => <button type="button" role="radio" key={tile.value} data-value={tile.value} aria-checked={tile.value === value} data-inactive={tile.inactive ? 'true' : undefined} tabIndex={index === (checked < 0 ? 0 : checked) ? 0 : -1}
+      {tiles.map((tile, index) => <button type="button" role="radio" key={tile.value} data-value={tile.value} aria-checked={tile.value === value} data-inactive={tile.inactive ? 'true' : undefined} tabIndex={index === Math.max(checked, 0) ? 0 : -1}
         onClick={() => { if (tile.value !== value) onPick(tile.value); }}>
         {tile.art}
         <strong>{tile.label}</strong>
@@ -44,6 +44,17 @@ export function ThumbPicker<T extends string>({ label, value, tiles, onPick, des
       </button>)}
     </div>
   </div>;
+}
+
+/** The chosen tile says in words that it is waiting; the others say what they need. */
+function styleTag(pending: boolean, needsCover: boolean): string | undefined {
+  if (pending) return 'Pending';
+  return needsCover ? 'Needs a cover image' : undefined;
+}
+
+function arrangementTag(pick: { designed?: boolean; plain?: boolean }): string | undefined {
+  if (pick.designed) return 'Designed for this template';
+  return pick.plain ? 'Plain rows' : undefined;
 }
 
 interface HeaderPickersProps {
@@ -61,7 +72,7 @@ export function HeaderPickers({ theme, scope, avatarUrl = '', archetypeId, visib
     const needsCover = option.value !== 'classic' && !resolved.hasCover;
     const pending = needsCover && option.value === resolved.header;
     // The chosen tile says in words that it is waiting; the others say what they need.
-    return { ...option, art: <HeaderArt style={option.value} align={align} palette={palette} />, tag: pending ? 'Pending' : needsCover ? 'Needs a cover image' : undefined, inactive: pending };
+    return { ...option, art: <HeaderArt style={option.value} align={align} palette={palette} />, tag: styleTag(pending, needsCover), inactive: pending };
   });
   const shown = shownHeader(resolved);
   const alignTiles = ALIGNMENT_OPTIONS.map(option => ({ ...option, art: <HeaderArt style={shown} align={option.value} palette={palette} /> }));
@@ -85,7 +96,7 @@ export function ArrangementPicker({ theme, visible, onChange, applyTheme }: Read
   const palette = thumbPalette(theme);
   const tiles: PickerTile<typeof selected>[] = picks.map(pick => ({
     value: pick.value, label: pick.label, hint: pick.hint, art: <ArrangementArt layout={pick.value} palette={palette} />,
-    tag: pick.designed ? 'Designed for this template' : pick.plain ? 'Plain rows' : undefined,
+    tag: arrangementTag(pick),
   }));
   const wide = arrangementNeedsWideScreen(theme.contentLayout, theme.contentWidth);
   return slot(visible, 'layout-arrangement', <>
