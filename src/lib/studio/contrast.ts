@@ -76,7 +76,7 @@ function worstRatio(text: string, behind: readonly string[]): number | null {
 export function contrastWarning(text: string, background: string, label: string, required = MIN_CONTRAST): string | null {
   const ratio = worstRatio(text, [background]);
   if (ratio === null) return null;
-  return ratio < required ? `${label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker color to reach ${required}:1.` : null;
+  return ratio < required ? `${label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker colour to reach ${required}:1.` : null;
 }
 
 /** Nearest lighter or darker version of `color` that reads clearly on every background, or null if none can. */
@@ -124,14 +124,14 @@ export function themeContrastIssues(theme: ThemeConfig, options: ContrastOptions
     const ratio = worstRatio(color, check.behind);
     if (ratio === null || ratio >= check.required) continue;
     issues.push({ key: check.key, label: check.label, ratio, required: check.required, fixable: nudgeColorForContrast(color, check.behind, check.required) !== null,
-      message: `${check.label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker color to reach ${check.required}:1.` });
+      message: `${check.label} contrast is ${ratio.toFixed(1)}:1. Use a lighter or darker colour to reach ${check.required}:1.` });
   }
   return issues;
 }
 
 export function themeContrastWarnings(theme: ThemeConfig, options: ContrastOptions = {}): string[] {
   const { colors, photo } = backgrounds(theme);
-  if (!colors.length) return photo ? ['Check readability on your photo. Adjust the overlay or text colors if needed.'] : [];
+  if (!colors.length) return photo ? ['Check readability on your photo. Adjust the overlay or text colours if needed.'] : [];
   return themeContrastIssues(theme, options).map(issue => issue.message);
 }
 

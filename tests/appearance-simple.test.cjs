@@ -68,10 +68,11 @@ test('Appearance keeps Templates reachable, allows trial switching, and disables
   assert.equal(elements(tree, node => node.props['aria-label'] === 'Appearance sections').length, 0);
   assert.equal(elements(tree, node => node.type === 'button' && node.props.children === 'Back to styles').length, 0);
   assert.equal(elements(tree, node => node.props.tryingTemplateId === 'sound')[0].props.disabled, false);
-  assert.equal(elements(tree, node => node.props.className?.startsWith('studio-contrast-status')).length, 1);
+  assert.equal(elements(tree, node => node.props.className?.startsWith('studio-contrast-status')).length, 0, 'the readability card belongs to the Colour section, which the templates view does not show');
   const styles = AppearancePanel({ ...props, entry: 'styles' });
   assert.equal(elements(styles, node => node.props.className === 'studio-appearance-fields')[0].props.disabled, true);
-  assert.equal(elements(styles, node => node.props.className?.startsWith('studio-contrast-status')).length, 1);
+  const slot = elements(styles, node => node.type?.name === 'InspectorPanel')[0].props.readabilitySlot;
+  assert.equal(elements(slot, node => node.props.className?.startsWith('studio-contrast-status')).length, 1, 'the card is handed to the inspector for the Colour section');
   const free = AppearancePanel({ ...props, entry: 'templates', appearanceLocked: false, tryingTemplateId: null });
   assert.equal(elements(free, node => node.type === 'button' && node.props.children === 'Back to styles').length, 1);
 });

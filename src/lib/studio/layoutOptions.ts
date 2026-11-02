@@ -15,7 +15,7 @@ export interface PickerOption<T extends string> { readonly value: T; readonly la
 
 export function headerStyleOptions(updated: boolean): readonly PickerOption<HeaderStyle>[] {
   return [
-    { value: 'classic', label: updated ? 'No cover' : 'Avatar on top', hint: 'Photo and name at the top' },
+    { value: 'classic', label: updated ? 'No cover image' : 'Avatar on top', hint: 'Photo and name at the top' },
     { value: 'hero', label: 'Large cover', hint: 'A tall picture behind the header' },
     { value: 'banner', label: 'Slim cover', hint: 'A thin picture strip' },
   ];
@@ -56,11 +56,14 @@ export function shownHeader(resolved: ResolvedHeader): HeaderStyle {
 
 const ALIGNMENT_NAMES = { centered: 'Centered', 'left-aligned': 'Left aligned', card: 'Profile card' } as const;
 
-/** The caption under the Layout picture: says "No cover image" rather than naming a cover that is not there. */
+/** The caption under the Layout picture: names the chosen header, and says when its cover image is still missing. */
 export function headerSummary(theme: ThemeConfig, scope: AppearanceScope, avatarUrl = '', archetypeId?: string): string {
   const resolved = resolveHeader(theme, avatarUrl, archetypeId);
   const options = headerStyleOptions(scope.updated);
-  const name = isCoverStyle(resolved.header) && !resolved.hasCover ? 'No cover image' : options.find(option => option.value === resolved.header)?.label ?? 'Avatar on top';
+  const inactive = isCoverStyle(resolved.header) && !resolved.hasCover;
+  const chosen = options.find(option => option.value === resolved.header)?.label ?? 'Avatar on top';
+  // A cover style that is picked but has no image says so, rather than contradicting the highlighted choice.
+  const name = inactive ? `${chosen} chosen, add a cover image to see it` : chosen;
   return `${name} · ${ALIGNMENT_NAMES[theme.profileLayout || 'centered']}`;
 }
 

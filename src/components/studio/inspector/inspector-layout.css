@@ -1,16 +1,24 @@
 /* Layout section: thumbnail pickers (header style, alignment, arrangement) and stepped sliders (spacing, corners, shadow).
    Button rules carry .studio-shell so they beat the generic Studio button rule; everything else stays low in specificity. */
 
-:where(.studio-pick-group){display:grid;gap:8px;margin:0 0 16px;min-width:0}
+:where(.studio-pick-group){display:grid;gap:8px;margin:0 0 16px;min-width:0;container-type:inline-size}
 :where(.studio-pick-label){margin:0;font-size:13px;font-weight:550}
 :where(.studio-pick){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
 .studio-shell .studio-pick>button{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch;align-content:start;gap:6px;min-width:0;min-height:44px;padding:8px;text-align:center;border-radius:12px}
-.studio-shell .studio-pick>button[aria-checked=true]{border-color:var(--studio-accent);background:var(--brand-accent-soft,#EDF1FF);box-shadow:0 0 0 1px var(--studio-accent)}
+.studio-shell .studio-pick>button{position:relative}
+.studio-shell .studio-pick>button[aria-checked=true]{border-color:var(--studio-accent);background:var(--brand-accent-soft,#EDF1FF);box-shadow:0 0 0 2px var(--studio-accent)}
+/* The chosen tile also carries a tick, so selection never rests on colour alone. */
+.studio-shell .studio-pick>button[aria-checked=true]::after{content:"";position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:var(--studio-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m5 9.5 2.6 2.6L13 6.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+/* Chosen but not showing yet (a cover style with no cover image): dashed, so it does not claim to be in effect. */
+.studio-shell .studio-pick>button[aria-checked=true][data-inactive]{border-style:dashed;box-shadow:none;background:var(--studio-overlay)}
+.studio-shell .studio-pick>button[aria-checked=true][data-inactive]::after{background-color:var(--studio-muted)}
+/* Keyboard focus: a dark ring set off from the tile, clearly different from the accent border of the chosen one. */
+.studio-shell .studio-pick>button:focus-visible,.studio-shell .studio-slider-track input[type=range]:focus-visible,.studio-shell .studio-pick-default:focus-visible{outline:3px solid var(--studio-text);outline-offset:3px}
 .studio-shell .studio-pick>button>strong{font-size:12px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 .studio-shell .studio-pick>button>small{display:none;color:var(--studio-muted);font-size:11px;font-weight:400;line-height:1.4}
 :where(.studio-pick-art){display:block;width:100%;max-width:132px;height:auto;margin-inline:auto;aspect-ratio:64/48}
-:where(.studio-pick-tag){justify-self:center;max-width:100%;padding:1px 6px;border-radius:999px;background:var(--studio-overlay);color:var(--studio-muted);font-size:10.5px;font-style:normal;font-weight:550;line-height:1.35}
-.studio-shell .studio-pick>button[aria-checked=true] .studio-pick-tag{background:#fff}
+:where(.studio-pick-tag){justify-self:center;max-width:100%;padding:2px 8px;border:1px solid var(--studio-line);border-radius:999px;background:var(--studio-card,#fff);color:var(--studio-muted);font-size:10.5px;font-style:normal;font-weight:550;line-height:1.35}
+.studio-pick-art .studio-thumb-avatar{stroke:var(--thumb-bg,#fff)}
 :where(.studio-pick-hint){margin:0}
 .studio-shell .studio-pick-default{justify-self:start;min-height:44px;font-size:13px}
 
@@ -18,7 +26,8 @@
 :where(.studio-pick-wide){display:none}
 @media(min-width:760px){:where(.studio-pick-wide){display:inline}:where(.studio-pick-narrow){display:none}}
 
-@media(min-width:430px){.studio-shell .studio-pick>button>small{display:block}}
+/* The one-line descriptions need room: they appear once a tile is wide enough for two lines at most. */
+@container (min-width:560px){.studio-shell .studio-pick>button>small{display:block}}
 
 /* Sliders. The sample sits left of the track; the stops are labelled under it. */
 :where(.studio-slider){display:grid;gap:6px;margin:0 0 16px;min-width:0}
@@ -28,10 +37,18 @@
 :where(.studio-slider-row){display:flex;align-items:center;gap:14px;min-width:0}
 :where(.studio-slider-track){flex:1 1 auto;min-width:0}
 .studio-slider-track input[type=range]{display:block;width:100%;min-height:44px;margin:0;accent-color:var(--studio-accent);touch-action:pan-y}
-:where(.studio-slider-stops){display:grid;gap:0;margin:2px 0 0;padding:0;list-style:none;color:var(--studio-muted);font-size:11px;line-height:1.3}
-:where(.studio-slider-stops)>li{min-width:0;text-align:center}
-:where(.studio-slider-stops)>li:first-child{text-align:left}
-:where(.studio-slider-stops)>li:last-child{text-align:right}
+:where(.studio-slider-stops){position:relative;display:block;height:28px;margin:0;padding:0;list-style:none;color:var(--studio-muted);font-size:12px;line-height:1.3}
+/* A tick over each label, where the thumb's centre rests (the native thumb is about 16px wide). */
+.studio-slider-stops>li::before{content:"";position:absolute;top:-8px;left:50%;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:var(--studio-line-strong,#9a9d93)}
+.studio-slider-stops>li:first-child::before{left:8px}
+.studio-slider-stops>li:last-child::before{left:auto;right:7px}
+.studio-slider-stops>li[data-active]::before{background:var(--studio-accent)}
+/* Two stops: the bold label under the track is the readout, so the written one is kept for screen readers only. */
+.studio-slider[data-stops="2"] .studio-slider-head>output{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Each label sits under its own tick; the first and last stay inside the track's ends. */
+:where(.studio-slider-stops)>li{position:absolute;top:8px;left:calc(8px + (100% - 16px) * var(--stop,0));transform:translateX(-50%);white-space:nowrap;text-align:center}
+:where(.studio-slider-stops)>li:first-child{left:0;transform:none;text-align:left}
+:where(.studio-slider-stops)>li:last-child{right:0;left:auto;transform:none;text-align:right}
 :where(.studio-slider-stops)>li[data-active]{color:var(--studio-text);font-weight:650}
 :where(.studio-slider)[data-disabled]{opacity:.75}
 :where(.studio-slider-sample){flex:0 0 auto;display:grid;place-items:center;width:72px;height:44px;overflow:hidden;border-radius:10px;background:var(--studio-overlay);box-shadow:inset 0 0 0 1px #171B2426}

@@ -29,7 +29,7 @@ export function QuickStyle({ theme, applyTheme, disabled = false }: { readonly t
   return <section className="studio-quick" aria-labelledby="studio-quick-title">
     <h4 id="studio-quick-title">Quick style</h4>
     <p className="studio-quick-lede">Start here, then fine-tune anything below. Nothing is locked.</p>
-    <div className="studio-quick-row" role="group" aria-label="Color schemes">
+    <div className="studio-quick-row" role="group" aria-label="Colour schemes">
       {palettes.map(palette => <button type="button" key={palette.id} disabled={disabled} aria-pressed={matchesThemePatch(theme, palette.patch)} onClick={() => applyTheme({ ...theme, ...palette.patch })}>
         <i aria-hidden="true" style={{ '--bg': palette.patch.bgColor, '--ink': palette.patch.titleColor, '--accent': palette.patch.accentColor } as CSSProperties}><b /><b /></i>
         <span>{palette.name}</span>

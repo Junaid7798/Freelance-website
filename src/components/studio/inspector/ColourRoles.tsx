@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement, type ToggleEvent } from 'react';
 import type { ThemeConfig } from '@/lib/types';
 import { COLOUR_ROLES, roleColour, withRoleColour, type RoleKey } from '@/lib/studio/colourRoles';
-import { placePopover, type Placement } from '@/lib/studio/popoverPlacement';
+import { formatRatio } from '@/lib/studio/colorContrast';
+import { themeContrastIssues } from '@/lib/studio/contrast';
+import { placePopover } from '@/lib/studio/popoverPlacement';
 import { addRecent, readRecent, writeRecent } from '@/lib/studio/recentColours';
 import { ColourPopover } from './ColourPopover';
 import './colour.css';
@@ -11,31 +13,87 @@ interface Props {
   applyTheme: (theme: ThemeConfig) => void;
   beginAppearanceEdit?: () => void;
   endAppearanceEdit?: () => void;
+  /** False when the page does not show link-button colours, so Button is not judged. The same flag the Readability card uses. */
+  linkButtons?: boolean;
+  /** Steps the theme back one change; the popover offers it right after Fix for me. */
+  onUndo?: () => void;
 }
+
+/** Below this width the popover is a sheet along the bottom edge; the floating panel needs room beside the swatch. */
+const SHEET_BELOW_WIDTH = 1100;
+const SHEET_MIN_HEIGHT = 300;
+const SHEET_MAX_HEIGHT = 640;
+/** Room kept above the swatch for the sticky toolbar and chips. */
+const STICKY_CLEARANCE = 140;
+const GAP = 8;
+/** Which readability check judges which role tile. The Button tile is judged by its text. */
+const ISSUE_ROLE: Record<string, RoleKey> = { titleColor: 'titleColor', bioColor: 'bioColor', accentColor: 'accentColor', buttonTextColor: 'buttonColor' };
+
+type Shown = { mode: 'sheet'; maxHeight: number } | { mode: 'anchored'; left: number; width: number; maxHeight: number; top?: number; bottom?: number };
 
 const popoverId = (key: RoleKey): string => `studio-colour-pop-${key}`;
 
-function surfaceStyle(placement: Placement | null): CSSProperties | undefined {
-  if (!placement || placement.mode === 'sheet') return undefined;
+function surfaceStyle(placement: Shown | null): CSSProperties | undefined {
+  if (!placement) return undefined;
+  if (placement.mode === 'sheet') return { maxHeight: placement.maxHeight };
   return { left: placement.left, width: placement.width, maxHeight: placement.maxHeight, top: placement.top ?? 'auto', bottom: placement.bottom ?? 'auto' };
+}
+
+/** The visual viewport is what the person actually sees (an on-screen keyboard shrinks it), so it wins when the browser has one. */
+function visibleHeight(): number {
+  return window.visualViewport?.height ?? window.innerHeight;
+}
+
+/**
+ * Where the popover goes for this swatch. Under 1100px it is a sheet that leaves the swatch in view (the page scrolls a little if the
+ * swatch would be covered); wider, a panel that stays inside the editor column and is never taller than the room on its side.
+ */
+function place(button: HTMLElement): Shown {
+  const box = button.getBoundingClientRect();
+  const height = visibleHeight();
+  if (window.innerWidth < SHEET_BELOW_WIDTH) {
+    const cap = Math.min(SHEET_MAX_HEIGHT, height * 0.86);
+    const room = height - box.bottom - GAP;
+    if (room >= SHEET_MIN_HEIGHT) return { mode: 'sheet', maxHeight: Math.floor(Math.min(cap, room)) };
+    // Bring the swatch up so the sheet has its minimum, but never under the sticky toolbar and chips.
+    const shift = Math.min(SHEET_MIN_HEIGHT - room, Math.max(0, box.top - STICKY_CLEARANCE));
+    if (shift > 0) window.scrollBy({ top: shift, behavior: 'auto' });
+    return { mode: 'sheet', maxHeight: Math.floor(Math.min(cap, Math.max(SHEET_MIN_HEIGHT, room + shift))) };
+  }
+  const column = button.closest('.studio-edit-column')?.getBoundingClientRect();
+  const right = column ? Math.min(column.right, window.innerWidth) : window.innerWidth;
+  const placed = placePopover({ left: box.left, top: box.top, width: box.width, height: box.height }, { width: right, height });
+  if (placed.mode === 'sheet') return { mode: 'sheet', maxHeight: Math.floor(Math.min(SHEET_MAX_HEIGHT, height * 0.86)) };
+  return { ...placed, left: Math.max((column?.left ?? 0) + GAP, placed.left) };
+}
+
+/** A warning triangle, so the flag never relies on colour alone; the ratio is always there as text too. */
+function WarnIcon(): ReactElement {
+  return <svg className="studio-role-flag-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="M8 1.6 15 14H1L8 1.6Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><path d="M8 6.4v3.4M8 11.6v.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
 }
 
 /**
  * The Colour section's own controls: one button per role (Background, Title, Text, Accent, Button), each opening a popover with a
  * colour area, typed codes, contrast check and reusable colours. It is the swatch strip at the head of the section, made tappable;
- * the colour fields below stay as they were.
+ * the colour fields below stay as they were. A role that is hard to read on the page shows its ratio on the tile.
  */
-export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginAppearanceEdit, endAppearanceEdit }: Props): ReactElement {
+export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginAppearanceEdit, endAppearanceEdit, linkButtons = true, onUndo }: Props): ReactElement {
   const [open, setOpen] = useState<RoleKey | null>(null);
-  const [placed, setPlaced] = useState<{ key: RoleKey; placement: Placement } | null>(null);
+  const [placed, setPlaced] = useState<{ key: RoleKey; placement: Shown } | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const buttons = useRef<Partial<Record<RoleKey, HTMLButtonElement | null>>>({});
   /** The last colour this popover committed, to remember it as recent once the popover closes. */
   const committed = useRef<string | null>(null);
+  // The same checks as the Readability card, so a tile and the card never disagree.
+  const flags: Partial<Record<RoleKey, { ratio: string; label: string }>> = {};
+  for (const issue of themeContrastIssues(theme, { linkButtons })) {
+    const key = ISSUE_ROLE[issue.key];
+    if (key && !flags[key]) flags[key] = { ratio: formatRatio(issue.ratio), label: issue.label };
+  }
 
   const measure = (key: RoleKey): void => {
-    const box = buttons.current[key]?.getBoundingClientRect();
-    if (box) setPlaced({ key, placement: placePopover({ left: box.left, top: box.top, width: box.width, height: box.height }, { width: window.innerWidth, height: window.innerHeight }) });
+    const button = buttons.current[key];
+    if (button) setPlaced({ key, placement: place(button) });
   };
 
   // Keep the popover with its swatch while the pane scrolls or the window changes size.
@@ -45,9 +103,11 @@ export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginApp
     const follow = (): void => { if (!frame) frame = window.requestAnimationFrame(() => { frame = 0; measure(open); }); };
     document.addEventListener('scroll', follow, { capture: true, passive: true });
     window.addEventListener('resize', follow);
+    window.visualViewport?.addEventListener('resize', follow);
     return () => {
       document.removeEventListener('scroll', follow, { capture: true });
       window.removeEventListener('resize', follow);
+      window.visualViewport?.removeEventListener('resize', follow);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [open]);
@@ -73,16 +133,18 @@ export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginApp
       {COLOUR_ROLES.map(role => {
         const colour = roleColour(theme, role.key);
         const id = popoverId(role.key);
+        const flag = flags[role.key];
         return <li key={role.key}>
-          <button type="button" className="studio-role" data-role={role.key} ref={node => { buttons.current[role.key] = node; }} popoverTarget={id} aria-haspopup="dialog" aria-expanded={open === role.key}
+          <button type="button" className="studio-role" data-role={role.key} data-flag={flag ? 'fail' : undefined} ref={node => { buttons.current[role.key] = node; }} popoverTarget={id} aria-haspopup="dialog" aria-expanded={open === role.key}
             onClick={() => measure(role.key)}>
             <i aria-hidden="true" data-empty={colour ? undefined : 'true'} style={colour ? { background: colour } : undefined} />
             <span>{role.label}</span>
-            <small>{colour ?? 'Template'}</small>
+            <small>{colour ? colour.toLowerCase() : 'Template'}</small>
+            {flag && <em className="studio-role-flag"><WarnIcon />{flag.ratio}<span className="studio-vh"> is too low to read {flag.label.toLowerCase()}</span></em>}
           </button>
           <div id={id} className="studio-colour-pop" popover="auto" role="dialog" aria-label={`${role.label} colour`} tabIndex={-1} data-mode={placed?.key === role.key ? placed.placement.mode : undefined}
             style={placed?.key === role.key ? surfaceStyle(placed.placement) : undefined} onToggle={event => toggled(role.key, event)}>
-            {open === role.key && <ColourPopover roleKey={role.key} theme={theme} recent={recent} onCommit={hex => commit(role.key, hex)} onStart={beginAppearanceEdit} onEnd={endAppearanceEdit} />}
+            {open === role.key && <ColourPopover roleKey={role.key} theme={theme} recent={recent} onCommit={hex => commit(role.key, hex)} onStart={beginAppearanceEdit} onEnd={endAppearanceEdit} onUndo={onUndo} />}
           </div>
         </li>;
       })}

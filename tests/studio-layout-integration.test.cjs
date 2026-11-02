@@ -20,7 +20,7 @@ function fixture(commerceEnabled = true) {
   let status = 'Unsaved changes';
   let canEdit = true;
   const globals = { crypto, structuredClone,
-    window: { matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {}, requestAnimationFrame: callback => callback() },
+    window: { matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {}, requestAnimationFrame: callback => callback(), scrollTo() {}, scrollY: 0 },
     document: { querySelector: () => null, getElementById: () => null } };
   const mocks = { react: hooks.react, __globals: globals,
     'next/navigation': { useSearchParams: () => new URLSearchParams('handle=mine'), useRouter: () => ({ replace() {}, push() {} }) },

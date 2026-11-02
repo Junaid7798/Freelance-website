@@ -34,6 +34,10 @@ interface InspectorPanelProps {
   layoutControls?: ReactNode;
   /** The template card and Quick style, which open the Style section. */
   styleSlot?: ReactNode;
+  /** The Readability card. It sits in the Colour section, right under the role row, because that is where a colour is fixed. */
+  readabilitySlot?: ReactNode;
+  /** Steps the theme back one change; the colour popover offers it after Fix for me. */
+  onUndo?: () => void;
   profile: CreatorProfile; applyTheme: (theme: ThemeConfig) => void;
   beginAppearanceEdit: () => void; endAppearanceEdit: () => void; editRequest?: PreviewEditRequest | null; onNotice?: (message: string) => void;
 }
@@ -45,7 +49,7 @@ interface ToolsState { profileId: string; locks: RandomizeLocks; harmony: Harmon
  * The Design tab as an inspector: find a setting, then six always-open sections (Style, Colour, Type, Background, Layout, Buttons)
  * under a sticky chip nav. Every control of the former accordion is still here, in the section named for it.
  */
-export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAppearanceEdit, editRequest, onNotice, layoutControls, styleSlot }: InspectorPanelProps): ReactElement {
+export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAppearanceEdit, editRequest, onNotice, layoutControls, styleSlot, readabilitySlot, onUndo }: InspectorPanelProps): ReactElement {
   const [state, setState] = useState<PanelState>({ expanded: {}, found: null });
   const [query, setQuery] = useState('');
   const [showAllResults, setShowAllResults] = useState(false);
@@ -57,6 +61,10 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
   const openRoleTimer = useRef(0);
   const { pending, acknowledge } = useInspectorFocusRequest();
   const theme = profile.themeConfig;
+  const openRolePicker = (role: string): void => {
+    window.clearTimeout(openRoleTimer.current);
+    openRoleTimer.current = window.setTimeout(() => root.current?.querySelector<HTMLButtonElement>(`.studio-role[data-role="${role}"]`)?.click(), calmMotion() ? 80 : 520);
+  };
   const scope = appearanceScope(theme, { blocks: profile.blocks, avatarUrl: profile.avatarUrl, pageLayout: profile.pageLayout });
   const ctx: StyleContext = { canHideBadge: hasPaidAddons({ planStatus: profile.planStatus ?? 'free', planGrant: profile.planGrant }), planGrant: profile.planGrant, hasProducts: hasProductBlocks(profile.blocks) };
   const coverRequestId = editRequest?.profileId === profile.id && editRequest.target.kind === 'cover' ? editRequest.requestId : null;
@@ -79,11 +87,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
     settleUntil.current = Date.now() + (calmMotion() ? 0 : NAV_SETTLE_MS);
     scrollToSection(root.current, pending.section, { focus: true });
     // A role (a click on the page background asks for Background) opens its picker once the section has landed. The timer outlives this effect on purpose: acknowledging the request re-runs it.
-    if (pending.role) {
-      const role = pending.role;
-      window.clearTimeout(openRoleTimer.current);
-      openRoleTimer.current = window.setTimeout(() => root.current?.querySelector<HTMLButtonElement>(`.studio-role[data-role="${role}"]`)?.click(), calmMotion() ? 80 : 520);
-    }
+    if (pending.role) openRolePicker(pending.role);
   }, [pending, searching, acknowledge]);
   useEffect(() => () => window.clearTimeout(openRoleTimer.current), []);
   // The chip follows the scroll. Scroll events do not bubble, so one capturing listener hears the editor column and the page alike.
@@ -127,7 +131,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
     const result = randomizeColors(theme, current.locks, scope);
     applyTheme(result.theme);
     setToolState({ ...current, harmony: result.harmony });
-    onNotice?.(`New ${HARMONY_LABELS[result.harmony].toLowerCase()} colors. Undo is available.`);
+    onNotice?.(`New ${HARMONY_LABELS[result.harmony].toLowerCase()} colours. Undo is available.`);
   };
   const tools: ColorTools = {
     locks: current.locks, harmony: current.harmony, onRandomize: randomize,
@@ -162,17 +166,21 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
   const shown = showAllResults ? matches : matches.slice(0, RESULT_LIMIT);
   const status = !searching ? '' : matches.length
     ? `${matches.length} ${matches.length === 1 ? 'setting matches' : 'settings match'} "${trimmed}"`
-    : `No settings match "${trimmed}". Try color, font, cover or buttons.`;
+    : `No settings match "${trimmed}". Try colour, font, cover or buttons.`;
   const reset = (group: StyleGroupId): void => applyTheme(resetAppearanceSection(theme, groupResetKeys(group)));
 
   /** One registry group inside its section: the controls, what this template cannot use, and the depth toggle and reset. */
   const group = (id: StyleGroupId, heading?: string): ReactNode => {
     if (id === 'start-over' && scope.updated) return null;
     const def = styleGroup(id);
-    const expanded = Boolean(state.expanded[id]);
+    // Without featured links or a sign-up form every link-button setting is off, so the one essential control has nothing to show. The rest (social icons) are
+    // then shown straight away instead of sitting behind a Show all that opens onto settings that do nothing.
+    const noLinkButtons = id === 'buttons' && !scope.buttons;
+    const expanded = Boolean(state.expanded[id]) || noLinkButtons;
     const visible = (settingId: string): boolean => isStyleVisible(settingId, id, expanded, scope, theme, ctx);
-    const rows = unavailableRows(id, expanded, scope, theme, ctx);
-    const deep = hasAdvanced(id) && hasEssential(id);
+    // The Buttons section already says once why link-button settings are off (and offers the Button colour), so no second box repeats it.
+    const rows = noLinkButtons ? [] : unavailableRows(id, expanded, scope, theme, ctx);
+    const deep = hasAdvanced(id) && hasEssential(id) && !noLinkButtons;
     const total = settingsOf(id).length;
     return <div key={id} className="studio-inspector-group" id={`studio-style-group-${id}`} data-style-group={id}>
       {heading && <h4 className="studio-inspector-subhead">{heading}</h4>}
@@ -183,18 +191,20 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
         <span>{row.reason}</span></li>)}</ul>}
       {(deep || def.resettable) && <div className="studio-style-footer">
         {deep && <button type="button" className="studio-style-depth" aria-expanded={expanded} onClick={() => setState(previous => ({ ...previous, expanded: { ...previous.expanded, [id]: !expanded } }))}>{expanded ? 'Show fewer' : `Show all (${total})`}</button>}
-        {def.resettable && <button type="button" className="studio-style-reset" title={SECTION_RESET_HINT} onClick={() => reset(id)}>{heading ? `Reset ${heading.toLowerCase()}` : 'Reset section'}</button>}
+        {def.resettable && <button type="button" className="studio-style-reset" title={heading ? `Restores the ${heading.toLowerCase()} settings. Your uploaded pictures are kept.` : SECTION_RESET_HINT}
+          aria-label={heading ? `Reset ${heading.toLowerCase()} settings` : undefined} onClick={() => reset(id)}>Reset section</button>}
       </div>}
     </div>;
   };
-  const colourVisual = <ColourRoles theme={theme} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} />;
+  const colourVisual = <ColourRoles theme={theme} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} linkButtons={scope.buttons} onUndo={onUndo} />;
   const colourSlot = <PhotoPalette theme={theme} avatarUrl={profile.avatarUrl} applyTheme={applyTheme} onNotice={onNotice} />;
-  const section: InspectorSectionProps = { theme, scope, archetypeId: profile.archetypeId, avatarUrl: profile.avatarUrl, group, styleSlot, colourVisual, colourSlot };
+  const openButtonColour = (): void => { goTo('colour'); openRolePicker('buttonColor'); };
+  const section: InspectorSectionProps = { theme, scope, archetypeId: profile.archetypeId, avatarUrl: profile.avatarUrl, group, styleSlot, colourVisual, colourSlot, readabilitySlot };
 
   return <div className="studio-styles studio-inspector" ref={root}>
     <div className="studio-style-search">
       <label htmlFor="studio-style-search-input">Find a setting</label>
-      <input id="studio-style-search-input" type="search" value={query} placeholder="Color, font, cover, buttons…" autoComplete="off" spellCheck={false} aria-controls={searching ? 'studio-style-results' : undefined}
+      <input id="studio-style-search-input" type="search" value={query} placeholder="Colour, font, cover, buttons…" autoComplete="off" spellCheck={false} aria-controls={searching ? 'studio-style-results' : undefined}
         onChange={event => { setQuery(event.target.value); setShowAllResults(false); }} onKeyDown={onSearchKey} />
     </div>
     <p className="studio-style-status" role="status">{status}</p>
@@ -221,7 +231,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
         <InspectorType {...section} />
         <InspectorBackground {...section} />
         <InspectorLayout {...section} />
-        <InspectorButtons {...section} />
+        <InspectorButtons {...section} onOpenButtonColour={openButtonColour} />
       </div>
     </>}
   </div>;

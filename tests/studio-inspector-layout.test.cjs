@@ -14,6 +14,7 @@ const registry = loadTs('src/lib/studio/styleRegistry.ts');
 const pickers = loadTs('src/components/studio/inspector/LayoutPickers.tsx', { __globals: globals });
 const sliders = loadTs('src/components/studio/inspector/LayoutSliders.tsx', { __globals: globals });
 const thumbs = loadTs('src/components/studio/inspector/LayoutThumbs.tsx');
+const visuals = loadTs('src/components/studio/inspector/InspectorVisuals.tsx', { __globals: globals });
 
 const plain = value => JSON.parse(JSON.stringify(value));
 const text = node => React.Children.toArray(node.props.children).join('');
@@ -31,7 +32,7 @@ test('the pickers offer only values the theme validator accepts, and name the on
   for (const option of options.ALIGNMENT_OPTIONS) assert.equal(validateTheme({ profileLayout: option.value }).profileLayout, option.value);
   // There is no split header: the validator rejects it, so it must never be offered.
   assert.throws(() => validateTheme({ headerLayout: 'split' }), /unsupported option/);
-  assert.equal(options.headerStyleOptions(true)[0].label, 'No cover');
+  assert.equal(options.headerStyleOptions(true)[0].label, 'No cover image');
   assert.equal(options.headerStyleOptions(false)[0].label, 'Avatar on top');
   const picks = options.arrangementPicks(legacy).map(pick => pick.value);
   assert.deepEqual(plain(picks), ['stack', 'grid', 'editorial', 'directory', 'agenda']);
@@ -64,9 +65,9 @@ test('the header resolves the same cover the controls always did, and says so wh
 
 test('the header summary no longer names a cover that is not there', () => {
   const updated = { ...updatedScope };
-  assert.equal(options.headerSummary({ headerLayout: 'hero', profileLayout: 'left-aligned' }, legacyScope, ''), 'No cover image · Left aligned');
+  assert.equal(options.headerSummary({ headerLayout: 'hero', profileLayout: 'left-aligned' }, legacyScope, ''), 'Large cover chosen, add a cover image to see it · Left aligned');
   assert.equal(options.headerSummary({ headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' }, legacyScope, ''), 'Large cover · Centered');
-  assert.equal(options.headerSummary({ headerLayout: 'classic' }, updated, ''), 'No cover · Centered');
+  assert.equal(options.headerSummary({ headerLayout: 'classic' }, updated, ''), 'No cover image · Centered');
   assert.equal(options.headerSummary({}, legacyScope, ''), 'Avatar on top · Centered');
 });
 
@@ -354,4 +355,66 @@ test('the layout styles keep Studio button selectors specific enough and load on
   assert.match(css, /@media\(min-width:760px\)\{:where\(\.studio-pick-wide\)\{display:inline\}/, 'the Wide hint appears only where the Wide toggle exists');
   const pickersSource = fs.readFileSync('src/components/studio/inspector/LayoutPickers.tsx', 'utf8');
   assert.match(pickersSource, /import '\.\/inspector-layout\.css';/);
+});
+
+test('the layout schematics take their colours from the page, and stay readable on a dark one', () => {
+  const dark = thumbs.thumbPalette({ bgColor: '#0f1115', titleColor: '#eceae4', accentColor: '#c8ff5a' });
+  assert.deepEqual(plain(dark), { '--thumb-bg': '#0f1115', '--thumb-ink': '#eceae4', '--thumb-accent': '#c8ff5a' });
+  const clash = thumbs.thumbPalette({ bgColor: '#0f1115', titleColor: '#14161a', accentColor: '#0f1116' });
+  assert.equal(clash['--thumb-ink'], '#f4f4ef', 'ink that would vanish on the background is replaced by a readable one');
+  assert.equal(clash['--thumb-accent'], clash['--thumb-ink'], 'an accent that vanishes falls back to the ink');
+  assert.equal(thumbs.thumbPalette({})['--thumb-bg'], '#ffffff', 'a page with no colours draws on white');
+  assert.equal(thumbs.mixHex('#000000', '#ffffff', 0.5), '#808080');
+  assert.equal(thumbs.mixHex('#123456', 'red', 0.5), '#123456', 'anything but six-digit hex is left alone');
+  const art = thumbs.HeaderArt({ style: 'hero', align: 'centered', palette: dark });
+  assert.equal(art.props.style['--thumb-bg'], '#0f1115');
+});
+
+test('a cover style that is chosen but has no cover image is marked inactive, not selected like the rest', () => {
+  const tiles = theme => find(pickers.HeaderPickers({ theme, scope: legacyScope, onChange() {} }), node => node.type === pickers.ThumbPicker)[0].props.tiles;
+  const bare = tiles({ headerLayout: 'hero' });
+  assert.deepEqual(plain(bare.map(tile => Boolean(tile.inactive))), [false, true, false], 'only the chosen cover style is inactive');
+  assert.equal(bare[2].tag, 'Needs a cover image', 'every cover style without an image carries the same tag');
+  assert.ok(tiles({ headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' }).every(tile => !tile.inactive && !tile.tag));
+  const radio = find(pickers.ThumbPicker({ label: 'Header', value: 'hero', onPick() {}, tiles: bare }), node => node.props?.role === 'radio')[1];
+  assert.equal(radio.props['data-inactive'], 'true');
+});
+
+test('the Layout summary picture draws on the page palette and is dashed when the chosen cover has no image', () => {
+  const darkTheme = { bgColor: '#0f1115', titleColor: '#eceae4', accentColor: '#c8ff5a', profileLayout: 'centered', contentLayout: 'grid' };
+  const preview = (theme, avatarUrl = '') => visuals.LayoutPreview({ theme, scope: legacyScope, avatarUrl });
+  const wrapper = preview({ ...darkTheme, headerLayout: 'hero' });
+  assert.equal(wrapper.props['data-inactive'], 'true', 'a large cover with no cover image is chosen but not showing');
+  const thumb = find(wrapper, node => node.type?.name === 'LayoutThumb')[0];
+  assert.equal(thumb.props.headerLayout, 'classic', 'and the picture draws the plain header');
+  const svg = visuals.LayoutThumb(thumb.props);
+  assert.deepEqual(plain(svg.props.style), plain(thumbs.thumbPalette(darkTheme)), 'the svg carries the page background, ink and accent');
+  assert.equal(svg.props.style['--thumb-bg'], '#0f1115');
+  assert.equal(preview({ ...darkTheme, headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' }).props['data-inactive'], undefined, 'a cover that exists is not dashed');
+  assert.equal(preview({ ...darkTheme, headerLayout: 'classic' }).props['data-inactive'], undefined, 'the plain header is never dashed');
+  assert.equal(visuals.LayoutThumb({}).props.style, undefined, 'without a theme the neutral set applies');
+  const css = fs.readFileSync('src/components/studio/inspector/inspector.css', 'utf8');
+  assert.match(css, /\.studio-inspector-layoutpreview\[data-inactive\] \.studio-thumb-frame\{[^}]*stroke-dasharray/);
+});
+
+test('two-stop sliders mark each stop with a tick position', () => {
+  const tree = sliders.SteppedSlider({ id: 's', label: 'Spacing', stops: options.SPACING_STOPS, value: 'comfortable', fallback: 'comfortable', onPick() {}, sample: () => null });
+  assert.equal(find(tree, node => node.props?.['data-stops'])[0].props['data-stops'], 2);
+  assert.deepEqual(plain(find(tree, node => node.type === 'li').map(node => node.props.style['--stop'])), [0, 1]);
+});
+
+test('the background tiles follow the page palette, and picking Gradient keeps the tile and the page the same', () => {
+  const { BackgroundControls, paletteGradient } = loadTs('src/components/studio/BackgroundControls.tsx', { __globals: globals, './ImageUpload': { ImageUpload: () => null } });
+  const darkTheme = { bgColor: '#0f1115', titleColor: '#eceae4', accentColor: '#c8ff5a', bgStyle: 'solid' };
+  assert.match(paletteGradient(darkTheme), /^linear-gradient\(135deg, #0f1115, #[0-9a-f]{6}\)$/);
+  assert.ok(validateTheme({ bgGradient: paletteGradient(darkTheme) }).bgGradient, 'the blend is a gradient the validator accepts');
+  const patches = [];
+  const tree = BackgroundControls({ theme: darkTheme, onChange: patch => patches.push(patch), onOpenColors() {} });
+  const tiles = find(tree, node => node.props?.['data-bg-type']);
+  const art = type => find(tiles.find(node => node.props['data-bg-type'] === type), node => node.type === 'span' && String(node.props.className).includes('tile-art'))[0].props;
+  assert.equal(art('gradient').style.background, paletteGradient(darkTheme), 'the Gradient tile is the palette blend, not a fixed navy');
+  assert.equal(art('image').style['--thumb-bg'], '#0f1115', 'the Image placeholder is tinted from the page, not striped');
+  tiles.find(node => node.props['data-bg-type'] === 'gradient').props.onClick();
+  assert.equal(patches[0].bgGradient, paletteGradient(darkTheme));
+  assert.match(JSON.stringify(tree), /Open Colours/);
 });

@@ -93,9 +93,6 @@
 /* One Undo and Redo lives in the toolbar; the per-section copies are redundant wherever the toolbar shows them. */
 @media(min-width:760px){.studio-shell .studio-edit-column .studio-history,.studio-shell .studio-edit-column .studio-history-actions{display:none}}
 
-/* The readability note stays out of the way until something actually needs fixing, then it floats. */
-.studio-shell .studio-appearance-panel>.studio-contrast-status:not(.has-warning){position:static}
-
 /* No Phone / Wide choice on a phone. */
 @media(max-width:759px){.studio-shell .studio-preview-size,.studio-shell .studio-preview-size-note{display:none}}
 
@@ -270,7 +267,10 @@
 
 /* The hidden-items hint rides at the bottom of the preview pane so the page above it keeps its place. */
 .studio-shell .studio-preview-hidden-note{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;margin:12px 0 0;background:var(--studio-card,#fff);box-shadow:0 10px 24px -14px #171B2459}
-@media(min-width:1100px){.studio-shell .studio-preview-hidden-note{bottom:14px;justify-self:center;width:min(364px,100%);border-radius:14px}}
+/* While something is chosen (or its choice chip is open) on a phone the hint steps aside, so it never covers the selection (hidden, not removed, so the page does not jump). */
+@media(max-width:1099px){.studio-shell .studio-unified-preview:is([data-chip-open],:has([data-selected=true])) .studio-preview-hidden-note{visibility:hidden}}
+/* Beside the preview it sits below the phone frame, not over its bottom edge. */
+@media(min-width:1100px){.studio-shell .studio-preview-hidden-note{position:static;margin:8px 0 0;justify-self:center;width:min(364px,100%);border-radius:14px;box-shadow:none}}
 .studio-shell .studio-switch-new{justify-content:flex-start}
 
 /* Intro heading. */

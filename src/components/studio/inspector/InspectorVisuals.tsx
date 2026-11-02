@@ -4,7 +4,9 @@ import type { ThemeConfig } from '@/lib/types';
 import { FONT_OPTIONS, getBackgroundStyle, getButtonInlineStyle } from '@/lib/themePresets';
 import type { AppearanceScope } from '@/lib/studio/appearanceScope';
 import { backgroundName, buttonStyleName, fontName, groupPreviewText } from '@/lib/studio/styleSummary';
+import { STYLE_REASONS } from '@/lib/studio/styleRegistry';
 import { headerSummary, resolveHeader, shownHeader } from '@/lib/studio/layoutOptions';
+import { thumbPalette } from './LayoutThumbs';
 
 /** The small picture at the head of each Design section: what the current value looks like, drawn from the theme itself. */
 
@@ -51,8 +53,12 @@ export function BackgroundPreview({ theme }: { readonly theme: ThemeConfig }): R
   </div>;
 }
 
-export function ButtonSample({ theme, scope }: { readonly theme: ThemeConfig; readonly scope: AppearanceScope }): ReactElement {
-  if (!scope.buttons) return <p className="studio-inspector-note">Your template styles ordinary links. Featured links and sign-up forms use these settings.</p>;
+export function ButtonSample({ theme, scope, onOpenColour }: { readonly theme: ThemeConfig; readonly scope: AppearanceScope; readonly onOpenColour?: () => void }): ReactElement {
+  // The one place the Buttons section says why its link settings are off. A template that styles its own links still has a Button colour, so offer it.
+  if (!scope.buttons) return <div className="studio-inspector-quiet">
+    <p className="studio-inspector-note">{STYLE_REASONS.buttons}</p>
+    {onOpenColour && <button type="button" className="studio-inspector-quiet-action" onClick={onOpenColour}>Set the Button colour</button>}
+  </div>;
   return <div className="studio-inspector-buttonsample">
     <span className="studio-inspector-stage" aria-hidden="true" style={getBackgroundStyle(theme, { swatch: true })}>
       <span className="studio-inspector-samplebtn" style={getButtonInlineStyle(theme) as CSSProperties}>Sample link</span>
@@ -64,7 +70,7 @@ export function ButtonSample({ theme, scope }: { readonly theme: ThemeConfig; re
 type HeaderKind = 'classic' | 'hero' | 'banner';
 
 /** A schematic of the header and the arrangement, not a mockup of the page: bars stand in for text and cards. */
-export function LayoutThumb({ headerLayout = 'classic', profileLayout = 'centered', contentLayout = 'stack' }: { readonly headerLayout?: HeaderKind; readonly profileLayout?: ProfileLayout; readonly contentLayout?: ContentLayout }): ReactElement {
+export function LayoutThumb({ headerLayout = 'classic', profileLayout = 'centered', contentLayout = 'stack', theme }: { readonly headerLayout?: HeaderKind; readonly profileLayout?: ProfileLayout; readonly contentLayout?: ContentLayout; readonly theme?: Pick<ThemeConfig, 'bgColor' | 'titleColor' | 'accentColor'> }): ReactElement {
   const left = profileLayout !== 'centered';
   const card = profileLayout === 'card';
   const cover = headerLayout === 'hero' ? 26 : headerLayout === 'banner' ? 12 : 0;
@@ -73,7 +79,7 @@ export function LayoutThumb({ headerLayout = 'classic', profileLayout = 'centere
   const avatarX = card ? 14 : left ? 12 : 30;
   const lineY = avatarY + avatarR + 5;
   const top = Math.max(lineY + 14, 52);
-  return <svg className="studio-inspector-thumb" viewBox="0 0 60 96" width="60" height="96" aria-hidden="true" focusable="false" data-header={headerLayout} data-content={contentLayout}>
+  return <svg className="studio-inspector-thumb" viewBox="0 0 60 96" width="60" height="96" aria-hidden="true" focusable="false" style={theme ? thumbPalette(theme) : undefined} data-header={headerLayout} data-content={contentLayout}>
     <rect x="0.5" y="0.5" width="59" height="95" rx="7" className="studio-thumb-frame" />
     {cover > 0 && <path className="studio-thumb-cover" d={`M1 ${cover}V8a7 7 0 0 1 7-7h44a7 7 0 0 1 7 7V${cover}Z`} />}
     {card && <rect x="6" y={avatarY - avatarR - 3} width="48" height={avatarR * 2 + 6} rx="4" className="studio-thumb-card" />}
@@ -97,9 +103,12 @@ function contentBars(layout: ContentLayout, top: number): ReactElement {
 
 export function LayoutPreview({ theme, scope, archetypeId, avatarUrl }: { readonly theme: ThemeConfig; readonly scope: AppearanceScope; readonly archetypeId?: string; readonly avatarUrl?: string }): ReactElement {
   // A cover style with no cover image draws the plain header, so the picture and its caption say so.
-  const headerLayout = shownHeader(resolveHeader(theme, avatarUrl, archetypeId));
-  return <div className="studio-inspector-layoutpreview">
-    <LayoutThumb headerLayout={headerLayout} profileLayout={theme.profileLayout || 'centered'} contentLayout={theme.contentLayout || 'stack'} />
+  // The picture is dashed in the same case the chosen cover tile is (LayoutPickers): chosen, but nothing to show yet.
+  const resolved = resolveHeader(theme, avatarUrl, archetypeId);
+  const headerLayout = shownHeader(resolved);
+  const inactive = resolved.header !== headerLayout;
+  return <div className="studio-inspector-layoutpreview" data-inactive={inactive ? 'true' : undefined}>
+    <LayoutThumb headerLayout={headerLayout} profileLayout={theme.profileLayout || 'centered'} contentLayout={theme.contentLayout || 'stack'} theme={theme} />
     <span className="studio-inspector-caption">
       <strong>{headerSummary(theme, scope, avatarUrl, archetypeId)}</strong>
       <small>{groupPreviewText('layout', theme, scope, archetypeId)}</small>

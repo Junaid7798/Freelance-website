@@ -14,6 +14,7 @@ import { GiftCodeField } from './GiftCodeField';
 import { PlanCheckout } from './PlanCheckout';
 import { ProductDisclosureSettings } from './product/ProductDisclosureSettings';
 import Link from 'next/link';
+import { revealUnderStickyBars } from './editorReveal';
 
 export function SettingsPanel({ profile, onChange, savedUsername, published = false, disabled, onSaveHandle, onHandleAvailabilityChange, requestedCheckout = null, commerceEnabled = false, focusPlan = false, onPlanFocused }: {
   profile: CreatorProfile; onChange: (profile: CreatorProfile) => void; savedUsername: string; published?: boolean; disabled: boolean;
@@ -29,7 +30,8 @@ export function SettingsPanel({ profile, onChange, savedUsername, published = fa
   useEffect(() => {
     if (!focusPlan) return;
     const heading = planAnchor.current?.nextElementSibling?.querySelector('h2');
-    if (heading instanceof HTMLElement) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); heading.closest('section')?.scrollIntoView({ block: 'start' }); }
+    // A frame later: opening Settings queued its own scroll-to-top first, and the Plan card has to land after it.
+    if (heading instanceof HTMLElement) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); window.requestAnimationFrame(() => revealUnderStickyBars(heading.closest('section'), { always: true })); }
     onPlanFocused?.();
   }, [focusPlan, onPlanFocused]);
   const timezone = profile.timezone ?? 'UTC';

@@ -201,8 +201,8 @@ test('no control label from the old Quick style and More options panels is lost'
   allControls(frame, { ...bareScope, buttons: true, photo: true }).forEach(collect);
   const expected = ['Header style', 'Cover photo', 'Cover image', 'Alignment', 'Photo shape', 'Photo size', 'Photo border', 'Logo', 'Show display name', 'Show bio', 'Show verified badge when eligible',
     'Background', 'Title', 'Text', 'Accent', 'Heading font', 'Body font', 'Text size', 'Body text size', 'Link style', 'Button style', 'Corners', 'Button corners', 'Link background', 'Link text', 'Link border',
-    'Icon style', 'Icon color', 'Icon placement', 'Page width', 'Spacing between items', 'Visual effect', 'Animate page entrance', 'Show Flought badge',
-    'Background type', 'Fallback color', 'Color behind the image', 'Background image', 'Image focal point', 'How your items are arranged'];
+    'Icon style', 'Icon colour', 'Icon placement', 'Page width', 'Spacing between items', 'Visual effect', 'Animate page entrance', 'Show Flought badge',
+    'Background type', 'Fallback colour', 'Colour behind the image', 'Background image', 'Image focal point', 'How your items are arranged'];
   assert.deepEqual(plain(expected.filter(label => !labels.has(label))), []);
   assert.ok(fs.readFileSync('src/components/studio/BackgroundControls.tsx', 'utf8').includes('label="Custom gradient"'));
   assert.ok([...labels].some(label => label.startsWith('Dark overlay')) && [...labels].some(label => label.startsWith('Blur')));
@@ -279,7 +279,8 @@ test('Reset section restores exactly the group keys through the registry', () =>
   assert.equal(ui.applied[0].accentColor, original.accentColor);
   assert.equal(ui.applied[0].titleColor, original.titleColor);
   assert.equal(ui.applied[0].fontFamily, 'playfair', 'fonts are another group');
-  assert.equal(ui.text(resets('header', 'Header')[0]), 'Reset header', 'a section that holds several groups names which one it resets');
+  assert.equal(ui.text(resets('header', 'Header')[0]), 'Reset section', 'one wording for the same action');
+  assert.equal(resets('header', 'Header')[0].props['aria-label'], 'Reset header settings', 'a section that holds several groups still names which one it resets');
   assert.equal(resets('start-over', 'Start over').length, 0, 'Start over has its own full reset');
 });
 
@@ -315,7 +316,7 @@ test('search shows a live count, scrolls to the chosen result and clears the que
 test('search explains empty results, caps the list at 12 and shows the rest on request', () => {
   const ui = panel({ ...legacyTheme });
   ui.type('zzzz');
-  assert.equal(ui.text(ui.status()), 'No settings match "zzzz". Try color, font, cover or buttons.');
+  assert.equal(ui.text(ui.status()), 'No settings match "zzzz". Try colour, font, cover or buttons.');
   const clear = find(ui.render(), node => node.type === 'button' && node.props.children === 'Clear search')[0];
   clear.props.onClick();
   assert.equal(ui.sections().length, 6);

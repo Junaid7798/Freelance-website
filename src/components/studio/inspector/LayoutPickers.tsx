@@ -7,10 +7,11 @@ import {
 } from '@/lib/studio/layoutOptions';
 import { arrangementNeedsWideScreen } from '@/lib/studio/arrangements';
 import { slot, type StyleVisible } from '../StyleSlot';
-import { ArrangementArt, HeaderArt } from './LayoutThumbs';
+import { ArrangementArt, HeaderArt, thumbPalette } from './LayoutThumbs';
 import './inspector-layout.css';
 
-export interface PickerTile<T extends string> extends PickerOption<T> { art: ReactNode; tag?: string }
+/** `inactive` marks a tile that is chosen but cannot show yet (a cover style with no cover image). */
+export interface PickerTile<T extends string> extends PickerOption<T> { art: ReactNode; tag?: string; inactive?: boolean }
 
 interface ThumbPickerProps<T extends string> {
   /** Names the group for assistive technology and is also the visible heading. */
@@ -34,7 +35,7 @@ export function ThumbPicker<T extends string>({ label, value, tiles, onPick, des
   return <div className="studio-pick-group">
     <p className="studio-pick-label" id={`studio-pick-${label.replace(/\W+/g, '-').toLowerCase()}`}>{label}</p>
     <div className="studio-pick" role="radiogroup" aria-labelledby={`studio-pick-${label.replace(/\W+/g, '-').toLowerCase()}`} aria-describedby={describedBy} onKeyDown={move}>
-      {tiles.map((tile, index) => <button type="button" role="radio" key={tile.value} data-value={tile.value} aria-checked={tile.value === value} tabIndex={index === (checked < 0 ? 0 : checked) ? 0 : -1}
+      {tiles.map((tile, index) => <button type="button" role="radio" key={tile.value} data-value={tile.value} aria-checked={tile.value === value} data-inactive={tile.inactive ? 'true' : undefined} tabIndex={index === (checked < 0 ? 0 : checked) ? 0 : -1}
         onClick={() => { if (tile.value !== value) onPick(tile.value); }}>
         {tile.art}
         <strong>{tile.label}</strong>
@@ -54,11 +55,13 @@ export function HeaderPickers({ theme, scope, avatarUrl = '', archetypeId, visib
   const resolved = resolveHeader(theme, avatarUrl, archetypeId);
   const align = theme.profileLayout || 'centered';
   const hint = coverHint(resolved);
-  const styleTiles: PickerTile<typeof resolved.header>[] = headerStyleOptions(scope.updated).map(option => ({
-    ...option, art: <HeaderArt style={option.value} align={align} />, tag: option.value !== 'classic' && !resolved.hasCover ? 'Needs a cover image' : undefined,
-  }));
+  const palette = thumbPalette(theme);
+  const styleTiles: PickerTile<typeof resolved.header>[] = headerStyleOptions(scope.updated).map(option => {
+    const needsCover = option.value !== 'classic' && !resolved.hasCover;
+    return { ...option, art: <HeaderArt style={option.value} align={align} palette={palette} />, tag: needsCover ? 'Needs a cover image' : undefined, inactive: needsCover && option.value === resolved.header };
+  });
   const shown = shownHeader(resolved);
-  const alignTiles = ALIGNMENT_OPTIONS.map(option => ({ ...option, art: <HeaderArt style={shown} align={option.value} /> }));
+  const alignTiles = ALIGNMENT_OPTIONS.map(option => ({ ...option, art: <HeaderArt style={shown} align={option.value} palette={palette} /> }));
   return <>
     {slot(visible, 'header-style', <>
       <ThumbPicker label={scope.updated ? 'Cover photo' : 'Header style'} value={resolved.header} tiles={styleTiles} onPick={headerLayout => onChange({ headerLayout })} describedBy={hint ? 'studio-header-cover-hint' : undefined} />
@@ -76,8 +79,9 @@ interface ArrangementPickerProps {
 export function ArrangementPicker({ theme, visible, onChange, applyTheme }: ArrangementPickerProps): ReactElement | null {
   const picks = arrangementPicks(theme);
   const selected = theme.contentLayout || 'stack';
+  const palette = thumbPalette(theme);
   const tiles: PickerTile<typeof selected>[] = picks.map(pick => ({
-    value: pick.value, label: pick.label, hint: pick.hint, art: <ArrangementArt layout={pick.value} />,
+    value: pick.value, label: pick.label, hint: pick.hint, art: <ArrangementArt layout={pick.value} palette={palette} />,
     tag: pick.designed ? 'Designed for this template' : pick.plain ? 'Plain rows' : undefined,
   }));
   const wide = arrangementNeedsWideScreen(theme.contentLayout, theme.contentWidth);

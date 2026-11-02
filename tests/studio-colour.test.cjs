@@ -565,3 +565,77 @@ test('the eyedropper button appears only where the browser has one, commits the 
   await new Promise(resolve => setTimeout(resolve, 5));
   assert.deepEqual(plain(committed), ['#aabbcc'], 'a closed picker commits nothing and does not throw');
 });
+
+test('a role that fails its readability check says so on its tile, in text and an icon, and the passing ones stay quiet', () => {
+  const harness = studioHookHarness();
+  const { ColourRoles } = loadTs('src/components/studio/inspector/ColourRoles.tsx', { react: harness.react });
+  const dark = { bgStyle: 'solid', bgColor: '#0f1115', titleColor: '#312a23', bioColor: '#eceae4', accentColor: '#c8ff5a', buttonColor: '#312a23', buttonTextColor: '#ffffff' };
+  const tree = harness.render(() => ColourRoles({ theme: dark }));
+  const tile = key => find(tree, node => node.props?.['data-role'] === key)[0];
+  const flag = key => find(tile(key), node => node.props?.className === 'studio-role-flag')[0];
+  assert.equal(tile('titleColor').props['data-flag'], 'fail');
+  assert.match(text(flag('titleColor')).replace(/[^\d.:]/g, ''), /^1\.\d:1/, 'the ratio is on the tile as text');
+  assert.equal(find(flag('titleColor'), node => node.type === 'svg').length + find(flag('titleColor'), node => node.type?.name === 'WarnIcon').length, 1, 'with an icon, so colour is not the only signal');
+  for (const key of ['bgColor', 'bioColor', 'accentColor']) assert.equal(flag(key), undefined, `${key} reads well`);
+  assert.equal(text(find(tile('bgColor'), node => node.type === 'small')[0]), '#0f1115');
+  const upper = harness.render(() => ColourRoles({ theme: { ...dark, bgColor: '#0F1115' } }));
+  assert.equal(text(find(find(upper, node => node.props?.['data-role'] === 'bgColor')[0], node => node.type === 'small')[0]), '#0f1115', 'hex is lowercase');
+});
+
+test('a Background failing against the Title only reports the Title as failing, and Text keeps its own passing row', () => {
+  const harness = studioHookHarness();
+  const { ColourPopover } = loadTs('src/components/studio/inspector/ColourPopover.tsx', { react: harness.react });
+  const dark = { bgStyle: 'solid', bgColor: '#0f1115', titleColor: '#312a23', bioColor: '#eceae4' };
+  const tree = harness.render(() => ColourPopover({ roleKey: 'bgColor', theme: dark, onCommit() {} }));
+  const rows = find(tree, node => node.type === 'li' && node.props?.['data-pass'] !== undefined);
+  assert.deepEqual(plain(rows.map(row => text(find(row, node => node.type === 'b')[0]))), ['Title', 'Text']);
+  assert.deepEqual(plain(rows.map(row => row.props['data-pass'])), ['false', 'true']);
+  assert.match(text(find(rows[0], node => node.props?.className === 'studio-contrast-badge')[0]), /^1\.\d:1 · Fail$/);
+  assert.match(text(find(rows[1], node => node.props?.className === 'studio-contrast-badge')[0]), /AAA$/);
+});
+
+test('Fix for me aims above the line, keeps hue and saturation, and offers a real Undo', () => {
+  const harness = studioHookHarness();
+  const { ColourPopover } = loadTs('src/components/studio/inspector/ColourPopover.tsx', { react: harness.react });
+  const committed = [];
+  let undone = 0;
+  const dark = { bgStyle: 'solid', bgColor: '#0f1115', titleColor: '#312a23', bioColor: '#eceae4' };
+  const props = { roleKey: 'titleColor', theme: dark, onCommit: hex => committed.push(hex), onUndo: () => { undone += 1; } };
+  let tree = harness.render(() => ColourPopover(props));
+  assert.equal(find(tree, node => node.props?.className === 'studio-colour-undo').length, 0, 'nothing to undo yet');
+  find(tree, node => node.props?.className === 'studio-colour-fix')[0].props.onClick();
+  const ratio = contrast.contrastBetween(committed[0], '#0f1115');
+  assert.ok(ratio >= 4.8 && ratio < 5.6, `aims for about 4.8:1, got ${ratio.toFixed(2)}`);
+  assert.equal(codes.hslParts(committed[0]).h, codes.hslParts('#312a23').h, 'hue stays');
+  tree = harness.render(() => ColourPopover(props));
+  assert.doesNotMatch(text(find(tree, node => node.props?.className === 'studio-colour-message')[0]), /Undo is available/);
+  find(tree, node => node.props?.className === 'studio-colour-undo')[0].props.onClick();
+  assert.equal(undone, 1);
+  tree = harness.render(() => ColourPopover(props));
+  assert.equal(find(tree, node => node.props?.className === 'studio-colour-undo').length, 0, 'the button goes once it is used');
+  // Without an undo to call there is no button to offer.
+  const bare = { ...props, onUndo: undefined };
+  tree = harness.render(() => ColourPopover(bare));
+  find(tree, node => node.props?.className === 'studio-colour-fix')[0].props.onClick();
+  tree = harness.render(() => ColourPopover(bare));
+  assert.equal(find(tree, node => node.props?.className === 'studio-colour-undo').length, 0);
+});
+
+test('on-page swatches are named for the roles that use them', () => {
+  const harness = studioHookHarness();
+  const { ColourPopover } = loadTs('src/components/studio/inspector/ColourPopover.tsx', { react: harness.react });
+  const tree = harness.render(() => ColourPopover({ roleKey: 'accentColor', theme: { bgColor: '#0f1115', titleColor: '#eceae4', bioColor: '#eceae4', accentColor: '#c8ff5a' }, onCommit() {} }));
+  const swatches = find(tree, node => node.props?.title === 'On this page')[0];
+  assert.deepEqual(plain(swatches.props.names), { '#0f1115': 'Background', '#eceae4': 'Title, Text', '#c8ff5a': 'Accent' });
+});
+
+test('the colour popover keeps its title and Done in view, hover tints stay off touch screens, and the readability card is opaque', () => {
+  const fs = require('node:fs');
+  const css = fs.readFileSync('src/components/studio/inspector/colour.css', 'utf8');
+  assert.match(css, /\.studio-colour-head\{position:sticky;top:0/);
+  assert.match(css, /@media\(hover:hover\)\{\.studio-shell \.studio-role:hover/);
+  assert.match(css, /@container \(min-width:380px\)\{\.studio-roles\{grid-template-columns:repeat\(5,/);
+  assert.match(css, /\.studio-colour-swatches,\.studio-photo-swatches\{display:grid;grid-template-columns:repeat\(auto-fill,minmax\(44px/);
+  const appearance = fs.readFileSync('src/components/studio/appearance.css', 'utf8');
+  assert.match(appearance, /\.studio-contrast-status\.has-warning\{[^}]*background:linear-gradient\([^)]*\),var\(--inspector-bg/, 'a see-through tint lets the controls behind it show');
+});

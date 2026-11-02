@@ -1,8 +1,9 @@
 'use client';
 
-import { useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { CreatorProfile } from '@/lib/types';
 import type { PreviewEditing, PreviewEditTarget } from '@/lib/studio/previewEditing';
+import { appearanceScope } from '@/lib/studio/appearanceScope';
 import { backgroundDesignTarget, designTargetFor, isBlankPageClick, type DesignTarget } from '@/lib/studio/previewDesignTargets';
 import { useInspectorFocus } from './inspector/InspectorFocus';
 import type { SelectChip } from './PreviewSelectChip';
@@ -21,6 +22,8 @@ export interface PreviewDesignSelect {
   editing: PreviewEditing | undefined;
   /** Handlers for the element that wraps the rendered page. */
   surface: { onClickCapture: (event: MouseEvent<HTMLElement>) => void; onClick: (event: MouseEvent<HTMLElement>) => void } | undefined;
+  /** True while old hover outlines should stay hidden: the pointer has not moved since a choice was made. */
+  quiet: boolean;
   chip: SelectChip | null;
   onContent: () => void;
   onStyle: () => void;
@@ -34,6 +37,11 @@ function panesExclusive(): boolean {
 
 function open(design: DesignTarget, focus: ReturnType<typeof useInspectorFocus>['focusSection']): void {
   focus(design.section, design.role ? { role: design.role } : undefined);
+  // The page the click came from keeps keyboard focus when the chip goes away, which draws a second outline next to the selection.
+  window.requestAnimationFrame(() => {
+    const held = document.activeElement;
+    if (held instanceof HTMLElement && held.closest('.studio-preview-column')) held.blur();
+  });
 }
 
 /**
@@ -50,16 +58,38 @@ export function usePreviewDesignSelect({ profile, editing, enabled }: Options): 
   const [pending, setPending] = useState<PreviewEditTarget | null>(null);
   const last = useRef<LastClick | null>(null);
   const counter = useRef(0);
+  // True once the creator has moved on to styling or another tab: the old selection outline is not drawn until something is chosen again.
+  const [moved, setMoved] = useState(false);
+  // The pointer is still where the chip was, over some other item: its hover outline waits until the pointer moves again.
+  const [quiet, setQuiet] = useState(false);
+  const moveOn = (): void => { setMoved(true); setQuiet(true); };
   const close = (): void => { setChip(null); setPending(null); };
+  useEffect(() => {
+    const leave = (event: Event): void => {
+      if (event.target instanceof Element && event.target.closest('.studio-tab-nav button, .studio-dock button')) { setMoved(true); setQuiet(true); }
+    };
+    document.addEventListener('click', leave, true);
+    return () => document.removeEventListener('click', leave, true);
+  }, []);
+  useEffect(() => {
+    if (!quiet) return;
+    const wake = (): void => setQuiet(false);
+    document.addEventListener('pointermove', wake, { once: true, passive: true });
+    return () => document.removeEventListener('pointermove', wake);
+  }, [quiet]);
 
-  if (!enabled || !editing) return { editing, surface: undefined, chip: null, onContent: close, onStyle: close, onClose: close };
+  const buttonsScope = { buttons: appearanceScope(profile.themeConfig, { blocks: profile.blocks, avatarUrl: profile.avatarUrl, pageLayout: profile.pageLayout }).buttons };
+
+  if (!enabled || !editing) return { editing, surface: undefined, quiet: false, chip: null, onContent: close, onStyle: close, onClose: close };
 
   const onEdit = (target: PreviewEditTarget): void => {
     const click = last.current;
     last.current = null;
-    const design = designTargetFor(target, profile.blocks);
+    setMoved(false);
+    setQuiet(false);
+    const design = designTargetFor(target, profile.blocks, buttonsScope);
     if (!design) { close(); editing.onEdit(target); return; }
-    if (click?.alt) { close(); open(design, focusSection); return; }
+    if (click?.alt) { close(); moveOn(); open(design, focusSection); return; }
     const exclusive = panesExclusive();
     if (!click?.anchor) { close(); editing.onEdit(target); return; }
     // With both panes in view the content edit happens now, exactly as before; the chip only adds the design choice.
@@ -78,16 +108,19 @@ export function usePreviewDesignSelect({ profile, editing, enabled }: Options): 
     onClick: event => {
       if (event.defaultPrevented || !(event.target instanceof Element) || !isBlankPageClick(event.target, event.currentTarget)) return;
       close();
+      moveOn();
       open(backgroundDesignTarget(profile.themeConfig), focusSection);
     },
   };
 
   return {
-    editing: { ...editing, onEdit },
+    // The chosen item shows as selected while the chip is open (a phone has not opened the editor yet), and not at all once styling has begun.
+    editing: { ...editing, onEdit, selectedTarget: pending ?? (moved ? undefined : editing.selectedTarget) },
     surface,
+    quiet,
     chip,
     onContent: () => { const target = pending; close(); if (target) editing.onEdit(target); },
-    onStyle: () => { const target = pending; close(); const design = target ? designTargetFor(target, profile.blocks) : null; if (design) open(design, focusSection); },
+    onStyle: () => { const target = pending; close(); const design = target ? designTargetFor(target, profile.blocks, buttonsScope) : null; if (design) { moveOn(); open(design, focusSection); } },
     onClose: close,
   };
 }

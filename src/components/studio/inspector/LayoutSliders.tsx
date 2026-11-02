@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import type { ThemeConfig } from '@/lib/types';
 import { getBackgroundStyle, getButtonInlineStyle } from '@/lib/themePresets';
 import type { AppearanceScope } from '@/lib/studio/appearanceScope';
@@ -21,13 +21,14 @@ interface SteppedSliderProps<T extends string> extends SliderGesture {
 /**
  * A native range over a closed set of values. The thumb's position is the stop's index, so only real values can be reached; the live value is
  * written out beside it, spoken as the range's value text, and every stop is labelled underneath. Pointer and key gestures bracket the change
- * so dragging across several stops records one undo step. Hook-free, called as a function.
+ * so dragging across several stops records one undo step. A tick under each stop marks where the thumb rests. With only two stops the label row is the
+ * readout (the chosen one is bold), so the written value is kept for assistive technology but not repeated on screen. Hook-free, called as a function.
  */
 export function SteppedSlider<T extends string>({ id, label, stops, value, fallback, onPick, sample, unavailable, beginAppearanceEdit, endAppearanceEdit }: SteppedSliderProps<T>): ReactElement {
   const index = stopIndex(stops, value, fallback);
   const current = stops[index];
   const reasonId = `${id}-reason`;
-  return <div className="studio-slider" data-disabled={unavailable ? 'true' : undefined}>
+  return <div className="studio-slider" data-disabled={unavailable ? 'true' : undefined} data-stops={stops.length}>
     <div className="studio-slider-head"><label htmlFor={id}>{label}</label><output htmlFor={id}>{current.label}</output></div>
     <div className="studio-slider-row">
       <span className="studio-slider-sample" aria-hidden="true">{sample(current)}</span>
@@ -36,7 +37,7 @@ export function SteppedSlider<T extends string>({ id, label, stops, value, fallb
           onChange={event => { const next = stopAt(stops, Number(event.target.value)); if (next.value !== current.value) onPick(next.value); }}
           onPointerDown={beginAppearanceEdit} onKeyDown={beginAppearanceEdit} onPointerUp={endAppearanceEdit} onPointerCancel={endAppearanceEdit} onKeyUp={endAppearanceEdit} onBlur={endAppearanceEdit} />
         <ol className="studio-slider-stops" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${stops.length}, minmax(0, 1fr))` }}>
-          {stops.map((stop, position) => <li key={stop.value} data-active={position === index ? 'true' : undefined}>{stop.label}</li>)}
+          {stops.map((stop, position) => <li key={stop.value} data-active={position === index ? 'true' : undefined} style={{ '--stop': position / Math.max(1, stops.length - 1) } as CSSProperties}>{stop.label}</li>)}
         </ol>
       </div>
     </div>

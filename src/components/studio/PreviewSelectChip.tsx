@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactElement } from 'react';
 import { PencilSimple } from '@phosphor-icons/react/dist/csr/PencilSimple';
 import { Palette } from '@phosphor-icons/react/dist/csr/Palette';
-import { placeChip, type Box, type DesignTarget } from '@/lib/studio/previewDesignTargets';
+import { placeChip, type Box, type ChipInsets, type DesignTarget } from '@/lib/studio/previewDesignTargets';
 import './preview-select-chip.css';
 
 export interface SelectChip {
@@ -25,9 +25,48 @@ interface Props {
 
 const SIDE_INSET = 8;
 const DOCK_HEIGHT = 84;
+const CHIP_GAP = 10;
 const QUIET_MS = 7000;
 /** A scroll this soon after the chip appears is the click itself (a field taking focus), not the reader moving on. */
 const SCROLL_GRACE_MS = 500;
+
+interface Room { readonly insets: ChipInsets; readonly top: number; readonly bottom: number; readonly scroller: HTMLElement | null }
+
+/** The area the chip may use: inside the preview frame, clear of the toolbar above and the dock below. */
+function previewRoom(view: { width: number; height: number }, dock: boolean, chipWidth: number): Room {
+  const frame = document.querySelector<HTMLElement>('.studio-preview-column .studio-preview-viewport');
+  const frameBox = frame?.getBoundingClientRect();
+  const toolbar = document.querySelector<HTMLElement>('.studio-toolbar')?.getBoundingClientRect();
+  const floor = view.height - (dock ? DOCK_HEIGHT : SIDE_INSET);
+  const top = Math.max(SIDE_INSET, frameBox ? frameBox.top + SIDE_INSET : 0, dock && toolbar && toolbar.bottom > 0 ? toolbar.bottom + SIDE_INSET : 0);
+  const bottom = Math.min(floor, frameBox ? frameBox.bottom - SIDE_INSET : floor);
+  // A chip wider than the frame falls back to the window, so it is never cut off.
+  const fits = frameBox !== undefined && chipWidth <= frameBox.width - 2 * SIDE_INSET;
+  const left = fits && frameBox ? frameBox.left + SIDE_INSET : SIDE_INSET;
+  const right = fits && frameBox ? view.width - frameBox.right + SIDE_INSET : SIDE_INSET;
+  let scroller: HTMLElement | null = null;
+  if (frame) {
+    const overflow = window.getComputedStyle(frame).overflowY;
+    scroller = (overflow === 'auto' || overflow === 'scroll') && frame.scrollHeight > frame.clientHeight ? frame : null;
+  }
+  return { insets: { side: SIDE_INSET, top, bottom: Math.max(0, view.height - bottom), left, right }, top, bottom, scroller };
+}
+
+/** Scrolls the preview just enough that the chip fits under the selection (never so far that the selection's top leaves the view). Returns the selection's box after the move. */
+function makeRoom(anchor: Box, chipHeight: number, room: Room): Box {
+  const need = chipHeight + CHIP_GAP;
+  const below = room.bottom - (anchor.top + anchor.height);
+  const above = anchor.top - room.top;
+  if (below >= need || above >= need) return anchor;
+  const delta = Math.min(need - below, anchor.top - room.top - SIDE_INSET);
+  if (delta <= 0) return anchor;
+  const scroller = room.scroller ?? (document.scrollingElement as HTMLElement | null);
+  if (!scroller) return anchor;
+  const before = scroller.scrollTop;
+  scroller.scrollBy({ top: delta, behavior: 'instant' });
+  const moved = scroller.scrollTop - before;
+  return moved === 0 ? anchor : { left: anchor.left, top: anchor.top - moved, width: anchor.width, height: anchor.height };
+}
 
 function insideChip(node: EventTarget | null, chip: HTMLElement | null): boolean {
   return node instanceof Node && Boolean(chip?.contains(node));
@@ -50,9 +89,12 @@ export function PreviewSelectChip({ chip, onContent, onStyle, onClose }: Props):
     try { element.showPopover(); } catch { /* Without the Popover API the chip is simply fixed in place. */ }
     openedAt.current = Date.now();
     const box = element.getBoundingClientRect();
+    const view = { width: window.innerWidth, height: window.innerHeight };
     const dock = window.matchMedia('(max-width: 1099px)').matches;
-    const at = placeChip(chip.anchor, chip.point, { width: box.width, height: box.height }, { width: window.innerWidth, height: window.innerHeight },
-      { side: SIDE_INSET, top: SIDE_INSET, bottom: dock ? DOCK_HEIGHT : SIDE_INSET });
+    const room = previewRoom(view, dock, box.width);
+    // Neither side of the selection has room for the chip: move the page under it so the chip never has to cover what was chosen.
+    const anchor = makeRoom(chip.anchor, box.height, room);
+    const at = placeChip(anchor, chip.point && { x: chip.point.x, y: chip.point.y + anchor.top - chip.anchor.top }, { width: box.width, height: box.height }, view, room.insets);
     element.style.left = `${at.left}px`;
     element.style.top = `${at.top}px`;
     element.style.visibility = 'visible';

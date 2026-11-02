@@ -55,7 +55,17 @@ export interface StudioPreviewController {
 function initialController(key: string, initialSettings: boolean): ControllerState {
   return { key, tab: initialSettings ? 'Settings' : 'Content', entry: null, view: 'edit', mode: 'edit', trial: null, compareCurrent: false, editRequest: null, notice: '', selectedBlockId: null, layoutChoice: 'template', customLayoutActive: false };
 }
-function mobileScreen(): boolean { return window.matchMedia('(max-width: 1023px)').matches; }
+/** True wherever the bottom dock shows (studio-workspace.css, max-width 1099px), so the dock buttons and the view switching share one breakpoint. */
+export const DOCK_MEDIA = '(max-width: 1099px)';
+function mobileScreen(): boolean { return window.matchMedia(DOCK_MEDIA).matches; }
+/** A new section starts at its top, under the sticky bars, instead of inheriting the scroll position of the one it replaced (the Settings tab opened mid-card). */
+function scrollEditorToTop(): void {
+  window.requestAnimationFrame(() => {
+    const column = document.querySelector<HTMLElement>('.studio-edit-column');
+    if (column) column.scrollTop = 0;
+    window.scrollTo({ top: 0 });
+  });
+}
 function focusPreview(): void { document.getElementById('studio-preview-title')?.focus({ preventScroll: true }); }
 function invalidateVisualLoadRequest(request: { current: number }): void { request.current++; }
 
@@ -90,12 +100,14 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
   const entry: AppearanceEntry = templateId || conversionTrial ? 'templates' : current.entry ?? (!profile || isBlankAppearance(profile.themeConfig) ? 'templates' : 'styles');
   const patch = (next: Partial<ControllerState>): void => setState(previous => previous.key === key ? { ...previous, ...next } : previous);
 
-  const changeView = (view: StudioView, focus = true): void => {
+  /** `restore` false is for a jump to one control (a preview click): the page starts at the top and the control reveals itself, instead of the old scroll position hiding it. */
+  const changeView = (view: StudioView, focus = true, restore = true): void => {
     if (!mobileScreen() || view === current.view) return;
     positions.current[current.view] = window.scrollY;
+    if (!restore) window.scrollTo({ top: 0 });
     patch({ view });
     window.requestAnimationFrame(() => {
-      window.scrollTo({ top: positions.current[view] });
+      if (restore) window.scrollTo({ top: positions.current[view] });
       if (focus && view === 'preview') focusPreview();
       if (focus && view === 'edit') document.getElementById('studio-editor-title')?.focus({ preventScroll: true });
     });
@@ -188,7 +200,7 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
     const missingSection = target.kind === 'section' && !profile.pageLayout?.sections.some(section => section.id === target.sectionId);
     patch({ tab: target.kind === 'cover' ? 'Appearance' : 'Content', entry: target.kind === 'cover' ? 'styles' : entry, editRequest: request, selectedTarget: target, selectedBlockId: target.kind === 'block' ? target.blockId : current.selectedBlockId,
       notice: missingSection ? 'That section is no longer on this page. You can choose another section below.' : '' });
-    changeView('edit', false);
+    changeView('edit', false, false);
   };
   const setMode = (mode: PreviewMode): void => { if (mode === 'test' && current.trial) return; patch({ mode }); };
   const setEntry = (next: AppearanceEntry): void => { endAppearanceEdit(); if (current.trial && next !== 'templates') return; patch({ entry: next }); };
@@ -209,7 +221,11 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
     editRequest: current.editRequest, selectedBlockId: current.selectedBlockId, selectedTarget: current.selectedTarget, notice: current.notice, previewProfile: current.compareCurrent ? profile : staged,
     conversion, tryConversion, setConversionChoice: (choice: ConversionChoice): void => { if (conversionTrial && canEdit && !saving) patch({ trial: { ...conversionTrial, choice } }); },
     trialActive: Boolean(current.trial), changeView, resetPreview, tryTemplate, tryVisualDesign, cancelTrial, applyTrial, requestEdit,
-    setMode, setEntry, setTab: (tab: EditorTab): void => { endAppearanceEdit(); patch({ tab }); },
+    setMode, setEntry, setTab: (tab: EditorTab): void => {
+      endAppearanceEdit();
+      if (tab !== current.tab) { positions.current.edit = 0; scrollEditorToTop(); }
+      patch({ tab });
+    },
     setCompareCurrent: (compareCurrent: boolean): void => patch({ compareCurrent }),
     reportNotice: (notice: string): void => patch({ notice }),
     selectBlock: (selectedBlockId: string | null): void => patch({ selectedBlockId, selectedTarget: selectedBlockId ? { kind: 'block', blockId: selectedBlockId } : undefined }),

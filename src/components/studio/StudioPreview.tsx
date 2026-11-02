@@ -33,7 +33,7 @@ interface Props {
 /** What applying a template does to a page that already uses a Custom or freeform layout. The look always changes to the template's style. */
 export function templateLayoutNote(freeform: boolean, paused: boolean, shopTrial: boolean): string {
   const arrangement = freeform ? 'where you placed it' : 'your Custom layout';
-  const look = "The look changes to the template's style, so colors, cards and fonts may differ from what you have now.";
+  const look = "The look changes to the template's style, so colours, cards and fonts may differ from what you have now.";
   if (paused || shopTrial) return `${paused ? 'Layout changes are paused. ' : ''}Applying this template keeps your content and ${arrangement}. ${look} Undo is available.`;
   return `Applying this template keeps your content. ${look} The layout choice above decides whether ${arrangement} stays. Undo is available.`;
 }
@@ -46,7 +46,7 @@ export function StudioPreview({ profile, templateId, visualDesignRevision, visua
   const trialActive = Boolean(trialName);
   const shopTrial = templateId === 'market' || templateId === 'shelf' || templateId === 'ledger';
   const designSelect = usePreviewDesignSelect({ profile, editing, enabled: mode === 'edit' && !trialActive && !compareCurrent });
-  return <aside className="studio-preview-column studio-unified-preview" aria-label={trialActive ? 'Style preview' : 'Draft preview'}>
+  return <aside className="studio-preview-column studio-unified-preview" data-chip-open={designSelect.chip ? '' : undefined} aria-label={trialActive ? 'Style preview' : 'Draft preview'}>
     <div className="studio-preview-heading"><div><h2 id="studio-preview-title" tabIndex={-1}>{conversion ? `Converting to ${trialName}` : trialActive ? `Trying ${trialName}` : 'Your page preview'}</h2><span>{conversion ? 'Your page stays unchanged until Apply. Undo restores it exactly.' : trialActive ? 'Your draft stays unchanged until Apply.' : 'Select anything on your page to edit it.'}</span></div></div>
     <div className="studio-preview-mode" role="group" aria-label="Preview interaction mode"><button type="button" aria-pressed={mode === 'edit'} onClick={() => onModeChange('edit')}>Select to edit</button><button type="button" aria-pressed={mode === 'test'} disabled={trialActive} onClick={() => onModeChange('test')}>Test links</button></div>
     {trialActive && <div className="studio-trial-actions">
@@ -61,7 +61,7 @@ export function StudioPreview({ profile, templateId, visualDesignRevision, visua
       <div><button type="button" onClick={onCancel}>Cancel</button><button type="button" className="studio-primary" disabled={saving || !canEdit || visualDesignLoading || (conversion !== null && !conversionResult?.ok)} onClick={onApply}>{conversion ? `Apply ${trialName} layout` : `Apply ${trialName}`}</button></div>
     </div>}
     {blockNote && mode === 'edit' && !trialActive && <div className="studio-preview-block-note" role="status"><p>{blockNote.text}</p>{blockNote.onShow && <button type="button" onClick={blockNote.onShow}>Show on page</button>}</div>}
-    <PreviewViewport onSurfaceClick={designSelect.surface?.onClick} onSurfaceClickCapture={designSelect.surface?.onClickCapture}><Suspense fallback={<p className="studio-preview-loading" role="status">Loading preview…</p>}><ArchetypeView profile={profile} preview interactivePreview={mode === 'test' && !template} editing={mode === 'edit' ? designSelect.editing : undefined} /></Suspense></PreviewViewport>
+    <PreviewViewport quiet={designSelect.quiet} onSurfaceClick={designSelect.surface?.onClick} onSurfaceClickCapture={designSelect.surface?.onClickCapture}><Suspense fallback={<p className="studio-preview-loading" role="status">Loading preview…</p>}><ArchetypeView profile={profile} preview interactivePreview={mode === 'test' && !template} editing={mode === 'edit' ? designSelect.editing : undefined} /></Suspense></PreviewViewport>
     {designSelect.chip && <PreviewSelectChip key={designSelect.chip.id} chip={designSelect.chip} onContent={designSelect.onContent} onStyle={designSelect.onStyle} onClose={designSelect.onClose} />}
     {conversion && <ConversionReport conversion={conversion} />}
     {hiddenNote && !trialActive && !blockNote?.onShow && <div className="studio-preview-block-note studio-preview-hidden-note" role="status"><p>{hiddenNote.text}</p>{hiddenNote.onShowAll && <button type="button" disabled={saving || !canEdit} onClick={hiddenNote.onShowAll}>Show all</button>}</div>}

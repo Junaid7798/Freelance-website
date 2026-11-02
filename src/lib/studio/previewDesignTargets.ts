@@ -22,8 +22,9 @@ const BUTTON_BLOCKS: ReadonlySet<BlockType> = new Set<BlockType>(['link', 'bento
 /**
  * The design counterpart of a preview selection, or null when the selection has none (a cover or a section already opens its own
  * control, and embeds or forms have no design control of their own). Content stays the default; this only names the second choice.
+ * `options.buttons` is the appearance scope's `buttons` flag: false means ordinary links have no Buttons controls to open.
  */
-export function designTargetFor(target: PreviewEditTarget, blocks: readonly { id: string; type: BlockType }[]): DesignTarget | null {
+export function designTargetFor(target: PreviewEditTarget, blocks: readonly { id: string; type: BlockType }[], options: { readonly buttons?: boolean } = {}): DesignTarget | null {
   switch (target.kind) {
     case 'name': return { section: 'type', label: 'Style: Type', contentLabel: 'Edit text' };
     case 'bio': return { section: 'type', label: 'Style: Type', contentLabel: 'Edit text' };
@@ -33,7 +34,8 @@ export function designTargetFor(target: PreviewEditTarget, blocks: readonly { id
       const block = blocks.find(item => item.id === target.blockId);
       if (!block) return null;
       if (block.type === 'header_text') return { section: 'type', label: 'Style: Type', contentLabel: 'Edit text' };
-      if (BUTTON_BLOCKS.has(block.type)) return { section: 'buttons', label: 'Style: Buttons', contentLabel: 'Edit link' };
+      // Updated templates style only a featured link and form buttons. For an ordinary link the Buttons section has nothing to change, so the colours (which do reach it) are the useful destination.
+      if (BUTTON_BLOCKS.has(block.type)) return options.buttons === false ? { section: 'colour', label: 'Style: Colour', contentLabel: 'Edit link' } : { section: 'buttons', label: 'Style: Buttons', contentLabel: 'Edit link' };
       return null;
     }
     default: return null;
@@ -63,7 +65,8 @@ export function isBlankPageClick(target: Element | null, surface: Element | null
 
 export interface Box { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
 export interface Size { readonly width: number; readonly height: number }
-export interface ChipInsets { readonly side: number; readonly top: number; readonly bottom: number }
+/** How far the chip keeps from each edge of the view. `left` and `right` default to `side`; the Studio passes the preview frame's edges so the chip stays inside the preview. */
+export interface ChipInsets { readonly side: number; readonly top: number; readonly bottom: number; readonly left?: number; readonly right?: number }
 
 const GAP = 10;
 
@@ -72,8 +75,8 @@ const GAP = 10;
  * above it when there is no room below, and pulled inside the window whatever happens, so it is never cut off.
  */
 export function placeChip(anchor: Box, point: { x: number; y: number } | null, chip: Size, view: Size, insets: ChipInsets): { left: number; top: number } {
-  const minLeft = insets.side;
-  const maxLeft = Math.max(minLeft, view.width - chip.width - insets.side);
+  const minLeft = insets.left ?? insets.side;
+  const maxLeft = Math.max(minLeft, view.width - chip.width - (insets.right ?? insets.side));
   const minTop = insets.top;
   const maxTop = Math.max(minTop, view.height - chip.height - insets.bottom);
   const centre = point ? point.x : anchor.left + anchor.width / 2;

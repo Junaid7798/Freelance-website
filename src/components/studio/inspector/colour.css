@@ -1,24 +1,31 @@
 /* Colour section tools: the role row, its popover, and Palette from photo.
    Button rules carry .studio-shell so they beat the generic Studio button rule without growing specific; everything else stays low. */
 
-:where(.studio-colour-tools){display:grid;gap:14px;min-width:0}
+:where(.studio-colour-tools){display:grid;gap:14px;min-width:0;container-type:inline-size}
+.studio-vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Role row: one button per colour role, name and value under the swatch. */
-.studio-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px;margin:0;padding:0;list-style:none}
+/* Five equal tiles where they fit; on a narrow column three above two, so a name and a hex never get squeezed. */
+.studio-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+@container (min-width:380px){.studio-roles{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .studio-roles>li{min-width:0}
 .studio-shell .studio-role{display:grid;justify-items:stretch;gap:3px;width:100%;min-width:0;min-height:0;padding:4px;border-color:transparent;background:transparent;text-align:left;border-radius:12px;font-weight:inherit}
-.studio-shell .studio-role:hover{border-color:var(--studio-line);background:var(--studio-surface)}
+@media(hover:hover){.studio-shell .studio-role:hover{border-color:var(--studio-line);background:var(--studio-surface)}}
 .studio-shell .studio-role[aria-expanded=true]{border-color:var(--studio-accent);background:var(--studio-surface);box-shadow:0 0 0 1px var(--studio-accent)}
 .studio-roles+.studio-hint{margin:10px 0 0}
 .studio-role>i{display:block;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px #171B2426}
 .studio-role>i[data-empty]{background:repeating-linear-gradient(135deg,#FFFFFF 0 5px,#E4E5DE 5px 10px)}
 .studio-role>span{font-size:13px;font-weight:600;line-height:1.3}
 .studio-role>small{overflow:hidden;color:var(--studio-muted);font-size:11px;font-weight:450;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
+/* A role that fails its readability check says so on the tile, in text and an icon as well as colour. */
+.studio-role>.studio-role-flag{display:inline-flex;align-items:center;gap:3px;justify-self:start;max-width:100%;padding:1px 6px;border-radius:99px;background:#FBE7E4;color:#8E2A1D;font-size:11px;font-style:normal;font-weight:650;line-height:1.35;white-space:nowrap}
+.studio-role-flag-icon{flex:none}
+.studio-shell .studio-role[data-flag=fail]{border-color:#C9503F}
 
 /* The popover lives in the browser's top layer, so the scrolling pane can never clip it. */
-.studio-colour-pop{width:min(340px,calc(100vw - 16px));max-height:min(88dvh,680px);margin:0;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--studio-line);border-radius:14px;background:var(--studio-surface);color:var(--studio-text);box-shadow:0 18px 48px #171B2433;outline:none}
+.studio-colour-pop{width:min(340px,calc(100vw - 16px));max-height:min(88dvh,680px);scrollbar-gutter:stable;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--studio-line);border-radius:14px;background:var(--studio-surface);color:var(--studio-text);box-shadow:0 18px 48px #171B2433;outline:none}
 /* On a narrow screen it is a sheet along the bottom edge. */
-.studio-colour-pop[data-mode=sheet]{inset:auto 0 0 0;width:auto;max-height:min(86dvh,640px);border-width:1px 0 0;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.studio-colour-pop[data-mode=sheet]{inset:auto 0 0 0;width:auto;max-height:min(86dvh,640px);border-width:1px 0 0;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);scroll-padding-top:68px}
 .studio-colour-pop[data-mode=sheet]::backdrop{background:#171B2447}
 @media(prefers-reduced-motion:no-preference){
   .studio-colour-pop:popover-open{animation:studio-colour-in .16s ease-out both}
@@ -27,8 +34,9 @@
   @keyframes studio-colour-sheet{from{transform:translateY(24px)}to{transform:none}}
 }
 
-.studio-colour-body{display:grid;gap:14px;padding:14px 16px 18px;min-width:0}
-.studio-colour-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.studio-colour-body{display:grid;gap:14px;padding:0 16px 18px;min-width:0}
+/* The title and Done stay put while the rest scrolls, so closing is always one tap away. */
+.studio-colour-head{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 -16px;padding:12px 16px 8px;background:var(--studio-surface);border-bottom:1px solid var(--studio-line)}
 .studio-colour-head>h3{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em}
 .studio-colour-now{display:block;width:28px;height:28px;border-radius:8px;box-shadow:inset 0 0 0 1px #171B2426}
 .studio-shell .studio-colour-done{min-height:44px;padding:0 14px}
@@ -49,7 +57,7 @@ input.studio-colour-hue::-moz-range-thumb{width:20px;height:20px;border:3px soli
 .studio-colour-modes>.studio-colour-formats:only-child{grid-column:1/-1}
 .studio-colour-formats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .studio-shell .studio-colour-formats>button{min-height:40px;padding:0 8px;font-size:13px}
-.studio-shell .studio-colour-formats>button[aria-pressed=true],.studio-shell .studio-photo-sources>button[aria-pressed=true],.studio-shell .studio-photo-modes>button[aria-pressed=true]{border-color:var(--studio-text);background:var(--studio-text);color:#fff}
+.studio-shell .studio-colour-formats>button[aria-pressed=true],.studio-shell .studio-photo-sources>button[aria-pressed=true]{border-color:var(--studio-text);background:var(--studio-text);color:#fff}
 .studio-colour-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .studio-colour-code{display:grid;gap:4px;min-width:0}
 .studio-colour-code>span{font-size:12px;font-weight:550;color:var(--studio-muted)}
@@ -62,32 +70,47 @@ input.studio-colour-hue::-moz-range-thumb{width:20px;height:20px;border:3px soli
 /* Contrast. */
 .studio-colour-contrast{display:grid;gap:8px;padding:10px 12px;border-radius:10px;background:var(--studio-overlay)}
 .studio-colour-contrast>p{margin:0;font-size:13px;line-height:1.5}
+.studio-contrast-rows{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.studio-contrast-rows>li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;line-height:1.5}
+.studio-contrast-rows>li>b{min-width:44px;font-weight:650}
 .studio-contrast-badge{display:inline-block;padding:1px 9px;border-radius:99px;background:#E4F1E7;color:#1B5530;font-size:12px;font-weight:650}
-.studio-colour-contrast[data-pass=false] .studio-contrast-badge{background:#FBE7E4;color:#8E2A1D}
+.studio-contrast-rows>li[data-pass=false] .studio-contrast-badge{background:#FBE7E4;color:#8E2A1D}
 .studio-shell .studio-colour-fix{justify-self:start}
 .studio-colour-message{color:var(--studio-muted)}
+.studio-shell .studio-colour-undo{display:inline;min-height:44px;padding:0 10px;font-size:13px}
 .studio-colour-message:empty{display:none}
 
 /* Swatches to reuse: recent, on this page, from a photo. */
 .studio-colour-group{display:grid;gap:6px}
 .studio-colour-group>h4{margin:0;font-size:12px;font-weight:650;color:var(--studio-muted)}
-.studio-colour-swatches,.studio-photo-swatches{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-.studio-shell .studio-colour-swatch{width:44px;min-width:44px;min-height:44px;padding:0;border-radius:10px;box-shadow:inset 0 0 0 1px #171B2426}
+.studio-colour-swatches,.studio-photo-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.studio-shell .studio-colour-swatch{width:100%;min-width:44px;min-height:44px;padding:0;border-radius:10px;box-shadow:inset 0 0 0 1px #171B2426}
 .studio-shell .studio-colour-swatch[aria-pressed=true]{border-color:var(--studio-text);box-shadow:inset 0 0 0 1px #171B2426,0 0 0 2px var(--studio-surface),0 0 0 4px var(--studio-text)}
 
 /* Palette from photo. */
 .studio-photo-palette{display:grid;gap:10px;min-width:0}
 .studio-shell .studio-photo-toggle{justify-self:start}
-.studio-photo-palette>.studio-hint,.studio-photo-panel .studio-hint{margin:0}
+.studio-photo-palette>.studio-hint,.studio-photo-panel .studio-hint{margin:0;text-wrap:pretty}
 .studio-photo-panel{display:grid;gap:14px;min-width:0;padding:14px;border:1px solid var(--studio-line);border-radius:14px;background:var(--studio-overlay)}
 .studio-photo-sources,.studio-photo-modes{display:flex;flex-wrap:wrap;gap:6px}
-.studio-shell .studio-photo-sources>button,.studio-shell .studio-photo-modes>button{min-height:40px;padding:0 12px;font-size:13px}
+.studio-shell .studio-photo-sources>button{min-height:40px;padding:0 12px;font-size:13px}
+/* Page style is a switch between two looks, so it reads as one joined control with the chosen half raised, not as two actions. */
+.studio-photo-modes{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:3px;border:1px solid var(--studio-line);border-radius:99px;background:var(--studio-overlay)}
+.studio-shell .studio-photo-modes>button{min-height:40px;padding:0 14px;border-color:transparent;border-radius:99px;background:transparent;font-size:13px;font-weight:550}
+.studio-shell .studio-photo-modes>button[aria-pressed=true]{border-color:var(--studio-line);background:var(--studio-surface);color:var(--studio-text);font-weight:650;box-shadow:0 1px 3px #171B2426}
 .studio-shell .studio-photo-panel>button:not([aria-pressed]){justify-self:start}
 .studio-photo-status{margin:0;color:var(--studio-muted);font-size:13px;line-height:1.5}
 .studio-photo-status:empty{display:none}
 .studio-photo-roles{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.studio-photo-roles>span{flex:1 1 100%;font-size:13px;font-weight:550}
-.studio-shell .studio-photo-roles>button{min-height:40px;padding:0 11px;font-size:13px}
+.studio-photo-roles>.studio-photo-roles-title{display:flex;flex:1 1 100%;align-items:center;gap:8px;font-size:13px;font-weight:550}
+.studio-photo-roles-title>i{flex:none;width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 1px #171B2426}
+.studio-photo-roles-title>small{color:var(--studio-muted);font-size:12px;font-weight:450}
+.studio-shell .studio-photo-roles>button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;font-size:13px}
+.studio-photo-roles>button>i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px #171B2440}
+.studio-photo-roles>button>i[data-empty]{background:repeating-linear-gradient(135deg,#FFFFFF 0 3px,#E4E5DE 3px 6px)}
+/* The role that already has this colour is marked, so the buttons read as a state as well as actions. */
+.studio-shell .studio-photo-roles>button[aria-pressed=true]{border-color:var(--studio-text);box-shadow:inset 0 0 0 1px var(--studio-text)}
+.studio-photo-roles>button[aria-pressed=true]::after{content:"Set";color:var(--studio-muted);font-size:11px;font-weight:600}
 .studio-photo-whole{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-items:start}
 .studio-photo-preview{display:grid;gap:5px;align-content:start;min-width:0;padding:14px;border-radius:12px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px #171B2426}
 .studio-photo-preview>strong{font-size:15px;line-height:1.3}
@@ -95,3 +118,9 @@ input.studio-colour-hue::-moz-range-thumb{width:20px;height:20px;border:3px soli
 .studio-photo-preview>i{display:block;width:34px;height:4px;border-radius:2px;background:var(--accent)}
 .studio-photo-preview>b{justify-self:start;padding:6px 13px;border-radius:99px;background:var(--btn);color:var(--btn-ink);font-size:12px;font-weight:600}
 .studio-photo-whole-actions{display:grid;gap:10px;justify-items:start}
+
+/* Buttons section for a template that styles its own links: one note, and the way to the Button colour. */
+.studio-inspector-quiet{display:grid;gap:10px;justify-items:start;min-width:0}
+.studio-shell .studio-inspector-quiet-action{min-height:44px}
+/* The Readability card sits under the role row in Colour, in the flow (never sticky) so Fix for me can never end up under the bottom bar. */
+.studio-inspector-body>.studio-contrast-status{position:static;max-height:none}

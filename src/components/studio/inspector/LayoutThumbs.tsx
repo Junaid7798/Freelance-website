@@ -1,6 +1,32 @@
-import type { ReactElement } from 'react';
+import type { CSSProperties, ReactElement } from 'react';
 import type { ContentLayout, ProfileLayout } from '@/lib/themeTypes';
+import type { ThemeConfig } from '@/lib/types';
 import type { HeaderStyle } from '@/lib/studio/layoutOptions';
+import { contrastRatio } from '@/lib/studio/accentPalette';
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const LIGHT_INK = '#f4f4ef';
+const DARK_INK = '#17191f';
+
+/** Mixes two six-digit hex colours; `amount` is how much of `to` there is (0 to 1). Anything that is not a six-digit hex returns `from` unchanged. */
+export function mixHex(from: string, to: string, amount: number): string {
+  if (!HEX.test(from) || !HEX.test(to)) return from;
+  const channel = (hex: string, index: number): number => parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+  const part = (index: number): string => Math.round(channel(from, index) * (1 - amount) + channel(to, index) * amount).toString(16).padStart(2, '0');
+  return `#${part(0)}${part(1)}${part(2)}`;
+}
+
+/**
+ * The page's own background, ink and accent as CSS variables, so the Layout schematics (here and in the summary picture) read as this page
+ * and not as a light grey stand-in. The ink is swapped for a readable one when the page's title colour would vanish on its background.
+ */
+export function thumbPalette(theme: Pick<ThemeConfig, 'bgColor' | 'titleColor' | 'accentColor'>): CSSProperties {
+  const bg = theme.bgColor && HEX.test(theme.bgColor) ? theme.bgColor : '#ffffff';
+  const wanted = theme.titleColor && HEX.test(theme.titleColor) ? theme.titleColor : null;
+  const ink = wanted && contrastRatio(wanted, bg) >= 3 ? wanted : contrastRatio(DARK_INK, bg) >= contrastRatio(LIGHT_INK, bg) ? DARK_INK : LIGHT_INK;
+  const accent = theme.accentColor && HEX.test(theme.accentColor) && contrastRatio(theme.accentColor, bg) >= 1.6 ? theme.accentColor : ink;
+  return { '--thumb-bg': bg, '--thumb-ink': ink, '--thumb-accent': accent } as CSSProperties;
+}
 
 /**
  * Small schematics for the Layout pickers, drawn with the same bars-and-circles language as the section picture (studio-thumb-* classes):
@@ -8,7 +34,7 @@ import type { HeaderStyle } from '@/lib/studio/layoutOptions';
  */
 const FRAME = { width: 64, height: 48 } as const;
 
-export function HeaderArt({ style = 'classic', align = 'centered' }: { readonly style?: HeaderStyle; readonly align?: ProfileLayout }): ReactElement {
+export function HeaderArt({ style = 'classic', align = 'centered', palette }: { readonly style?: HeaderStyle; readonly align?: ProfileLayout; readonly palette?: CSSProperties }): ReactElement {
   const cover = style === 'hero' ? 24 : style === 'banner' ? 12 : 0;
   const radius = 5;
   const card = align === 'card';
@@ -19,18 +45,18 @@ export function HeaderArt({ style = 'classic', align = 'centered' }: { readonly 
   const cx = card ? 15 : left ? 14 : 32;
   const lineY = card ? cy - 4 : cy + radius + 4;
   const lineX = card ? 25 : left ? 8 : 20;
-  return <svg className="studio-pick-art" viewBox={`0 0 ${FRAME.width} ${FRAME.height}`} aria-hidden="true" focusable="false" data-header={style} data-align={align}>
+  return <svg className="studio-pick-art" viewBox={`0 0 ${FRAME.width} ${FRAME.height}`} aria-hidden="true" focusable="false" style={palette} data-header={style} data-align={align}>
     <rect x="0.5" y="0.5" width="63" height="47" rx="6" className="studio-thumb-frame" />
     {cover > 0 && <path className="studio-thumb-cover" d={`M1 ${cover}V7a6 6 0 0 1 6-6h50a6 6 0 0 1 6 6v${cover - 7}Z`} />}
     {card && <rect x="6" y={cardTop} width="52" height="20" rx="4" className="studio-thumb-card" />}
-    <circle cx={cx} cy={cy} r={radius} className="studio-thumb-avatar" stroke="#fff" strokeWidth="1.2" />
+    <circle cx={cx} cy={cy} r={radius} className="studio-thumb-avatar" strokeWidth="1.2" />
     <rect x={left ? lineX : 20} y={lineY} width={card ? 22 : 24} height="2.8" rx="1.4" className="studio-thumb-ink" />
     <rect x={left ? lineX : 15} y={lineY + 5} width={card ? 28 : 34} height="2" rx="1" className="studio-thumb-bar" />
   </svg>;
 }
 
-export function ArrangementArt({ layout = 'stack' }: { readonly layout?: ContentLayout }): ReactElement {
-  return <svg className="studio-pick-art" viewBox={`0 0 ${FRAME.width} ${FRAME.height}`} aria-hidden="true" focusable="false" data-content={layout}>
+export function ArrangementArt({ layout = 'stack', palette }: { readonly layout?: ContentLayout; readonly palette?: CSSProperties }): ReactElement {
+  return <svg className="studio-pick-art" viewBox={`0 0 ${FRAME.width} ${FRAME.height}`} aria-hidden="true" focusable="false" style={palette} data-content={layout}>
     <rect x="0.5" y="0.5" width="63" height="47" rx="6" className="studio-thumb-frame" />
     <g className="studio-thumb-blocks">{blocks(layout)}</g>
   </svg>;

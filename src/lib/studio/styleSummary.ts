@@ -5,7 +5,7 @@ import type { StyleGroupId } from './styleRegistry';
 
 const BACKGROUND_NAMES: Record<string, string> = { solid: 'Solid', gradient: 'Gradient', image: 'Image', blur: 'Blurred image', mesh: 'Mesh' };
 const HEADER_NAMES = { classic: 'Avatar on top', hero: 'Large cover', banner: 'Slim cover' } as const;
-const HEADER_NAMES_UPDATED = { classic: 'No cover', hero: 'Large cover', banner: 'Slim cover' } as const;
+const HEADER_NAMES_UPDATED = { classic: 'No cover image', hero: 'Large cover', banner: 'Slim cover' } as const;
 const ALIGNMENT_NAMES = { centered: 'Centered', 'left-aligned': 'Left aligned', card: 'Profile card' } as const;
 const ARRANGEMENT_NAMES = { stack: 'Stack', grid: 'Grid', editorial: 'Magazine', directory: 'List', agenda: 'Schedule' } as const;
 const EFFECT_NAMES = { none: 'No effect', sparkle: 'Sparkle', 'gradient-shift': 'Gradient shift', glow: 'Glow' } as const;

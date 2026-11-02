@@ -57,13 +57,6 @@
   :where(.studio-style-template-actions){grid-column:3;grid-row:1/3;flex-direction:column;align-items:stretch}
 }
 
-/* Readability stays in view beside the long list on wide screens; below 1024px it is an ordinary block. */
-@media(min-width:1024px){
-  .studio-appearance-panel>.studio-contrast-status{position:sticky;bottom:12px;z-index:6;max-height:40vh;overflow:auto;background:var(--studio-bg);box-shadow:0 8px 24px #171B241A}
-  .studio-appearance-panel>.studio-contrast-status:not(.has-warning){display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-height:44px;padding-block:8px}
-  .studio-appearance-panel>.studio-contrast-status:not(.has-warning)>*{margin:0}
-}
-
 /* Randomize, colour locks, background type tiles and Mesh controls (S6) */
 .studio-field-grid:has(>.studio-style-slot>.studio-color-lockable){grid-template-columns:minmax(0,1fr)}
 :where(.studio-color-lockable){display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:end;min-width:0}

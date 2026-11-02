@@ -11,10 +11,11 @@ import { ColorControls, HeaderControls, LinkControls, SocialControls, SpacingCon
 import { slot, type StyleVisible } from './StyleSlot';
 import { ArrangementPicker, HeaderPickers } from './inspector/LayoutPickers';
 import { PageLayoutControls } from './inspector/LayoutSliders';
+import { thumbPalette } from './inspector/LayoutThumbs';
 
 interface SuggestionProps { theme: ThemeConfig; onChange: (patch: Partial<ThemeConfig>) => void }
 
-/** Palettes that suit the current template. Only the colors change; images and the background type stay. */
+/** Palettes that suit the current template. Only the colours change; images and the background type stay. */
 export function PaletteSuggestions({ theme, onChange }: SuggestionProps): ReactElement {
   const palettes = recommendedPalettes(currentTemplate(theme).id ?? 'canvas', theme);
   return <div className="studio-style-suggestions">
@@ -24,9 +25,10 @@ export function PaletteSuggestions({ theme, onChange }: SuggestionProps): ReactE
   </div>;
 }
 
+/** Each specimen is set on the page's own background in its own text colour, so it shows how the pairing will look on this page. */
 export function FontPairings({ theme, onChange }: SuggestionProps): ReactElement {
   const pairs = recommendedFontPairs(currentTemplate(theme).id ?? 'canvas', theme);
-  return <div className="studio-font-pairs">{pairs.map(item => <button type="button" key={item.id} aria-pressed={matchesThemePatch(theme, item.patch)} onClick={() => onChange(item.patch)}>
+  return <div className="studio-font-pairs" style={thumbPalette(theme)}>{pairs.map(item => <button type="button" key={item.id} aria-pressed={matchesThemePatch(theme, item.patch)} onClick={() => onChange(item.patch)}>
     <span style={{ fontFamily: FONT_OPTIONS.find(font => font.id === item.patch.titleFontFamily)?.cssFamily }}>Your own point of view.</span>
     <small style={{ fontFamily: FONT_OPTIONS.find(font => font.id === item.patch.fontFamily)?.cssFamily }}>A little about you. A place for your work.</small><strong>{item.name}</strong></button>)}</div>;
 }
@@ -34,7 +36,7 @@ export function FontPairings({ theme, onChange }: SuggestionProps): ReactElement
 /** Older presets replace the whole look, so they are an explicit way to start over rather than a style choice. */
 export function StartOver({ theme, applyTheme }: { theme: ThemeConfig; applyTheme: (theme: ThemeConfig) => void }): ReactElement {
   return <div className="studio-style-start-over"><p className="studio-style-subhead">Replace the whole theme</p>
-    <p className="studio-hint">These older presets replace your whole look, including header and layout choices. Use Colors or Fonts for a change to those alone. You can undo.</p>
+    <p className="studio-hint">These older themes replace your whole look, including header and layout choices. To change only colours or fonts, use Colour or Type instead. You can undo.</p>
     <div className="studio-theme-grid" data-style-id="start-over-themes">{THEME_PRESETS.map(preset => <button type="button" key={preset.id} aria-pressed={theme.themePresetId === preset.id} onClick={() => applyTheme(applyThemePreset(theme, preset))}>
       <span className="studio-theme-swatch" style={{ background: preset.preview.bg, color: preset.preview.text }}><span style={{ background: preset.preview.accent }} /><i /><i /></span><strong>{preset.name}</strong></button>)}</div>
     <div data-style-id="start-over-flought-light"><button type="button" onClick={() => applyTheme(createBrandTheme())}>Reset whole theme to Flought Light</button></div>

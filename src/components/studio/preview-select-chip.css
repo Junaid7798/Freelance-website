@@ -13,3 +13,10 @@
 }
 @media(forced-colors:active){.studio-select-chip{border-color:CanvasText}.studio-select-chip button{border:1px solid ButtonText}}
 .studio-preview-wide[data-design-select]{cursor:pointer}
+/* The selection frame and its label, editor preview only (the public renderer's markup and CSS are untouched). The frame is a little larger than the text so
+   tall letters and descenders stay inside it, and the label sits above the frame instead of over the words. The wrapper class outranks the renderer's own rules. */
+.studio-preview-wide .profile-edit-region>.profile-edit-button{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100% + 12px);height:max(44px,calc(100% + 10px));max-width:none}
+.studio-preview-wide .profile-edit-region>.profile-edit-button>span{top:auto;right:0;bottom:calc(100% + 3px);max-width:min(240px,100vw);border-radius:4px;box-shadow:0 1px 4px #171b2440;pointer-events:none}
+.studio-preview-wide .profile-edit-region[data-selected=true]>.profile-edit-button>span{opacity:1}
+.studio-preview-wide[data-quiet] .profile-edit-region>.profile-edit-button:hover{border-color:transparent;background:transparent;box-shadow:none}
+.studio-preview-wide[data-quiet] .profile-edit-region:not([data-selected=true])>.profile-edit-button:hover>span{opacity:0}

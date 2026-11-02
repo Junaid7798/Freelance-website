@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject, type Dispatch, type SetStateAction } from 'react';
 import type { CreatorProfile } from '@/lib/types';
 import type { PreviewEditRequest } from '@/lib/studio/previewEditing';
+import { revealUnderStickyBars } from './editorReveal';
 
 interface Result {
   identityOpen: boolean; setIdentityOpen: Dispatch<SetStateAction<boolean>>;
@@ -46,7 +47,10 @@ export function useContentEditRequest(profile: CreatorProfile, selected: string 
     const input = container?.querySelector<HTMLElement>(selector);
     if (!input) return;
     focused.current = valid.requestId;
-    input.focus();
+    // The introduction and social links are small cards: show the whole card under the sticky bars, then focus inside it. A block keeps the browser's own scroll.
+    if (target?.kind === 'block') { input.focus(); return; }
+    input.focus({ preventScroll: true });
+    revealUnderStickyBars(input.closest<HTMLElement>('.studio-section') ?? container);
   }, [valid, target, missing, selected, identityOpen, onMissing]);
 
   return { identityOpen, setIdentityOpen, headingRef: heading, nameRef: name, bioRef: bio, avatarRef: avatar, socialsRef: socials, blockRef: block };

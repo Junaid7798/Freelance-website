@@ -117,3 +117,19 @@ test('the chip keeps clear of the bottom dock', () => {
   const at = targets.placeChip({ left: 40, top: 700, width: 300, height: 60 }, { x: 200, y: 720 }, chip, view, insets);
   assert.ok(at.top + 56 <= 800 - 84);
 });
+
+test('an ordinary link on a template that styles its own links offers Colour, not an empty Buttons section', () => {
+  const link = targets.designTargetFor({ kind: 'block', blockId: 'a' }, blocks, { buttons: false });
+  assert.equal(link.section, 'colour');
+  assert.equal(link.label, 'Style: Colour');
+  assert.equal(link.contentLabel, 'Edit link');
+  assert.equal(targets.designTargetFor({ kind: 'block', blockId: 'a' }, blocks, { buttons: true }).label, 'Style: Buttons');
+  assert.equal(targets.designTargetFor({ kind: 'socials' }, blocks, { buttons: false }).section, 'buttons');
+});
+
+test('the chip can be kept inside the preview frame, not only the window', () => {
+  const frame = { side: 8, top: 120, bottom: 300, left: 60, right: 60 };
+  const at = targets.placeChip({ left: 0, top: 200, width: 40, height: 40 }, { x: 10, y: 210 }, chip, { width: 390, height: 800 }, frame);
+  assert.ok(at.left >= 60 && at.left + 250 <= 390 - 60 + 0.5);
+  assert.ok(at.top >= 120 && at.top + 56 <= 800 - 300);
+});

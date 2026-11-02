@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import type { ThemeConfig } from '@/lib/types';
 import type { PaletteMode } from '@/lib/studio/accentPalette';
-import { COLOUR_ROLES, withRoleColour } from '@/lib/studio/colourRoles';
+import { COLOUR_ROLES, roleColour, withRoleColour } from '@/lib/studio/colourRoles';
 import { extractSwatches, paletteFromSwatches, paletteReadable, photoMode, type Swatch } from '@/lib/studio/paletteFromPixels';
 import { readPhotoPixels } from '@/lib/studio/photoPixels';
 
@@ -84,9 +84,13 @@ export function PhotoPalette({ theme = {}, avatarUrl = '', applyTheme = () => un
           <button type="button" className="studio-colour-swatch" aria-label={`${swatch.hex}, ${Math.round(swatch.share * 100)}% of the picture`} aria-pressed={index === swatchIndex} title={swatch.hex}
             style={{ background: swatch.hex }} onClick={() => choose({ index })} />
         </li>)}</ul>
-        <div className="studio-photo-roles" role="group" aria-label={`Use ${picked.hex} as`}>
-          <span>Use {picked.hex} as</span>
-          {COLOUR_ROLES.map(role => <button key={role.key} type="button" onClick={() => applySwatch(role.key, role.label)}>{role.label}</button>)}
+        <div className="studio-photo-roles" role="group" aria-label={`Use ${picked.hex} for`}>
+          <span className="studio-photo-roles-title"><i aria-hidden="true" style={{ background: picked.hex }} />Use this colour for:<small>{picked.hex}</small></span>
+          {COLOUR_ROLES.map(role => {
+            const now = roleColour(theme, role.key);
+            return <button key={role.key} type="button" aria-pressed={now === picked.hex} title={now ? `${role.label} is ${now}` : `${role.label} follows your template`} onClick={() => applySwatch(role.key, role.label)}>
+              <i aria-hidden="true" data-empty={now ? undefined : 'true'} style={now ? { background: now } : undefined} />{role.label}</button>;
+          })}
         </div>
         <div className="studio-photo-whole">
           <div className="studio-photo-preview" aria-hidden="true" style={{ '--bg': generated.palette.bgColor, '--ink': generated.palette.titleColor, '--muted': generated.palette.bioColor, '--accent': generated.palette.accentColor, '--btn': generated.palette.buttonColor, '--btn-ink': generated.palette.buttonTextColor } as CSSProperties}>
@@ -96,7 +100,7 @@ export function PhotoPalette({ theme = {}, avatarUrl = '', applyTheme = () => un
             <div className="studio-photo-modes" role="group" aria-label="Page style">
               {(['light', 'dark'] as const).map(id => <button key={id} type="button" aria-pressed={pageMode === id} onClick={() => choose({ mode: id })}>{id === 'light' ? 'Light page' : 'Dark page'}</button>)}
             </div>
-            <small className="studio-hint">{readable ? 'Text on this palette reads clearly (AA).' : 'Some text on this palette is below 4.5:1. Adjust it after applying.'}</small>
+            <small className="studio-hint">{readable ? 'Text on this palette reads clearly (AA).' : 'Some text on this palette is below 4.5:1. Adjust it after applying.'}</small>
             <button type="button" className="studio-primary" onClick={usePalette}>Use this palette</button>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type KeyboardEvent, type ReactElement } from 'react';
+import { Image as ImageIcon } from '@phosphor-icons/react/dist/csr/Image';
 import type { BgStyle } from '@/lib/themeTypes';
 import { ThemeConfig } from '@/lib/types';
 import { GRADIENT_PRESETS } from '@/lib/themePresets';
@@ -12,6 +13,7 @@ import { ImageUpload } from './ImageUpload';
 import { slot, type StyleVisible } from './StyleSlot';
 import { MeshAdvancedControls, MeshControls, meshChipStyle } from './MeshControls';
 import type { ColorTools } from './RandomizeColors';
+import { mixHex, thumbPalette } from './inspector/LayoutThumbs';
 
 /** A typed gradient is saved only once it is complete, so half-typed text never reaches the theme. */
 function GradientField({ value, onChange, onFocus, onBlur }: { value: string; onChange: (gradient: string) => void; onFocus?: () => void; onBlur?: () => void }): ReactElement {
@@ -27,17 +29,33 @@ function GradientField({ value, onChange, onFocus, onBlur }: { value: string; on
 interface TypeTile { value: BgStyle; label: string }
 const TYPE_TILES: readonly TypeTile[] = [{ value: 'solid', label: 'Solid' }, { value: 'gradient', label: 'Gradient' }, { value: 'image', label: 'Image' }, { value: 'blur', label: 'Blur' }, { value: 'mesh', label: 'Mesh' }];
 
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** A gentle two-stop gradient from the page's background towards its accent: what the Gradient choice starts from, so its tile matches the page it gives. */
+export function paletteGradient(theme: ThemeConfig): string {
+  const bg = theme.bgColor && HEX.test(theme.bgColor) ? theme.bgColor : '#101114';
+  const accent = theme.accentColor && HEX.test(theme.accentColor) ? theme.accentColor : mixHex(bg, '#ffffff', 0.5);
+  return `linear-gradient(135deg, ${bg}, ${mixHex(bg, accent, 0.4)})`;
+}
+
+/** Four soft stops tinted from the page's palette, for the Mesh tile until the page has a mesh of its own. */
+function paletteMesh(theme: ThemeConfig): string {
+  const bg = theme.bgColor && HEX.test(theme.bgColor) ? theme.bgColor : '#101114';
+  const accent = theme.accentColor && HEX.test(theme.accentColor) ? theme.accentColor : mixHex(bg, '#ffffff', 0.5);
+  const ink = theme.titleColor && HEX.test(theme.titleColor) ? theme.titleColor : accent;
+  return [mixHex(bg, accent, 0.45), mixHex(bg, ink, 0.18), mixHex(bg, accent, 0.25), mixHex(bg, ink, 0.3)].join(',');
+}
+
 function tileStyle(theme: ThemeConfig, value: BgStyle): CSSProperties {
   switch (value) {
     case 'solid': return { background: theme.bgColor || '#101114' };
-    case 'gradient': return { background: theme.bgGradient || GRADIENT_PRESETS[0].css };
+    case 'gradient': return { background: theme.bgGradient || paletteGradient(theme) };
     case 'image':
     case 'blur': {
       const image = safeCssImageUrl(theme.bgImageUrl);
-      return image ? { backgroundImage: `url("${image}")`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: theme.bgColor || '#101114' }
-        : { background: `repeating-linear-gradient(135deg, ${theme.bgColor || '#101114'} 0 6px, #8a8f9633 6px 12px)` };
+      return image ? { backgroundImage: `url("${image}")`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: theme.bgColor || '#101114' } : thumbPalette(theme);
     }
-    case 'mesh': return meshChipStyle(theme, theme.bgMeshColors ? {} : { bgMeshColors: '#c9d8d2,#e8d9bf,#b4c7d3,#f1e6d6', bgColor: '#f3f1ea' });
+    case 'mesh': return meshChipStyle(theme, theme.bgMeshColors ? {} : { bgMeshColors: paletteMesh(theme), bgColor: theme.bgColor || '#101114' });
   }
 }
 
@@ -55,7 +73,8 @@ function BackgroundTypeTiles({ theme, style, onPick }: { theme: ThemeConfig; sty
   };
   return <div className="studio-bg-types" role="radiogroup" aria-label="Background type" onKeyDown={move}>
     {TYPE_TILES.map(tile => <button type="button" role="radio" key={tile.value} aria-checked={style === tile.value} data-bg-type={tile.value} onClick={() => onPick(tile.value)}>
-      <span className="studio-bg-tile-art" aria-hidden="true" style={tileStyle(theme, tile.value)}>{tile.value === 'blur' && <i />}</span><strong>{tile.label}</strong></button>)}
+      <span className="studio-bg-tile-art" aria-hidden="true" data-placeholder={(tile.value === 'image' || tile.value === 'blur') && !safeCssImageUrl(theme.bgImageUrl) ? 'true' : undefined} style={tileStyle(theme, tile.value)}>
+        {(tile.value === 'image' || tile.value === 'blur') && !safeCssImageUrl(theme.bgImageUrl) && <ImageIcon size={18} weight="duotone" />}{tile.value === 'blur' && <i />}</span><strong>{tile.label}</strong></button>)}
   </div>;
 }
 
@@ -75,17 +94,18 @@ export function BackgroundControls({ theme, onChange, beginAppearanceEdit, endAp
   const pick = (value: BgStyle): void => {
     if (value === style) return;
     if (value === 'mesh') onChange({ ...startMesh(theme, { linkButtons }), bgFromBrand: undefined });
+    else if (value === 'gradient' && !theme.bgGradient) change({ bgStyle: value, bgGradient: paletteGradient(theme) });
     else change({ bgStyle: value });
   };
   const meshProps = { theme, onChange: change, visible, tools, linkButtons, beginAppearanceEdit, endAppearanceEdit };
   return <>
     {slot(visible, 'background-type', BackgroundTypeTiles({ theme, style, onPick: pick }))}
-    {style === 'solid' ? !visible || visible('background-type') ? <p className="studio-hint studio-bg-solid-hint">Change the background color under Colors.{onOpenColors && <> <button type="button" className="studio-link-button" onClick={onOpenColors}>Open Colors</button></>}</p> : null : null}
+    {style === 'solid' ? !visible || visible('background-type') ? <p className="studio-hint studio-bg-solid-hint">Change the background colour under Colours.{onOpenColors && <> <button type="button" className="studio-link-button" onClick={onOpenColors}>Open Colours</button></>}</p> : null : null}
     {style === 'mesh' && <MeshControls {...meshProps} />}
-    {style !== 'solid' && slot(visible, 'background-color', <ColorField beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} label={style === 'image' || style === 'blur' ? 'Color behind the image' : style === 'mesh' ? 'Base color behind the mesh' : 'Fallback color'} value={theme.bgColor} fallback="#101114" onChange={bgColor => change({ bgColor })} />)}
+    {style !== 'solid' && slot(visible, 'background-color', <ColorField beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} label={style === 'image' || style === 'blur' ? 'Colour behind the image' : style === 'mesh' ? 'Base colour behind the mesh' : 'Fallback colour'} value={theme.bgColor} fallback="#101114" onChange={bgColor => change({ bgColor })} />)}
     {style === 'gradient' && <>
       {slot(visible, 'background-gradient-presets', <div className="studio-gradient-grid">{GRADIENT_PRESETS.map(preset => <button type="button" key={preset.id} aria-label={`Use ${preset.name} gradient`} aria-pressed={theme.bgGradient === preset.css} style={{ background: preset.css }} onClick={() => change({ bgGradient: preset.css })}><span>{preset.name}</span></button>)}</div>)}
-      {slot(visible, 'background-gradient', <GradientField value={theme.bgGradient || GRADIENT_PRESETS[0].css} onChange={bgGradient => change({ bgGradient })} onFocus={beginAppearanceEdit} onBlur={endAppearanceEdit} />)}
+      {slot(visible, 'background-gradient', <GradientField value={theme.bgGradient || paletteGradient(theme)} onChange={bgGradient => change({ bgGradient })} onFocus={beginAppearanceEdit} onBlur={endAppearanceEdit} />)}
     </>}
     {(style === 'image' || style === 'blur') && <>
       {slot(visible, 'background-image', <ImageUpload label="Background image" value={theme.bgImageUrl || ''} onChange={bgImageUrl => change({ bgImageUrl })} />)}

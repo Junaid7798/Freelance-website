@@ -50,6 +50,11 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
     keepFocus();
     onNotice?.(`Made ${fixed.join(', ').toLowerCase()} easier to read. Your content is unchanged. Undo is available.`);
   };
+  // The card lives in the Colour section, straight under the role row, so a warning sits next to the colours it is about.
+  const readability = <div id="studio-appearance-status" tabIndex={-1} className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good.</p>}
+    {canFix && <button type="button" className="studio-fix-contrast" disabled={controlsLocked} onClick={fixReadability}>Fix for me</button>}
+    {['image', 'blur', 'gradient', 'mesh'].includes(theme.bgStyle || '') && <p>Check text against every part of your background. An image overlay can improve readability.</p>}
+  </div>;
   const resetLook = (): void => {
     const next = resetToTemplateLook(theme);
     if (!next) return;
@@ -70,6 +75,7 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
       </>}
       {entry !== 'templates' && <fieldset className="studio-appearance-fields" disabled={controlsLocked}>
         <InspectorPanel profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} onNotice={onNotice}
+          readabilitySlot={readability} onUndo={canUndoTheme ? undoTheme : undefined}
           styleSlot={<>
             <StyleTemplateCard theme={theme} onChangeTemplate={() => onEntryChange('templates')} onResetLook={canReset ? resetLook : undefined} />
             <QuickStyle theme={theme} applyTheme={applyTheme} disabled={controlsLocked} />
@@ -79,10 +85,6 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
             {hasProductBlocks(profile.blocks) && <ShopDisplayControls theme={theme} applyTheme={applyTheme} />}
           </> : undefined} />
       </fieldset>}
-      <div id="studio-appearance-status" tabIndex={-1} className={`studio-contrast-status${warnings.length ? ' has-warning' : ''}`} role="status"><strong>Readability</strong>{warnings.length ? warnings.map(warning => <p key={warning}>{warning}</p>) : <p>Text contrast looks good.</p>}
-        {canFix && <button type="button" className="studio-fix-contrast" disabled={controlsLocked} onClick={fixReadability}>Fix automatically</button>}
-        {['image', 'blur', 'gradient', 'mesh'].includes(theme.bgStyle || '') && <p>Check text against every part of your background. An image overlay can improve readability.</p>}
-      </div>
     </div>
   </Section>;
 }

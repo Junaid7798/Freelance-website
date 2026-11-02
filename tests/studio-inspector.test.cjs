@@ -210,7 +210,7 @@ test('the layout thumbnail is a schematic that follows the header and arrangemen
   // A cover style with no cover image draws and says the plain header, never a cover that is not there.
   const bare = visuals.LayoutPreview({ theme: { headerLayout: 'hero', profileLayout: 'left-aligned' }, scope: appearanceScope(legacyTheme) });
   assert.equal(find(bare, node => node.type?.name === 'LayoutThumb')[0].props.headerLayout, 'classic');
-  assert.deepEqual(plain(find(bare, node => node.type === 'strong').map(text)), ['No cover image · Left aligned']);
+  assert.deepEqual(plain(find(bare, node => node.type === 'strong').map(text)), ['Large cover chosen, add a cover image to see it · Left aligned']);
 });
 
 test('the background and button visuals draw the current value', () => {
@@ -229,7 +229,10 @@ test('the background and button visuals draw the current value', () => {
   const frameTheme = getTemplateDefinition('frame').themeConfig;
   const quiet = visuals.ButtonSample({ theme: frameTheme, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }) });
   assert.equal(find(quiet, node => node.props?.className === 'studio-inspector-samplebtn').length, 0, 'a template that styles its own links shows a note instead');
-  assert.match(text(quiet), /Your template styles ordinary links/);
+  assert.match(text(find(quiet, node => node.type === 'p')[0]), /Your template styles ordinary links/);
+  assert.equal(find(quiet, node => node.type === 'button').length, 0, 'no action without a way to reach the colour');
+  const withAction = visuals.ButtonSample({ theme: frameTheme, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }), onOpenColour() {} });
+  assert.equal(text(find(withAction, node => node.type === 'button')[0]), 'Set the Button colour', 'one note and one action, not the same sentence three times');
 });
 
 test('Design renders the inspector with the template card and Quick style in its Style slot, inside the locking fieldset', () => {
@@ -249,7 +252,8 @@ test('Design renders the inspector with the template card and Quick style in its
   const stocked = { ...props, profile: { ...props.profile, blocks: [{ id: 'mug', type: 'link', metadata: { product: { name: 'Mug' } } }] }, commerceEnabled: true, onLayoutChange() {} };
   const withProducts = find(AppearancePanel(stocked), node => node.type?.name === 'InspectorPanel')[0];
   assert.deepEqual(plain(find(withProducts.props.layoutControls, node => ['CustomLayoutControls', 'ShopDisplayControls'].includes(node.type?.name)).map(node => node.type.name)), ['CustomLayoutControls', 'ShopDisplayControls']);
-  assert.equal(find(tree, node => node.props?.id === 'studio-appearance-status').length, 1, 'the readability note stays');
+  assert.equal(find(inspector.props.readabilitySlot, node => node.props?.id === 'studio-appearance-status').length, 1, 'the readability note stays, now handed to the Colour section');
+  assert.equal(find(tree, node => node.props?.id === 'studio-appearance-status').length, 0, 'and is no longer a block under the whole panel');
 });
 
 test('the inspector styles load before the workspace sheet and keep Studio button selectors low in specificity', () => {

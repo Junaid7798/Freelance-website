@@ -22,6 +22,10 @@ export interface InspectorSectionProps {
   /** The tappable role swatches that stand in for the strip at the head of Colour, and Palette from photo above its colour fields. */
   colourVisual?: ReactNode;
   colourSlot?: ReactNode;
+  /** The Readability card, shown straight under the role row. */
+  readabilitySlot?: ReactNode;
+  /** Jumps to Colour and opens the Button role, for a template that styles its own links. */
+  onOpenButtonColour?: () => void;
 }
 
 export function InspectorStyle({ group, styleSlot }: InspectorSectionProps): ReactElement {
@@ -32,8 +36,9 @@ export function InspectorStyle({ group, styleSlot }: InspectorSectionProps): Rea
   </InspectorSection>;
 }
 
-export function InspectorColour({ theme, group, colourVisual, colourSlot }: InspectorSectionProps): ReactElement {
+export function InspectorColour({ theme, group, colourVisual, colourSlot, readabilitySlot }: InspectorSectionProps): ReactElement {
   return <InspectorSection id="colour" title="Colour" visual={colourVisual ?? <ColourStrip theme={theme} />}>
+    {readabilitySlot}
     {colourSlot}
     {group('colors')}
   </InspectorSection>;
@@ -58,8 +63,8 @@ export function InspectorLayout({ theme, scope, archetypeId, avatarUrl, group }:
   </InspectorSection>;
 }
 
-export function InspectorButtons({ theme, scope, group }: InspectorSectionProps): ReactElement {
-  return <InspectorSection id="buttons" title="Buttons" visual={<ButtonSample theme={theme} scope={scope} />}>
+export function InspectorButtons({ theme, scope, group, onOpenButtonColour }: InspectorSectionProps): ReactElement {
+  return <InspectorSection id="buttons" title="Buttons" visual={<ButtonSample theme={theme} scope={scope} onOpenColour={onOpenButtonColour} />}>
     {group('buttons')}
   </InspectorSection>;
 }
