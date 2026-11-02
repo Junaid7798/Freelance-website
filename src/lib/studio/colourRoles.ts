@@ -2,7 +2,7 @@ import type { ThemeConfig } from '../types';
 import { parseMeshColors } from '../meshBackground';
 import { normalizePickerHex } from './colorInput';
 import { GRAPHIC_CONTRAST, TEXT_CONTRAST, contrastGrade, fixForContrast, worstContrast, type ContrastFix, type ContrastGrade } from './colorContrast';
-import { pageBackdrops } from './contrast';
+import { linkLabelPair, pageBackdrops } from './contrast';
 
 /**
  * The five colour roles of the Colour section, each tied to a real theme field. The theme has no separate "surface" colour (cards
@@ -52,8 +52,14 @@ function setColours(theme: ThemeConfig, keys: readonly ColourField[]): string[] 
   return keys.flatMap(key => { const colour = roleColour(theme, key); return colour ? [colour] : []; });
 }
 
-/** What a role's colour must read against, and how strongly. A note replaces the check when there is nothing known to compare with. */
-export function roleCheck(theme: ThemeConfig, key: RoleKey): RoleCheckResult {
+/** The pair the Button role is judged by, named the way the popover shows it. */
+export const LINK_LABEL_ON_BUTTON = 'Link label on button';
+
+/**
+ * What a role's colour must read against, and how strongly. A note replaces the check when there is nothing known to compare with.
+ * `candidate` is the colour being tried for this role; the Button role needs it because a link label the person never set is derived from the button.
+ */
+export function roleCheck(theme: ThemeConfig, key: RoleKey, candidate?: string): RoleCheckResult {
   if (key === 'bgColor') {
     if (!solid(theme)) return { kind: 'note', message: 'Your background uses a picture, gradient or mesh. This colour sits under it, so readability is checked on the other colours.' };
     const behind = setColours(theme, ['titleColor', 'bioColor']);
@@ -62,8 +68,8 @@ export function roleCheck(theme: ThemeConfig, key: RoleKey): RoleCheckResult {
   }
   if (key === 'buttonColor') {
     if (theme.buttonStyle === 'outline') return { kind: 'note', message: 'Outline buttons have no fill, so this colour is not judged against the button text.' };
-    const behind = setColours(theme, ['buttonTextColor']);
-    return behind.length ? { kind: 'check', check: { behind, required: TEXT_CONTRAST, against: 'Button text' } }
+    const pair = linkLabelPair(theme, candidate ?? roleStart(theme, key));
+    return pair ? { kind: 'check', check: { behind: [pair.label], required: TEXT_CONTRAST, against: 'Link label' } }
       : { kind: 'note', message: 'Set a button text colour in Buttons to check readability.' };
   }
   const behind = pageBackdrops(theme);
@@ -75,7 +81,7 @@ export interface RoleContrast { ratio: number; required: number; grade: Contrast
 
 /** How `candidate` reads in this role right now, judged by its weakest pairing. */
 export function roleContrast(theme: ThemeConfig, key: RoleKey, candidate: string): RoleContrast | { note: string } {
-  const result = roleCheck(theme, key);
+  const result = roleCheck(theme, key, candidate);
   if (result.kind === 'note') return { note: result.message };
   const ratio = worstContrast(candidate, result.check.behind);
   if (ratio === null) return { note: 'Nothing to compare with yet.' };
@@ -84,7 +90,7 @@ export function roleContrast(theme: ThemeConfig, key: RoleKey, candidate: string
 
 /** Lightness-only nudge of `candidate` to the nearest passing value for this role. */
 export function fixRoleContrast(theme: ThemeConfig, key: RoleKey, candidate: string): ContrastFix {
-  const result = roleCheck(theme, key);
+  const result = roleCheck(theme, key, candidate);
   return result.kind === 'check' ? fixForContrast(candidate, result.check.behind, result.check.required) : { status: 'impossible' };
 }
 

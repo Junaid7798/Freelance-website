@@ -171,9 +171,9 @@ test('contrast is judged against the colour each role actually sits on', () => {
   const bg = roles.roleContrast(theme, 'bgColor', '#444444');
   assert.equal(bg.against, 'Title and text');
   assert.equal(bg.pass, false);
-  // Button fill against button text.
+  // Button fill against the link label drawn on it.
   const button = roles.roleContrast(theme, 'buttonColor', '#312a23');
-  assert.equal(button.against, 'Button text');
+  assert.equal(button.against, 'Link label');
   assert.equal(button.pass, true);
 });
 
@@ -182,7 +182,8 @@ test('with nothing known to compare against, a role says why instead of showing 
   assert.match(roles.roleContrast({ bgColor: '#ffffff' }, 'bgColor', '#ffffff').note, /title or text/i);
   assert.match(roles.roleContrast({ ...theme, bgStyle: 'gradient', bgGradient: undefined, bgColor: undefined }, 'titleColor', '#000000').note, /background/i);
   assert.match(roles.roleContrast({ ...theme, bgStyle: 'image' }, 'bgColor', '#ffffff').note, /picture, gradient or mesh/);
-  assert.match(roles.roleContrast({ ...theme, buttonTextColor: undefined }, 'buttonColor', '#000000').note, /button text/i);
+  // A label that was never set is derived from the button by the renderer, so there is still a real pair to judge.
+  assert.equal(roles.roleContrast({ ...theme, buttonTextColor: undefined }, 'buttonColor', '#000000').pass, true);
   assert.match(roles.roleContrast({ ...theme, buttonStyle: 'outline' }, 'buttonColor', '#000000').note, /Outline/);
   // A gradient is judged by its worst stop.
   const gradient = { ...theme, bgStyle: 'gradient', bgGradient: 'linear-gradient(135deg, #ffffff, #222222)', titleColor: '#000000' };

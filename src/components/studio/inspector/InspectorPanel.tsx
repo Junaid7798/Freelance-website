@@ -18,7 +18,7 @@ import { ColourRoles } from './ColourRoles';
 import { PhotoPalette } from './PhotoPalette';
 import { InspectorNav } from './InspectorNav';
 import { InspectorBackground, InspectorButtons, InspectorColour, InspectorLayout, InspectorStyle, InspectorType, type InspectorSectionProps } from './InspectorSections';
-import { calmMotion, isScrolledToEnd, revealControl, scrollingParent, scrollToSection, syncStickyOffsets } from './reveal';
+import { calmMotion, isScrolledToEnd, openSettingControl, revealControl, scrollingParent, scrollToSection, syncStickyOffsets } from './reveal';
 import { INSPECTOR_SECTIONS, inspectorSectionDomId, pickActiveSection, type InspectorSectionId } from './sections';
 import '../styles-panel.css';
 import './inspector.css';
@@ -96,7 +96,8 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
     if (!pending || searching) return;
     acknowledge(pending.turn);
     settleUntil.current = Date.now() + (calmMotion() ? 0 : NAV_SETTLE_MS);
-    scrollToSection(root.current, pending.section, { focus: true });
+    // A named control is opened, scrolled to and focused; without one (or when it cannot be used on this page) the section itself is shown.
+    if (!pending.control || !openSettingControl(root.current, pending.control)) scrollToSection(root.current, pending.section, { focus: true });
     // A role (a click on the page background asks for Background) opens its picker once the section has landed. The timer outlives this effect on purpose: acknowledging the request re-runs it.
     if (pending.role) openRolePicker(pending.role);
   }, [pending, searching, acknowledge]);

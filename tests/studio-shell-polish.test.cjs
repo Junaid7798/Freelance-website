@@ -20,11 +20,11 @@ test('the primary action says Publish before the first publish, Update when the 
   assert.equal(studioPublishAction({ status: 'Publishing…', published: false, dirty: false }).state, 'working');
 });
 
-test('the plan chip names Free, Pro, a gift year and a trial with its days left', () => {
+test('the plan chip names Not on Pro, Pro, a gift year and a trial with its days left', () => {
   const now = Date.parse('2026-11-01T12:00:00Z');
   const day = 86_400_000;
-  assert.deepEqual({ ...studioPlanChip({ planStatus: 'free', planGrant: 'free', now }) }, { label: 'Free', tone: 'free' });
-  assert.equal(studioPlanChip({ planStatus: undefined, planGrant: undefined, now }).label, 'Free');
+  assert.deepEqual({ ...studioPlanChip({ planStatus: 'free', planGrant: 'free', now }) }, { label: 'Not on Pro', tone: 'none' });
+  assert.equal(studioPlanChip({ planStatus: undefined, planGrant: undefined, now }).label, 'Not on Pro');
   assert.equal(studioPlanChip({ planStatus: 'pro', planGrant: 'paid', now }).label, 'Pro');
   assert.equal(studioPlanChip({ planStatus: 'pro', planGrant: undefined, now }).label, 'Pro');
   assert.equal(studioPlanChip({ planStatus: 'pro', planGrant: 'gift', now }).label, 'Pro · gift year');
@@ -144,5 +144,5 @@ test('the page menu renders as a closed menu button with the page, address and s
   const trial = renderToStaticMarkup(React.createElement(PlanChip, { plan: { profileId: 'p1', planStatus: 'pro', planGrant: 'trial' } }));
   assert.match(trial, /Pro trial/);
   assert.match(trial, /data-tone="trial"/);
-  assert.match(renderToStaticMarkup(React.createElement(PlanChip, { plan: { profileId: 'p1', planStatus: 'free' } })), />Free</);
+  assert.match(renderToStaticMarkup(React.createElement(PlanChip, { plan: { profileId: 'p1', planStatus: 'free' } })), />Not on Pro</);
 });
