@@ -63,7 +63,7 @@ test('hidden items are counted, described and switched back on without touching 
 });
 
 const { joinLabels, labelSeparator } = loadTs('src/lib/studio/labelList.ts');
-const { timezoneOptions } = loadTs('src/lib/studio/timezones.ts');
+const { timezoneOptions, displayTimezone } = loadTs('src/lib/studio/timezones.ts');
 const { isTimezone } = loadTs('src/lib/studio/scheduling.ts');
 
 test('unavailable settings read as a sentence, not a comma run', () => {
@@ -86,6 +86,18 @@ test('the timezone select offers valid common zones and never rewrites a saved o
   assert.equal(legacy.length, options.length + 1);
   assert.match(timezoneOptions('Mars/Base')[0].label, /not recognised/);
   assert.equal(timezoneOptions('Europe/Paris').length, options.length);
+});
+
+test('legacy IANA aliases display under the listed name without being rewritten', () => {
+  assert.equal(displayTimezone('Asia/Calcutta'), 'Asia/Kolkata');
+  assert.equal(displayTimezone('Asia/Saigon'), 'Asia/Ho_Chi_Minh');
+  assert.equal(displayTimezone('Asia/Katmandu'), 'Asia/Kathmandu');
+  assert.equal(displayTimezone('Asia/Rangoon'), 'Asia/Yangon');
+  assert.equal(displayTimezone('Europe/Paris'), 'Europe/Paris');
+  assert.equal(displayTimezone('Mars/Base'), 'Mars/Base');
+  assert.equal(displayTimezone('toString'), 'toString');
+  assert.equal(timezoneOptions(displayTimezone('Asia/Calcutta')).length, timezoneOptions('UTC').length, 'India is already in the list, so no raw alias is added');
+  assert.equal(timezoneOptions(displayTimezone('Asia/Calcutta')).some(option => option.value === 'Asia/Calcutta'), false);
 });
 
 const React = require('react');

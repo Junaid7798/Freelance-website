@@ -6,11 +6,11 @@
 .template-wall-preview{position:absolute;left:50%;bottom:16px;display:none;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:100px;background:var(--landing-ink);color:#fff;font-size:14px;font-weight:550;transform:translateX(-50%)}
 .template-wall-caption{padding-top:14px}
 .template-wall-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.template-wall-head h3{margin:0;font-size:19px;line-height:1.2;letter-spacing:-.03em;font-weight:550}
+.template-wall-head h2{margin:0;font-size:19px;line-height:1.2;letter-spacing:-.03em;font-weight:550}
 .template-wall-head a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px 0 12px;margin-right:-4px;border-radius:100px;color:var(--landing-blue);font-size:14px;font-weight:550;text-decoration:none}
 .template-wall-head a:hover{text-decoration:underline;text-underline-offset:5px}
 .template-wall-purpose{margin:0;font-size:14px;line-height:1.5;color:var(--landing-muted)}
-@media(min-width:760px){.template-wall-frame{padding:16px 16px 0;border-radius:24px}.template-wall-head h3{font-size:21px}}
+@media(min-width:760px){.template-wall-frame{padding:16px 16px 0;border-radius:24px}.template-wall-head h2{font-size:21px}}
 @media(hover:hover) and (min-width:760px){
   .template-wall-preview{display:flex;opacity:0;transform:translate(-50%,8px);transition:opacity 200ms,transform 260ms var(--landing-ease)}
   .template-wall-frame:hover .template-wall-preview,.template-wall-frame:focus-visible .template-wall-preview{opacity:1;transform:translate(-50%,0)}

@@ -43,3 +43,5 @@
 .landing-plan:not(.pro-plan) li:before{color:#B8C4FF}
 .landing-plan:not(.pro-plan)>.plan-claim{align-self:flex-start;min-height:56px;border-radius:14px;box-shadow:0 14px 30px -12px #3155E7B3}
 .pro-plan{align-self:start}
+/* Touch: text links in the plan notes and answers get a 44px tap height from padding alone; the negative margin keeps the lines where they were. */
+@media (pointer:coarse){.landing-plans p a{display:inline-block;padding:14px 4px;margin:-14px -4px}}

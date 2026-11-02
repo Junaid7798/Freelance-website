@@ -37,6 +37,8 @@
 .pg-screen::-webkit-scrollbar{display:none}
 .pg-screen:focus-visible{outline:3px solid #B8C4FF;outline-offset:3px}
 .pg-render{width:390px;pointer-events:none;user-select:none}
+/* Touch: the example page is scaled down to fit, so icon buttons ask for 44px after that scale. */
+@media (pointer:coarse){.pg-render.pg-render .profile-social{min-width:calc(44px / var(--pg-zoom,1));min-height:calc(44px / var(--pg-zoom,1))}}
 .pg-still{display:block;width:100%;height:auto}
 .pg-caption{margin:0;color:#8F96A8;font-size:12px}
 .pg-message{margin:0;padding:48px 0;color:#B4BBCB}

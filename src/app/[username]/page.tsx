@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { normalizeHandle } from '@/lib/handles';
 import { getPublishedProfile } from '@/lib/server/profiles';
 import { absolutePublicImageUrl, publicSiteOrigin } from '@/lib/urlSafety';
+import { profileShareImages } from '@/lib/seo/metadata';
 import { FloughtLoading } from '@/components/FloughtLoading';
 import { ProfileClientView } from './ProfileClientView';
 
@@ -18,7 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const origin = publicSiteOrigin();
   const title = profile.seoConfig?.metaTitle || profile.displayName;
   const description = profile.seoConfig?.metaDescription || profile.bio;
-  const image = absolutePublicImageUrl(profile.seoConfig?.ogImageUrl || profile.avatarUrl, origin);
+  const image = absolutePublicImageUrl(profile.seoConfig?.ogImageUrl || profile.avatarUrl || profile.themeConfig?.coverImageUrl, origin);
+  const share = profileShareImages(image, profile.displayName);
   return {
     metadataBase: new URL(origin),
     title,
@@ -30,9 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/${username}`,
       siteName: 'Flought',
       type: 'profile',
-      images: image ? [{ url: image, alt: profile.displayName }] : [],
+      images: share.openGraph,
     },
-    twitter: { card: image ? 'summary_large_image' : 'summary', title, description, images: image ? [image] : [] },
+    twitter: { card: 'summary_large_image', title, description, images: share.twitter },
   };
 }
 

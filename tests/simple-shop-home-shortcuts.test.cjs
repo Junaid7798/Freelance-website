@@ -15,7 +15,7 @@ test('the template library shows every template, including the shop templates, w
   for (const id of ['market', 'shelf', 'ledger']) assert.ok(TEMPLATES.some((template) => template.id === id), id);
   for (const template of TEMPLATES) {
     assert.ok(html.includes(`href="${templateStudioHref(template.id).replace(/&/g, '&amp;')}"`), template.id);
-    assert.ok(html.includes(`<h3>${template.name}</h3>`), template.id);
+    assert.ok(html.includes(`<h2>${template.name}</h2>`), template.id);
     assert.ok(html.includes(template.purpose.replace(/'/g, '&#x27;')), template.id);
   }
 });

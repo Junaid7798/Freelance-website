@@ -89,3 +89,16 @@ test('robots allows public pages and blocks private app routes', () => {
   for (const path of ['/api/', '/studio$', '/studio/', '/account$', '/account/', '/analytics$', '/analytics/']) assert.ok(rule.disallow.includes(path));
   assert.match(robots.sitemap, /\/sitemap\.xml$/);
 });
+
+test('a public page without a photo falls back to the default social image', () => {
+  const { profileShareImages } = loadTs('src/lib/seo/metadata.ts');
+  const own = profileShareImages('https://cdn.test/me.jpg', 'Me');
+  assert.equal(own.openGraph[0].url, 'https://cdn.test/me.jpg');
+  assert.deepEqual([...own.twitter], ['https://cdn.test/me.jpg']);
+  for (const missing of [null, undefined, '']) {
+    const fallback = profileShareImages(missing, 'Me');
+    assert.match(String(fallback.openGraph[0].url), /\/opengraph-image$/);
+    assert.equal(fallback.openGraph[0].width, 1200);
+    assert.match(String(fallback.twitter[0]), /\/opengraph-image$/);
+  }
+});

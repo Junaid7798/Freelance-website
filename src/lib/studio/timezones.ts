@@ -67,3 +67,21 @@ export function timezoneOptions(current: string): TimezoneOption[] {
   if (!current || COMMON_TIMEZONES.some(option => option.value === current)) return [...COMMON_TIMEZONES];
   return [{ value: current, label: isTimezone(current) ? current : `${current} (not recognised)` }, ...COMMON_TIMEZONES];
 }
+
+/** Older IANA names that browsers still report, mapped to the name the list uses. Display only: the stored value is never rewritten. */
+const LEGACY_ZONES: Readonly<Record<string, string>> = {
+  'Asia/Calcutta': 'Asia/Kolkata', 'Asia/Saigon': 'Asia/Ho_Chi_Minh', 'Asia/Katmandu': 'Asia/Kathmandu', 'Asia/Rangoon': 'Asia/Yangon',
+  'Asia/Dacca': 'Asia/Dhaka', 'Asia/Macao': 'Asia/Macau', 'Asia/Thimbu': 'Asia/Thimphu', 'Asia/Ujung_Pandang': 'Asia/Makassar',
+  'Asia/Ulan_Bator': 'Asia/Ulaanbaatar', 'Asia/Chongqing': 'Asia/Shanghai', 'Asia/Harbin': 'Asia/Shanghai', 'Asia/Istanbul': 'Europe/Istanbul',
+  'America/Buenos_Aires': 'America/Argentina/Buenos_Aires', 'America/Indianapolis': 'America/Indiana/Indianapolis', 'America/Godthab': 'America/Nuuk',
+  'Europe/Kiev': 'Europe/Kyiv', 'Atlantic/Faeroe': 'Atlantic/Faroe', 'Pacific/Truk': 'Pacific/Chuuk', 'Pacific/Ponape': 'Pacific/Pohnpei',
+  'Africa/Asmera': 'Africa/Asmara', 'Australia/Canberra': 'Australia/Sydney', 'Australia/ACT': 'Australia/Sydney',
+  'US/Pacific': 'America/Los_Angeles', 'US/Mountain': 'America/Denver', 'US/Central': 'America/Chicago', 'US/Eastern': 'America/New_York',
+  'US/Alaska': 'America/Anchorage', 'US/Hawaii': 'Pacific/Honolulu',
+};
+
+/** The name to show for a saved zone. Unknown names come back unchanged. */
+export function displayTimezone(value: string): string {
+  const canonical = Object.hasOwn(LEGACY_ZONES, value) ? LEGACY_ZONES[value] : value;
+  return isTimezone(canonical) ? canonical : value;
+}

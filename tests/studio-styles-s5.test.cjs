@@ -280,7 +280,7 @@ test('Reset section restores exactly the group keys through the registry', () =>
   assert.equal(ui.applied[0].titleColor, original.titleColor);
   assert.equal(ui.applied[0].fontFamily, 'playfair', 'fonts are another group');
   assert.equal(ui.text(resets('header', 'Header')[0]), 'Reset section', 'one wording for the same action');
-  assert.equal(resets('header', 'Header')[0].props['aria-label'], 'Reset header settings', 'a section that holds several groups still names which one it resets');
+  assert.equal(resets('header', 'Header')[0].props['aria-label'], 'Reset section, header settings', 'a section that holds several groups still names which one it resets');
   assert.equal(resets('start-over', 'Start over').length, 0, 'Start over has its own full reset');
 });
 

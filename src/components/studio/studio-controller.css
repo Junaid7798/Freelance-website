@@ -33,3 +33,12 @@
   .studio-shell[data-mobile-view=preview] .studio-workspace>.studio-unified-preview>:is(.studio-preview-mode,.studio-preview-size){margin-bottom:12px}
   .studio-shell[data-mobile-view=preview] .studio-workspace>.studio-unified-preview>.studio-responsive-frame[data-size=phone]{width:100%;max-width:390px;justify-self:center}
 }
+/* Floating status messages sit over the page near the bottom, above the dock where there is one, so showing or hiding one never moves the editor. */
+.studio-notice.studio-toast{position:fixed;z-index:60;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 28px));margin:0;flex-wrap:nowrap;box-shadow:0 10px 30px #171b2424}
+@media(max-width:1099px){.studio-notice.studio-toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.studio-toast>span{min-width:0;flex:1}
+.studio-shell .studio-toast .studio-toast-close{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-10px -10px -10px 0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.studio-shell .studio-toast .studio-toast-close:focus-visible{outline:2px solid var(--studio-accent);outline-offset:-2px;border-radius:10px}
+/* Studio extends under the notch (viewport-fit=cover). Transparent borders add the safe-area insets to the toolbar without touching its per-breakpoint padding, and the background still paints under them. */
+.studio-shell .studio-toolbar{border-top:env(safe-area-inset-top,0px) solid transparent;border-left:env(safe-area-inset-left,0px) solid transparent;border-right:env(safe-area-inset-right,0px) solid transparent}
+.studio-shell .studio-dock{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}

@@ -51,13 +51,15 @@ test('Studio dialog falls back to a stable control when the opener left the page
   assert.equal(stable.focusCalls, 1);
 });
 
-test('the avatar crop and the freeform confirmations render inside the dialog', () => {
+test('the avatar crop and the freeform confirmations render inside the dialog', async () => {
   const hooks = studioHookHarness();
   const { ImageUpload } = loadTs('src/components/studio/ImageUpload.tsx', { react: hooks.react,
     '@/lib/profileApi': { uploadImage: async () => '' }, '@/lib/studio/cropImage': { cropImage: async () => null },
+    '@/lib/studio/prepareImage': { prepareImage: async file => file, checkDecodable: async () => {}, sizeError: () => '', MAX_IMAGE_EDGE: 1920, MAX_SOURCE_BYTES: 30 * 1024 * 1024 },
     __globals: { URL: { createObjectURL: () => 'blob:crop', revokeObjectURL() {} } } });
   const render = () => hooks.render(() => ImageUpload({ label: 'Photo', value: '', crop: true, operationKey: 'k', onChange() {} }));
   studioElements(render(), node => node.type === 'input' && node.props.type === 'file')[0].props.onChange({ target: { files: [new File(['x'], 'a.png', { type: 'image/png' })], value: '' } });
+  await new Promise(resolve => setImmediate(resolve));
   const crop = studioElements(render(), node => node.props?.className === 'studio-crop');
   assert.equal(crop.length, 1);
   assert.equal(crop[0].props.title, 'Crop your image');

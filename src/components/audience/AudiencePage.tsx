@@ -132,7 +132,7 @@ export function AudiencePage({ content }: { content: AudiencePageContent }): Rea
       <section id="plans" className="landing-plans landing-container" aria-labelledby="aud-plans-title">
         <div className="section-intro"><div><p className="landing-eyebrow">Plans</p><h2 id="aud-plans-title">{offer.checkoutOpen ? <>Try Pro for 14 days.<br /><span>Keep your page either way.</span></> : <>Free pages now.<br /><span>Pro tools coming soon.</span></>}</h2></div>
           <p>{offer.checkoutOpen
-            ? `No card to start. Pro is ${monthly} a month or ${annual} a year. After the trial, Free includes up to ${offer.freeLinkLimit} links and ${offer.freeSubscriberLimit} subscribers.`
+            ? `No card to start. Pro is ${monthly} a month or ${annual} a year. After the trial, a page without Pro includes up to ${offer.freeLinkLimit} links and ${offer.freeSubscriberLimit} subscribers.`
             : `Free pages are available now with up to ${offer.freeLinkLimit} links and ${offer.freeSubscriberLimit} subscribers. Pro tools and paid checkout are coming soon.`}</p></div>
         <div className="landing-plan-grid">
           <article className="landing-plan"><span className="plan-kicker">{offer.checkoutOpen ? 'Start here' : 'Available now'}</span><div className="plan-title"><h3>{offer.checkoutOpen ? '14-day trial' : 'Free'}</h3><strong>{offer.checkoutOpen ? 'No card' : 'Available'}</strong></div>

@@ -161,7 +161,7 @@ test('audience plan section reflects checkout, current limits and analytics avai
   const onlineWithoutAnalytics = render('musicians', { checkoutOpen: true, analyticsAvailable: false, freeLinkLimit: 5, freeSubscriberLimit: 5 });
   const onlinePlanWithoutAnalytics = planSection(onlineWithoutAnalytics);
   assert.match(onlinePlanWithoutAnalytics, /Try Pro for 14 days/);
-  assert.match(onlinePlanWithoutAnalytics, /After the trial, Free includes up to 5 links and 5 subscribers/);
+  assert.match(onlinePlanWithoutAnalytics, /After the trial, a page without Pro includes up to 5 links and 5 subscribers/);
   assert.doesNotMatch(onlinePlanWithoutAnalytics, /Traffic analytics|Custom domain/);
 
   const onlineWithAnalytics = render('visual-makers', { checkoutOpen: true, analyticsAvailable: true, freeLinkLimit: 5, freeSubscriberLimit: 5 });

@@ -420,3 +420,27 @@ test('the background tiles follow the page palette, and picking Gradient keeps t
   assert.equal(patches[0].bgGradient, paletteGradient(darkTheme));
   assert.match(JSON.stringify(tree), /Open Colours/);
 });
+
+test('the background type tiles are one tab stop and arrow keys choose and focus the neighbour', () => {
+  const { BackgroundControls } = loadTs('src/components/studio/BackgroundControls.tsx', { __globals: globals, './ImageUpload': { ImageUpload: () => null } });
+  const patches = [];
+  const tree = BackgroundControls({ theme: { bgColor: '#0f1115', bgStyle: 'gradient', bgGradient: 'linear-gradient(135deg, #101114, #123c35)' }, onChange: patch => patches.push(patch) });
+  const group = find(tree, node => node.props?.role === 'radiogroup')[0];
+  const tiles = radios(group);
+  assert.deepEqual(tiles.map(tile => tile.props.tabIndex), [-1, 0, -1, -1, -1], 'only the chosen tile is tabbable');
+  const types = ['solid', 'gradient', 'image', 'blur', 'mesh'];
+  const focused = [];
+  const dom = types.map((type, index) => ({ dataset: { bgType: type }, focus: () => focused.push(index) }));
+  const key = (name, from) => {
+    let prevented = false;
+    group.props.onKeyDown({ key: name, target: dom[from], preventDefault: () => { prevented = true; }, currentTarget: { querySelectorAll: () => dom } });
+    return prevented;
+  };
+  assert.equal(key('ArrowRight', 1), true);
+  assert.equal(key('ArrowLeft', 1), true);
+  assert.equal(key('Tab', 1), false);
+  assert.deepEqual(patches.map(patch => patch.bgStyle), ['image', 'solid']);
+  assert.deepEqual(focused, [2, 0]);
+  const fresh = find(BackgroundControls({ theme: {}, onChange() {} }), node => node.props?.role === 'radiogroup')[0];
+  assert.deepEqual(radios(fresh).map(tile => tile.props.tabIndex), [0, -1, -1, -1, -1], 'a page with no style starts on Solid');
+});

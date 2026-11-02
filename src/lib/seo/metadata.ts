@@ -55,3 +55,17 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
   };
 }
 
+
+interface ShareImages {
+  openGraph: NonNullable<NonNullable<Metadata['openGraph']>['images']>;
+  twitter: string[];
+}
+
+/**
+ * The social image for a public page: the creator's own picture when there is one, otherwise the site's default card,
+ * so a page without a photo still previews with an image instead of a bare link.
+ */
+export function profileShareImages(image: string | null | undefined, name: string): ShareImages {
+  if (image) return { openGraph: [{ url: image, alt: name }], twitter: [image] };
+  return { openGraph: buildDefaultOpenGraphImages() ?? [], twitter: [defaultOpenGraphImageUrl()] };
+}

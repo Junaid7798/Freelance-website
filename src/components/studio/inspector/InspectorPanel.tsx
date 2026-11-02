@@ -202,7 +202,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
       {(deep || def.resettable) && <div className="studio-style-footer">
         {deep && <button type="button" className="studio-style-depth" aria-expanded={expanded} onClick={() => setState(previous => ({ ...previous, expanded: { ...previous.expanded, [id]: !expanded } }))}>{expanded ? 'Show fewer' : `Show all (${total})`}</button>}
         {def.resettable && <button type="button" className="studio-style-reset" title={heading ? `Restores the ${heading.toLowerCase()} settings. Your uploaded pictures are kept.` : SECTION_RESET_HINT}
-          aria-label={heading ? `Reset ${heading.toLowerCase()} settings` : undefined} onClick={() => reset(id)}>Reset section</button>}
+          aria-label={heading ? `Reset section, ${heading.toLowerCase()} settings` : undefined} onClick={() => reset(id)}>Reset section</button>}
       </div>}
     </div>;
   };

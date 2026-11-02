@@ -9,7 +9,7 @@
 .account-main { display: grid; grid-template-columns: minmax(360px, .82fr) minmax(0, 1.18fr); gap: clamp(40px, 7vw, 112px); align-items: center; width: min(1440px, 100%); min-height: calc(100svh - 77px); margin-inline: auto; padding: clamp(40px, 6vw, 80px) clamp(20px, 5vw, 72px); }
 .account-left-column { display: grid; gap: 24px; width: 100%; max-width: 460px; margin-inline: auto; }
 .account-access, .account-settings { width: 100%; }
-.account-kicker { margin: 0 0 18px; color: var(--account-muted); font-size: 11px; font-weight: 650; letter-spacing: .15em; }
+.account-kicker { margin: 0 0 18px; color: var(--account-muted); font-size: 12px; font-weight: 650; letter-spacing: .15em; }
 .account-access h1, .account-settings h1, .account-confirm-main h1 { max-width: 14ch; margin: 0; color: var(--account-ink); font-family: var(--font-landing-serif, Georgia), serif; font-size: clamp(42px, 4.5vw, 64px); font-weight: 400; letter-spacing: -.035em; line-height: 1.04; }
 .account-lede { margin: 12px 0 30px; color: #485368; font-size: 17px; line-height: 1.55; }
 .account-access form { display: grid; gap: 10px; }
@@ -37,7 +37,7 @@
 .account-legal { display: flex; gap: 22px; margin-top: 48px; }
 .account-legal a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--account-muted); font-size: 12px; text-decoration: none; }
 .account-canvas { position: relative; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: clamp(18px, 2.8vw, 38px); border: 1px solid #e5e3df; border-radius: 18px; background: linear-gradient(145deg, #f8f7f4, #eeece7); box-shadow: 0 22px 64px #26324a12; }
-.account-canvas-topline { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; color: #596579; font-size: 10px; font-weight: 650; letter-spacing: .1em; }
+.account-canvas-topline { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; color: #596579; font-size: 12px; font-weight: 650; letter-spacing: .1em; }
 .account-canvas-frame { max-height: min(68vh, 760px); overflow: hidden; border: 1px solid #e2dfd8; border-radius: 10px; background: #fff; box-shadow: 0 12px 30px #1c2a3714; pointer-events: none; }
 .account-canvas-frame > img { display: block; width: 100%; height: auto; }
 .account-canvas-caption { margin: 16px 0 0; color: #596579; font-family: var(--font-landing-serif, Georgia), serif; font-size: 22px; font-weight: 400; text-align: right; }

@@ -68,17 +68,19 @@ function uploadHarness({ crop = true, cropResult } = {}) {
   const { ImageUpload } = loadTs('src/components/studio/ImageUpload.tsx', { react: state.hooks,
     '@/lib/profileApi': { uploadImage: () => { uploads++; return new Promise((resolve, reject) => { resolveUpload = resolve; rejectUpload = reject; }); } },
     '@/lib/studio/cropImage': { cropImage: async () => cropResult || new File(['image'], 'crop.jpg', { type: 'image/jpeg' }) },
+    '@/lib/studio/prepareImage': { prepareImage: async file => file, checkDecodable: async () => {}, sizeError: () => '', MAX_IMAGE_EDGE: 1920, MAX_SOURCE_BYTES: 30 * 1024 * 1024 },
     __globals: { URL: { createObjectURL: () => 'blob:crop', revokeObjectURL() {} } } });
   const render = () => state.render(() => ImageUpload({ label: 'Cover image', value: '', crop, cropAspect: 16 / 9,
     operationKey, onChange: value => changes.push(value), onBusyChange: value => busy.push(value) }));
-  const select = () => elements(render(), node => node.type === 'input' && node.props.type === 'file')[0].props.onChange({ target: { files: [new File(['image'], 'photo.jpg', { type: 'image/jpeg' })], value: '' } });
+  // Choosing a file decodes it first, so the crop dialog or the upload begins a moment later.
+  const select = async () => { elements(render(), node => node.type === 'input' && node.props.type === 'file')[0].props.onChange({ target: { files: [new File(['image'], 'photo.jpg', { type: 'image/jpeg' })], value: '' } }); await new Promise(resolve => setImmediate(resolve)); };
   return { render, select, changes, busy, resolve: value => resolveUpload(value), reject: error => rejectUpload(error),
     scope: value => { operationKey = value; render(); }, unmount: state.unmount,
     get uploads() { return uploads; }, get writesAfterUnmount() { return state.writesAfterUnmount; } };
 }
 
-test('an open crop reports busy and cancel releases the setup navigation gate', () => {
-  const upload = uploadHarness(); upload.select();
+test('an open crop reports busy and cancel releases the setup navigation gate', async () => {
+  const upload = uploadHarness(); await upload.select();
   assert.equal(upload.busy.at(-1), 'cropping');
   assert.equal(elements(upload.render(), node => node.props?.className === 'studio-crop-preview')[0].props.style.aspectRatio, 16 / 9);
   button(upload.render(), 'Cancel').props.onClick();
@@ -87,7 +89,7 @@ test('an open crop reports busy and cancel releases the setup navigation gate', 
 });
 
 test('uploads lock URL edits and stale upload success cannot attach to another field scope', async () => {
-  const upload = uploadHarness({ crop: false }); upload.select();
+  const upload = uploadHarness({ crop: false }); await upload.select();
   assert.equal(upload.busy.at(-1), 'uploading');
   assert.equal(elements(upload.render(), node => node.props?.label === 'Cover image URL')[0].props.disabled, true);
   upload.scope('owner:journal:cover'); upload.resolve(asset); await new Promise(resolve => setImmediate(resolve));
@@ -96,7 +98,7 @@ test('uploads lock URL edits and stale upload success cannot attach to another f
 });
 
 test('upload failures after unmount cannot emit errors or update a later operation', async () => {
-  const upload = uploadHarness({ crop: false }); upload.select(); upload.unmount();
+  const upload = uploadHarness({ crop: false }); await upload.select(); upload.unmount();
   const count = upload.busy.length;
   upload.reject(new Error('Old upload failed')); await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(upload.changes, []);
@@ -104,8 +106,8 @@ test('upload failures after unmount cannot emit errors or update a later operati
   assert.equal(upload.writesAfterUnmount, 0);
 });
 
-test('changing an image field scope invalidates the old crop even after returning to that scope', () => {
-  const upload = uploadHarness(); upload.select(); upload.render();
+test('changing an image field scope invalidates the old crop even after returning to that scope', async () => {
+  const upload = uploadHarness(); await upload.select(); upload.render();
   upload.scope('owner:journal:cover'); upload.scope('owner:frame:cover');
   assert.equal(elements(upload.render(), node => node.props?.className === 'studio-crop').length, 0);
 });
@@ -113,7 +115,7 @@ test('changing an image field scope invalidates the old crop even after returnin
 test('a crop that finishes after changing scope never starts an upload', async () => {
   let finishCrop;
   const upload = uploadHarness({ cropResult: new Promise(resolve => { finishCrop = resolve; }) });
-  upload.select(); button(upload.render(), 'Use this crop').props.onClick();
+  await upload.select(); button(upload.render(), 'Use this crop').props.onClick();
   upload.scope('owner:journal:cover'); finishCrop(new File(['image'], 'crop.jpg', { type: 'image/jpeg' }));
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(upload.uploads, 0);
@@ -123,7 +125,7 @@ test('a crop that finishes after changing scope never starts an upload', async (
 test('canceling a pending crop releases busy state and ignores its late completion', async () => {
   let finishCrop;
   const upload = uploadHarness({ cropResult: new Promise(resolve => { finishCrop = resolve; }) });
-  upload.select(); button(upload.render(), 'Use this crop').props.onClick();
+  await upload.select(); button(upload.render(), 'Use this crop').props.onClick();
   assert.notEqual(button(upload.render(), 'Cancel').props.disabled, true);
   button(upload.render(), 'Cancel').props.onClick();
   finishCrop(new File(['image'], 'crop.jpg', { type: 'image/jpeg' })); await new Promise(resolve => setImmediate(resolve));

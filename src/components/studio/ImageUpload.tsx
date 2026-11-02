@@ -5,11 +5,11 @@ import { Trash } from '@phosphor-icons/react/dist/csr/Trash';
 import { UploadSimple } from '@phosphor-icons/react/dist/csr/UploadSimple';
 import { uploadImage } from '@/lib/profileApi';
 import { cropImage } from '@/lib/studio/cropImage';
+import { checkDecodable, MAX_IMAGE_EDGE, prepareImage, sizeError, MAX_SOURCE_BYTES } from '@/lib/studio/prepareImage';
 import { imageUrl } from '@/lib/validation/values';
 import { Field } from './Fields';
 import { StudioDialog } from './StudioDialog';
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export type ImageBusyState = 'idle' | 'cropping' | 'uploading';
 interface ImageUploadProps {
   label: string;
@@ -78,17 +78,29 @@ export function ImageUpload({ label, value, onChange, crop = false, cropAspect =
     } finally { if (isCurrent(token)) update({ uploading: false }); }
   };
 
+  // A file that is not a real image is refused here, before the crop dialog opens.
+  const openCrop = (file: File): void => {
+    const token = ++operation.current;
+    update({ error: '' });
+    checkDecodable(file).then(() => {
+      if (!isCurrent(token)) return;
+      setZoom(1); setHorizontal(50); setVertical(50);
+      update({ source: URL.createObjectURL(file), error: '' });
+      latestBusy.current?.('cropping');
+    }, (failure: unknown) => {
+      if (isCurrent(token)) update({ error: failure instanceof Error ? failure.message : 'The source image cannot be decoded.' });
+    });
+  };
+
   const select = (file: File | undefined): void => {
     if (!file || uploading) return;
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
       update({ error: 'Choose a JPG, PNG, WebP or GIF image.' }); return;
     }
-    if (file.size > MAX_IMAGE_BYTES) { update({ error: 'This image is over 5 MB. Choose a smaller image.' }); return; }
-    if (!crop) { void upload(file); return; }
-    operation.current += 1;
-    setZoom(1); setHorizontal(50); setVertical(50);
-    update({ source: URL.createObjectURL(file), error: '' });
-    latestBusy.current?.('cropping');
+    const oversize = sizeError(file.size, MAX_SOURCE_BYTES);
+    if (oversize) { update({ error: oversize }); return; }
+    if (crop) { openCrop(file); return; }
+    upload(() => prepareImage(file, MAX_IMAGE_EDGE)).catch(() => undefined);
   };
 
   // The page behind an open crop dialog is inert, so progress and errors are shown inside the dialog while it is open.
@@ -117,7 +129,7 @@ export function ImageUpload({ label, value, onChange, crop = false, cropAspect =
         <Field label="Horizontal position" type="range" min="0" max="100" value={horizontal} onChange={next => setHorizontal(Number(next))} />
         <Field label="Vertical position" type="range" min="0" max="100" value={vertical} onChange={next => setVertical(Number(next))} />
       </fieldset>
-      <div className="studio-inline"><button type="button" disabled={uploading} onClick={() => { if (!uploading) void upload(() => cropImage(source, zoom, horizontal, vertical, cropAspect)); }}>Use this crop</button><button type="button" onClick={cancelCrop}>Cancel</button></div>
+      <div className="studio-inline"><button type="button" disabled={uploading} onClick={() => { if (!uploading) upload(() => cropImage(source, zoom, horizontal, vertical, cropAspect)).catch(() => undefined); }}>Use this crop</button><button type="button" onClick={cancelCrop}>Cancel</button></div>
       {feedback}
     </StudioDialog>}
     {!source && feedback}

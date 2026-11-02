@@ -1,4 +1,5 @@
 ﻿import type { JSX } from 'react';
+import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { getPublicOffer } from '@/lib/server/publicOffer';
@@ -42,7 +43,7 @@ export default async function PricingPage(): Promise<JSX.Element> {
             </div>
           )}
         />
-        {checkoutOpen && <p className="max-w-3xl text-sm text-[var(--text-secondary)] leading-relaxed">Refunds are available within 30 days of any payment, including renewals. Subscriber export works on every plan. We email you about 7 days before an annual plan renews. While your subscription is active you can cancel from your account page in two clicks; otherwise contact us and we will cancel it. After you cancel you keep Pro until the end of the period you have paid for.</p>}
+        {checkoutOpen && <p className="max-w-3xl text-sm text-[var(--text-secondary)] leading-relaxed">Refunds are available within 30 days of any payment, including renewals; see the <Link href="/terms/refunds">refund policy</Link> and our <Link href="/terms">Terms</Link>. Subscriber export works on every plan. We email you about 7 days before an annual plan renews. While your subscription is active you can cancel from your account page in two clicks; otherwise contact us and we will cancel it. After you cancel you keep Pro until the end of the period you have paid for.</p>}
       </main>
       <Footer />
     </div>

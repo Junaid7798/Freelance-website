@@ -186,12 +186,14 @@ test('a product upload completing after a profile switch cannot attach to anothe
   const changes = [];
   const { ProductGalleryFields } = loadTs('src/components/studio/product/ProductGalleryFields.tsx');
   const { ImageUpload } = loadTs('src/components/studio/ImageUpload.tsx', { react: state.hooks,
-    '@/lib/profileApi': { uploadImage: () => new Promise(resolve => { resolveUpload = resolve; }) } });
+    '@/lib/profileApi': { uploadImage: () => new Promise(resolve => { resolveUpload = resolve; }) },
+    '@/lib/studio/prepareImage': { prepareImage: async file => file, checkDecodable: async () => {}, sizeError: () => '', MAX_IMAGE_EDGE: 1920, MAX_SOURCE_BYTES: 30 * 1024 * 1024 } });
   const gallery = scope => ProductGalleryFields({ images: [{ url: '', alt: 'My product' }], scope, busy: false,
     onChange: images => changes.push(images), onBusyChange() {} });
   let uploadProps = find(gallery('first:product'), element => element.props.operationKey).props;
   const render = () => state.render(() => ImageUpload(uploadProps));
   find(render(), element => element.type === 'input' && element.props.type === 'file').props.onChange({ target: { files: [new File(['image'], 'product.jpg', { type: 'image/jpeg' })], value: '' } });
+  await new Promise(resolve => setImmediate(resolve));
   uploadProps = find(gallery('second:product'), element => element.props.operationKey).props;
   render();
   resolveUpload('/api/assets/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');

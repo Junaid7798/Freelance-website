@@ -26,6 +26,7 @@ export function Footer(): ReactElement {
           <Link href="/terms/refunds">Refunds</Link>
           <Link href="/terms/acceptable-use">Acceptable use</Link>
           <Link href="/terms/copyright">Copyright</Link>
+          <a href="mailto:support@flought.com">Contact</a>
         </nav>
         <p className="flought-footer-copyright">© 2026 Flought</p>
       </div>
