@@ -16,3 +16,22 @@ export async function accountRequiresUpgrade(user: User): Promise<boolean> {
   if (!Number.isFinite(cutoff) || !Number.isFinite(created)) throw new HttpError(503, 'Account verification is temporarily unavailable. Please retry.');
   return created <= cutoff;
 }
+
+const FRESH_GOOGLE_USER_WINDOW_MS = 2 * 60 * 1000;
+
+/**
+ * Removes the account a rejected Google callback has just created. A confirmed account without proof makes
+ * `auth_google_ready()` false for everyone, so one failed first attempt would otherwise switch Google off.
+ * Only a brand-new, Google-only account with no proof is ever removed (without proof it cannot own a page yet); anything older is left alone.
+ */
+export async function discardFreshUnprovenGoogleUser(user: User, now = Date.now()): Promise<boolean> {
+  const meta = user.app_metadata ?? {};
+  const providers: unknown[] = Array.isArray(meta.providers) ? meta.providers : [meta.provider];
+  const created = Date.parse(user.created_at);
+  if (meta.provider !== 'google' || providers.some(provider => provider !== 'google')) return false;
+  if (meta.flought_auth !== undefined || !Number.isFinite(created) || created > now + 30_000 || now - created > FRESH_GOOGLE_USER_WINDOW_MS) return false;
+  try {
+    const { error } = await privilegedDataClient().auth.admin.deleteUser(user.id);
+    return !error;
+  } catch { return false; }
+}
