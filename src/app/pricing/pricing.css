@@ -8,3 +8,6 @@
 .pricing-main :where(button:disabled) { cursor: not-allowed; opacity: .65; }
 .pricing-main p[class*="text-4xl"] { letter-spacing: -.035em; }
 @media (max-width: 359px) { .pricing-main { padding-inline: 18px; } }
+.pricing-fine-print a { color: var(--brand-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.pricing-fine-print a:hover { color: var(--brand-accent-hover); text-decoration-thickness: 2px; }
+.pricing-fine-print a:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; border-radius: 3px; }

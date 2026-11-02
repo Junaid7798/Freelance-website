@@ -77,11 +77,11 @@ export function PageSwitcher({ pages = [], currentKnown = true, current = { user
 
   return <div className="studio-profile-switch studio-switch" ref={root}>
     <button type="button" ref={trigger} className="studio-switch-trigger" disabled={disabled} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}
-      aria-label={`Switch page. Editing ${title}, ${handle}${statusLabel ? `, ${statusLabel}` : ''}`}
       onClick={() => setOpen(value => !value)}
       onKeyDown={event => { if (event.key === 'ArrowDown' && !open) { event.preventDefault(); setOpen(true); } }}>
       <Avatar page={{ ...current, displayName: title }} />
-      <span className="studio-switch-text"><span className="studio-switch-name">{title}</span><span className="studio-switch-handle">{handle}</span></span>
+      <span className="studio-switch-text"><span className="studio-switch-name">{title}</span><span className="studio-switch-handle">{handle}</span>
+        <span className="studio-sr-only">Switch page{statusLabel ? `, ${statusLabel}` : ''}</span></span>
       {statusDot !== 'none' && <span className="studio-switch-dot" data-dot={statusDot} aria-hidden="true" />}
       <CaretDown size={14} weight="bold" aria-hidden="true" className="studio-switch-caret" />
     </button>
