@@ -6,9 +6,14 @@ function calmMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** Reading a layout property makes the browser apply pending style changes, so a class removed and re-added restarts its animation. */
+function forceReflow(element: HTMLElement): number {
+  return element.offsetWidth;
+}
+
 function flash(target: HTMLElement, className: string): void {
   target.classList.remove(className);
-  void target.offsetWidth;
+  forceReflow(target);
   target.classList.add(className);
   window.setTimeout(() => target.classList.remove(className), FLASH_MS);
 }

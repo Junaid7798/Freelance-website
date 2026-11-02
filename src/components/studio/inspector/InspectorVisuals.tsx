@@ -69,23 +69,41 @@ export function ButtonSample({ theme, scope, onOpenColour }: { readonly theme: T
 type HeaderKind = 'classic' | 'hero' | 'banner';
 
 /** A schematic of the header and the arrangement, not a mockup of the page: bars stand in for text and cards. */
-export function LayoutThumb({ headerLayout = 'classic', profileLayout = 'centered', contentLayout = 'stack', theme }: { readonly headerLayout?: HeaderKind; readonly profileLayout?: ProfileLayout; readonly contentLayout?: ContentLayout; readonly theme?: Pick<ThemeConfig, 'bgColor' | 'titleColor' | 'accentColor'> }): ReactElement {
-  const left = profileLayout !== 'centered';
-  const card = profileLayout === 'card';
-  const cover = headerLayout === 'hero' ? 26 : headerLayout === 'banner' ? 12 : 0;
+function coverHeight(headerLayout: HeaderKind): number {
+  if (headerLayout === 'hero') return 26;
+  return headerLayout === 'banner' ? 12 : 0;
+}
+
+function avatarLeft(profileLayout: ProfileLayout): number {
+  if (profileLayout === 'card') return 14;
+  return profileLayout === 'centered' ? 30 : 12;
+}
+
+/** Where the thumbnail puts the cover, avatar and first content bar for a header and an alignment. */
+function thumbGeometry(headerLayout: HeaderKind, profileLayout: ProfileLayout): { cover: number; avatarR: number; avatarX: number; avatarY: number; lineY: number; top: number } {
+  const cover = coverHeight(headerLayout);
   const avatarR = headerLayout === 'banner' ? 5 : 6;
   const avatarY = cover ? cover + (headerLayout === 'hero' ? 2 : 3) : 13;
-  const avatarX = card ? 14 : left ? 12 : 30;
   const lineY = avatarY + avatarR + 5;
-  const top = Math.max(lineY + 14, 52);
+  return { cover, avatarR, avatarX: avatarLeft(profileLayout), avatarY, lineY, top: Math.max(lineY + 14, 52) };
+}
+
+/** The name and handle bars beside the avatar: next to it on a card, under it otherwise (left aligned or centred). */
+function thumbIdentity(profileLayout: ProfileLayout, avatarY: number, lineY: number): ReactElement {
+  if (profileLayout === 'card') return <><rect x="24" y={avatarY - 4} width="20" height="2.8" rx="1.4" className="studio-thumb-ink" /><rect x="24" y={avatarY + 1} width="26" height="2" rx="1" className="studio-thumb-bar" /></>;
+  const left = profileLayout !== 'centered';
+  return <><rect x={left ? 22 : 19} y={lineY - 4} width="22" height="2.8" rx="1.4" className="studio-thumb-ink" /><rect x={left ? 22 : 15} y={lineY + 1} width="30" height="2" rx="1" className="studio-thumb-bar" /></>;
+}
+
+export function LayoutThumb({ headerLayout = 'classic', profileLayout = 'centered', contentLayout = 'stack', theme }: { readonly headerLayout?: HeaderKind; readonly profileLayout?: ProfileLayout; readonly contentLayout?: ContentLayout; readonly theme?: Pick<ThemeConfig, 'bgColor' | 'titleColor' | 'accentColor'> }): ReactElement {
+  const card = profileLayout === 'card';
+  const { cover, avatarR, avatarX, avatarY, lineY, top } = thumbGeometry(headerLayout, profileLayout);
   return <svg className="studio-inspector-thumb" viewBox="0 0 60 96" width="60" height="96" aria-hidden="true" focusable="false" style={theme ? thumbPalette(theme) : undefined} data-header={headerLayout} data-content={contentLayout}>
     <rect x="0.5" y="0.5" width="59" height="95" rx="7" className="studio-thumb-frame" />
     {cover > 0 && <path className="studio-thumb-cover" d={`M1 ${cover}V8a7 7 0 0 1 7-7h44a7 7 0 0 1 7 7V${cover}Z`} />}
     {card && <rect x="6" y={avatarY - avatarR - 3} width="48" height={avatarR * 2 + 6} rx="4" className="studio-thumb-card" />}
     <circle cx={avatarX} cy={avatarY} r={avatarR} className="studio-thumb-avatar" />
-    {card
-      ? <><rect x="24" y={avatarY - 4} width="20" height="2.8" rx="1.4" className="studio-thumb-ink" /><rect x="24" y={avatarY + 1} width="26" height="2" rx="1" className="studio-thumb-bar" /></>
-      : <><rect x={left ? 22 : 19} y={lineY - 4} width="22" height="2.8" rx="1.4" className="studio-thumb-ink" /><rect x={left ? 22 : 15} y={lineY + 1} width="30" height="2" rx="1" className="studio-thumb-bar" /></>}
+    {thumbIdentity(profileLayout, avatarY, lineY)}
     {contentBars(contentLayout, top)}
   </svg>;
 }

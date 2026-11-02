@@ -210,6 +210,28 @@ function bestPrefix(token: string, pool: readonly string[]): boolean {
 }
 
 export interface StyleMatch { setting: StyleSetting; score: number }
+
+/** The points for one query word: 3 in the label, 2 in a keyword, 1 in the group name, 0 when it starts none of them. */
+function wordPoints(word: string, label: readonly string[], keywords: readonly string[], groupWords: readonly string[]): number {
+  if (bestPrefix(word, label)) return 3;
+  if (bestPrefix(word, keywords)) return 2;
+  return bestPrefix(word, groupWords) ? 1 : 0;
+}
+
+/** Null when any query word matches nothing about the setting; otherwise the summed points plus the whole-query label bonus. */
+function scoreSetting(item: StyleSetting, words: readonly string[], folded: string): number | null {
+  const label = tokens(item.label);
+  const keywords = item.keywords.flatMap(tokens);
+  const group = styleGroup(item.group);
+  const groupWords = [...tokens(group.name), ...group.keywords.flatMap(tokens)];
+  let score = 0;
+  for (const word of words) {
+    const points = wordPoints(word, label, keywords, groupWords);
+    if (!points) return null;
+    score += points;
+  }
+  return foldText(item.label).startsWith(folded) ? score + 2 : score;
+}
 /**
  * Every query word must start a word in the label (3 points), a keyword (2) or the group name (1). A label that
  * starts with the whole query earns 2 more. Ties go to essential settings, then registry order.
@@ -220,19 +242,8 @@ export function searchStyleSettings(query: string): StyleMatch[] {
   const folded = foldText(query);
   const matches: StyleMatch[] = [];
   for (const item of STYLE_SETTINGS) {
-    const label = tokens(item.label);
-    const keywords = item.keywords.flatMap(tokens);
-    const group = styleGroup(item.group);
-    const groupWords = [...tokens(group.name), ...group.keywords.flatMap(tokens)];
-    let score = 0;
-    for (const word of words) {
-      const points = bestPrefix(word, label) ? 3 : bestPrefix(word, keywords) ? 2 : bestPrefix(word, groupWords) ? 1 : 0;
-      if (!points) { score = -1; break; }
-      score += points;
-    }
-    if (score < 0) continue;
-    if (foldText(item.label).startsWith(folded)) score += 2;
-    matches.push({ setting: item, score });
+    const score = scoreSetting(item, words, folded);
+    if (score !== null) matches.push({ setting: item, score });
   }
   const position = new Map(STYLE_SETTINGS.map((item, index) => [item.id, index]));
   return matches.sort((a, b) => b.score - a.score

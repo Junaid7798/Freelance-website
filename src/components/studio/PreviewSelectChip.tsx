@@ -32,23 +32,33 @@ const SCROLL_GRACE_MS = 500;
 
 interface Room { readonly insets: ChipInsets; readonly top: number; readonly bottom: number; readonly scroller: HTMLElement | null }
 
+/** The preview frame when it scrolls on its own (content taller than the frame), otherwise null. */
+function scrollingFrame(frame: HTMLElement | null): HTMLElement | null {
+  if (!frame) return null;
+  const overflow = window.getComputedStyle(frame).overflowY;
+  return (overflow === 'auto' || overflow === 'scroll') && frame.scrollHeight > frame.clientHeight ? frame : null;
+}
+
+/** The highest the chip may sit: below the frame's top edge and, where a dock layout stacks the toolbar over the preview, below the toolbar. */
+function roomTop(frameBox: DOMRect | undefined, toolbar: DOMRect | undefined, dock: boolean): number {
+  const belowFrame = frameBox ? frameBox.top + SIDE_INSET : 0;
+  const belowToolbar = dock && toolbar && toolbar.bottom > 0 ? toolbar.bottom + SIDE_INSET : 0;
+  return Math.max(SIDE_INSET, belowFrame, belowToolbar);
+}
+
 /** The area the chip may use: inside the preview frame, clear of the toolbar above and the dock below. */
 function previewRoom(view: { width: number; height: number }, dock: boolean, chipWidth: number): Room {
   const frame = document.querySelector<HTMLElement>('.studio-preview-column .studio-preview-viewport');
   const frameBox = frame?.getBoundingClientRect();
   const toolbar = document.querySelector<HTMLElement>('.studio-toolbar')?.getBoundingClientRect();
   const floor = view.height - (dock ? DOCK_HEIGHT : SIDE_INSET);
-  const top = Math.max(SIDE_INSET, frameBox ? frameBox.top + SIDE_INSET : 0, dock && toolbar && toolbar.bottom > 0 ? toolbar.bottom + SIDE_INSET : 0);
+  const top = roomTop(frameBox, toolbar, dock);
   const bottom = Math.min(floor, frameBox ? frameBox.bottom - SIDE_INSET : floor);
   // A chip wider than the frame falls back to the window, so it is never cut off.
   const fits = frameBox !== undefined && chipWidth <= frameBox.width - 2 * SIDE_INSET;
   const left = fits && frameBox ? frameBox.left + SIDE_INSET : SIDE_INSET;
   const right = fits && frameBox ? view.width - frameBox.right + SIDE_INSET : SIDE_INSET;
-  let scroller: HTMLElement | null = null;
-  if (frame) {
-    const overflow = window.getComputedStyle(frame).overflowY;
-    scroller = (overflow === 'auto' || overflow === 'scroll') && frame.scrollHeight > frame.clientHeight ? frame : null;
-  }
+  const scroller = scrollingFrame(frame);
   return { insets: { side: SIDE_INSET, top, bottom: Math.max(0, view.height - bottom), left, right }, top, bottom, scroller };
 }
 

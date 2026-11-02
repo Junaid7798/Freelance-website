@@ -45,16 +45,22 @@ export function fixForContrast(color: string, behind: readonly string[], require
   if (!start || !behind.length) return { status: 'impossible' };
   const passes = (candidate: string): boolean => (worstContrast(candidate, behind) ?? 0) >= required;
   if (passes(color)) return { status: 'passes' };
-  let best: { distance: number; color: string; ratio: number } | null = null;
   for (let distance = STEP; distance <= 100 + STEP; distance += STEP) {
-    for (const direction of [-1, 1]) {
-      const lightness = Math.min(100, Math.max(0, start.l + direction * distance));
-      const candidate = hslToHex({ h: start.h, s: start.s, l: lightness });
-      if (!passes(candidate)) continue;
-      const ratio = worstContrast(candidate, behind) ?? 0;
-      if (!best || ratio > best.ratio) best = { distance, color: candidate, ratio };
-    }
-    if (best) break;
+    const best = bestAtDistance(start, distance, behind, passes);
+    if (best) return { status: 'fixed', color: best };
   }
-  return best ? { status: 'fixed', color: best.color } : { status: 'impossible' };
+  return { status: 'impossible' };
+}
+
+/** Of the two colours `distance` lightness points lighter and darker, the passing one with the better contrast (null when neither passes). */
+function bestAtDistance(start: { h: number; s: number; l: number }, distance: number, behind: readonly string[], passes: (candidate: string) => boolean): string | null {
+  let best: { color: string; ratio: number } | null = null;
+  for (const direction of [-1, 1]) {
+    const lightness = Math.min(100, Math.max(0, start.l + direction * distance));
+    const candidate = hslToHex({ h: start.h, s: start.s, l: lightness });
+    if (!passes(candidate)) continue;
+    const ratio = worstContrast(candidate, behind) ?? 0;
+    if (!best || ratio > best.ratio) best = { color: candidate, ratio };
+  }
+  return best?.color ?? null;
 }

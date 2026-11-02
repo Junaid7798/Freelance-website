@@ -50,20 +50,27 @@ function gradientStops(gradient: string | undefined): string[] {
   return matches.map(match => normalizePickerHex(match)).filter((color): color is string => Boolean(color));
 }
 
+function gradientBackground(theme: ThemeConfig): string[] {
+  const stops = gradientStops(theme.bgGradient);
+  if (theme.bgColor && !stops.length) return [theme.bgColor];
+  return stops;
+}
+
+/** A photo is dimmed by an overlay; the colour that shows behind text is that overlay blended over the base colour. */
+function photoBackground(theme: ThemeConfig): string[] {
+  const opacity = theme.bgOverlayOpacity ?? 0.42;
+  if (opacity <= 0) return [];
+  const overlay = theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000';
+  const blended = blendHex(theme.bgColor || '#111114', overlay, opacity);
+  return blended ? [blended] : [];
+}
+
 function backgrounds(theme: ThemeConfig): { colors: string[]; photo: boolean } {
   const style = theme.bgStyle || 'solid';
   if (style === 'solid') return { colors: theme.bgColor ? [theme.bgColor] : [], photo: false };
-  if (style === 'gradient') {
-    const stops = gradientStops(theme.bgGradient);
-    if (theme.bgColor && !stops.length) return { colors: [theme.bgColor], photo: false };
-    return { colors: stops, photo: false };
-  }
+  if (style === 'gradient') return { colors: gradientBackground(theme), photo: false };
   if (style === 'mesh') return { colors: [...meshStops(theme), ...(theme.bgColor ? [theme.bgColor] : [])], photo: false };
-  const opacity = theme.bgOverlayOpacity ?? 0.42;
-  if (opacity <= 0) return { colors: [], photo: true };
-  const overlay = theme.bgFromBrand === 'photo' ? theme.accentColor || '#000000' : '#000000';
-  const blended = blendHex(theme.bgColor || '#111114', overlay, opacity);
-  return { colors: blended ? [blended] : [], photo: true };
+  return { colors: photoBackground(theme), photo: true };
 }
 
 function worstRatio(text: string, behind: readonly string[]): number | null {
@@ -86,16 +93,20 @@ export function nudgeColorForContrast(color: string, behind: readonly string[], 
   const target = required + SAFETY_MARGIN;
   let best: { step: number; color: string } | null = null;
   for (const end of [[0, 0, 0], [255, 255, 255]]) {
-    for (let step = 0; step <= 100; step++) {
-      const candidate = toHex(start.map((value, index) => value + (end[index] - value) * (step / 100)));
-      const ratio = worstRatio(candidate, behind);
-      if (ratio !== null && ratio >= target) {
-        if (!best || step < best.step) best = { step, color: candidate };
-        break;
-      }
-    }
+    const found = firstPassingStep(start, end, behind, target);
+    if (found && (!best || found.step < best.step)) best = found;
   }
   return best?.color ?? null;
+}
+
+/** Walks from `start` towards `end` in 1% steps and returns the first colour that reaches `target` against every background. */
+function firstPassingStep(start: number[], end: number[], behind: readonly string[], target: number): { step: number; color: string } | null {
+  for (let step = 0; step <= 100; step++) {
+    const candidate = toHex(start.map((value, index) => value + (end[index] - value) * (step / 100)));
+    const ratio = worstRatio(candidate, behind);
+    if (ratio !== null && ratio >= target) return { step, color: candidate };
+  }
+  return null;
 }
 
 interface Check { key: ContrastKey; label: string; color: string | undefined; fallback?: string; behind: string[]; required: number }
