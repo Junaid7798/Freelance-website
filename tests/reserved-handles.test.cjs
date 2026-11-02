@@ -60,6 +60,17 @@ test('every sign-in alias redirect path is a reserved handle', () => {
   }
 });
 
+test('Flought hostnames and support mailboxes are reserved in TypeScript and in the newest SQL list', () => {
+  const extra = ['www', 'support', 'mail', 'notices', 'help', 'status', 'blog', 'docs', 'app', 'cdn', 'static', 'login'];
+  for (const name of extra) {
+    assert.equal(handles.normalizeHandle(name), null, `${name} must be rejected by normalizeHandle`);
+    assert.ok(handles.isReservedHandle(name), `${name} must be reserved`);
+    assert.ok(handles.describeHandleInput(`@${name.toUpperCase()}`).error, `${name} must be rejected with @ and capitals`);
+  }
+  const sql = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261102000100_reserve_www_support.sql'), 'utf8');
+  for (const name of extra) assert.ok(sql.includes(`'${name}'`), `${name} missing from the new migration`);
+});
+
 test('robots blocks private areas without hiding handles that share a prefix', () => {
   const { default: robots } = loadTs('src/app/robots.ts', { '@/lib/urlSafety': { publicSiteOrigin: () => 'https://x.test' } });
   const rule = [].concat(robots().rules)[0];

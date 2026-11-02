@@ -14,6 +14,7 @@ import { StudioIdentity } from '@/components/studio/StudioIdentity';
 import { StudioPublishedDialog } from '@/components/studio/StudioPublishedDialog';
 import { StudioPreview } from '@/components/studio/StudioPreview';
 import { hiddenBlockCount, hiddenBlocksText, showAllBlocks } from '@/lib/studio/hiddenBlocks';
+import { useFocusMissingName } from '@/components/studio/useFocusMissingName';
 import { useStudioPreviewController, type StudioPreviewController } from '@/components/studio/useStudioPreviewController';
 import { useStudioHistoryControls } from '@/components/studio/useStudioHistoryControls';
 import { studioCanvasEditing } from '@/components/studio/studioCanvasEditing';
@@ -200,6 +201,7 @@ function StudioContent(): ReactElement {
   const { tab, mobileView } = preview;
   const toolbarRef = useStudioToolbarHeight();
   useEffect(() => { reportFunnel('studio_open', audience); }, [audience]);
+  useFocusMissingName(state.error, preview.requestEdit);
   const reloadLatestFromServer = async (): Promise<void> => {
     preview.resetPreview();
     await reloadLatest();

@@ -22,6 +22,7 @@ Use the npm entry points so the installed Tailwind compiler generates global CSS
 - The pending authentication upgrade requires proof of email ownership; it must not use auto-confirmed signup. Test confirmation and recovery through the application's Resend transport and unconfirmed-account resend through Supabase SMTP on staging. Keep Google disabled until the documented legacy-account and identity-collision gates pass. Session checks stay on the server.
 - Set `FLOUGHT_DATA_BACKEND=supabase` only after migration/recovery tests pass. Missing/invalid configuration must fail explicitly; an outage must never select empty local storage.
 - Keep billing, live tracking and real audits disabled until their own service gates are ready. Choose Dodo test mode explicitly and use a separate staging database; never mix test receipts into production entitlements.
+- Set `FLOUGHT_ADMIN_USER_IDS` (server-only) to a comma-separated list of Supabase auth user ids, not email addresses, to open the admin panel and the gift-code and funnel routes to those accounts. Leave it empty or unset and admin stays closed. `FLOUGHT_ADMIN_EMAILS` is ignored.
 
 ## Health and monitoring
 

@@ -54,7 +54,7 @@ export function SettingsPanel({ profile, onChange, savedUsername, published = fa
       <p className="studio-hint">Connect pages from this browser before switching devices. Unsaved changes remain in this browser until you save.</p>
     </Section>
     <span ref={planAnchor} id="studio-plan-anchor" />
-    <PlanCheckout profileId={profile.id} requested={requestedCheckout} disabled={disabled} />
+    <PlanCheckout profileId={profile.id} requested={requestedCheckout} disabled={disabled} planGrant={profile.planGrant} planStatus={profile.planStatus} />
     <GiftCodeField savedUsername={savedUsername} disabled={disabled} />
     {commerceEnabled && (hasProductBlocks(profile.blocks) || Boolean(profile.commerce?.disclosureText)) && <ProductDisclosureSettings profile={profile} onChange={onChange} />}
     <Section title="Profile address" description="Choose the link you will share everywhere.">
