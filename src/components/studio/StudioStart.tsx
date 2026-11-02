@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent, type ReactElement } from 'react';
+import { StudioGoogleButton } from '@/components/studio/StudioGoogleButton';
 import { ACCOUNT_CREATE_STEPS, ACCOUNT_PASSWORD_HINT } from '@/lib/auth/copy';
 import { isRecord } from '@/lib/handles';
 import { passwordPolicyError, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/lib/auth/password';
@@ -58,7 +59,9 @@ export function StudioStart({ returnTo = '/studio?new=1' }: { returnTo?: string 
       <p>We sent a confirmation link to {email.trim()}.</p>
       <p>Open it to continue. It can take a minute, and it may land in your spam folder.</p>
       <a href={`/account?next=${encodeURIComponent(safeReturn)}`}>Open account to resend confirmation or recover access</a>
-    </div> : <form onSubmit={event => void submit(event)}>
+    </div> : <>
+    <StudioGoogleButton next={safeReturn} />
+    <form onSubmit={event => void submit(event)}>
       <label htmlFor="studio-start-email">Email address</label>
       <input id="studio-start-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="you@email.com" />
       <label htmlFor="studio-start-password">Password</label>
@@ -68,7 +71,7 @@ export function StudioStart({ returnTo = '/studio?new=1' }: { returnTo?: string 
       </div>
       <button className="studio-primary" type="submit" disabled={busy || !email.trim() || password.length < (mode === 'create' ? PASSWORD_MIN_LENGTH : 8)}>{busy ? 'Opening…' : mode === 'create' ? 'Create my page' : 'Sign in'}</button>
       <p className="studio-start-hint">{mode === 'create' ? ACCOUNT_PASSWORD_HINT : 'Use the email and password you chose for Flought.'}</p>
-    </form>}
+    </form></>}
     {!pendingEmail && <p className="studio-start-hint"><a href={`/account?next=${encodeURIComponent(safeReturn)}`}>More sign-in and recovery options</a></p>}
     {error && <p className="studio-error" role="alert">{error}</p>}
   </section>;

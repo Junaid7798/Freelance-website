@@ -1,6 +1,6 @@
 import { accountClient, privilegedDataClient } from '@/lib/auth/server';
 import { accountTrust } from '@/lib/auth/trust';
-import { accountRequiresUpgrade } from '@/lib/auth/trustServer';
+import { accountRequiresUpgrade, discardFreshUnprovenGoogleUser } from '@/lib/auth/trustServer';
 import { clearGoogleFlow, consumeGoogleFlow } from '@/lib/auth/googleFlow';
 import { safeAuthReturn } from '@/lib/auth/redirects';
 import { dataBackend, siteOrigin } from '@/lib/server/config';
@@ -57,6 +57,7 @@ export async function GET(request: Request): Promise<Response> {
     const googleUser = user && (user.app_metadata?.provider === 'google' || user.identities?.some(identity => identity.provider === 'google'));
     if (result.error || !user || !validFlow || !googleUser) {
       const revoked = user ? await revokeCurrentSession() : true;
+      if (user && googleUser) await discardFreshUnprovenGoogleUser(user);
       headers.Location = accountLocation(next, revoked ? (flow ? 'google-unavailable' : 'link-invalid') : 'session-revoke-failed');
       return new Response(null, { status: 303, headers });
     }

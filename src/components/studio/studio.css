@@ -180,5 +180,11 @@
 .studio-start-shell .studio-toolbar-brand>a{min-width:44px;min-height:44px;line-height:normal}
 #studio-start-content:focus{outline:none}
 .studio-start-field{position:relative}
+.studio-start .studio-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:0 0 4px;border:1px solid var(--studio-line);border-radius:10px;background:var(--studio-surface);color:var(--studio-text);font-weight:600;text-decoration:none}
+.studio-start .studio-google img{width:20px;height:20px}
+.studio-start .studio-google:hover{border-color:var(--studio-text)}
+.studio-start .studio-google:focus-visible{outline:3px solid var(--studio-accent);outline-offset:3px}
+.studio-start-divider{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--studio-muted);font-size:12px}
+.studio-start-divider::before,.studio-start-divider::after{content:'';height:1px;flex:1;background:var(--studio-line)}
 .studio-start .studio-start-field input{padding-right:72px}
 .studio-start .studio-start-toggle{position:absolute;top:2px;right:4px;min-width:56px;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--studio-muted);font-size:13px;cursor:pointer}
