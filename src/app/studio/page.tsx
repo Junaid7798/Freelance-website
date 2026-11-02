@@ -257,7 +257,7 @@ function StudioContent(): ReactElement {
   if (showsStarterPicker(profile, state, fresh, { starterComplete, pickerSessionDone, starterInProgress })) return <StartShell>
     <TemplatePicker profile={profile} savedUsername={state.savedUsername} skipCards={skipStarterCards} initialTemplate={selectedTemplate} initialStyle={{ palette: params.get('palette'), font: params.get('font') }} saving={saving} commerceEnabled={state.layoutCommerceWritesEnabled} saveError={state.error}
       onSave={() => save(false)} onApply={(next, nextTab) => { setStarterInProgress(true); update(reconcileBuilderLayout(next)); resetHistories(); preview.setTab(nextTab); }}
-      onStarterSaved={(username, shop) => { setStarterComplete(true); setStarterInProgress(false); if (shop && state.layoutCommerceWritesEnabled) preview.reportNotice('Your private draft is ready. In Content, choose Product to add your first item.'); router.replace(studioHandleHref(username, audience)); }} />
+      onStarterSaved={(username, shop) => { setStarterComplete(true); setStarterInProgress(false); if (shop && state.layoutCommerceWritesEnabled) { preview.reportNotice('Your private draft is ready. In Content, choose Product to add your first item.'); } router.replace(studioHandleHref(username, audience)); }} />
   </StartShell>;
   const handle = normalizeHandle(profile.username);
   const hiddenCount = hiddenBlockCount(profile.blocks);

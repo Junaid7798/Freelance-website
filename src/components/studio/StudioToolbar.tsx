@@ -16,7 +16,7 @@ import { PlanChip, type PlanSummary } from './PlanChip';
 import type { EditorState } from '@/lib/studio/editorState';
 import type { StudioView } from '@/lib/studio/studioTypes';
 
-export function StudioToolbar({ state, dirty, saving, publishReason, trialActive = false, view, onChangeView, toolbarRef, profiles, currentKnown, profileUsername, profileLabel, profileDisplayName = '', profileAvatarUrl, plan, onOpenPlan = () => {}, onNewPage, draftHandle = '', copied = false, onCopyLink = () => {}, history, onSwitch, onSaveDraft, onPublish }: {
+export function StudioToolbar({ state, dirty, saving, publishReason, trialActive = false, view, onChangeView, toolbarRef, profiles, currentKnown, profileUsername, profileLabel, profileDisplayName = '', profileAvatarUrl, plan, onOpenPlan = () => { /* no-op default */ }, onNewPage, draftHandle = '', copied = false, onCopyLink = () => { /* no-op default */ }, history, onSwitch, onSaveDraft, onPublish }: {
   state: EditorState; dirty: boolean; saving: boolean; publishReason: string | null;
   trialActive?: boolean;
   view: StudioView; onChangeView: (view: StudioView) => void;

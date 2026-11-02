@@ -14,7 +14,7 @@ interface InspectorFocusValue {
   acknowledge: (turn: number) => void;
 }
 
-const idle: InspectorFocusValue = { focusSection: () => {}, pending: null, acknowledge: () => {} };
+const idle: InspectorFocusValue = { focusSection: () => { /* no-op default */ }, pending: null, acknowledge: () => { /* no-op default */ } };
 const InspectorFocusContext = createContext<InspectorFocusValue>(idle);
 
 const SETTLE_FRAMES = 8;
@@ -54,7 +54,7 @@ function settleOnSection(section: InspectorSectionId, interrupted: () => boolean
  * Lets any Studio code open a Design section: it switches to the Design tab, then the inspector scrolls to the section and flags it.
  * A request waits until the inspector is mounted, so switching tabs first is safe, and it is dropped once handled so reopening the tab later never replays it.
  */
-export function InspectorFocusProvider({ onOpenDesign = () => {}, children }: { readonly onOpenDesign?: () => void; readonly children?: ReactNode }): ReactElement {
+export function InspectorFocusProvider({ onOpenDesign = () => { /* no-op default */ }, children }: { readonly onOpenDesign?: () => void; readonly children?: ReactNode }): ReactElement {
   const [pending, setPending] = useState<InspectorFocusRequest | null>(null);
   const focusSection = useCallback((section: InspectorSectionId, options?: InspectorFocusOptions): void => {
     onOpenDesign();

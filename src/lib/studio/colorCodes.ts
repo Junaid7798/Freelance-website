@@ -8,7 +8,7 @@ import { hexToHsl, hexToRgb, hslToHex, rgbToHex, type Hsl, type Rgb } from '../c
 export interface Hsv { h: number; s: number; v: number }
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
-const NUMBER = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)`;
+const NUMBER = String.raw`[+-]?(?:\d+(?:\.\d*)?|\.\d+)`;
 const FUNCTION = /^(rgb|hsl)a?\s*\(([^)]*)\)$/i;
 
 function numbers(body: string): string[] | null {

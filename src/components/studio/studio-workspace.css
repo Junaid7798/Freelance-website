@@ -26,9 +26,9 @@
 .studio-shell .studio-quick{margin:0 0 26px;padding:18px;border:1px solid var(--studio-line);border-radius:var(--studio-radius,16px);background:var(--studio-card,#fff)}
 .studio-shell .studio-quick>h4{margin:0 0 4px;font-size:16px;font-weight:650;letter-spacing:-.02em}
 .studio-shell .studio-quick-lede{margin:0 0 14px;color:var(--studio-muted);font-size:13px}
-.studio-shell .studio-quick-row{display:flex;flex-wrap:wrap;gap:8px}
+.studio-shell .studio-quick-row{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
 .studio-shell .studio-quick-row+.studio-quick-row{margin-top:12px}
-.studio-shell .studio-quick-row button{display:grid;gap:7px;justify-items:stretch;width:96px;min-height:0;padding:8px;border-radius:14px;text-align:left}
+.studio-shell .studio-quick-row button{display:grid;gap:7px;justify-items:stretch;width:96px;min-height:0;padding:8px;border-radius:14px;text-align:left;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:start}
 .studio-shell .studio-quick-row button i{position:relative;display:block;aspect-ratio:3/2;overflow:hidden;border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px #171B2420}
 .studio-shell .studio-quick-row button i b{position:absolute;display:block}
 .studio-shell .studio-quick-row button i b:first-child{left:11%;top:24%;width:54%;height:15%;border-radius:4px;background:var(--ink)}
@@ -67,8 +67,8 @@
   .studio-dock{display:none}
   .studio-shell:not(.studio-start-shell){display:flex;flex-direction:column;height:100svh;padding-bottom:0;overflow:hidden}
   .studio-shell .studio-workspace{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:0;gap:0;grid-template-columns:minmax(480px,620px) minmax(0,1fr)}
-  .studio-shell .studio-edit-column{height:100%;max-width:none;margin:0;padding:24px 32px 96px;overflow-y:auto;border-right:1px solid var(--studio-line);scrollbar-gutter:stable;overscroll-behavior:contain}
-  .studio-shell .studio-edit-column .studio-tab-nav{position:sticky}
+  .studio-shell .studio-edit-column{height:100%;max-width:none;margin:0;padding:0 32px 96px;overflow-y:auto;border-right:1px solid var(--studio-line);scrollbar-gutter:stable;overscroll-behavior:contain}
+  .studio-shell .studio-edit-column .studio-tab-nav{position:sticky;box-shadow:0 -12px 0 0 var(--studio-bg),0 10px 18px -14px #171B2440}
   .studio-shell .studio-workspace>.studio-preview-column{position:relative;top:auto;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:start;gap:8px 10px;height:100%;max-height:none;padding:18px 24px 14px;overflow-y:auto;background-color:var(--studio-canvas);background-image:radial-gradient(#171B2418 1px,transparent 1px);background-size:20px 20px}
   .studio-shell .studio-preview-column>*{grid-column:1/-1}
   .studio-shell .studio-preview-column>.studio-preview-mode{grid-column:1;justify-self:end}
@@ -237,7 +237,7 @@
 .studio-shell .studio-switch-item[aria-checked=true]{background:var(--brand-accent-soft,#EDF1FF)}
 .studio-switch-check{flex:0 0 auto;margin-left:auto;color:var(--studio-accent)}
 .studio-switch-item .studio-switch-handle{display:block}
-.studio-shell .studio-switch-new{margin-top:4px;border-top:1px solid var(--studio-line);border-radius:0 0 12px 12px;color:var(--studio-accent)}
+.studio-shell .studio-switch-new{margin-top:4px;border-top:1px solid var(--studio-line);border-radius:0 0 12px 12px;color:var(--studio-accent);justify-content:flex-start}
 .studio-switch-extras{display:grid;gap:2px;margin-top:4px;padding-top:4px;border-top:1px solid var(--studio-line)}
 
 /* Plan chip. */
@@ -250,16 +250,12 @@
 
 /* Sticky tab bar on the desktop workspace: the column has no top padding, so scrolled content cannot pass above it. */
 @media(min-width:1100px){
-  .studio-shell .studio-edit-column{padding-top:0}
   .studio-shell .studio-edit-column>.studio-identity-row:first-child{margin-top:24px}
-  .studio-shell .studio-edit-column .studio-tab-nav{box-shadow:0 -12px 0 0 var(--studio-bg),0 10px 18px -14px #171B2440}
 }
 
 /* Design top: the template card keeps one height whether or not the reset link shows; Quick style cards share a row height. */
 .studio-shell .studio-style-template-copy>span,.studio-shell .studio-style-template-reset{display:flex;align-items:center;min-height:28px}
 .studio-shell .studio-style-template-reset{justify-content:flex-start;padding:0;border:0;background:transparent;color:var(--studio-accent);font-size:12px;font-weight:550;text-align:left;text-decoration:underline;text-underline-offset:3px}
-.studio-shell .studio-quick-row{align-items:stretch}
-.studio-shell .studio-quick-row button{grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:start}
 @media(min-width:430px) and (max-width:559px){
   .studio-shell .studio-style-template{grid-template-columns:44px minmax(0,1fr);align-items:start}
   .studio-shell .studio-style-template-actions{grid-column:2;grid-row:auto;flex-direction:row;align-items:center}
@@ -277,7 +273,6 @@
   .studio-shell .studio-unified-preview:has(.studio-preview-hidden-note) .studio-responsive-frame{height:calc(100svh - var(--studio-toolbar-height,64px) - 130px - 58px)}
 }
 @media(min-width:1100px) and (pointer:coarse){.studio-shell .studio-preview-block-note.studio-preview-hidden-note button{min-height:44px}}
-.studio-shell .studio-switch-new{justify-content:flex-start}
 
 /* Intro heading. */
 .studio-starter-intro h1{text-wrap:balance}

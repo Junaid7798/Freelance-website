@@ -12,6 +12,7 @@ import type { PreviewEditRequest, PreviewEditTarget } from '@/lib/studio/preview
 import { isBlankAppearance } from '@/lib/studio/appearanceScope';
 import type { AppearanceEntry, EditorTab, PreviewMode, StudioView } from '@/lib/studio/studioTypes';
 
+const VISUAL_DESIGN = 'visual-design';
 type AppearanceTrial = { kind: 'template'; templateId: TemplateId } | { kind: 'visual-design'; revision: VisualDesignRevision; layout: ContentLayout }
   | { kind: 'conversion'; templateId: TemplateId; choice: ConversionChoice };
 
@@ -61,8 +62,8 @@ function describeTrial(trial: AppearanceTrial | null): { templateId: TemplateId 
   return {
     templateId: trial?.kind === 'template' ? trial.templateId : null,
     conversion: trial?.kind === 'conversion' ? trial : null,
-    visualRevision: trial?.kind === 'visual-design' ? trial.revision : null,
-    visualLayout: trial?.kind === 'visual-design' ? trial.layout : null,
+    visualRevision: trial?.kind === VISUAL_DESIGN ? trial.revision : null,
+    visualLayout: trial?.kind === VISUAL_DESIGN ? trial.layout : null,
   };
 }
 
@@ -89,7 +90,7 @@ function stagedProfile(profile: CreatorProfile | null, conversion: ConversionPre
   }
   if (!profile) return profile;
   if (trial?.kind === 'template') return stageTemplate(profile, trial.templateId, layoutChoice);
-  if (trial?.kind === 'visual-design') return visualRestyle?.(trial.revision, profile, trial.layout) ?? profile;
+  if (trial?.kind === VISUAL_DESIGN) return visualRestyle?.(trial.revision, profile, trial.layout) ?? profile;
   return profile;
 }
 
@@ -199,7 +200,7 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
     const trialKey = key;
     const trialProfileId = profile.id;
     endAppearanceEdit(); trigger.current = source ?? null;
-    patch({ trial: { kind: 'visual-design', revision, layout }, compareCurrent: false, mode: 'edit', notice: '' });
+    patch({ trial: { kind: VISUAL_DESIGN, revision, layout }, compareCurrent: false, mode: 'edit', notice: '' });
     changeView('preview');
     try {
       const designRestyleModule = await loadVisualRestyle();
@@ -252,8 +253,8 @@ export function useStudioPreviewController({ profile, scope, canEdit, saving, in
       notice: missingSection ? 'That section is no longer on this page. You can choose another section below.' : '' });
     changeView('edit', false, false);
   };
-  const setMode = (mode: PreviewMode): void => { if (mode === 'test' && current.trial) return; patch({ mode }); };
-  const setEntry = (next: AppearanceEntry): void => { endAppearanceEdit(); if (current.trial && next !== 'templates') return; patch({ entry: next }); };
+  const setMode = (mode: PreviewMode): void => { if (mode === 'test' && current.trial) { return; } patch({ mode }); };
+  const setEntry = (next: AppearanceEntry): void => { endAppearanceEdit(); if (current.trial && next !== 'templates') { return; } patch({ entry: next }); };
   const conversion = conversionPreview(profile, conversionTrial, conversionCapabilities);
   const staged = stagedProfile(profile, conversion, current.trial, layoutChoice, visualRestyle);
   const visualDesignLoading = tryingVisualDesignRevision !== null && visualRestyle === null;

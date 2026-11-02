@@ -8,6 +8,7 @@ export interface StudioStatusChipModel {
   live: boolean;
 }
 
+const UNSAVED = 'Unsaved changes';
 const SUCCESS_STATUSES: SaveStatus[] = ['Draft saved', 'Published'];
 
 export function studioStatusChip(state: {
@@ -27,7 +28,7 @@ export function studioStatusChip(state: {
     const label = state.lastSaveAttempt === 'publish' ? 'Publish failed' : "Couldn't save draft";
     return { label, tone: 'error', live: true };
   }
-  if (state.dirty || state.status === 'Unsaved changes') return { label: 'Unsaved changes', tone: 'neutral', live: false };
+  if (state.dirty || state.status === UNSAVED) return { label: UNSAVED, tone: 'neutral', live: false };
   return savedChip(state.status);
 }
 
@@ -48,7 +49,7 @@ export type StudioStatusDot = 'none' | 'unsaved' | 'progress' | 'error' | 'live'
 export function studioStatusDot(chip: StudioStatusChipModel): StudioStatusDot {
   if (chip.tone === 'error') return 'error';
   if (chip.tone === 'progress') return 'progress';
-  if (chip.label === 'Unsaved changes') return 'unsaved';
+  if (chip.label === UNSAVED) return 'unsaved';
   if (chip.tone === 'live') return 'live';
   return 'none';
 }

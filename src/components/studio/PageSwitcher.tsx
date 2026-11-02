@@ -43,7 +43,7 @@ function Avatar({ page }: Readonly<{ page: SwitcherPage }>): ReactElement {
  * Which page you are editing, as a menu instead of the browser's own select: avatar, name, address and status for each page,
  * and "New page" at the end. Arrow keys move, Escape and a click outside close it and Escape returns focus to the button.
  */
-export function PageSwitcher({ pages = [], currentKnown = true, current = { username: '' }, currentLabel = '', statusLabel = '', statusDot = 'none', disabled = false, onSwitch = () => {}, onNew, share, copied = false, onCopyLink = () => {}, plan = null }: Readonly<PageSwitcherProps>): ReactElement {
+export function PageSwitcher({ pages = [], currentKnown = true, current = { username: '' }, currentLabel = '', statusLabel = '', statusDot = 'none', disabled = false, onSwitch = () => { /* no-op default */ }, onNew, share, copied = false, onCopyLink = () => { /* no-op default */ }, plan = null }: Readonly<PageSwitcherProps>): ReactElement {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);

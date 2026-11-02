@@ -144,7 +144,7 @@ export function PhotoPalette({ theme = {}, avatarUrl = '', applyTheme = () => un
   const swatchIndex = here?.index ?? 0;
   const picked = swatches[swatchIndex] ?? swatches[0];
   const choose = (change: Choice): void => setPick({ url, index: change.index ?? here?.index ?? 0, mode: change.mode ?? here?.mode ?? null });
-  const toggle = (): void => { if (open) clear(); setOpen(value => !value); };
+  const toggle = (): void => { if (open) { clear(); } setOpen(value => !value); };
 
   const usePalette = (): void => {
     if (!generated) return;

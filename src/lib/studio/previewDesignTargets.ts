@@ -16,6 +16,8 @@ export interface DesignTarget {
   readonly role?: RoleKey;
 }
 
+const TYPE_LABEL = 'Style: Type';
+
 /** Blocks the renderer draws as a link card or button; their look is the Buttons section. */
 const BUTTON_BLOCKS: ReadonlySet<BlockType> = new Set<BlockType>(['link', 'bento_card', 'whatsapp_chat', 'tour_date', 'map_location']);
 
@@ -26,14 +28,14 @@ const BUTTON_BLOCKS: ReadonlySet<BlockType> = new Set<BlockType>(['link', 'bento
  */
 export function designTargetFor(target: PreviewEditTarget, blocks: readonly { id: string; type: BlockType }[], options: { readonly buttons?: boolean } = {}): DesignTarget | null {
   switch (target.kind) {
-    case 'name': return { section: 'type', label: 'Style: Type', contentLabel: 'Edit text' };
-    case 'bio': return { section: 'type', label: 'Style: Type', contentLabel: 'Edit text' };
+    case 'name': return { section: 'type', label: TYPE_LABEL, contentLabel: 'Edit text' };
+    case 'bio': return { section: 'type', label: TYPE_LABEL, contentLabel: 'Edit text' };
     case 'avatar': return { section: 'layout', label: 'Style: Header', contentLabel: 'Change photo' };
     case 'socials': return { section: 'buttons', label: 'Style: Icons', contentLabel: 'Edit links' };
     case 'block': {
       const block = blocks.find(item => item.id === target.blockId);
       if (!block) return null;
-      if (block.type === 'header_text') return { section: 'type', label: 'Style: Type', contentLabel: 'Edit text' };
+      if (block.type === 'header_text') return { section: 'type', label: TYPE_LABEL, contentLabel: 'Edit text' };
       // Updated templates style only a featured link and form buttons. For an ordinary link the Buttons section has nothing to change, so the colours (which do reach it) are the useful destination.
       if (BUTTON_BLOCKS.has(block.type)) return options.buttons === false ? { section: 'colour', label: 'Style: Colour', contentLabel: 'Edit link' } : { section: 'buttons', label: 'Style: Buttons', contentLabel: 'Edit link' };
       return null;

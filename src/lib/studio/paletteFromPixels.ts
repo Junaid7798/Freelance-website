@@ -114,7 +114,7 @@ function vividness(hex: string): number {
 export function pickAccentSwatch(swatches: readonly Swatch[]): Swatch | null {
   if (!swatches.length) return null;
   const scored = swatches.map(swatch => ({ swatch, score: vividness(swatch.hex) * (0.4 + Math.sqrt(swatch.share)) }));
-  const best = scored.reduce((top, item) => item.score > top.score ? item : top);
+  const best = scored.reduce((top, item) => item.score > top.score ? item : top, scored[0]);
   if (best.score >= 0.04) return best.swatch;
   return [...swatches].sort((a, b) => Math.abs(relativeLuminance(a.hex) - 0.2) - Math.abs(relativeLuminance(b.hex) - 0.2))[0];
 }

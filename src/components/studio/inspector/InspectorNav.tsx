@@ -4,7 +4,7 @@ import { INSPECTOR_SECTIONS, inspectorSectionDomId, type InspectorSectionId } fr
 interface InspectorNavProps { active?: InspectorSectionId; onSelect?: (id: InspectorSectionId) => void }
 
 /** Sticky chip row for the Design tab. It scrolls sideways on a narrow screen and keeps the current section's chip in view. */
-export function InspectorNav({ active = 'style', onSelect = () => {} }: Readonly<InspectorNavProps>): ReactElement {
+export function InspectorNav({ active = 'style', onSelect = () => { /* no-op default */ } }: Readonly<InspectorNavProps>): ReactElement {
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const chips = row.current;
