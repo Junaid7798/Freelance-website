@@ -45,3 +45,13 @@ test('the legal pages disclose Google Analytics on marketing pages', () => {
   assert.doesNotMatch(privacy + cookies, /does not load advertising or third-party analytics/);
   assert.doesNotMatch(cookies, /load third-party analytics on its own pages/);
 });
+
+test('only a handle-shaped ref from the badge is passed on as the referrer', () => {
+  assert.equal(ga.badgeReferrer('?ref=JaneDoe&archetype=sound'), 'janedoe');
+  assert.equal(ga.badgeReferrer('?ref=audit&handle=x'), 'audit');
+  assert.equal(ga.badgeReferrer(''), null);
+  assert.equal(ga.badgeReferrer('?ref='), null);
+  assert.equal(ga.badgeReferrer('?ref=a b'), null);
+  assert.equal(ga.badgeReferrer('?ref=' + 'a'.repeat(41)), null);
+  assert.equal(ga.badgeReferrer('?ref=https://evil.example'), null);
+});

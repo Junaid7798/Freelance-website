@@ -5,7 +5,7 @@ import { publicSiteOrigin } from '@/lib/urlSafety';
 import { AUDIENCE_SLUGS, audiencePath } from '@/lib/audiences';
 
 const LEGAL_ROUTES = ['/terms/acceptable-use', '/terms/refunds', '/terms/copyright', '/privacy/cookies'] as const;
-const MARKETING_ROUTES = ['/', '/templates', '/pricing', '/audit', '/terms', '/privacy', ...AUDIENCE_SLUGS.map(audiencePath), ...LEGAL_ROUTES] as const;
+const MARKETING_ROUTES = ['/', '/templates', '/pricing', '/terms', '/privacy', ...AUDIENCE_SLUGS.map(audiencePath), ...LEGAL_ROUTES] as const;
 
 /** Test and QA pages (handles starting with `qa-`) can be published, but they must never be offered to search engines. */
 function isIndexableHandle(username: string): boolean {
