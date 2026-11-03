@@ -5,6 +5,14 @@ import type { ProfileBlock } from '@/lib/types';
 const IMPORT_TIMEOUT_MS = 8500;
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 350;
+// Production logs showed linktr.ee answering 406 (and resetting connections) to a bare "compatible; bot" User-Agent while
+// serving the same page to a browser-shaped one, so real handles failed. The request is a browser-shaped one that still
+// names Flought; it fetches only the public page the owner asked to import.
+const REQUEST_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 FloughtImport/1.0 (+https://flought.com)',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9',
+};
 const UNREACHABLE = 'Linktree is not answering right now; it sometimes turns away automated requests. Try again in a moment, or add your links by hand in Studio.';
 const MAX_RESPONSE_BYTES = 1024 * 1024;
 const MAX_IMPORTED_LINKS = 50;
@@ -106,7 +114,7 @@ export async function scrapeLinktree(handle: string): Promise<ScrapedProfile> {
     try {
       response = await fetch(`https://linktr.ee/${encodeURIComponent(handle)}`, {
         signal: controller.signal, redirect: 'manual', cache: 'no-store',
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; FloughtImport/1.0)', Accept: 'text/html,application/xhtml+xml' },
+        headers: REQUEST_HEADERS,
       });
     } catch (error) {
       if (controller.signal.aborted) throw error;

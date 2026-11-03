@@ -284,3 +284,15 @@ test('three refusals in a row say Linktree is not answering and point to Studio'
   await assert.rejects(scrapeLinktree('alice'), /not answering right now.*by hand in Studio/);
   assert.equal(calls.length, 3);
 });
+
+test('the import request is browser-shaped, names Flought and sends language and accept headers', async () => {
+  let seen;
+  const html = '<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { account: { pageTitle: 'Alice' }, links: [] } } }) + '</script>';
+  const { scrapeLinktree } = loadTs('src/app/api/import/scrape.ts', { __globals: {
+    fetch: async (_url, init) => { seen = init.headers; return new Response(html, { status: 200 }); },
+  } });
+  await scrapeLinktree('alice');
+  assert.match(seen['User-Agent'], /^Mozilla\/5\.0 \(.*\) AppleWebKit.*Chrome\/.*FloughtImport\/1\.0/);
+  assert.match(seen.Accept, /text\/html/);
+  assert.ok(seen['Accept-Language']);
+});
