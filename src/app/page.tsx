@@ -1,5 +1,6 @@
 import { Suspense, type ReactElement } from 'react';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { homeStructuredData } from '@/lib/seo/homeStructuredData';
 import { headers } from 'next/headers';
 import { getPublishedProfile } from '@/lib/server/profiles';
 import { resolvePublicHost } from '@/lib/server/domains';
@@ -16,10 +17,12 @@ import { PlansAndQuestions } from '@/components/landing/PlansAndQuestions';
 import '@/components/landing/landing.css';
 
 export const metadata = pageMetadata({
-  title: 'Your world, well linked',
-  description: 'Bring your links, work, music, videos and contact details together. Choose a template for what you do, make your personal page yours, and publish when you are ready.',
+  title: 'A link in bio that looks like your work',
+  description: 'A Linktree alternative with designed templates. Import your Linktree, pick a look for your music, photos or projects, and share one link that opens in the app.',
   shareTitle: 'Flought — Your world, well linked',
   shareDescription: 'Your links, your work, your little corner of the internet.',
+  // No canonicalPath here: this route also serves a creator's page on a connected domain, and a fixed "/" canonical
+  // would tell search engines that page is a copy of flought.com.
 });
 
 const disconnectedCopy = {
@@ -48,6 +51,7 @@ async function HomeContent(): Promise<ReactElement> {
       <StartSection />
     </main>
     <Footer />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: homeStructuredData() }} />
   </div>;
 }
 

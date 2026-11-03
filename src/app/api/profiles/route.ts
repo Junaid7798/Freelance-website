@@ -5,6 +5,7 @@ import { apiError, assertSameOrigin, clientAddress, HttpError, ownerSession, pri
 import { assertRateLimit } from '@/lib/server/limits';
 import { getEditorProfile, isUsernameAvailable, saveEditorProfile } from '@/lib/server/profiles';
 import { requestOwner } from '@/lib/auth/identity';
+import { countFirstPublish, wasAlreadyPublished } from '@/lib/server/publishFunnel';
 import { assertWritesEnabled, dataBackend } from '@/lib/server/config';
 import { requestStudioWriterVersion, studioWriterRejection } from '@/lib/server/studioWriter';
 import { assertLayoutCommerceWrite, builderLayoutCapability, layoutCommerceWritesEnabled, safeSourceHandle } from '@/lib/server/layoutCommerce';
@@ -48,7 +49,10 @@ export async function POST(request: Request): Promise<Response> {
     const recoveryScope = owner.startsWith('account:') ? owner : 'legacy';
     if (dataBackend() === 'supabase' && body.expectedRecoveryScope !== recoveryScope) throw new HttpError(409, 'Your account changed. Reopen Studio before saving.');
     await assertLayoutCommerceWrite(profile, owner, Number(body.revision), sourceHandle, requestStudioWriterVersion(request));
-    const result = await saveEditorProfile(profile, owner, body.publish === true, Number(body.revision));
+    const asked = body.publish === true;
+    const alreadyPublished = asked ? await wasAlreadyPublished(profile, owner, sourceHandle) : true;
+    const result = await saveEditorProfile(profile, owner, asked, Number(body.revision));
+    countFirstPublish(asked, alreadyPublished, result.published);
     return privateJson({ ...result, recoveryScope, layoutCommerceWritesEnabled: layoutCommerceWritesEnabled(), builderLayout: await builderLayoutCapability() }, request, recoveryScope === 'legacy' ? session.token : undefined);
   } catch (error) { return apiError(error); }
 }

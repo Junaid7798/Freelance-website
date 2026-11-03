@@ -23,6 +23,15 @@ export function gaPagePath(pathname: string, search: string): string {
   return path;
 }
 
+/**
+ * Who sent this visitor: the creator handle (or "audit") that the "Made with Flought" badge adds as `?ref=`. Only a plain
+ * handle-shaped value is accepted, so the query string cannot carry anything else into Google Analytics.
+ */
+export function badgeReferrer(search: string): string | null {
+  const value = new URLSearchParams(search).get('ref');
+  return value && /^[a-z0-9_-]{1,40}$/i.test(value) ? value.toLowerCase() : null;
+}
+
 // Regions where analytics cookies stay off by default (EEA, UK, Switzerland), so no analytics cookie is set there without consent.
 export const CONSENT_DENIED_REGIONS: readonly string[] = [
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',

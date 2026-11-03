@@ -73,7 +73,9 @@ export function AudiencePage({ content }: { content: AudiencePageContent }): Rea
           <p className="aud-lede">{content.lede}</p>
           <div className="landing-actions">
             <Link className="landing-button aud-primary" href={primaryHref} prefetch={false}>Start with {primary.name} <LandingIcon /></Link>
-            <a className="landing-text-link" href="#waitlist">Or join the waitlist</a>
+            {offer.checkoutOpen
+              ? <a className="landing-text-link" href="#pages">See the templates</a>
+              : <a className="landing-text-link" href="#waitlist">Or join the waitlist</a>}
           </div>
           <p className="aud-smallprint">{offer.checkoutOpen
             ? '14 days of Pro, no card. If you do not subscribe, your page stays live.'
@@ -153,6 +155,7 @@ export function AudiencePage({ content }: { content: AudiencePageContent }): Rea
         </div></div>
       </section>
 
+      {!offer.checkoutOpen && (
       <section id="waitlist" className="aud-waitlist" aria-labelledby="aud-waitlist-title">
         <div className="landing-container aud-waitlist-inner">
           <div className="aud-waitlist-copy">
@@ -168,6 +171,7 @@ export function AudiencePage({ content }: { content: AudiencePageContent }): Rea
           </div>
         </div>
       </section>
+      )}
 
       <nav className="aud-others landing-container" aria-label="Pages for other creators">
         <span>Also made for</span>

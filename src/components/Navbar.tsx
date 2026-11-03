@@ -71,7 +71,6 @@ export function Navbar(): ReactElement {
           <Link href={accountHref} onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
           <Link href="/studio" className="flought-nav-mobile-studio" onClick={close}>Open Studio</Link>
           <div className="flought-nav-tools">
-            <Link href="/audit" onClick={close} aria-current={pathname === '/audit' ? 'page' : undefined}>Link audit</Link>
             <Link href="/analytics" onClick={close} aria-current={pathname === '/analytics' ? 'page' : undefined}>Audience</Link>
           </div>
         </nav>

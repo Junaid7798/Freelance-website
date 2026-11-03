@@ -3,7 +3,7 @@
 import { useEffect, type ReactElement } from 'react';
 import Script from 'next/script';
 import { usePathname } from 'next/navigation';
-import { CONSENT_DENIED_REGIONS, GA_MEASUREMENT_ID, GA_SCRIPT_SRC, gaPagePath, isMarketingPath } from '@/lib/analytics/marketingAnalytics';
+import { badgeReferrer, CONSENT_DENIED_REGIONS, GA_MEASUREMENT_ID, GA_SCRIPT_SRC, gaPagePath, isMarketingPath } from '@/lib/analytics/marketingAnalytics';
 
 type GaWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; [flag: string]: unknown };
 
@@ -36,6 +36,9 @@ export function MarketingAnalytics(): ReactElement | null {
     if (!w.gtag) installGtag(w);
     const path = gaPagePath(pathname, window.location.search);
     w.gtag?.('event', 'page_view', { page_path: path, page_location: window.location.origin + path, page_title: document.title });
+    // The badge on a creator's page links here with ?ref=<handle>, so the count of visits it brings is measured per creator.
+    const referrer = path === '/' ? badgeReferrer(window.location.search) : null;
+    if (referrer) w.gtag?.('event', 'badge_visit', { referrer_handle: referrer });
   }, [pathname, marketing]);
   return marketing ? <Script id="ga4-loader" src={GA_SCRIPT_SRC} strategy="afterInteractive" /> : null;
 }
