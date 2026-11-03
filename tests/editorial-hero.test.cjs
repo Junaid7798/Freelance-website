@@ -74,12 +74,12 @@ test('hero is a fixed porcelain field: no auto-cycling look, no background colou
   assert.doesNotMatch(source, /CYCLE_MS|MAX_AUTO_STEPS|setInterval|setAuto|--tint|animejs|ArchetypeView|templates\/model|localStorage/);
 });
 
-test('the closing band fits a 320px phone: one column, shrinkable children, and a headline that does not repeat the hero', () => {
+test('the closing band fits a 320px phone: one column, shrinkable children, and a headline that stays calmer than the hero', () => {
   const css = fs.readFileSync('src/components/landing/landing-final.css', 'utf8');
   assert.match(css, /\.final-inner\{[^}]*grid-template-columns:minmax\(0,1fr\)/, 'a single shrinkable column below 900px');
   assert.match(css, /\.final-inner>\*\{min-width:0\}/);
   assert.match(css, /\.final-side\{[^}]*min-width:0/);
-  assert.match(css, /\.landing-final h2\{[^}]*font-size:clamp\(36px,5vw,64px\)/);
+  assert.match(css, /\.landing-final h2\{[^}]*font-size:clamp\(40px,5\.5vw,76px\)/);
   const markup = fs.readFileSync('src/components/landing/StartSection.tsx', 'utf8');
   assert.match(markup, /<form className="final-claim" action="\/studio" method="get">/);
 });

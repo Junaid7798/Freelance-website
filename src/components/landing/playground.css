@@ -3,10 +3,11 @@
 .pg-inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(32px,5vw,56px)}
 .pg-slot,.pg-layout{display:contents}
 .pg-intro{order:1}
+#how-it-works.pg{padding-bottom:clamp(64px,7vw,96px)}
 .pg-device{order:2}
 .pg-controls{order:3}
 .pg-kicker{margin:0 0 18px;color:#B8C4FF;font-family:var(--font-geist-mono),ui-monospace,monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
-.pg-intro h2{margin:0 0 22px;font-size:clamp(2.9rem,8vw,6.6rem);line-height:.98;letter-spacing:-.065em;font-weight:550;text-wrap:balance}
+.pg-intro h2{margin:0 0 22px;font-size:clamp(44px,6vw,80px);line-height:.98;letter-spacing:-.065em;font-weight:550;text-wrap:balance}
 .pg-intro h2 em{color:#B8C4FF;font-family:var(--font-landing-serif),Georgia,serif;font-weight:400;letter-spacing:-.04em}
 .pg-intro p:not(.pg-kicker){max-width:44ch;margin:0;color:#B4BBCB;font-size:17px;line-height:1.65}
 .pg-controls{min-width:0}

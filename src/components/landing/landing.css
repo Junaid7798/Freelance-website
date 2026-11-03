@@ -3,7 +3,7 @@
 @import './landing-motion.css';
 
 .landing-page{--landing-paper:#FCFCF9;--landing-ink:#171B24;--landing-blue:#3155E7;--landing-muted:#5E636C;--landing-line:#DFE1E7;--landing-ease:cubic-bezier(.16,1,.3,1);--landing-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--landing-ink);background:var(--landing-paper)}
-.landing-container{width:min(1240px,calc(100% - 40px));margin-inline:auto}
+.landing-container{width:min(var(--flought-max,1240px),calc(100% - 2 * var(--flought-gutter,20px)));margin-inline:auto}
 .landing-page section[id],.landing-anchor{scroll-margin-top:100px}
 .landing-page :is(a,button,summary,input,select,[tabindex]):focus-visible{outline:3px solid var(--landing-blue);outline-offset:5px}
 .landing-page :is(h1,h2,h3,p){margin-top:0}
@@ -20,16 +20,10 @@
 .section-intro h2>span{color:var(--landing-blue)}
 .section-intro>p{color:var(--landing-muted);font-size:15px;line-height:1.75;max-width:38ch;margin-bottom:0}
 .section-intro .landing-eyebrow{margin-bottom:18px}
-.landing-page .flought-nav{top:0;width:100%;margin:0;background:color-mix(in srgb,var(--landing-paper) 90%,transparent);border:0;border-bottom:1px solid #171B2414;border-radius:0;box-shadow:none;backdrop-filter:blur(16px) saturate(1.4)}
-.landing-page .flought-nav-bar{min-height:72px;padding-inline:20px}
+.landing-page .flought-nav{top:0;width:100%;margin:0;background:color-mix(in srgb,var(--landing-paper) 97%,transparent);border:0;border-bottom:1px solid #171B2414;border-radius:0;box-shadow:none;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+.landing-page .flought-nav-bar{min-height:72px}
 .landing-page .flought-nav-cta{border-radius:9px}
 .landing-page .flought-nav:has(.flought-nav-mobile:not([hidden])){border-radius:0;background:var(--landing-paper)}
-.landing-page .flought-footer-inner{max-width:none;width:min(1240px,calc(100% - 40px));gap:28px;padding:38px 0}
-.landing-page .flought-footer-brand .flought-wordmark{margin-left:-6px}
-.landing-page .flought-footer-brand p{max-width:29ch;font-size:13px;line-height:1.7}
-.landing-page .flought-footer-links{gap:0 22px}
-.landing-page .flought-footer-links a{font-size:12px}
-@media(min-width:600px){.landing-container,.landing-page .flought-footer-inner{width:min(1240px,calc(100% - 64px))}}
+.landing-page .flought-footer-inner{gap:28px;padding-block:38px}
 @media(min-width:760px){.section-intro{grid-template-columns:1.2fr 1fr;gap:70px;margin-bottom:38px}.section-intro>p{justify-self:end}}
-@media(min-width:1100px){.landing-container,.landing-page .flought-footer-inner{width:min(1240px,calc(100% - 100px))}}
-@media(max-width:359px){.landing-container,.landing-page .flought-footer-inner{width:calc(100% - 32px)}.landing-button{padding-inline:17px;gap:16px;font-size:13px}.section-intro h2{font-size:2.35rem}.landing-page .flought-nav-bar{padding-inline:16px}}
+@media(max-width:359px){.landing-button{padding-inline:17px;gap:16px;font-size:13px}.section-intro h2{font-size:2.35rem}}
