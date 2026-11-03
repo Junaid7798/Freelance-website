@@ -27,8 +27,10 @@ const SHEET_MAX_HEIGHT = 640;
 /** Room kept above the swatch for the sticky toolbar and chips. */
 const STICKY_CLEARANCE = 140;
 const GAP = 8;
+/** Room kept under the tiles when they are let down to give a panel above them more height: the tiles plus their hint stay in view. */
+const TILES_FOOT = 60;
 /** The height the panel likes to have; with less room under the tiles it opens above them when that side is roomier. */
-const WANTED_HEIGHT = 560;
+const WANTED_HEIGHT = 520;
 /** Which readability check judges which role tile. The Button tile is judged by its text. */
 const ISSUE_ROLE: Record<string, RoleKey> = { titleColor: 'titleColor', bioColor: 'bioColor', accentColor: 'accentColor', buttonTextColor: 'buttonColor' };
 
@@ -77,10 +79,12 @@ function place(button: HTMLElement): Shown {
   const beside = (anchor: { left: number; top: number; width: number; height: number }): ReturnType<typeof placePopover> => placePopover(anchor, { width: right, height }, undefined, WANTED_HEIGHT);
   let placed = beside({ left: box.left, top: box.top, width: box.width, height: box.height });
   // On a short window the room under the tiles is less than the panel wants, so its last field (the colour code) would sit past the bottom edge.
-  // Bring the tiles up, as far as the sticky toolbar and chips allow, and measure again; whatever still does not fit scrolls inside the panel.
-  if (placed.mode === 'anchored' && placed.top !== undefined && placed.maxHeight < WANTED_HEIGHT) {
-    const shift = Math.min(WANTED_HEIGHT - placed.maxHeight, Math.max(0, box.top - STICKY_CLEARANCE));
-    if (shift > 0) {
+  // Opening under the tiles: bring them up, as far as the sticky toolbar and chips allow. Opening above them (the roomier side): let them down, keeping the
+  // tiles and their hint in view. Then measure again; whatever still does not fit scrolls inside the panel.
+  if (placed.mode === 'anchored' && placed.maxHeight < WANTED_HEIGHT) {
+    const lacking = WANTED_HEIGHT - placed.maxHeight;
+    const shift = placed.top === undefined ? -Math.min(lacking, Math.max(0, height - box.bottom - TILES_FOOT)) : Math.min(lacking, Math.max(0, box.top - STICKY_CLEARANCE));
+    if (shift !== 0) {
       scrollerOf(button).scrollBy({ top: shift, behavior: 'auto' });
       const moved = (button.closest('.studio-roles') ?? button).getBoundingClientRect();
       placed = beside({ left: own.left, top: moved.top, width: own.width, height: moved.height });

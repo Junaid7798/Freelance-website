@@ -18,6 +18,8 @@
   --studio-gap-3:16px;
   --studio-btn-h:44px;
   --studio-btn-radius:10px;
+  --studio-chip-pad:9px;
+  --studio-chip-gap:4px;
   --studio-summary-bg:var(--studio-overlay);
   --studio-summary-border:var(--studio-line);
 }
@@ -30,9 +32,9 @@
 /* Sticky chip row. It bleeds to the edges of its container so nothing scrolls into view beside it. */
 :where(.studio-inspector-nav){container-type:inline-size;position:sticky;top:var(--inspector-top);z-index:15;margin:12px calc(var(--inspector-gutter) * -1) 0;padding:8px 0;background:var(--inspector-bg);border-bottom:1px solid var(--studio-line)}
 /* The chips run to the edges of the panel (padding stands in for the gutter), so a chip that does not fit is seen to be cut off, not hidden behind the gutter. */
-.studio-inspector-chips{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px calc(var(--inspector-gutter) + 3px);scroll-padding-inline:36px;scrollbar-width:none}
+.studio-inspector-chips{display:flex;gap:var(--studio-chip-gap);overflow-x:auto;overscroll-behavior-x:contain;padding:3px calc(var(--inspector-gutter) + 3px);scroll-padding-inline:36px;scrollbar-width:none}
 .studio-inspector-chips::-webkit-scrollbar{display:none}
-.studio-shell .studio-inspector-chip{flex:0 0 auto;min-height:44px;padding:0 13px;border-radius:100px;font-size:14px;white-space:nowrap}
+.studio-shell .studio-inspector-chip{flex:0 0 auto;min-height:var(--studio-btn-h);padding:0 var(--studio-chip-pad);border-radius:100px;font-size:14px;white-space:nowrap}
 .studio-shell .studio-inspector-chip[aria-current]{border-color:var(--studio-text);background:var(--studio-text);color:#fff}
 .studio-shell .studio-inspector-chip[aria-current]:hover{background:var(--studio-text);border-color:var(--studio-text)}
 /* Fade an edge only while the row can scroll that way, so a clipped chip reads as scrollable and a row that fits is never touched.
