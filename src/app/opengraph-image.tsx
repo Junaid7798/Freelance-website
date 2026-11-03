@@ -28,7 +28,7 @@ export default function OpenGraphImage(): ImageResponse {
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <svg width="410" height="86" viewBox={logoViewBox} role="img" aria-label="Flought">
+          <svg width="420" height="104" viewBox={logoViewBox} role="img" aria-label="Flought">
             {logoPaths.map((path, index) => <path key={index} fill={path.fill} d={path.d} />)}
           </svg>
           <p style={{ margin: 0, maxWidth: 720, fontSize: 34, lineHeight: 1.35, color: '#596173' }}>

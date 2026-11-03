@@ -28,10 +28,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(publicSiteOrigin()),
   icons: {
     icon: [
-      { url: '/flought-mark.svg?v=3', type: 'image/svg+xml', sizes: 'any' },
-      { url: '/favicon.ico?v=3', type: 'image/x-icon', sizes: '16x16 24x24 32x32 48x48 64x64' },
+      { url: '/flought-mark.svg?v=4', type: 'image/svg+xml', sizes: 'any' },
+      { url: '/favicon.ico?v=4', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
     ],
-    apple: [{ url: '/assets/brand/flought-touch.png?v=3', type: 'image/png', sizes: '180x180' }],
+    apple: [{ url: '/assets/brand/flought-touch.png?v=4', type: 'image/png', sizes: '180x180' }],
   },
   title: { default: 'Your world, well linked', template: '%s · Flought' },
   description: siteDescription,
