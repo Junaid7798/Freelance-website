@@ -56,7 +56,7 @@ test('section headings are samples but carry no tag, and the tag sits on the ite
 
 test('the note explains samples in plain words and offers Show all only for items the creator hid', () => {
   assert.equal(previewNote(0, 0), null);
-  assert.deepEqual({ ...previewNote(3, 0) }, { text: 'Items tagged Sample are placeholders. Add your own links and they are replaced.', showHidden: false });
+  assert.deepEqual({ ...previewNote(3, 0) }, { text: 'Items tagged Sample are placeholders. They show only in this preview. Switch one on and fill it in to put it on your page.', showHidden: false });
   assert.deepEqual({ ...previewNote(0, 2) }, { text: '2 items you filled in are hidden.', showHidden: true });
-  assert.equal(previewNote(2, 1).text, 'Items tagged Sample are placeholders. Add your own links and they are replaced. 1 item you filled in is hidden.');
+  assert.equal(previewNote(2, 1).text, 'Items tagged Sample are placeholders. They show only in this preview. Switch one on and fill it in to put it on your page. 1 item you filled in is hidden.');
 });
