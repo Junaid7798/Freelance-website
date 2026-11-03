@@ -15,6 +15,7 @@ import { HandleField, type HandleAvailability } from './HandleField';
 import { Field, Select, TextArea } from './Fields';
 import { ImageUpload, type ImageBusyState } from './ImageUpload';
 import { templateSetupField } from './templateSetupField';
+import { StartTemplateCard } from './StudioPageChrome';
 import type { VisualDesignRevision } from '@/lib/visualDesigns/registry';
 import type { ContentLayout } from '@/lib/themeTypes';
 import './studio-template-picker.css';
@@ -145,7 +146,7 @@ function ChooseStep({ titleRef, profession, style, choices, templateId, blocked,
       {templateId === choice.id && <span className="studio-starter-selected" aria-hidden><Check size={18} weight="bold" /></span>}
     </button>)}</div>
     {!choices.length && <p role="status">No templates match both filters. <button type="button" onClick={() => { onProfession('all'); onStyle('all'); }}>Clear filters</button></p>}
-    <div className="studio-starter-actions"><button type="button" className="studio-primary" disabled={blocked} onClick={onContinue}>Make it yours</button><button type="button" disabled={blocked} onClick={onBlank}>Start with a blank page</button></div>
+    <div className="studio-starter-actions studio-starter-actions-sticky"><button type="button" className="studio-primary" disabled={blocked} onClick={onContinue}>Make it yours</button><button type="button" disabled={blocked} onClick={onBlank}>Start with a blank page</button></div>
   </div>;
 }
 
@@ -257,7 +258,9 @@ export function TemplatePicker({ profile, savedUsername, skipCards, initialTempl
     onProfession={setProfession} onStyle={setStyle} onPick={id => { setTemplateId(id); setError(''); }}
     onContinue={() => setStep('details')} onBlank={() => { setTemplateId(null); setStep('details'); }} />;
 
-  return <div className="studio-starter-shell studio-starter-details">
+  return <div className="studio-starter-stage" data-with-template={template ? '' : undefined}>
+    {template && <StartTemplateCard template={template} />}
+    <div className="studio-starter-shell studio-starter-details">
     <ol className="studio-setup-progress" aria-label="Page setup"><li aria-current={step === 'details' ? 'step' : undefined}>1. Your details</li><li aria-current={step === 'essentials' ? 'step' : undefined}>2. Essentials</li></ol>
     <PickerIntro step={step} templateName={template?.name} titleRef={title} />
     {shopUnavailable && <p className="studio-error" role="status">This shop design is not available on this server yet. Choose another template.</p>}
@@ -273,5 +276,6 @@ export function TemplatePicker({ profile, savedUsername, skipCards, initialTempl
     <PickerActions step={step} blocked={blocked} saving={saving} busy={busy} detailsReady={detailsReady} shopUnavailable={shopUnavailable}
       onBack={() => setStep(step === 'details' ? 'choose' : 'details')} onContinue={() => { setError(''); setStep('essentials'); }} onFinish={() => void finish()} />
     <p className="studio-hint">This saves a private draft. Publish when you are ready.{step === 'essentials' && ' Finish later keeps everything you have entered; complete unfinished sections in Studio.'}</p>
+    </div>
   </div>;
 }
