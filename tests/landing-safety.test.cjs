@@ -79,3 +79,22 @@ test('plan wording lives in one place and no page hard-codes the template count'
     assert.match(fs.readFileSync(file, 'utf8'), /@\/lib\/pricing\/offerCopy/, file);
   }
 });
+
+test('the plan block says "available now" once and the Linktree importer is the last row of the questions list', async () => {
+  const { PlansAndQuestions } = loadTs('src/components/landing/PlansAndQuestions.tsx', {
+    'next/link': Anchor,
+    './ImportIsland': { ImportIsland: () => React.createElement('div', { className: 'import-island' }) },
+    '@/lib/server/publicOffer': { getPublicOffer: () => ({ checkoutOpen: false, analyticsAvailable: false, freeLinkLimit: 15, freeSubscriberLimit: 25 }) },
+    '@/lib/server/billing/earlyPlacesCache': { cachedEarlyPlacesLeft: async () => null },
+  });
+  const html = renderToStaticMarkup(await PlansAndQuestions());
+  assert.doesNotMatch(html, /plan-kicker|landing-plan-note/);
+  assert.doesNotMatch(html, /Free is available now\./);
+  assert.match(html, /Free, available now/);
+  const faq = html.slice(html.indexOf('class="landing-faq"'));
+  assert.ok(faq.indexOf('id="import"') > faq.lastIndexOf('<details><summary>'), 'the importer sits under the last question, in the same column');
+  assert.doesNotMatch(html, /landing-import landing-container/);
+  const css = fs.readFileSync('src/components/landing/landing-plans.css', 'utf8');
+  assert.match(css, /\.landing-plan-grid\{[^}]*align-items:stretch/);
+  assert.doesNotMatch(css, /\.landing-plans\{[^}]*border-top/);
+});

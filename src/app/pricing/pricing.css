@@ -1,13 +1,21 @@
-.pricing-main { padding-top: clamp(56px, 7vw, 100px); }
+/* Same page width and gutter as the nav and footer (see navigation.css). */
+.pricing-main { width: var(--flought-width); max-width: none; padding-inline: 0; padding-top: clamp(56px, 7vw, 100px); }
 .pricing-main h1 { max-width: 15ch; text-wrap: balance; }
-.pricing-plan { border-radius: 16px; }
-.pricing-plan-trial { background: var(--brand-accent-soft); border-color: #c9d2ff; }
-.pricing-trial-action { background: var(--brand-accent); color: var(--on-accent); }
+/* The plan cards mirror the landing page: the free card is the ink one, Pro is the quieter lavender card with the same depth. */
+.pricing-plan { border-radius: 24px; padding: 30px; box-shadow: 0 1px 0 #171B240A, 0 24px 48px -32px #171B2433; }
+.pricing-plan h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 550; letter-spacing: -.045em; line-height: 1.2; }
+.pricing-plan-pro { background: #EEF1FF; border-color: #D7DDF9; box-shadow: inset 0 1px 0 #FFFFFFCC, inset 0 0 0 1px #FFFFFF66, 0 40px 70px -40px #171B24; }
+.pricing-plan-trial { position: relative; overflow: hidden; background: #171B24; border-color: transparent; color: #fff; box-shadow: 0 40px 70px -40px #171B24; }
+.pricing-plan-trial > * { position: relative; z-index: 1; }
+.pricing-plan-trial [class*="text-secondary"] { color: #B4BBCB; }
+.pricing-plan-trial [class*="surface-border"] { border-color: #FFFFFF24; }
+.pricing-plan-trial :is(a, button):focus-visible { outline-color: #B8C4FF; }
+.pricing-trial-action { background: var(--brand-accent); color: var(--on-accent); box-shadow: 0 14px 30px -12px #3155E7B3; }
 .pricing-trial-action:hover { background: var(--brand-accent-hover); }
 .pricing-main :where(button, a) { min-height: 44px; }
 .pricing-main :where(button:disabled) { cursor: not-allowed; opacity: .65; }
 .pricing-main p[class*="text-4xl"] { letter-spacing: -.035em; }
-@media (max-width: 359px) { .pricing-main { padding-inline: 18px; } }
+@media (max-width: 599px) { .pricing-plan { padding: 24px; } }
 .pricing-fine-print a { color: var(--brand-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .pricing-fine-print a:hover { color: var(--brand-accent-hover); text-decoration-thickness: 2px; }
 .pricing-fine-print a:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; border-radius: 3px; }
