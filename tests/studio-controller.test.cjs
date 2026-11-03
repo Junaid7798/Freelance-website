@@ -41,23 +41,23 @@ test('template trial uses one staged look with latest content; compare and Cance
   assert.ok(fixture.focus.includes('template-card'));
 });
 
-test('the dock and the view switching share one breakpoint, so Preview works between 1024 and 1099px', () => {
+test('the dock and the view switching share one breakpoint, so Preview works wherever the editor is one pane (under 960px)', () => {
   const fs = require('node:fs');
   const hook = fs.readFileSync('src/components/studio/useStudioPreviewController.ts', 'utf8');
   const css = fs.readFileSync('src/components/studio/studio-workspace.css', 'utf8').replace(/\r\n/g, '\n');
   const query = /DOCK_MEDIA = '\(max-width: (\d+)px\)'/.exec(hook);
   assert.ok(query, 'the controller names the dock breakpoint once');
   assert.ok(css.includes(`@media(min-width:${Number(query[1]) + 1}px){\n  .studio-dock{display:none}`), 'the dock hides exactly one pixel above the switching breakpoint');
-  for (const width of [375, 800, 1023, 1024, 1050, 1099]) {
+  for (const width of [320, 375, 800, 900, 959]) {
     const fixture = controllerFixture(true, width);
     fixture.render().changeView('preview');
     assert.equal(fixture.render().mobileView, 'preview', `Preview shows at ${width}px`);
     fixture.render().changeView('edit', false);
     assert.equal(fixture.render().mobileView, 'edit', `Content and Design switch back at ${width}px`);
   }
-  const desktop = controllerFixture(true, 1100);
+  const desktop = controllerFixture(true, 960);
   desktop.render().changeView('preview');
-  assert.equal(desktop.render().mobileView, 'edit', 'both panes are on screen from 1100px, so there is nothing to switch');
+  assert.equal(desktop.render().mobileView, 'edit', 'both panes are on screen from 960px, so there is nothing to switch');
 });
 
 test('a new editor section starts at its top, and a preview click is not sent back to an old scroll position', () => {

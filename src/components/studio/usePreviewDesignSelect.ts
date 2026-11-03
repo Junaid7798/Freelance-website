@@ -32,7 +32,7 @@ export interface PreviewDesignSelect {
 
 /** One pane at a time (the dock is showing): a click that opens the content editor would hide the preview, so the choice comes first. */
 function panesExclusive(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(max-width: 1099px)').matches;
+  return typeof window !== 'undefined' && window.matchMedia('(max-width: 959px)').matches;
 }
 
 function open(design: DesignTarget, focus: ReturnType<typeof useInspectorFocus>['focusSection']): void {

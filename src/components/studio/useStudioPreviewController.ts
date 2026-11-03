@@ -113,8 +113,8 @@ function trialSource(trial: AppearanceTrial, trigger: HTMLButtonElement | null):
 function initialController(key: string, initialSettings: boolean): ControllerState {
   return { key, tab: initialSettings ? 'Settings' : 'Content', entry: null, view: 'edit', mode: 'edit', trial: null, compareCurrent: false, editRequest: null, notice: '', selectedBlockId: null, layoutChoice: 'template', customLayoutActive: false };
 }
-/** True wherever the bottom dock shows (studio-workspace.css, max-width 1099px), so the dock buttons and the view switching share one breakpoint. */
-export const DOCK_MEDIA = '(max-width: 1099px)';
+/** True wherever the bottom dock shows (studio-workspace.css, max-width 959px), so the dock buttons and the view switching share one breakpoint. */
+export const DOCK_MEDIA = '(max-width: 959px)';
 function controllerKey(profile: CreatorProfile | null, scope: string | null, canEdit: boolean): string { return `${profile?.id ?? ''}/${scope ?? ''}/${canEdit}`; }
 function mobileScreen(): boolean { return window.matchMedia(DOCK_MEDIA).matches; }
 /** A new section starts at its top, under the sticky bars, instead of inheriting the scroll position of the one it replaced (the Settings tab opened mid-card). */

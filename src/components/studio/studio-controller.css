@@ -25,7 +25,7 @@
 @media(min-width:1024px){.studio-responsive-frame[data-size=wide]{max-width:none}}
 @media(max-width:399px){.studio-preview-size button{flex:1}}
 /* Tablet: Select to edit / Test links and Phone / Wide share one row, and the Phone preview is a phone-width frame, not the whole column. */
-@media(min-width:760px) and (max-width:1099px){
+@media(min-width:760px) and (max-width:959px){
   .studio-shell[data-mobile-view=preview] .studio-workspace>.studio-unified-preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;column-gap:12px}
   .studio-shell[data-mobile-view=preview] .studio-workspace>.studio-unified-preview>*{grid-column:1/-1}
   .studio-shell[data-mobile-view=preview] .studio-workspace>.studio-unified-preview>.studio-preview-mode{grid-column:1;justify-self:end}
@@ -35,7 +35,7 @@
 }
 /* Floating status messages sit over the page near the bottom, above the dock where there is one, so showing or hiding one never moves the editor. */
 .studio-notice.studio-toast{position:fixed;z-index:60;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 28px));margin:0;flex-wrap:nowrap;box-shadow:0 10px 30px #171b2424}
-@media(max-width:1099px){.studio-notice.studio-toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:959px){.studio-notice.studio-toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 .studio-toast>span{min-width:0;flex:1}
 .studio-shell .studio-toast .studio-toast-close{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-10px -10px -10px 0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
 .studio-shell .studio-toast .studio-toast-close:focus-visible{outline:2px solid var(--studio-accent);outline-offset:-2px;border-radius:10px}
