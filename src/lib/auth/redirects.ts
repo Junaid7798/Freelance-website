@@ -24,6 +24,8 @@ export function safeAuthReturn(value: unknown): string {
       query.set('purpose', visualSelection.purposeId);
       query.set('layout', visualSelection.layout);
     } else if (visualSelection.kind === 'blank') query.set('blank', '1');
+    // Only the guest Publish dialog adds adopt=1: it asks Studio to save the page built before sign-up into the new account.
+    if (handle && parsed.searchParams.get('adopt') === '1') query.set('adopt', '1');
   }
   const search = query.toString();
   return pathname + (search ? '?' + search : '');
