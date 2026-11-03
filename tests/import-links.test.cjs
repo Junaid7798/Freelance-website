@@ -245,3 +245,42 @@ test('audit failure removes the previous report and shows the server error', asy
   assert.equal(render().error, 'Service unavailable. Try again.');
   assert.equal((await POST(jsonRequest('/api/audit', { url: 'linktr.ee.evil.test/alice' }))).status, 400);
 });
+
+function scrapeWith(responses) {
+  const calls = [];
+  const html = '<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { account: { pageTitle: 'Alice' }, links: [] } } }) + '</script>';
+  const { scrapeLinktree } = loadTs('src/app/api/import/scrape.ts', { __globals: {
+    fetch: async () => {
+      calls.push(1);
+      const next = responses[Math.min(calls.length - 1, responses.length - 1)];
+      if (next === 'reset') throw new TypeError('fetch failed');
+      return new Response(next === 200 ? html : 'blocked', { status: next });
+    },
+    // The overall deadline never fires here; the short pauses between tries run at once.
+    setTimeout: (callback, delay) => { if (delay < 1000) queueMicrotask(callback); return 1; }, clearTimeout() {},
+  } });
+  return { scrapeLinktree, calls };
+}
+
+test('a reset connection or a blocked answer is retried and the next good answer wins', async () => {
+  for (const first of ['reset', 403, 429, 503]) {
+    const { scrapeLinktree, calls } = scrapeWith([first, first, 200]);
+    assert.equal((await scrapeLinktree('alice')).displayName, 'Alice', String(first));
+    assert.equal(calls.length, 3, String(first));
+  }
+});
+
+test('a missing profile or a redirect is a real answer and is not retried', async () => {
+  const missing = scrapeWith([404, 200]);
+  await assert.rejects(missing.scrapeLinktree('nobody'), /not found/);
+  assert.equal(missing.calls.length, 1);
+  const moved = scrapeWith([301, 200]);
+  await assert.rejects(moved.scrapeLinktree('alice'), /redirects elsewhere/);
+  assert.equal(moved.calls.length, 1);
+});
+
+test('three refusals in a row say Linktree is not answering and point to Studio', async () => {
+  const { scrapeLinktree, calls } = scrapeWith(['reset', 403, 'reset']);
+  await assert.rejects(scrapeLinktree('alice'), /not answering right now.*by hand in Studio/);
+  assert.equal(calls.length, 3);
+});

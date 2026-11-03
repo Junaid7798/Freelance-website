@@ -1,7 +1,11 @@
 import { isSafeUrl } from '@/lib/urlSafety';
 import type { ProfileBlock } from '@/lib/types';
 
-const IMPORT_TIMEOUT_MS = 5000;
+// The whole import, retries included. The browser gives up at 10 s, so the server answers before that.
+const IMPORT_TIMEOUT_MS = 8500;
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAY_MS = 350;
+const UNREACHABLE = 'Linktree is not answering right now; it sometimes turns away automated requests. Try again in a moment, or add your links by hand in Studio.';
 const MAX_RESPONSE_BYTES = 1024 * 1024;
 const MAX_IMPORTED_LINKS = 50;
 const MAX_URL_LENGTH = 2048;
@@ -94,18 +98,34 @@ export async function scrapeLinktree(handle: string): Promise<ScrapedProfile> {
       reject(new ImportError('Linktree took too long to respond. Please try again.', 504));
     }, IMPORT_TIMEOUT_MS);
   });
-  const request = async (): Promise<ScrapedProfile> => {
-    const response = await fetch(`https://linktr.ee/${encodeURIComponent(handle)}`, {
-      signal: controller.signal, redirect: 'manual', cache: 'no-store',
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; FloughtImport/1.0)' },
-    });
+  // Linktree's edge sometimes resets or refuses a single request (a dropped connection, 403, 429 or 5xx) and answers the
+  // next one, so those are retried a couple of times inside the same deadline. A 404, a redirect or an unreadable page
+  // is a real answer and is never retried.
+  const attempt = async (): Promise<ScrapedProfile | 'retry'> => {
+    let response: Response;
+    try {
+      response = await fetch(`https://linktr.ee/${encodeURIComponent(handle)}`, {
+        signal: controller.signal, redirect: 'manual', cache: 'no-store',
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; FloughtImport/1.0)', Accept: 'text/html,application/xhtml+xml' },
+      });
+    } catch (error) {
+      if (controller.signal.aborted) throw error;
+      return 'retry';
+    }
     if (response.status >= 300 && response.status < 400) {
       throw new ImportError('This Linktree redirects elsewhere. Import its direct profile URL.', 422);
     }
-    if (!response.ok) {
-      throw new ImportError(response.status === 404 ? 'Linktree profile not found.' : 'Linktree could not be reached. Please try again later.', response.status === 404 ? 404 : 502);
-    }
+    if (response.status === 404) throw new ImportError('Linktree profile not found.', 404);
+    if (!response.ok) return 'retry';
     return parseScrapedProfile(await readBoundedBody(response), handle);
+  };
+  const request = async (): Promise<ScrapedProfile> => {
+    for (let tries = 1; tries <= MAX_ATTEMPTS; tries += 1) {
+      const result = await attempt();
+      if (result !== 'retry') return result;
+      if (tries < MAX_ATTEMPTS) await new Promise<void>((resolve) => { setTimeout(resolve, RETRY_DELAY_MS * tries); });
+    }
+    throw new ImportError(UNREACHABLE, 502);
   };
   try {
     return await Promise.race([request(), timeout]);
