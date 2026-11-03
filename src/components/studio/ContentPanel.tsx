@@ -55,13 +55,15 @@ interface Props {
   /** Sets the arrangement to Stack as one appearance undo step. */
   onSwitchToStack?: () => void;
   commerceEnabled?: boolean; builderLayout?: boolean; onProductPendingChange?: ProductPendingChange;
+  /** True while the page is a draft: unfilled template items then show in the preview as samples, so the list says Sample rather than Hidden. */
+  sampling?: boolean;
 }
 
 type FocusTarget = { kind: 'select' | 'more'; id: string } | { kind: 'add' };
 
 const MAX_BLOCKS = 60;
 const titleOf = (block: ProfileBlock): string => block.title || 'Untitled';
-export function ContentPanel({ profile: storedProfile, onChange, onCommit, onAmend, onReveal = () => {}, history, socialsRevision, editRequest, onMissingTarget = () => {}, selectedBlockId, onSelectBlock, onSwitchToStack, commerceEnabled = false, builderLayout = false, onProductPendingChange, beginContentEdit, endContentEdit }: Props): ReactElement {
+export function ContentPanel({ profile: storedProfile, onChange, onCommit, onAmend, onReveal = () => {}, history, socialsRevision, editRequest, onMissingTarget = () => {}, selectedBlockId, onSelectBlock, onSwitchToStack, commerceEnabled = false, builderLayout = false, onProductPendingChange, beginContentEdit, endContentEdit, sampling = false }: Props): ReactElement {
   const custom = Boolean(commerceEnabled && storedProfile.pageLayout?.enabled);
   const profile = custom ? normalizeSections(storedProfile) : storedProfile;
   const [localSelected, setLocalSelected] = useState<string | null>(null);
@@ -155,7 +157,7 @@ export function ContentPanel({ profile: storedProfile, onChange, onCommit, onAme
   const sectionReorder = useSectionBlockReorder({ profile, listRef, enabled: custom, announce: setAnnouncement, collapse: () => guardStructure(() => { setOpenMenu(null); setSelected(null); }), onMove: (id, target) => guardStructure(() => { const block = blocks.find(item => item.id === id); if (block) commitMove(block, target.sectionId, target.position); }) });
   const reorder = custom ? sectionReorder : legacyReorder;
   const renderBlock = (block: ProfileBlock, index: number, section?: LayoutSection, extraItems?: BlockMenuItem[]): ReactElement => <BlockRow key={block.id} block={block} index={index} count={blocks.length}
-    open={selected === block.id} lifted={reorder.liftedId === block.id} menuOpen={openMenu === block.id} now={now} timezone={timezone} atLimit={blocks.length >= MAX_BLOCKS} extraItems={extraItems} reorderDisabled={productDetailsPending}
+    open={selected === block.id} lifted={reorder.liftedId === block.id} menuOpen={openMenu === block.id} now={now} timezone={timezone} atLimit={blocks.length >= MAX_BLOCKS} sampling={sampling} extraItems={extraItems} reorderDisabled={productDetailsPending}
     handle={reorder.handleProps(index)} onMenuOpen={() => setOpenMenu(block.id)} onMenuClose={closeMenu}
     actions={{ duplicate: () => duplicate(block), move: to => moveTo(index, to), remove: () => remove(block, index), toggleVisible: () => setVisible(block, !block.isActive), toggleOpen: () => setSelected(selected === block.id ? null : block.id) }}>
     {selected === block.id && <div ref={blockRef}>

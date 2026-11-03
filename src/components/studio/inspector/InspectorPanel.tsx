@@ -4,7 +4,7 @@ import { hasPaidAddons } from '@/lib/planGrant';
 import { appearanceScope } from '@/lib/studio/appearanceScope';
 import { hasProductBlocks } from '@/lib/studio/layoutOptions';
 import { resetAppearanceSection } from '@/lib/studio/themeReset';
-import { labelSeparator } from '@/lib/studio/labelList';
+import { labelInSentence, labelSeparator } from '@/lib/studio/labelList';
 import type { PreviewEditRequest } from '@/lib/studio/previewEditing';
 import {
   groupResetKeys, hasAdvanced, hasEssential, isStyleVisible, searchStyleSettings, settingAvailability, settingsOf, styleGroup, styleSetting, unavailableRows,
@@ -197,7 +197,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
       <GroupBody group={id} profile={profile} scope={scope} visible={visible} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit}
         tools={tools} onOpenColors={() => goTo('colour')} layoutControls={layoutControls} />
       {rows.length > 0 && <ul className="studio-style-unavailable-list">{rows.map(row => <li key={row.reason} className="studio-style-unavailable">
-        <strong>{row.labels.map((label, index) => <span key={row.ids[index]} data-style-id={row.ids[index]}>{label}{labelSeparator(index, row.labels.length)}</span>)}</strong>
+        <strong>{row.labels.map((label, index) => <span key={row.ids[index]} data-style-id={row.ids[index]}>{labelInSentence(label, index)}{labelSeparator(index, row.labels.length)}</span>)}</strong>
         <span>{row.reason}</span></li>)}</ul>}
       {(deep || def.resettable) && <div className="studio-style-footer">
         {deep && <button type="button" className="studio-style-depth" aria-expanded={expanded} onClick={() => setState(previous => ({ ...previous, expanded: { ...previous.expanded, [id]: !expanded } }))}>{expanded ? 'Show fewer' : `Show all (${total})`}</button>}

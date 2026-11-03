@@ -11,7 +11,7 @@ export function InspectorNav({ active = 'style', onSelect = () => { /* no-op def
     const chips = row.current;
     const chip = chips?.querySelector<HTMLElement>('[aria-current]');
     if (!chips || !chip) return;
-    const edge = 12;
+    const edge = 48; // clear of the 44px end fade
     if (chip.offsetLeft < chips.scrollLeft + edge) chips.scrollLeft = Math.max(0, chip.offsetLeft - edge);
     else if (chip.offsetLeft + chip.offsetWidth > chips.scrollLeft + chips.clientWidth - edge) chips.scrollLeft = chip.offsetLeft + chip.offsetWidth - chips.clientWidth + edge;
   }, [active]);

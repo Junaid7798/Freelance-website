@@ -661,10 +661,10 @@ test('a popover that wants more room than is under the swatches opens above them
 test('role notes say what a template does not do and when Button has nothing to colour', () => {
   assert.deepEqual([...roles.roleNotes('persona', true)], []);
   assert.deepEqual([...roles.roleNotes(null, true)], []);
-  assert.match(roles.roleNotes('canvas', true)[0], /Accent also colours the cards/);
+  assert.match(roles.roleNotes('canvas', true)[0], /cards take Accent, not Button/);
   assert.match(roles.roleNotes('press', true)[0], /Text only reaches form notes/);
   const idle = roles.roleNotes('persona', false);
   assert.equal(idle.length, 1);
-  assert.match(idle[0], /featured link or a sign-up form/);
+  assert.match(idle[0], /featured links and sign-up forms, and this page has none/);
   assert.equal(roles.roleNotes('canvas', false).length, 2);
 });

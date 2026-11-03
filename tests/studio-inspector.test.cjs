@@ -90,7 +90,7 @@ test('InspectorNav keeps the current chip inside the sideways scroll', () => {
   const probe = studioHookHarness();
   const { InspectorNav: Probe } = loadTs('src/components/studio/inspector/InspectorNav.tsx', { react: { ...probe.react, useRef: () => ({ current: row }) } });
   probe.render(() => Probe({ active: 'buttons' }));
-  assert.equal(row.scrollLeft, 420 + 90 - 200 + 12);
+  assert.equal(row.scrollLeft, 420 + 90 - 200 + 48, "the chip is brought in clear of the 44px end fade");
   chip.offsetLeft = 2;
   probe.render(() => Probe({ active: 'style' }));
   assert.equal(row.scrollLeft, 0);

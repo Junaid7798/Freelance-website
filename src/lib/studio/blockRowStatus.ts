@@ -1,7 +1,7 @@
 import { getScheduleStatus } from '../scheduleRules';
 import type { ProfileBlock } from '../types';
 
-export type RowStatusKind = 'visible' | 'scheduled' | 'hidden';
+export type RowStatusKind = 'visible' | 'scheduled' | 'hidden' | 'sample';
 export interface RowStatus { kind: RowStatusKind; text: string; muted: boolean; }
 
 function shortDate(iso: string | undefined, timezone: string): string {
@@ -12,7 +12,9 @@ function shortDate(iso: string | undefined, timezone: string): string {
   catch { return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(time); }
 }
 
-export function blockRowStatus(block: ProfileBlock, now: number | undefined, timezone: string): RowStatus {
+/** `sample` is true for an unfilled template item the preview is showing as a placeholder: it is off, but not hidden by the creator. */
+export function blockRowStatus(block: ProfileBlock, now: number | undefined, timezone: string, sample = false): RowStatus {
+  if (!block.isActive && sample) return { kind: 'sample', text: 'Sample', muted: true };
   if (!block.isActive) return { kind: 'hidden', text: 'Hidden', muted: true };
   if (!block.scheduleStart && !block.scheduleEnd) return { kind: 'visible', text: 'Visible', muted: false };
   const status = getScheduleStatus(block, now);

@@ -14,7 +14,7 @@ import { StudioIdentity } from '@/components/studio/StudioIdentity';
 import { StudioPublishedDialog } from '@/components/studio/StudioPublishedDialog';
 import { StudioPreview } from '@/components/studio/StudioPreview';
 import { hiddenBlockCount, hiddenBlocksText, showAllBlocks } from '@/lib/studio/hiddenBlocks';
-import { creatorHiddenCount, previewNote, sampleBlockIds, sampleStyles, showCreatorHidden, withSampleContent } from '@/lib/studio/sampleContent';
+import { creatorHiddenCount, previewNote, sampleBlockIds, sampleStyles, sampleTagIds, showCreatorHidden, withSampleContent } from '@/lib/studio/sampleContent';
 import { useFocusMissingName } from '@/components/studio/useFocusMissingName';
 import { useStudioPreviewController, type StudioPreviewController } from '@/components/studio/useStudioPreviewController';
 import { useStudioHistoryControls } from '@/components/studio/useStudioHistoryControls';
@@ -158,7 +158,7 @@ function EditorColumn({ profile, handle, state, saving, tab, publishReason, prev
       onReview={() => { preview.resetPreview(); resetHistories(); recover(); }} onUndoDelete={controls.undo} />
     <nav className="studio-tab-nav" aria-label="Editor sections">{TABS.map(item => { const Icon = TAB_ICONS[item]; return <button type="button" key={item} aria-pressed={tab === item} onClick={() => preview.setTab(item)}><Icon size={18} aria-hidden="true" />{TAB_LABELS[item]}</button>; })}</nav>
     <fieldset className="studio-editor-fields" disabled={!state.canEdit}>
-      {tab === 'Content' && <ContentPanel key={profile.id} profile={profile} socialsRevision={state.revision + contentHistory.socialsEpoch + controls.socialsBump} onChange={controls.updateProfile} onCommit={controls.commitContent} onAmend={controls.amendContent} onReveal={controls.requestReveal} commerceEnabled={state.layoutCommerceWritesEnabled} builderLayout={state.builderLayout} onProductPendingChange={controls.onProductPendingChange}
+      {tab === 'Content' && <ContentPanel key={profile.id} profile={profile} sampling={!state.published} socialsRevision={state.revision + contentHistory.socialsEpoch + controls.socialsBump} onChange={controls.updateProfile} onCommit={controls.commitContent} onAmend={controls.amendContent} onReveal={controls.requestReveal} commerceEnabled={state.layoutCommerceWritesEnabled} builderLayout={state.builderLayout} onProductPendingChange={controls.onProductPendingChange}
         beginContentEdit={studioHistory.beginContentEdit} endContentEdit={studioHistory.endContentEdit}
         history={{ canUndo: controls.canUndo, canRedo: controls.canRedo, undoLabel: contentHistory.undoLabel, redoLabel: contentHistory.redoLabel, stamp: contentHistory.stamp, onUndo: controls.undo, onRedo: controls.redo }} editRequest={preview.editRequest} onMissingTarget={preview.reportNotice} selectedBlockId={preview.selectedBlockId} onSelectBlock={controls.selectBlock}
         onSwitchToStack={() => { if (!preview.trialActive) applyTheme({ ...profile.themeConfig, contentLayout: 'stack' }); }} />}
@@ -186,9 +186,10 @@ function PreviewPane({ profile, state, saving, preview, controls, appearance, ca
   const shown = preview.previewProfile || profile;
   // A draft that was never published shows its template's example items in the preview only; saved data is untouched.
   const sampleIds = sampling ? sampleBlockIds(shown.blocks) : [];
-  const note = preview.trialActive || (sampling && controls.blockNote) ? null : previewHiddenNote(sampleIds.length, hiddenCount, sampling, controls.contentEditable ? onShowAllHidden : undefined);
+  const tagIds = sampling ? sampleTagIds(shown.blocks) : [];
+  const note = preview.trialActive || (sampling && controls.blockNote) ? null : previewHiddenNote(tagIds.length, hiddenCount, sampling, controls.contentEditable ? onShowAllHidden : undefined);
   return <>
-    {sampleIds.length > 0 && <style>{sampleStyles(sampleIds)}</style>}
+    {sampleIds.length > 0 && <style>{sampleStyles(sampleIds, tagIds)}</style>}
     <StudioPreview profile={sampling ? withSampleContent(shown) : shown} templateId={preview.tryingTemplateId} visualDesignRevision={preview.tryingVisualDesignRevision} visualDesignLayout={preview.tryingVisualDesignLayout} visualDesignLoading={preview.visualDesignLoading} compareCurrent={preview.compareCurrent} mode={preview.previewMode}
       editing={state.canEdit && !saving ? { onEdit: preview.requestEdit, selectedTarget: preview.selectedTarget, annotate: true, ...canvasEditing } : undefined}
       blockNote={controls.blockNote} hiddenNote={note} layoutChoice={preview.layoutChoice} customLayoutActive={preview.customLayoutActive} layoutWritesEnabled={state.layoutCommerceWritesEnabled} onLayoutChoiceChange={preview.setLayoutChoice} conversion={preview.conversion} onConversionChoiceChange={preview.setConversionChoice}

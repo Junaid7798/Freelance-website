@@ -30,11 +30,11 @@ export const COLOUR_ROLES: readonly ColourRole[] = [
  * alone (Canvas and Press body text follows the title colour, so Text only reaches form notes and the footer).
  */
 const TEMPLATE_ROLE_NOTES: Readonly<Record<string, readonly string[]>> = {
-  canvas: ['In Canvas, Accent also colours the cards, and Text only reaches form notes and the footer.'],
+  canvas: ['In Canvas, the cards take Accent, not Button, and Text only reaches form notes and the footer.'],
   press: ['In Press, Text only reaches form notes and the footer.'],
 };
 
-const BUTTON_IDLE_NOTE = 'Button colour shows once the page has a featured link or a sign-up form.';
+const BUTTON_IDLE_NOTE = 'Button colour only recolours featured links and sign-up forms, and this page has none right now.';
 
 export function roleNotes(templateId: string | null, linkButtons: boolean): string[] {
   const notes = [...(templateId ? TEMPLATE_ROLE_NOTES[templateId] ?? [] : [])];

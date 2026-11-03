@@ -16,6 +16,11 @@ export function sampleBlockIds(blocks: readonly ProfileBlock[]): string[] {
   return blocks.filter(isSampleBlock).map(block => block.id);
 }
 
+/** The sample items that carry a "Sample" tag. Section headings are left untagged so back-to-back headings do not stack pills. */
+export function sampleTagIds(blocks: readonly ProfileBlock[]): string[] {
+  return blocks.filter(block => isSampleBlock(block) && block.type !== 'header_text').map(block => block.id);
+}
+
 /** Items the creator filled in and then switched off. These stay hidden in the preview, as on the live page. */
 export function creatorHiddenCount(blocks: readonly ProfileBlock[]): number {
   return blocks.filter(block => !block.isActive && isBlockConfigured(block)).length;
@@ -38,12 +43,15 @@ const SAMPLE_ID = /^[\w-]+$/;
  * Studio-only styling that greys the sample regions and tags them, keyed by the preview's own `data-edit-target` attribute so the
  * published markup is untouched. Ids that are not plain tokens are skipped rather than escaped.
  */
-export function sampleStyles(ids: readonly string[]): string {
-  const targets = ids.filter(id => SAMPLE_ID.test(id)).map(id => `.studio-preview-viewport [data-edit-target="block:${id}"]`);
+export function sampleStyles(ids: readonly string[], tagIds: readonly string[] = ids): string {
+  const selector = (id: string): string => `.studio-preview-viewport [data-edit-target="block:${id}"]`;
+  const targets = ids.filter(id => SAMPLE_ID.test(id)).map(selector);
   if (!targets.length) return '';
   const region = targets.join(',');
-  const tag = targets.map(target => `${target}::after`).join(',');
-  return `${region}{position:relative;opacity:.8}${tag}{content:"Sample";position:absolute;top:6px;right:8px;padding:2px 8px;border-radius:999px;background:#171b24;color:#fff;font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}`;
+  const tag = tagIds.filter(id => SAMPLE_ID.test(id) && ids.includes(id)).map(id => `${selector(id)}::after`).join(',');
+  if (!tag) return `${region}{position:relative;opacity:.8}`;
+  // The tag sits on the item's top edge rather than inside it, so it never covers an arrow or icon in the item's corner.
+  return `${region}{position:relative;opacity:.8}${tag}{content:"Sample";position:absolute;top:-9px;right:10px;padding:2px 8px;border-radius:999px;background:#171b24;color:#fff;font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}`;
 }
 
 export interface PreviewNote { text: string; showHidden: boolean }

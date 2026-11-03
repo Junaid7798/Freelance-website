@@ -22,8 +22,9 @@ interface Props {
 
 /** Below this width the popover is a sheet along the bottom edge; the floating panel needs room beside the swatch. */
 const SHEET_BELOW_WIDTH = 1100;
-const SHEET_MIN_HEIGHT = 300;
-const SHEET_MAX_HEIGHT = 640;
+const SHEET_MAX_HEIGHT = 720;
+/** The share of the visible height a sheet may take. */
+const SHEET_SHARE = 0.85;
 /** Room kept above the swatch for the sticky toolbar and chips. */
 const STICKY_CLEARANCE = 140;
 const GAP = 8;
@@ -56,8 +57,7 @@ function scrollerOf(button: HTMLElement): { scrollBy: (options: ScrollToOptions)
 }
 
 /**
- * Where the popover goes for this swatch. Under 1100px it is a sheet that leaves the swatch in view (the page scrolls a little if the
- * swatch would be covered); wider, a panel that stays inside the editor column and is never taller than the room on its side.
+ * Where the popover goes for this swatch. Under 1100px it is a sheet along the bottom edge; wider, a panel that stays inside the editor column and is never taller than the room on its side.
  */
 function place(button: HTMLElement): Shown {
   const own = button.getBoundingClientRect();
@@ -66,13 +66,9 @@ function place(button: HTMLElement): Shown {
   const box = row ? { left: own.left, top: row.top, bottom: row.bottom, width: own.width, height: row.height } : own;
   const height = visibleHeight();
   if (window.innerWidth < SHEET_BELOW_WIDTH) {
-    const cap = Math.min(SHEET_MAX_HEIGHT, height * 0.86);
-    const room = height - box.bottom - GAP;
-    if (room >= SHEET_MIN_HEIGHT) return { mode: 'sheet', maxHeight: Math.floor(Math.min(cap, room)) };
-    // Bring the swatch up so the sheet has its minimum, but never under the sticky toolbar and chips.
-    const shift = Math.min(SHEET_MIN_HEIGHT - room, Math.max(0, box.top - STICKY_CLEARANCE));
-    if (shift > 0) window.scrollBy({ top: shift, behavior: 'auto' });
-    return { mode: 'sheet', maxHeight: Math.floor(Math.min(cap, Math.max(SHEET_MIN_HEIGHT, room + shift))) };
+    // The sheet takes most of the screen, tiles and all: its own header shows the colour being changed, and a sheet cut down to the room
+    // under the tiles ended above the colour code. What does not fit still scrolls inside it.
+    return { mode: 'sheet', maxHeight: Math.floor(Math.min(SHEET_MAX_HEIGHT, height * SHEET_SHARE)) };
   }
   const column = button.closest('.studio-edit-column')?.getBoundingClientRect();
   const right = column ? Math.min(column.right, window.innerWidth) : window.innerWidth;
@@ -90,7 +86,7 @@ function place(button: HTMLElement): Shown {
       placed = beside({ left: own.left, top: moved.top, width: own.width, height: moved.height });
     }
   }
-  if (placed.mode === 'sheet') return { mode: 'sheet', maxHeight: Math.floor(Math.min(SHEET_MAX_HEIGHT, height * 0.86)) };
+  if (placed.mode === 'sheet') return { mode: 'sheet', maxHeight: Math.floor(Math.min(SHEET_MAX_HEIGHT, height * SHEET_SHARE)) };
   return { ...placed, left: Math.max((column?.left ?? 0) + GAP, placed.left) };
 }
 

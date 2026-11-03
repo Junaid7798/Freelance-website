@@ -205,6 +205,10 @@ test('row status reads visible, scheduled and hidden states in the profile time 
   assert.equal(status({ scheduleEnd: '2026-11-12T10:00:00Z' }).text, 'Showing until 12 Nov');
   assert.equal(status({ scheduleStart: '2026-11-01T00:00:00Z', scheduleEnd: '2026-11-01T10:00:00Z' }).text, 'Ended 1 Nov');
   assert.equal(status({ scheduleStart: '2026-11-10T21:00:00Z' }).text, 'Starts 11 Nov', 'a late-evening UTC start is the next day in Karachi');
+  const sample = (patch, flag) => plain(blockRowStatus({ ...base, ...patch }, now, 'Asia/Karachi', flag));
+  assert.deepEqual(sample({ isActive: false }, true), { kind: 'sample', text: 'Sample', muted: true }, 'an unfilled template item the preview shows reads as Sample');
+  assert.deepEqual(sample({ isActive: false }, false), { kind: 'hidden', text: 'Hidden', muted: true }, 'without the sample flag it is Hidden');
+  assert.equal(sample({ isActive: true }, true).text, 'Visible', 'a block that is on is never a sample');
 });
 
 test('the studio page wires content history in place of the old delete restore', () => {

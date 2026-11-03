@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('./helpers.cjs');
 
-const { isSampleBlock, sampleBlockIds, creatorHiddenCount, showCreatorHidden, withSampleContent, sampleStyles, previewNote } = loadTs('src/lib/studio/sampleContent.ts');
+const { isSampleBlock, sampleTagIds, sampleBlockIds, creatorHiddenCount, showCreatorHidden, withSampleContent, sampleStyles, previewNote } = loadTs('src/lib/studio/sampleContent.ts');
 
 const link = (id, extra = {}) => ({ id, type: 'link', title: id, isActive: false, sortOrder: 0, ...extra });
 const filledIn = (id, extra = {}) => link(id, { destinationUrl: 'https://example.com/' + id, ...extra });
@@ -40,6 +40,18 @@ test('sample styling targets the preview only and skips ids that are not plain t
   assert.match(css, /content:"Sample"/);
   assert.equal(sampleStyles([]), '');
   assert.equal(sampleStyles(['bad"]']), '');
+});
+
+test('section headings are samples but carry no tag, and the tag sits on the item edge', () => {
+  const blocks = [link('a'), link('h', { type: 'header_text' }), filledIn('c')];
+  assert.deepEqual([...sampleBlockIds(blocks)], ['a', 'h']);
+  assert.deepEqual([...sampleTagIds(blocks)], ['a']);
+  const css = sampleStyles(['a', 'h'], ['a']);
+  assert.match(css, /block:h"\]/, 'the heading is still greyed with the other samples');
+  assert.equal((css.match(/::after/g) || []).length, 1, 'only the tagged item gets a pill');
+  assert.doesNotMatch(css, /block:h"\]::after/);
+  assert.match(css, /top:-9px/);
+  assert.doesNotMatch(sampleStyles(['h'], []), /Sample/, 'nothing tagged, no pill rule');
 });
 
 test('the note explains samples in plain words and offers Show all only for items the creator hid', () => {

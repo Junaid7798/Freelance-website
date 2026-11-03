@@ -9,6 +9,7 @@
   --studio-select-border:var(--studio-accent);
   --studio-select-fill:var(--brand-accent-soft,#EDF1FF);
   --studio-select-ring:0 0 0 1px var(--studio-select-border);
+  --studio-select-tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m5 9.5 2.6 2.6L13 6.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --studio-focus-ring:3px solid var(--studio-text);
   --studio-tile-radius:12px;
   --studio-card-radius:16px;
@@ -32,7 +33,7 @@
 /* Sticky chip row. It bleeds to the edges of its container so nothing scrolls into view beside it. */
 :where(.studio-inspector-nav){container-type:inline-size;position:sticky;top:var(--inspector-top);z-index:15;margin:12px calc(var(--inspector-gutter) * -1) 0;padding:8px 0;background:var(--inspector-bg);border-bottom:1px solid var(--studio-line)}
 /* The chips run to the edges of the panel (padding stands in for the gutter), so a chip that does not fit is seen to be cut off, not hidden behind the gutter. */
-.studio-inspector-chips{display:flex;gap:var(--studio-chip-gap);overflow-x:auto;overscroll-behavior-x:contain;padding:3px calc(var(--inspector-gutter) + 3px);scroll-padding-inline:36px;scrollbar-width:none}
+.studio-inspector-chips{display:flex;gap:var(--studio-chip-gap);overflow-x:auto;overscroll-behavior-x:contain;padding:3px calc(var(--inspector-gutter) + 3px);scroll-padding-inline:48px;--chip-fade:44px;scrollbar-width:none}
 .studio-inspector-chips::-webkit-scrollbar{display:none}
 .studio-shell .studio-inspector-chip{flex:0 0 auto;min-height:var(--studio-btn-h);padding:0 var(--studio-chip-pad);border-radius:100px;font-size:14px;white-space:nowrap}
 .studio-shell .studio-inspector-chip[aria-current]{border-color:var(--studio-text);background:var(--studio-text);color:#fff}
@@ -40,9 +41,9 @@
 /* Fade an edge only while the row can scroll that way, so a clipped chip reads as scrollable and a row that fits is never touched.
    InspectorNav sets data-fade (none, start, end, both) from the scroll position. scroll-padding keeps a chip brought into view clear of the fade, so the
    active tab is never faded. */
-.studio-inspector-chips[data-fade=end]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-.studio-inspector-chips[data-fade=start]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
-.studio-inspector-chips[data-fade=both]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.studio-inspector-chips[data-fade=end]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - var(--chip-fade)),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - var(--chip-fade)),transparent)}
+.studio-inspector-chips[data-fade=start]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--chip-fade));mask-image:linear-gradient(90deg,transparent,#000 var(--chip-fade))}
+.studio-inspector-chips[data-fade=both]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--chip-fade),#000 calc(100% - var(--chip-fade)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--chip-fade),#000 calc(100% - var(--chip-fade)),transparent)}
 @media(prefers-reduced-motion:no-preference){.studio-inspector-chips{scroll-behavior:smooth}}
 
 /* Sections. scroll-margin keeps a section's heading clear of the sticky chips after a jump. */
@@ -166,6 +167,11 @@
   ):is([aria-pressed=true],[aria-checked=true]){
   border-color:var(--studio-select-border);background:var(--studio-select-fill);box-shadow:var(--studio-select-ring);outline:0}
 .studio-shell .studio-edit-column .studio-font-pairs>button[aria-pressed=true]{border-color:var(--studio-select-border);box-shadow:var(--studio-select-ring)}
+/* The same tick on every chosen tile (layout pickers add theirs in inspector-layout.css), so a palette, an icon style and a type pairing read as chosen the same way. */
+.studio-shell .studio-edit-column :is(.studio-palette-options>button,.studio-font-pairs>button,.studio-seg>button,.studio-bg-types>button,.studio-arrangement-options>button,.studio-button-choices>button):is([aria-pressed=true],[aria-checked=true]){position:relative}
+.studio-shell .studio-edit-column :is(.studio-palette-options>button,.studio-font-pairs>button,.studio-seg>button,.studio-bg-types>button,.studio-arrangement-options>button,.studio-button-choices>button):is([aria-pressed=true],[aria-checked=true])::after{content:"";position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:var(--studio-accent) var(--studio-select-tick) center/100% no-repeat;pointer-events:none}
+/* A type pairing's first line can run the full width, so its tick sits at the foot, beside the pairing name. */
+.studio-shell .studio-edit-column .studio-font-pairs>button:is([aria-pressed=true],[aria-checked=true])::after{top:auto;bottom:10px;right:10px}
 .studio-shell .studio-edit-column :is(
   .studio-palette-options>button,.studio-button-choices>button,.studio-arrangement-options>button,.studio-bg-types>button,.studio-mesh-variants>button,.studio-mesh-motion>button,
   .studio-mesh-grid>button,.studio-theme-grid button,.studio-layout-grid button,.studio-gradient-grid button,.studio-font-pairs>button){border-radius:var(--studio-tile-radius)}

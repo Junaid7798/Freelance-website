@@ -13,6 +13,7 @@ import { Trash } from '@phosphor-icons/react/dist/csr/Trash';
 import type { ProfileBlock } from '@/lib/types';
 import { BLOCK_TYPES } from '@/lib/studio/model';
 import { safeImageUrl } from '@/lib/urlSafety';
+import { isSampleBlock } from '@/lib/studio/sampleContent';
 import { blockRowStatus } from '@/lib/studio/blockRowStatus';
 import { BlockMenu, type BlockMenuItem } from './BlockMenu';
 import type { HandleProps } from './useBlockReorder';
@@ -27,13 +28,15 @@ interface Props {
   extraItems?: BlockMenuItem[];
   reorderDisabled?: boolean;
   block: ProfileBlock; index: number; count: number; open: boolean; lifted: boolean; menuOpen: boolean; now: number | undefined; timezone: string;
+  /** The page is still a draft, so unfilled template items show in the preview as samples. */
+  sampling?: boolean;
   atLimit: boolean; handle: HandleProps; actions: RowActions; onMenuOpen: () => void; onMenuClose: () => void; children?: ReactNode;
 }
 
-export function BlockRow({ block, index, count, open, lifted, menuOpen, now, timezone, atLimit, handle, actions, onMenuOpen, onMenuClose, children, extraItems = [], reorderDisabled = false }: Props): ReactElement {
+export function BlockRow({ block, index, count, open, lifted, menuOpen, now, timezone, atLimit, handle, actions, onMenuOpen, onMenuClose, children, extraItems = [], reorderDisabled = false, sampling = false }: Props): ReactElement {
   const title = block.title || 'Untitled';
   const reorderDisabledHint = `studio-reorder-disabled-${block.id}`;
-  const status = blockRowStatus(block, now, timezone);
+  const status = blockRowStatus(block, now, timezone, sampling && isSampleBlock(block));
   const typeLabel = BLOCK_TYPES.find(item => item.type === block.type)?.label ?? 'Link';
   const url = block.destinationUrl?.replace(/^https?:\/\//i, '');
   const thumbnail = safeImageUrl(block.thumbnailUrl);

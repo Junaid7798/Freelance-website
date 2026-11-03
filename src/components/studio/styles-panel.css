@@ -49,7 +49,8 @@
 :where(.studio-style-footer){display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--surface-border)}
 :where(.studio-style-footer)>button{font-size:12px}
 :where(.studio-style-unavailable-list){list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-:where(.studio-style-unavailable){display:grid;gap:3px;padding:12px 14px;border:1px dashed var(--studio-line);border-radius:10px;font-size:12px;line-height:1.6;color:var(--studio-muted)}
+/* What this template cannot use is a plain note, not a box: nothing in it can be pressed, so it carries no outline that would read as a disabled control. */
+:where(.studio-style-unavailable){display:grid;gap:2px;padding:0;font-size:12px;line-height:1.6;color:var(--studio-muted)}
 :where(.studio-style-unavailable)>strong{font-size:13px;font-weight:550;color:var(--studio-text)}
 
 @media(min-width:430px){
