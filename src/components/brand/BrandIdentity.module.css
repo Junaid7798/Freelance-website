@@ -9,12 +9,16 @@
 
 .inverse { background-image: url('/assets/brand/flought-lockup-reverse.svg'); }
 /* Widths follow the lockup's 259:64 aspect so the artwork fills its box exactly. */
-.nav { width: 162px; height: 40px; }
-.footer { width: 170px; height: 42px; }
+.nav { width: 146px; height: 36px; }
+.footer { width: 130px; height: 32px; }
 .studio { width: 130px; height: 32px; }
 .loading { width: 146px; height: 36px; }
 .status { width: 178px; height: 44px; }
 .compact { width: 113px; height: 28px; }
+
+@media (max-width: 599px) {
+  .nav { width: 113px; height: 28px; }
+}
 
 @media (max-width: 359px) {
   .studio { width: 114px; height: 28px; }

@@ -62,8 +62,9 @@ export function PricingBillingProvider({
     <BillingCycleContext.Provider value={billingCycle}>
       <BillingCycleSetterContext.Provider value={setBillingCycle}>
         {header}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-          <section className="p-6 sm:p-7 rounded-2xl border flex flex-col gap-8 min-w-0 bg-[var(--surface-raised)] border-[var(--surface-border)]">
+        <div className="pricing-grid grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+          {afterTrial}
+          <section className="pricing-plan pricing-plan-pro p-6 sm:p-7 rounded-2xl border flex flex-col gap-8 min-w-0 bg-[var(--surface-raised)] border-[var(--surface-border)]">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">Pro</h2>
@@ -86,7 +87,6 @@ export function PricingBillingProvider({
             </ul>
             <PlanCheckoutLink open={checkoutOpen} href={`/studio?checkout=${proProduct}`} />
           </section>
-          {afterTrial}
         </div>
       </BillingCycleSetterContext.Provider>
     </BillingCycleContext.Provider>
