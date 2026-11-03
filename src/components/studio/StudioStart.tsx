@@ -8,7 +8,8 @@ import { passwordPolicyError, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@
 import { authRequestError } from '@/lib/auth/clientErrors';
 import { safeAuthReturn } from '@/lib/auth/redirects';
 
-export function StudioStart({ returnTo = '/studio?new=1' }: { returnTo?: string }): ReactElement {
+/** `guestPage` is the dialog a signed-out visitor sees on Publish: their page waits in this browser, so the copy says how to keep it. */
+export function StudioStart({ returnTo = '/studio?new=1', guestPage = false }: { returnTo?: string; guestPage?: boolean }): ReactElement {
   const [mode, setMode] = useState<'create' | 'return'>('create');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,9 +48,10 @@ export function StudioStart({ returnTo = '/studio?new=1' }: { returnTo?: string 
     }
   };
 
+  const Heading = guestPage ? 'h2' : 'h1';
   return <section className="studio-start" aria-labelledby="studio-start-title">
-    <h1 id="studio-start-title">{mode === 'create' ? 'Create your page.' : 'Welcome back.'}</h1>
-    <p>{mode === 'create' ? 'Three short steps. Anyone can finish the first page.' : 'Use the email and password from when you created the page.'}</p>
+    <Heading id="studio-start-title">{mode === 'create' ? guestPage ? 'Create your account to publish.' : 'Create your page.' : 'Welcome back.'}</Heading>
+    <p>{guestPage ? 'Your page is saved in this browser. Make an account and it goes with you.' : mode === 'create' ? 'Three short steps. Anyone can finish the first page.' : 'Use the email and password from when you created the page.'}</p>
     {mode === 'create' && <ol>{ACCOUNT_CREATE_STEPS.map(([title, detail]) => <li key={title}><span><strong>{title}</strong> {detail}</span></li>)}</ol>}
     <div className="studio-start-modes" role="group" aria-label="Account">
       <button type="button" disabled={busy} aria-pressed={mode === 'create'} onClick={() => { setMode('create'); setPendingEmail(false); setError(''); }}>New page</button>
@@ -57,7 +59,7 @@ export function StudioStart({ returnTo = '/studio?new=1' }: { returnTo?: string 
     </div>
     {pendingEmail ? <div role="status" aria-live="polite">
       <p>We sent a confirmation link to {email.trim()}.</p>
-      <p>Open it to continue. It can take a minute, and it may land in your spam folder.</p>
+      <p>{guestPage ? 'Open it in this browser to keep your page. It can take a minute, and it may land in your spam folder.' : 'Open it to continue. It can take a minute, and it may land in your spam folder.'}</p>
       <a href={`/account?next=${encodeURIComponent(safeReturn)}`}>Open account to resend confirmation or recover access</a>
     </div> : <>
     <StudioGoogleButton next={safeReturn} />

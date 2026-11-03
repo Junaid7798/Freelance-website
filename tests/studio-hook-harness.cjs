@@ -44,6 +44,7 @@ function studioHookHarness({ cleanup = false, strict = false } = {}) {
     },
     useCallback: callback => callback,
     useMemo: callback => callback(),
+    useContext: context => context._currentValue,
   };
   // Runs every live cleanup and then every effect again, as Strict Mode does when it re-mounts a component that already holds state.
   const replay = () => { [...cleanups.values()].forEach(run => run?.()); [...latest].forEach(([slot, effect]) => { const next = effect(); cleanups.set(slot, typeof next === 'function' ? next : undefined); }); };

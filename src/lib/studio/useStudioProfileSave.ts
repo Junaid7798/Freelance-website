@@ -4,6 +4,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { CreatorProfile } from '@/lib/types';
 import { loadEditorProfile, ProfileApiError, saveRemoteProfile } from '@/lib/profileApi';
 import { removeProfile, saveProfile } from '@/lib/profileDraftStorage';
+import { writeGuestDraft } from '@/lib/studio/guestDraft';
 import { normalizeHandle } from '@/lib/handles';
 import { clearRecovery, writeRecovery } from '@/lib/studio/recovery';
 import { resolveRecoveryScope, assertRecoveryScope, RecoveryIdentityError } from '@/lib/studio/accountScope';
@@ -61,6 +62,7 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
       setState(previous => ({ ...previous, status: 'Could not save', lastSaveAttempt: publish ? 'publish' : 'draft', error: errorText(error) }));
       return false;
     }
+    if (scope === 'guest') return saveGuestPage(runtime, document, publish);
     saving.current = true;
     const version = editVersion.current;
     const currentGeneration = generation.current;
@@ -205,6 +207,31 @@ export function useStudioProfileSave(runtime: SaveRuntime): {
   };
 
   return { save, reloadLatest, reloadPage };
+}
+
+/**
+ * A signed-out visitor's save. It writes this browser only and never calls the server; Publish keeps the page the same way
+ * and returns true so the Studio page can ask for an account. The page goes online after sign-up, not before.
+ */
+function saveGuestPage(runtime: SaveRuntime, document: CreatorProfile, publish: boolean): boolean {
+  const { latest, recoveryKey, savedUsernameRef, memory, setState } = runtime;
+  const cached = saveProfile(document, 'guest');
+  if (!cached.success || !writeGuestDraft(document, publish ? true : undefined)) {
+    setState(previous => ({ ...previous, status: 'Could not save', lastSaveAttempt: publish ? 'publish' : 'draft',
+      error: cached.error || 'This browser could not keep your draft. Free some space or allow site storage, then try again.' }));
+    return false;
+  }
+  const oldKey = recoveryKey.current;
+  const renamed = oldKey !== 'new' && oldKey !== document.username;
+  if (renamed) { removeProfile(oldKey, 'guest', document.id); memory.current.delete(`guest:${oldKey}`); }
+  try { clearRecovery(oldKey, 'guest'); clearRecovery(document.username, 'guest'); } catch { /* the draft itself is saved */ }
+  recoveryKey.current = document.username;
+  savedUsernameRef.current = document.username;
+  latest.current = document;
+  setState(previous => ({ ...previous, profile: document, savedUsername: document.username, status: 'Draft saved', error: '', saveConflict: false,
+    lastSaveAttempt: null, notice: publish ? '' : 'Saved in this browser' }));
+  if (renamed) runtime.onRenamed?.(document.username);
+  return true;
 }
 
 export const OFFLINE_SAVE_MESSAGE = 'You appear to be offline, so nothing was saved yet.';

@@ -33,7 +33,7 @@ export function StudioToolbar({ state, dirty, saving, publishReason, trialActive
   onSwitch: (handle: string) => void; onSaveDraft: () => void; onPublish: () => void;
 }): ReactElement {
   const chip = studioStatusChip({ status: state.status, canEdit: state.canEdit, published: state.published, liveHandle: state.liveHandle, dirty,
-    saveConflict: state.saveConflict, lastSaveAttempt: state.lastSaveAttempt });
+    saveConflict: state.saveConflict, lastSaveAttempt: state.lastSaveAttempt, guest: state.recoveryScope === 'guest' });
   const action = studioPublishAction({ status: state.status, published: state.published, dirty });
   const share = studioShareModel({ published: state.published, liveHandle: state.liveHandle, draftHandle, dirty });
   return <header className="studio-toolbar" ref={toolbarRef}>
