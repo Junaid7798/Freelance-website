@@ -68,6 +68,8 @@ export default function PrivacyPage(): ReactElement {
         <p>Flought also keeps daily counts of steps such as opening Studio or viewing plans. Those counts hold no cookie, address or account identity.</p>
         <h3>Traffic analytics</h3>
         <p>Flought logs page views and link clicks with a delivery key for deduplication, optional block identifiers, browser family, device type, and a country code when Cloudflare provides one. Client IP addresses are not written to analytics tables. Raw events are deleted after roughly 30 days; daily rollups after roughly 90 days.</p>
+        <h3>Visits to our marketing pages</h3>
+        <p>On Flought&apos;s own marketing pages, Google Analytics 4 records page views, the referring site, country, browser and device type to show us how people find and use those pages. Google processes this data for us under its terms. Advertising signals and ad personalisation are switched off.</p>
         <h3>Technical and security data</h3>
         <ul>
           <li>Our hosting and network providers process your IP address, browser user agent and the address you requested to deliver pages and protect the service.</li>
@@ -100,6 +102,7 @@ export default function PrivacyPage(): ReactElement {
               <tr><td>Sell Pro, apply it to your page, send renewal reminders, handle refunds and disputes</td><td>Account and billing data</td><td>Contract; legal obligation for tax and accounting records</td></tr>
               <tr><td>Store subscribers and notify creators</td><td>Subscriber email addresses</td><td>Processed on the creator&apos;s instructions; the creator chooses the basis</td></tr>
               <tr><td>Show creators traffic for their page</td><td>Traffic analytics</td><td>Our and the creator&apos;s legitimate interest in understanding page use, with no IP stored</td></tr>
+              <tr><td>Understand how visitors find and use our marketing pages</td><td>Google Analytics 4 page views and traffic sources (no advertising signals)</td><td>Legitimate interest in improving Flought; in the EEA, UK and Switzerland analytics cookies are off by default</td></tr>
               <tr><td>Prevent abuse, secure the service, fix errors</td><td>Technical and security data, error reports</td><td>Legitimate interest in a safe, working service</td></tr>
               <tr><td>Understand which product steps people use</td><td>Anonymous daily counts, performance samples</td><td>Legitimate interest in improving Flought</td></tr>
               <tr><td>Write to waitlist members about Flought</td><td>Waitlist email, audience, requested handle</td><td>Consent, which you can withdraw at any time</td></tr>
@@ -111,7 +114,7 @@ export default function PrivacyPage(): ReactElement {
       </LegalSection>
 
       <LegalSection {...S.cookies}>
-        <p>Flought uses only cookies and browser storage that are needed for sign-in, security and saving your work, and does not load advertising or third-party analytics on its own pages. The exact names and purposes are listed in <Link href="/privacy/cookies">Cookies and storage</Link>.</p>
+        <p>Flought uses cookies and browser storage that are needed for sign-in, security and saving your work. On its own marketing pages only (home, pricing, templates, the audience pages and the sign-up page) it also uses Google Analytics 4 to count visits and where they come from. That script never loads in Studio or on a creator&apos;s page, and Flought does not use advertising cookies or advertising signals. In the EEA, the UK and Switzerland, Google Analytics cookies are off by default and only limited, cookie-free pings are sent. The exact names and purposes are listed in <Link href="/privacy/cookies">Cookies and storage</Link>.</p>
       </LegalSection>
 
       <LegalSection {...S.processors}>
@@ -119,6 +122,7 @@ export default function PrivacyPage(): ReactElement {
         <ul>
           <li><strong>Supabase</strong> stores profiles, subscribers, analytics events and uploaded images, and handles sign-in.</li>
           <li><strong>Vercel</strong> hosts and runs the website and app.</li>
+          <li><strong>Google</strong> provides Google Analytics 4 on our marketing pages only.</li>
           <li><strong>Cloudflare</strong> serves the domain, HTTPS and network protection, and provides the visitor&apos;s country.</li>
           <li><strong>Resend</strong> sends email that Flought initiates, such as join notices and renewal reminders.</li>
           <li><strong>Dodo Payments</strong> runs checkout as merchant of record and charges the card.</li>

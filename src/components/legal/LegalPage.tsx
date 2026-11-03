@@ -4,7 +4,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 
 // The single date shown as "Last updated" on every legal page. Change it whenever any legal page changes.
-export const LEGAL_UPDATED = '31 October 2026';
+export const LEGAL_UPDATED = '3 November 2026';
 
 // Contact routes. support@flought.com is forwarded by Cloudflare Email Routing to the owner's inbox (verified 2026-10-31);
 // notices@mail.flought.com is a send-only sender and cannot receive mail.
