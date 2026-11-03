@@ -110,13 +110,18 @@ export async function scrapeLinktree(handle: string): Promise<ScrapedProfile> {
       });
     } catch (error) {
       if (controller.signal.aborted) throw error;
+      const cause = (error as { cause?: { code?: unknown } }).cause;
+      console.warn('linktree import: request failed', { handle, error: error instanceof Error ? error.name : 'unknown', code: typeof cause?.code === 'string' ? cause.code : undefined });
       return 'retry';
     }
     if (response.status >= 300 && response.status < 400) {
       throw new ImportError('This Linktree redirects elsewhere. Import its direct profile URL.', 422);
     }
     if (response.status === 404) throw new ImportError('Linktree profile not found.', 404);
-    if (!response.ok) return 'retry';
+    if (!response.ok) {
+      console.warn('linktree import: refused', { handle, status: response.status, server: response.headers.get('server') ?? undefined, cfMitigated: response.headers.get('cf-mitigated') ?? undefined });
+      return 'retry';
+    }
     return parseScrapedProfile(await readBoundedBody(response), handle);
   };
   const request = async (): Promise<ScrapedProfile> => {
