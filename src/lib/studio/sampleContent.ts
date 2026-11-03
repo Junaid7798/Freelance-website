@@ -60,7 +60,7 @@ export interface PreviewNote { text: string; showHidden: boolean }
 export function previewNote(sampleCount: number, hiddenCount: number): PreviewNote | null {
   if (sampleCount === 0 && hiddenCount === 0) return null;
   const parts: string[] = [];
-  if (sampleCount > 0) parts.push('Items tagged Sample are placeholders. Add your own links and they are replaced.');
+  if (sampleCount > 0) parts.push('Items tagged Sample are placeholders. They show only in this preview. Switch one on and fill it in to put it on your page.');
   if (hiddenCount > 0) parts.push(hiddenCount === 1 ? '1 item you filled in is hidden.' : `${hiddenCount} items you filled in are hidden.`);
   return { text: parts.join(' '), showHidden: hiddenCount > 0 };
 }

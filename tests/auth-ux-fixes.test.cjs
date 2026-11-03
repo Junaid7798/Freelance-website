@@ -18,7 +18,7 @@ test('sign-in aliases redirect temporarily to the account screen and sign-up ali
     assert.deepEqual({ ...bySource.get(source) }, { source, destination: '/account', permanent: false }, source);
   }
   for (const source of ['/signup', '/sign-up']) {
-    assert.deepEqual({ ...bySource.get(source) }, { source, destination: '/account?mode=sign-up', permanent: false }, source);
+    assert.deepEqual({ ...bySource.get(source) }, { source, destination: '/account?mode=sign-up&next=/studio', permanent: false }, source);
   }
   const page = fs.readFileSync('src/app/account/page.tsx', 'utf8');
   assert.match(page, /searchParams\.get\('mode'\) === 'sign-up'/);

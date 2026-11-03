@@ -74,7 +74,7 @@ export function appSecurityHeaders(options: { nodeEnv?: string; supabaseUrl?: st
 // (such as ?next=) are carried through by Next and validated by the account page itself.
 export const AUTH_ALIAS_REDIRECTS = [
   ...['/login', '/signin', '/sign-in', '/log-in'].map(source => ({ source, destination: '/account', permanent: false })),
-  ...['/signup', '/sign-up'].map(source => ({ source, destination: '/account?mode=sign-up', permanent: false })),
+  ...['/signup', '/sign-up'].map(source => ({ source, destination: '/account?mode=sign-up&next=/studio', permanent: false })),
 ];
 
 const nextConfig: NextConfig = {
