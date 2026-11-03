@@ -102,7 +102,7 @@ export function isScrolledToEnd(scroller: HTMLElement): boolean {
  * Measured rather than guessed because the toolbar wraps to two rows on a phone, and a scroll container's own padding shifts where sticky elements stop.
  */
 export function syncStickyOffsets(host: HTMLElement): void {
-  const wide = window.matchMedia('(min-width: 1100px)').matches;
+  const wide = window.matchMedia('(min-width: 960px)').matches;
   const above = document.querySelector<HTMLElement>(wide ? '.studio-edit-column > .studio-tab-nav' : '.studio-toolbar');
   const nav = host.querySelector<HTMLElement>('.studio-inspector-nav');
   if (!above || !nav) return;

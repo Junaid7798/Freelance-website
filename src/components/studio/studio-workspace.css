@@ -39,8 +39,8 @@
 .studio-shell .studio-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px;border:0;border-radius:14px;background:transparent;color:var(--studio-muted);font-size:12px;font-weight:550}
 .studio-shell .studio-dock button[aria-pressed=true]{background:var(--brand-accent-soft,#EDF1FF);color:var(--studio-accent)}
 
-/* Below the desktop workspace: one pane at a time, switched by the dock. */
-@media(max-width:1099px){
+/* Below the split view (960px): one pane at a time, switched by the dock. */
+@media(max-width:959px){
   .studio-shell:not(.studio-start-shell){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   .studio-shell .studio-workspace{display:block;width:100%;max-width:720px;margin:0 auto;padding:18px 16px 24px}
   .studio-shell[data-mobile-view=edit] .studio-preview-column{display:none}
@@ -50,11 +50,12 @@
   .studio-shell .studio-tab-nav{display:none}
 }
 @media(max-width:759px){.studio-shell .studio-identity-new span{display:none}.studio-shell .studio-identity-new{width:44px;padding:0}}
-@media(min-width:1100px){
+/* From 960px the editor and a live preview sit side by side, so a colour edit is never made blind. */
+@media(min-width:960px){
   .studio-dock{display:none}
   .studio-shell:not(.studio-start-shell){display:flex;flex-direction:column;height:100svh;padding-bottom:0;overflow:hidden}
-  .studio-shell .studio-workspace{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:0;gap:0;grid-template-columns:minmax(480px,620px) minmax(0,1fr)}
-  .studio-shell .studio-edit-column{height:100%;max-width:none;margin:0;padding:0 32px 96px;overflow-y:auto;border-right:1px solid var(--studio-line);scrollbar-gutter:stable;overscroll-behavior:contain}
+  .studio-shell .studio-workspace{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:0;gap:0;grid-template-columns:minmax(380px,460px) minmax(0,1fr)}
+  .studio-shell .studio-edit-column{height:100%;max-width:none;margin:0;padding:0 24px 96px;overflow-y:auto;border-right:1px solid var(--studio-line);scrollbar-gutter:stable;overscroll-behavior:contain}
   .studio-shell .studio-edit-column .studio-tab-nav{position:sticky;box-shadow:0 -12px 0 0 var(--studio-bg),0 10px 18px -14px #171B2440}
   .studio-shell .studio-workspace>.studio-preview-column{position:relative;top:auto;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:start;gap:8px 10px;height:100%;max-height:none;padding:18px 24px 14px;overflow-y:auto;background-color:var(--studio-canvas);background-image:radial-gradient(#171B2418 1px,transparent 1px);background-size:20px 20px}
   .studio-shell .studio-preview-column>*{grid-column:1/-1}
@@ -73,6 +74,10 @@
   .studio-shell .studio-preview-size-note{text-align:center;margin:0}
   .studio-shell .studio-preview-note{margin:4px auto 0}
   .studio-shell .studio-preview-undo{display:none}
+}
+@media(min-width:1100px){
+  .studio-shell .studio-workspace{grid-template-columns:minmax(480px,620px) minmax(0,1fr)}
+  .studio-shell .studio-edit-column{padding-inline:32px}
 }
 @media(min-width:1500px){.studio-shell .studio-workspace{grid-template-columns:minmax(520px,680px) minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.studio-shell .studio-tab-nav button,.studio-shell .studio-dock button{transition:none}}
@@ -173,8 +178,7 @@
   .studio-shell:not(.studio-start-shell) .studio-toolbar{padding:8px 24px;gap:12px}
   .studio-shell:not(.studio-start-shell) .studio-switch{flex:0 1 260px}
   .studio-shell:not(.studio-start-shell) .studio-status-chip{display:inline-flex;align-items:center}
-  .studio-shell:not(.studio-start-shell) .studio-plan-chip{display:inline-flex}
-  .studio-switch-extras.is-plan{display:none}
+  /* The plan lives in the page menu at every width (Settings is one tap from it); the toolbar keeps only the save status. */
   .studio-shell:not(.studio-start-shell) .studio-toolbar-viewrow{flex:1 1 0}
 }
 @media(min-width:1280px){
@@ -225,8 +229,12 @@
 .studio-shell .studio-switch-plan::before{content:'Plan: ';color:var(--studio-muted);font-weight:450}
 
 /* Sticky tab bar on the desktop workspace: the column has no top padding, so scrolled content cannot pass above it. */
-@media(min-width:1100px){
-  .studio-shell .studio-edit-column>.studio-identity-row:first-child{margin-top:24px}
+@media(min-width:960px){
+  .studio-shell .studio-edit-column>.studio-tab-nav{margin-top:20px}
+  /* The page menu in the toolbar already names the page and starts a new one, so the panel does not repeat it. The heading stays for screen readers and as the focus target. */
+  .studio-shell .studio-edit-column>.studio-identity-row{height:0;margin:0}
+  .studio-shell .studio-edit-column>.studio-identity-row>:is(.studio-identity-avatar,.studio-identity-new){display:none}
+  .studio-shell .studio-edit-column>.studio-identity-row>h1{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 }
 
 /* Design top: the template card keeps one height whether or not the reset link shows; Quick style cards share a row height. */
@@ -239,14 +247,25 @@
 
 /* The sample / hidden-items hint sits in normal flow above the phone frame (it used to float over the page on phones and cover content). */
 .studio-shell .studio-preview-hidden-note{position:static;margin:0 0 12px;background:var(--studio-card,#fff)}
-/* Beside the preview it is one compact row under the device toggles, above the phone, so it is fully in view without scrolling (below the frame it fell off the bottom of a 900px window). The frame gives up the row's height. */
-@media(min-width:1100px){
+/* The sample / hidden-items hint and the caption under the phone are each one line, so the phone never loses height to a wrapped sentence and nothing is cut off at the bottom. The full wording stays in the title. */
+.studio-shell .studio-preview-block-note{flex-wrap:nowrap;gap:8px;min-height:40px;padding:4px 6px 4px 12px;font-size:12px}
+.studio-shell .studio-preview-block-note p{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-shell .studio-preview-block-note button{flex:0 0 auto;min-height:32px;padding:4px 12px}
+.studio-shell .studio-preview-note{max-width:none;margin:8px auto 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:16px}
+/* Beside the preview the hint is one row under the device toggles, above the phone; the frame gives up the height of the hint (44px with its gap) and of the one-line caption. */
+@media(min-width:960px){
   .studio-shell .studio-preview-column>:is(.studio-preview-mode,.studio-preview-size){order:-2}
-  .studio-shell .studio-preview-hidden-note{position:static;order:-1;margin:0;padding:6px 6px 6px 14px;justify-self:center;width:min(364px,100%);border-radius:14px;box-shadow:none}
-  .studio-shell .studio-preview-block-note.studio-preview-hidden-note button{min-height:36px;padding:4px 12px}
-  .studio-shell .studio-unified-preview:has(.studio-preview-hidden-note) .studio-responsive-frame{height:calc(100svh - var(--studio-toolbar-height,64px) - 130px - 58px)}
+  .studio-shell .studio-preview-block-note{position:static;order:-1;margin:0;justify-self:center;width:min(390px,100%);border-radius:12px;box-shadow:none}
+  .studio-shell .studio-unified-preview:has(.studio-preview-block-note) .studio-responsive-frame{height:calc(100svh - var(--studio-toolbar-height,64px) - 130px - 46px)}
+  .studio-shell .studio-preview-note{margin:0 auto;max-width:390px}
 }
-@media(min-width:1100px) and (pointer:coarse){.studio-shell .studio-preview-block-note.studio-preview-hidden-note button{min-height:44px}}
+@media(min-width:960px) and (pointer:coarse){.studio-shell .studio-preview-block-note button{min-height:44px}}
+/* On a phone the preview tab opens on the page itself: no heading, the hint on one line. */
+@media(max-width:759px){
+  .studio-shell .studio-unified-preview:not(:has(.studio-trial-actions)) .studio-preview-heading{display:none}
+  .studio-shell .studio-preview-block-note{margin-bottom:10px}
+  .studio-shell .studio-preview-note{white-space:normal;overflow:visible;text-overflow:clip}
+}
 
 /* Intro heading. */
 .studio-starter-intro h1{text-wrap:balance}

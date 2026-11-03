@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactElement } from 'react';
 import { PencilSimple } from '@phosphor-icons/react/dist/csr/PencilSimple';
 import { Palette } from '@phosphor-icons/react/dist/csr/Palette';
-import { placeChip, type Box, type ChipInsets, type DesignTarget } from '@/lib/studio/previewDesignTargets';
+import { placeChip, type Box, type ChipInsets, type DesignTarget, type Size } from '@/lib/studio/previewDesignTargets';
 import './preview-select-chip.css';
 
 export interface SelectChip {
@@ -62,20 +62,56 @@ function previewRoom(view: { width: number; height: number }, dock: boolean, chi
   return { insets: { side: SIDE_INSET, top, bottom: Math.max(0, view.height - bottom), left, right }, top, bottom, scroller };
 }
 
-/** Scrolls the preview just enough that the chip fits under the selection (never so far that the selection's top leaves the view). Returns the selection's box after the move. */
+/** Moves the preview up by `delta` (never so far that the selection's top leaves the view). Returns the selection's box after the move. */
+function scrollPreview(anchor: Box, delta: number, room: Room): Box {
+  const allowed = Math.min(delta, anchor.top - room.top - SIDE_INSET);
+  if (allowed <= 0) return anchor;
+  const scroller = room.scroller ?? (document.scrollingElement as HTMLElement | null);
+  if (!scroller) return anchor;
+  const before = scroller.scrollTop;
+  scroller.scrollBy({ top: allowed, behavior: 'instant' });
+  const moved = scroller.scrollTop - before;
+  return moved === 0 ? anchor : { left: anchor.left, top: anchor.top - moved, width: anchor.width, height: anchor.height };
+}
+
+/** Scrolls the preview just enough that the chip fits under the selection. Returns the selection's box after the move. */
 function makeRoom(anchor: Box, chipHeight: number, room: Room, labelHeight: number): Box {
   const need = chipHeight + CHIP_GAP;
   const below = room.bottom - (anchor.top + anchor.height);
   const above = anchor.top - room.top - labelHeight;
   if (below >= need || above >= need) return anchor;
-  const delta = Math.min(need - below, anchor.top - room.top - SIDE_INSET);
-  if (delta <= 0) return anchor;
-  const scroller = room.scroller ?? (document.scrollingElement as HTMLElement | null);
-  if (!scroller) return anchor;
-  const before = scroller.scrollTop;
-  scroller.scrollBy({ top: delta, behavior: 'instant' });
-  const moved = scroller.scrollTop - before;
-  return moved === 0 ? anchor : { left: anchor.left, top: anchor.top - moved, width: anchor.width, height: anchor.height };
+  return scrollPreview(anchor, need - below, room);
+}
+
+/**
+ * Beside a phone-sized preview on a wide window, in the canvas the phone stands on: it lines up with the top of the selection and covers nothing of the page.
+ * The chip stacks its two buttons to fit the margin; null when the margin on neither side is wide enough (a narrow window or the Wide preview).
+ */
+function besidePhone(element: HTMLElement, anchor: Box, view: Size): { left: number; top: number } | null {
+  const frame = document.querySelector<HTMLElement>('.studio-preview-column .studio-responsive-frame[data-size=phone]')?.getBoundingClientRect();
+  if (!frame) return null;
+  // The margin is the canvas of the preview column only; the editor beside it is never covered.
+  const column = document.querySelector<HTMLElement>('.studio-preview-column')?.getBoundingClientRect();
+  const minLeft = Math.max(SIDE_INSET, column?.left ?? 0);
+  const maxRight = Math.min(view.width, column?.right ?? view.width) - SIDE_INSET;
+  element.dataset.beside = '';
+  const box = element.getBoundingClientRect();
+  const right = frame.right + CHIP_GAP;
+  const left = frame.left - CHIP_GAP - box.width;
+  const x = right + box.width <= maxRight ? right : left >= minLeft ? left : null;
+  if (x === null) { delete element.dataset.beside; return null; }
+  const top = Math.min(Math.max(anchor.top, frame.top + SIDE_INSET), view.height - box.height - SIDE_INSET);
+  return { left: Math.round(x), top: Math.round(top) };
+}
+
+/**
+ * Where the dock layout puts the chip: a bar just above the dock, centred, so it never lies over the selection. The preview is moved up
+ * just far enough that the selection ends above the bar. Returns the bar's position and the selection's box after the move.
+ */
+function aboveDock(anchor: Box, chip: Size, view: Size, room: Room): { left: number; top: number; anchor: Box } {
+  const top = Math.max(room.top, view.height - DOCK_HEIGHT - chip.height - CHIP_GAP);
+  const moved = scrollPreview(anchor, anchor.top + anchor.height + CHIP_GAP - top, room);
+  return { left: Math.max(SIDE_INSET, Math.round((view.width - chip.width) / 2)), top: Math.round(top), anchor: moved };
 }
 
 /** How much room the selection's name tag takes above the selection (the chip must never cover it, so it goes on the other side or clear of it). */
@@ -106,12 +142,21 @@ export function PreviewSelectChip({ chip, onContent, onStyle, onClose }: Readonl
     openedAt.current = Date.now();
     const box = element.getBoundingClientRect();
     const view = { width: window.innerWidth, height: window.innerHeight };
-    const dock = window.matchMedia('(max-width: 1099px)').matches;
+    const dock = window.matchMedia('(max-width: 959px)').matches;
     const room = previewRoom(view, dock, box.width);
-    // Neither side of the selection has room for the chip: move the page under it so the chip never has to cover what was chosen.
     const labelHeight = selectionLabelHeight();
-    const anchor = makeRoom(chip.anchor, box.height, room, labelHeight);
-    const at = placeChip(anchor, chip.point && { x: chip.point.x, y: chip.point.y + anchor.top - chip.anchor.top }, { width: box.width, height: box.height }, view, room.insets, labelHeight);
+    let at: { left: number; top: number };
+    if (dock) at = aboveDock(chip.anchor, box, view, room);
+    else {
+      // Wide window: beside the phone when there is margin for it. Otherwise under the selection, above it when there is no room below, and the page is
+      // moved under the chip when neither side has room, so the chip never has to cover what was chosen.
+      const side = besidePhone(element, chip.anchor, view);
+      if (side) at = side;
+      else {
+        const anchor = makeRoom(chip.anchor, box.height, room, labelHeight);
+        at = placeChip(anchor, chip.point && { x: chip.point.x, y: chip.point.y + anchor.top - chip.anchor.top }, { width: box.width, height: box.height }, view, room.insets, labelHeight);
+      }
+    }
     element.style.left = `${at.left}px`;
     element.style.top = `${at.top}px`;
     element.style.visibility = 'visible';

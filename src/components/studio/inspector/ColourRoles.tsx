@@ -23,6 +23,7 @@ interface Props {
 /** Below this width the popover is a sheet along the bottom edge; the floating panel needs room beside the swatch. */
 const SHEET_BELOW_WIDTH = 1100;
 const SHEET_MAX_HEIGHT = 720;
+const ROLE_NOTES_ID = 'studio-role-notes';
 /** The share of the visible height a sheet may take. */
 const SHEET_SHARE = 0.85;
 /** Room kept above the swatch for the sticky toolbar and chips. */
@@ -160,6 +161,7 @@ export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginApp
         const flag = flags[role.key];
         return <li key={role.key}>
           <button type="button" className="studio-role" data-role={role.key} data-flag={flag ? 'fail' : undefined} data-idle={role.key === 'buttonColor' && !linkButtons ? 'true' : undefined} ref={node => { buttons.current[role.key] = node; }} popoverTarget={id} aria-haspopup="dialog" aria-expanded={open === role.key}
+            title={role.key === 'buttonColor' && notes.length > 0 ? notes.join(' ') : undefined} aria-describedby={role.key === 'buttonColor' && notes.length > 0 ? ROLE_NOTES_ID : undefined}
             onClick={() => measure(role.key)}>
             <i aria-hidden="true" data-empty={colour ? undefined : 'true'} style={colour ? { background: colour } : undefined} />
             <span>{role.label}</span>
@@ -174,6 +176,7 @@ export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginApp
       })}
     </ul>
     <small className="studio-hint">Tap a colour to change it. Any colour is allowed.</small>
-    {notes.length > 0 && <small className="studio-hint studio-role-notes">{notes.join(' ')}</small>}
+    {/* Why a tile is idle is a tooltip on the tile, and stays here for screen readers, so the strip is not followed by a two-line excuse. */}
+    {notes.length > 0 && <small id={ROLE_NOTES_ID} className="studio-hint studio-role-notes studio-sr-only">{notes.join(' ')}</small>}
   </div>;
 }

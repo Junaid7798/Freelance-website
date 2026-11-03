@@ -52,10 +52,12 @@ export function BackgroundPreview({ theme }: { readonly theme: ThemeConfig }): R
   </div>;
 }
 
+const BUTTON_COLOUR_HINT = 'This template styles ordinary links itself. Featured links and sign-up forms use these colours.';
+
 /** The Button colour as a swatch row that opens the Button role's colour popover. Nothing is shown without a way to open it. */
-function ButtonColourRow({ colour, onOpen }: { readonly colour?: string; readonly onOpen?: () => void }): ReactElement | null {
+function ButtonColourRow({ colour, onOpen, hint, hintId }: { readonly colour?: string; readonly onOpen?: () => void; readonly hint?: string; readonly hintId?: string }): ReactElement | null {
   if (!onOpen) return null;
-  return <button type="button" className="studio-inspector-buttoncolour" aria-haspopup="dialog" onClick={onOpen}>
+  return <button type="button" className="studio-inspector-buttoncolour" aria-haspopup="dialog" onClick={onOpen} title={hint} aria-describedby={hint ? hintId : undefined}>
     <i aria-hidden="true" data-empty={colour ? undefined : 'true'} style={colour ? { background: colour } : undefined} />
     <span>Button colour</span>
     <small>{colour ? colour.toLowerCase() : 'Template default'}</small>
@@ -65,8 +67,9 @@ function ButtonColourRow({ colour, onOpen }: { readonly colour?: string; readonl
 export function ButtonSample({ theme, scope, onOpenColour }: { readonly theme: ThemeConfig; readonly scope: AppearanceScope; readonly onOpenColour?: () => void }): ReactElement {
   // The one place the Links & icons section says why its link-button settings are off. A template that styles its own links still has a Button colour, so offer it.
   if (!scope.buttons) return <div className="studio-inspector-quiet">
-    <p className="studio-inspector-note">This template styles ordinary links itself. Featured links and sign-up forms use these colours.</p>
-    <ButtonColourRow colour={theme.buttonColor} onOpen={onOpenColour} />
+    {/* The explanation is a tooltip on the Button colour row and stays available to screen readers, so the row is not followed by a two-line excuse. */}
+    <p className="studio-inspector-note studio-sr-only" id="studio-button-colour-hint">{BUTTON_COLOUR_HINT}</p>
+    <ButtonColourRow colour={theme.buttonColor} onOpen={onOpenColour} hint={BUTTON_COLOUR_HINT} hintId="studio-button-colour-hint" />
   </div>;
   return <div className="studio-inspector-buttonsample">
     <span className="studio-inspector-stage" aria-hidden="true" style={getBackgroundStyle(theme, { swatch: true })}>

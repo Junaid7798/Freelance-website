@@ -18,5 +18,15 @@
 .studio-preview-wide .profile-edit-region>.profile-edit-button{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100% + 12px);height:max(44px,calc(100% + 10px));max-width:none}
 .studio-preview-wide .profile-edit-region>.profile-edit-button>span{top:auto;right:0;bottom:calc(100% + 3px);max-width:min(240px,100vw);border-radius:4px;box-shadow:0 1px 4px #171b2440;pointer-events:none}
 .studio-preview-wide .profile-edit-region[data-selected=true]>.profile-edit-button>span{opacity:1}
+/* A block's name tag sits on its left edge, so the Sample pill on the right edge never lies under it; a long name gives way before it reaches the pill. */
+.studio-preview-wide .profile-edit-region[data-edit-target^="block:"]>.profile-edit-button>span{right:auto;left:0;max-width:min(240px,calc(100% - 76px))}
+/* The template's example photo or cover (preview only, never saved) wears the same quiet pill. Real uploads never come from /showcase/. */
+.studio-preview-viewport :is(.engine-cover-edit,.engine-avatar-edit,.profile-edit-cover):has(img[src*="/showcase/"])::after{content:"Sample";position:absolute;z-index:3;left:10px;top:10px;padding:1px 8px;border:1px solid #B9C6F5;border-radius:999px;background:#EEF1FF;color:#2342C5;font:600 10px/1.5 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}
+.studio-preview-viewport .engine-avatar-edit:has(img[src*="/showcase/"])::after{left:50%;top:auto;bottom:-6px;transform:translateX(-50%)}
 .studio-preview-wide[data-quiet] .profile-edit-region>.profile-edit-button:hover{border-color:transparent;background:transparent;box-shadow:none}
 .studio-preview-wide[data-quiet] .profile-edit-region:not([data-selected=true])>.profile-edit-button:hover>span{opacity:0}
+/* Beside the phone the two choices stack, so the chip fits the margin of the canvas and covers nothing of the page. */
+.studio-select-chip[data-beside]{flex-direction:column;flex-wrap:nowrap}
+.studio-select-chip[data-beside] button{justify-content:flex-start}
+/* On a phone it is a bar above the dock. */
+@media(max-width:959px){.studio-select-chip{box-shadow:0 12px 32px -8px #171b2466,0 2px 6px #171b2420}}

@@ -22,8 +22,8 @@
   --studio-gap-3:16px;
   --studio-btn-h:44px;
   --studio-btn-radius:10px;
-  --studio-chip-pad:9px;
-  --studio-chip-gap:4px;
+  --studio-chip-pad:11px;
+  --studio-chip-gap:8px;
   --studio-summary-bg:var(--studio-overlay);
   --studio-summary-border:var(--studio-line);
 }
@@ -31,7 +31,7 @@
 .studio-inspector{--inspector-top:var(--studio-toolbar-height,64px);--inspector-nav-h:66px;--inspector-gutter:16px;--inspector-bg:var(--studio-bg);min-width:0}
 /* The Design card keeps its own padding from 760px up; the desktop editor column also holds the sticky Content / Design / Settings control above the chips. */
 @media(min-width:760px){.studio-inspector{--inspector-gutter:22px;--inspector-bg:var(--studio-card,#fff)}}
-@media(min-width:1100px){.studio-inspector{--inspector-top:62px}}
+@media(min-width:960px){.studio-inspector{--inspector-top:62px}}
 
 /* Sticky chip row. It bleeds to the edges of its container so nothing scrolls into view beside it. */
 :where(.studio-inspector-nav){container-type:inline-size;position:sticky;top:var(--inspector-top);z-index:15;margin:12px calc(var(--inspector-gutter) * -1) 0;padding:8px 0;background:var(--inspector-bg);border-bottom:1px solid var(--studio-line)}

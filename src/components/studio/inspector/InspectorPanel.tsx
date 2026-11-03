@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
+import { Lock } from '@phosphor-icons/react/dist/csr/Lock';
 import type { CreatorProfile, ThemeConfig } from '@/lib/types';
 import { hasPaidAddons } from '@/lib/planGrant';
 import { appearanceScope } from '@/lib/studio/appearanceScope';
@@ -197,6 +198,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
       <GroupBody group={id} profile={profile} scope={scope} visible={visible} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit}
         tools={tools} onOpenColors={() => goTo('colour')} layoutControls={layoutControls} />
       {rows.length > 0 && <ul className="studio-style-unavailable-list">{rows.map(row => <li key={row.reason} className="studio-style-unavailable">
+        <Lock size={14} weight="bold" aria-hidden="true" className="studio-style-unavailable-icon" />
         <strong>{row.labels.map((label, index) => <span key={row.ids[index]} data-style-id={row.ids[index]}>{labelInSentence(label, index)}{labelSeparator(index, row.labels.length)}</span>)}</strong>
         <span>{row.reason}</span></li>)}</ul>}
       {(deep || def.resettable) && <div className="studio-style-footer">
