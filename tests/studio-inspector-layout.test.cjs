@@ -52,7 +52,7 @@ test('an updated template only offers the arrangements it can keep, and a saved 
 test('the header resolves the same cover the controls always did, and says so when there is none', () => {
   const none = options.resolveHeader({ headerLayout: 'hero' }, '');
   assert.deepEqual(plain(none), { header: 'hero', cover: '', hasCover: false });
-  assert.match(options.coverHint(none), /no cover image yet/i);
+  assert.equal(options.coverHint(none), 'Add a cover photo to see this.');
   assert.equal(options.shownHeader(none), 'classic');
   const fromPhoto = options.resolveHeader({ headerLayout: 'banner' }, 'https://example.com/me.webp');
   assert.equal(fromPhoto.hasCover, true, 'an older page falls back to the profile photo');
@@ -63,9 +63,9 @@ test('the header resolves the same cover the controls always did, and says so wh
   assert.equal(options.resolveHeader({}, '', 'editorial').header, 'hero', 'the editorial archetype defaults to a cover');
 });
 
-test('the header summary no longer names a cover that is not there', () => {
+test('the header summary names the chosen cover and says when its photo is missing', () => {
   const updated = { ...updatedScope };
-  assert.equal(options.headerSummary({ headerLayout: 'hero', profileLayout: 'left-aligned' }, legacyScope, ''), 'No cover yet · Left aligned');
+  assert.equal(options.headerSummary({ headerLayout: 'hero', profileLayout: 'left-aligned' }, legacyScope, ''), 'Large cover (add a photo to see it) · Left aligned');
   assert.equal(options.headerSummary({ headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' }, legacyScope, ''), 'Large cover · Centered');
   assert.equal(options.headerSummary({ headerLayout: 'classic' }, updated, ''), 'No cover image · Centered');
   assert.equal(options.headerSummary({}, legacyScope, ''), 'Avatar on top · Centered');
@@ -144,7 +144,7 @@ const radios = tree => find(tree, node => node.props?.role === 'radio');
 
 function picker(props) {
   return pickers.ThumbPicker({ label: 'Header style', value: 'hero', onPick() {}, tiles: [
-    { value: 'classic', label: 'Avatar on top', hint: 'a', art: null }, { value: 'hero', label: 'Large cover', hint: 'b', art: null, tag: 'Needs a cover image' }, { value: 'banner', label: 'Slim cover', hint: 'c', art: null },
+    { value: 'classic', label: 'Avatar on top', hint: 'a', art: null }, { value: 'hero', label: 'Large cover', hint: 'b', art: null, tag: 'Designed for this template' }, { value: 'banner', label: 'Slim cover', hint: 'c', art: null },
   ], ...props });
 }
 
@@ -158,7 +158,9 @@ test('a thumbnail picker is a labelled radio group with one tab stop and visible
   assert.deepEqual(tiles.map(tile => tile.props.tabIndex), [-1, 0, -1], 'only the chosen tile is tabbable');
   assert.ok(tiles.every(tile => tile.type === 'button' && tile.props.type === 'button'));
   assert.deepEqual(plain(tiles.map(tile => text(find(tile, node => node.type === 'strong')[0]))), ['Avatar on top', 'Large cover', 'Slim cover']);
-  assert.equal(text(find(tiles[1], node => node.props?.className === 'studio-pick-tag')[0]), 'Needs a cover image');
+  assert.equal(text(find(tiles[1], node => node.props?.className === 'studio-pick-tag')[0]), 'Designed for this template');
+  assert.equal(tiles[1].props['aria-describedby'], 'studio-pick-tag-header-style-hero', 'a remaining tag is still read as the radio description');
+  assert.equal(tiles[0].props['aria-describedby'], undefined);
   assert.deepEqual(radios(picker({ value: 'unknown' })).map(tile => tile.props.tabIndex), [0, -1, -1], 'with no match the first tile stays reachable');
   assert.doesNotThrow(() => pickers.ThumbPicker({ label: 'Empty', tiles: [], value: 'x' }), 'defaults render');
 });
@@ -199,9 +201,11 @@ test('the header pickers write headerLayout and profileLayout through the one ch
   groups[0].onPick('banner');
   groups[1].onPick('card');
   assert.deepEqual(plain(patches), [{ headerLayout: 'banner' }, { profileLayout: 'card' }]);
-  assert.match(text(find(tree, node => node.props?.id === 'studio-header-cover-hint')[0]), /no cover image yet/i);
-  assert.equal(text(find(tree, node => node.props?.className === 'studio-pick-pending')[0]), 'Large cover shows once you add an image', 'the note carries the follow-up as its second line');
-  assert.deepEqual(plain(groups[0].tiles.map(tile => tile.tag ?? null)), [null, 'Pending', 'Needs a cover image']);
+  const hintNode = find(tree, node => node.props?.id === 'studio-header-cover-hint')[0];
+  assert.equal(text(hintNode), 'Add a cover photo to see this.');
+  assert.equal(hintNode.props.role, 'status');
+  assert.equal(groups[0].describedBy, 'studio-header-cover-hint');
+  assert.deepEqual(plain(groups[0].tiles.map(tile => tile.tag ?? null)), [null, null, null], 'no tile says Pending or Needs a cover image');
   // A page with a cover has no hint, and a plain header never asks for one.
   const covered = render({ headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' });
   assert.equal(find(covered, node => node.props?.id === 'studio-header-cover-hint').length, 0);
@@ -371,15 +375,36 @@ test('the layout schematics take their colours from the page, and stay readable 
   assert.equal(art.props.style['--thumb-bg'], '#0f1115');
 });
 
-test('a cover style that is chosen but has no cover image is marked inactive, not selected like the rest', () => {
-  const tiles = theme => find(pickers.HeaderPickers({ theme, scope: legacyScope, onChange() {} }), node => node.type === pickers.ThumbPicker)[0].props.tiles;
-  const bare = tiles({ headerLayout: 'hero' });
-  assert.deepEqual(plain(bare.map(tile => Boolean(tile.inactive))), [false, true, false], 'only the chosen cover style is inactive');
-  assert.equal(bare[1].tag, 'Pending', 'the chosen cover style that cannot show yet says Pending in words');
-  assert.equal(bare[2].tag, 'Needs a cover image', 'every other cover style without an image says what it needs');
-  assert.ok(tiles({ headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' }).every(tile => !tile.inactive && !tile.tag));
-  const radio = find(pickers.ThumbPicker({ label: 'Header', value: 'hero', onPick() {}, tiles: bare }), node => node.props?.role === 'radio')[1];
-  assert.equal(radio.props['data-inactive'], 'true');
+test('a cover style with no cover image stays a normal choice and offers one action that adds the cover', () => {
+  const render = (theme, onAddCover) => pickers.HeaderPickers({ theme, scope: legacyScope, onChange() {}, onAddCover });
+  const tiles = theme => find(render(theme), node => node.type === pickers.ThumbPicker)[0].props.tiles;
+  assert.ok(tiles({ headerLayout: 'hero' }).every(tile => !tile.tag && !tile.inactive), 'no Pending, no Needs a cover image, no dashed state');
+  const radio = find(pickers.ThumbPicker({ label: 'Header', value: 'hero', onPick() {}, tiles: tiles({ headerLayout: 'hero' }) }), node => node.props?.role === 'radio');
+  assert.ok(radio.every(node => node.props['data-inactive'] === undefined && node.props['aria-describedby'] === undefined));
+  assert.deepEqual(plain(radio.map(node => node.props['aria-checked'])), [false, true, false], 'the chosen tile is still announced as checked');
+  let added = 0;
+  const action = find(render({ headerLayout: 'banner' }, () => { added += 1; }), node => node.props?.className === 'studio-pick-add')[0];
+  assert.equal(text(action), 'Add a cover photo');
+  assert.equal(action.type, 'button');
+  action.props.onClick();
+  assert.equal(added, 1, 'the button runs the add-cover action');
+  assert.equal(find(render({ headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' }), node => node.props?.className === 'studio-pick-add').length, 0, 'a page with a cover has nothing to ask for');
+  assert.equal(find(render({ headerLayout: 'classic' }), node => node.props?.className === 'studio-pick-add').length, 0, 'a plain header has nothing to ask for');
+  const css = fs.readFileSync('src/components/studio/inspector/inspector-layout.css', 'utf8');
+  const shared = fs.readFileSync('src/components/studio/inspector/inspector.css', 'utf8');
+  assert.match(shared, /--studio-btn-h:44px/, 'secondary buttons keep a 44px touch target');
+  assert.match(shared, /\.studio-pick-add[^{]*\{[^}]*min-height:var\(--studio-btn-h\)/, 'and the add-cover action is one of them');
+  assert.doesNotMatch(css, /data-inactive/);
+});
+
+test('the remaining design tags still reach assistive technology through aria-describedby', () => {
+  const tiles = pickers.ThumbPicker({ label: 'How your items are arranged', value: 'stack', onPick() {}, tiles: [
+    { value: 'stack', label: 'List', hint: 'a', art: null, tag: 'Designed for this template' }, { value: 'grid', label: 'Grid', hint: 'b', art: null },
+  ] });
+  const radios2 = find(tiles, node => node.props?.role === 'radio');
+  assert.equal(radios2[0].props['aria-describedby'], 'studio-pick-tag-how-your-items-are-arranged-stack');
+  assert.equal(find(tiles, node => node.props?.id === radios2[0].props['aria-describedby'])[0].props['aria-hidden'], 'true');
+  assert.equal(radios2[1].props['aria-describedby'], undefined);
 });
 
 test('the Layout summary picture draws on the page palette and is dashed when the chosen cover has no image', () => {
@@ -419,6 +444,37 @@ test('the background tiles follow the page palette, and picking Gradient keeps t
   tiles.find(node => node.props['data-bg-type'] === 'gradient').props.onClick();
   assert.equal(patches[0].bgGradient, paletteGradient(darkTheme));
   assert.match(JSON.stringify(tree), /Open Colours/);
+});
+
+test('Image and Blur without a picture stay selectable and lead to the upload, but arrow keys only choose', () => {
+  const { BackgroundControls } = loadTs('src/components/studio/BackgroundControls.tsx', { __globals: globals, './ImageUpload': { ImageUpload: () => null } });
+  const patches = [];
+  let added = 0;
+  const render = theme => BackgroundControls({ theme, onChange: patch => patches.push(patch), onAddImage: () => { added += 1; } });
+  const tile = (tree, type) => find(tree, node => node.props?.['data-bg-type'] === type)[0];
+  const bare = render({ bgColor: '#0f1115', bgStyle: 'solid' });
+  assert.ok(find(bare, node => node.props?.role === 'radio').every(node => node.props.disabled === undefined && node.props['aria-disabled'] === undefined), 'no tile is disabled');
+  tile(bare, 'image').props.onClick();
+  tile(bare, 'blur').props.onClick();
+  assert.deepEqual(patches.map(patch => patch.bgStyle), ['image', 'blur'], 'the choice is still made');
+  assert.equal(added, 2, 'and the missing step is offered each time');
+  tile(bare, 'gradient').props.onClick();
+  tile(bare, 'solid').props.onClick();
+  assert.equal(added, 2, 'tiles that need no picture do not move focus');
+  // Already on Image with no picture: clicking the tile again still leads to the upload.
+  const chosen = render({ bgStyle: 'image' });
+  tile(chosen, 'image').props.onClick();
+  assert.equal(added, 3);
+  // With a picture there is nothing to add.
+  const withImage = render({ bgStyle: 'solid', bgImageUrl: 'https://example.com/bg.webp' });
+  tile(withImage, 'image').props.onClick();
+  assert.equal(added, 3);
+  assert.equal(tile(withImage, 'image').props.children[0].props['data-placeholder'], undefined);
+  // Arrow keys choose and focus without taking focus away to the upload.
+  const group = find(bare, node => node.props?.role === 'radiogroup')[0];
+  const dom = ['solid', 'gradient', 'image', 'blur', 'mesh'].map(type => ({ dataset: { bgType: type }, focus() {} }));
+  group.props.onKeyDown({ key: 'ArrowRight', target: dom[1], preventDefault() {}, currentTarget: { querySelectorAll: () => dom } });
+  assert.equal(added, 3, 'keyboard navigation through Image does not jump to the upload');
 });
 
 test('the background type tiles are one tab stop and arrow keys choose and focus the neighbour', () => {

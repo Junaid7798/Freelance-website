@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const React = require('react');
 const { loadTs } = require('./helpers.cjs');
-const { studioHookHarness, studioElements } = require('./studio-hook-harness.cjs');
+const { studioHookHarness, studioElements, studioExpand } = require('./studio-hook-harness.cjs');
 
 const globals = { structuredClone };
 const noImage = { './ImageUpload': { ImageUpload: () => null } };
@@ -19,7 +19,7 @@ const text = node => React.Children.toArray(node.props.children).join('');
 const legacyTheme = { themePresetId: 'template-canvas' };
 
 test('the six sections are in order and every registry group has exactly one home', () => {
-  assert.deepEqual(plain(INSPECTOR_SECTIONS.map(section => section.label)), ['Style', 'Colour', 'Type', 'Background', 'Layout', 'Buttons']);
+  assert.deepEqual(plain(INSPECTOR_SECTIONS.map(section => section.label)), ['Template', 'Colour', 'Type', 'Background', 'Layout', 'Links & icons']);
   assert.deepEqual(plain(INSPECTOR_SECTIONS.map(section => section.id)), ['style', 'colour', 'type', 'background', 'layout', 'buttons']);
   const homes = INSPECTOR_SECTIONS.flatMap(section => section.groups);
   assert.deepEqual(plain([...homes].sort()), plain(STYLE_GROUPS.map(group => group.id).sort()), 'no group is lost and none is listed twice');
@@ -74,7 +74,7 @@ test('InspectorNav is a labelled nav of buttons and marks only the current secti
   assert.equal(tree.type, 'nav');
   assert.equal(tree.props['aria-label'], 'Design sections');
   const chips = find(tree, node => node.type === 'button');
-  assert.deepEqual(plain(chips.map(text)), ['Style', 'Colour', 'Type', 'Background', 'Layout', 'Buttons']);
+  assert.deepEqual(plain(chips.map(text)), ['Template', 'Colour', 'Type', 'Background', 'Layout', 'Links & icons']);
   assert.ok(chips.every(chip => chip.props.type === 'button'));
   assert.deepEqual(chips.map(chip => chip.props['aria-current']), [undefined, undefined, 'location', undefined, undefined, undefined]);
   assert.deepEqual(plain(chips.map(chip => chip.props['aria-controls'])), plain(INSPECTOR_SECTIONS.map(section => inspectorSectionDomId(section.id))));
@@ -84,15 +84,36 @@ test('InspectorNav is a labelled nav of buttons and marks only the current secti
 });
 
 test('InspectorNav keeps the current chip inside the sideways scroll', () => {
-  const row = { scrollLeft: 0, clientWidth: 200, querySelector: () => chip };
+  const listeners = {};
+  const row = { scrollLeft: 0, clientWidth: 200, scrollWidth: 560, dataset: {}, querySelector: () => chip, addEventListener: (name, run) => { listeners[name] = run; }, removeEventListener() {} };
   const chip = { offsetLeft: 420, offsetWidth: 90 };
   const probe = studioHookHarness();
   const { InspectorNav: Probe } = loadTs('src/components/studio/inspector/InspectorNav.tsx', { react: { ...probe.react, useRef: () => ({ current: row }) } });
   probe.render(() => Probe({ active: 'buttons' }));
-  assert.equal(row.scrollLeft, 420 + 90 - 200 + 12);
+  assert.equal(row.scrollLeft, 420 + 90 - 200 + 48, "the chip is brought in clear of the 44px end fade");
   chip.offsetLeft = 2;
   probe.render(() => Probe({ active: 'style' }));
   assert.equal(row.scrollLeft, 0);
+  listeners.scroll();
+  // The edge fade follows the scroll position through a data attribute, so a scroll never re-renders the nav.
+  assert.equal(row.dataset.fade, 'end');
+  row.scrollLeft = 150;
+  listeners.scroll();
+  assert.equal(row.dataset.fade, 'both');
+  row.scrollLeft = 360;
+  listeners.scroll();
+  assert.equal(row.dataset.fade, 'start');
+});
+
+test('chipFadeState fades only an edge the chip row can still scroll toward', () => {
+  const { chipFadeState } = loadTs('src/components/studio/inspector/chipFade.ts');
+  assert.equal(chipFadeState(0, 375, 375), 'none', 'a row that fits is never faded');
+  assert.equal(chipFadeState(0, 375, 376), 'none', 'a pixel of overflow is not worth a fade');
+  assert.equal(chipFadeState(0, 300, 520), 'end');
+  assert.equal(chipFadeState(100, 300, 520), 'both');
+  assert.equal(chipFadeState(220, 300, 520), 'start', 'scrolled to the end: only the start fades');
+  assert.equal(chipFadeState(219.4, 300, 520), 'start', 'sub-pixel positions still count as the end');
+  assert.equal(chipFadeState(1.5, 300, 520), 'end', 'sub-pixel positions still count as the start');
 });
 
 test('InspectorFocusProvider turns focusSection into a pending request that is cleared once handled', () => {
@@ -210,7 +231,7 @@ test('the layout thumbnail is a schematic that follows the header and arrangemen
   // A cover style with no cover image draws and says the plain header, never a cover that is not there.
   const bare = visuals.LayoutPreview({ theme: { headerLayout: 'hero', profileLayout: 'left-aligned' }, scope: appearanceScope(legacyTheme) });
   assert.equal(find(bare, node => node.type?.name === 'LayoutThumb')[0].props.headerLayout, 'classic');
-  assert.deepEqual(plain(find(bare, node => node.type === 'strong').map(text)), ['No cover yet · Left aligned']);
+  assert.deepEqual(plain(find(bare, node => node.type === 'strong').map(text)), ['Large cover (add a photo to see it) · Left aligned']);
 });
 
 test('the background and button visuals draw the current value', () => {
@@ -229,13 +250,23 @@ test('the background and button visuals draw the current value', () => {
   const frameTheme = getTemplateDefinition('frame').themeConfig;
   const quiet = visuals.ButtonSample({ theme: frameTheme, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }) });
   assert.equal(find(quiet, node => node.props?.className === 'studio-inspector-samplebtn').length, 0, 'a template that styles its own links shows a note instead');
-  assert.match(text(find(quiet, node => node.type === 'p')[0]), /Buttons appear on featured links and sign-up forms\./);
+  assert.match(text(find(quiet, node => node.type === 'p')[0]), /This template styles ordinary links itself\. Featured links and sign-up forms use these colours\./);
   assert.equal(find(quiet, node => node.type === 'button').length, 0, 'no action without a way to reach the colour');
-  const withAction = visuals.ButtonSample({ theme: frameTheme, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }), onOpenColour() {} });
-  assert.equal(text(find(withAction, node => node.type === 'button')[0]), 'Set the button colour', 'one note and one action, not the same sentence three times');
+  const withAction = studioExpand(visuals.ButtonSample({ theme: { ...frameTheme, buttonColor: undefined }, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }), onOpenColour() {} }), ['ButtonColourRow']);
+  const row = find(withAction, node => node.type === 'button')[0];
+  assert.equal(find(row, node => node.type === 'span').map(text).join(''), 'Button colour', 'a swatch row, not a text button');
+  assert.equal(text(find(row, node => node.type === 'small')[0]), 'Template default', 'an unset colour says the template supplies it');
+  assert.equal(find(row, node => node.type === 'i')[0].props['data-empty'], 'true');
+  let opened = 0;
+  const set = studioExpand(visuals.ButtonSample({ theme: { ...frameTheme, buttonColor: '#AA3355' }, scope: appearanceScope(frameTheme, { blocks: [{ type: 'link' }] }), onOpenColour() { opened += 1; } }), ['ButtonColourRow']);
+  const setRow = find(set, node => node.type === 'button')[0];
+  assert.equal(text(find(setRow, node => node.type === 'small')[0]), '#aa3355');
+  assert.equal(find(setRow, node => node.type === 'i')[0].props.style.background, '#AA3355');
+  setRow.props.onClick();
+  assert.equal(opened, 1, 'the swatch opens the Button colour popover');
 });
 
-test('Design renders the inspector with the template card and Quick style in its Style slot, inside the locking fieldset', () => {
+test('Design renders the inspector with only the template card in its Template slot, inside the locking fieldset', () => {
   const { AppearancePanel } = loadTs('src/components/studio/AppearancePanel.tsx', { __globals: globals });
   const props = { profile: { id: 'mine', themeConfig: getTemplateDefinition('canvas').themeConfig, blocks: [] }, entry: 'styles', tryingTemplateId: null, appearanceLocked: true, canUndoTheme: false, onEntryChange() {}, onTryTemplate() {}, applyTheme() {}, applyAppearance() {}, undoTheme() {}, beginAppearanceEdit() {}, endAppearanceEdit() {} };
   const tree = AppearancePanel(props);
@@ -245,7 +276,7 @@ test('Design renders the inspector with the template card and Quick style in its
   assert.ok(inspector, 'the inspector replaces the accordion list');
   assert.equal(find(tree, node => node.type?.name === 'StylesPanel').length, 0);
   const slot = find(inspector.props.styleSlot, node => ['StyleTemplateCard', 'QuickStyle'].includes(node.type?.name)).map(node => node.type.name);
-  assert.deepEqual(plain(slot), ['StyleTemplateCard', 'QuickStyle']);
+  assert.deepEqual(plain(slot), ['StyleTemplateCard'], 'palettes and pairings live in Colour and Type, so there is no Quick style duplicate');
   assert.equal(inspector.props.layoutControls, undefined, 'shop controls only appear with commerce on');
   const shop = find(AppearancePanel({ ...props, commerceEnabled: true, onLayoutChange() {} }), node => node.type?.name === 'InspectorPanel')[0];
   assert.deepEqual(plain(find(shop.props.layoutControls, node => ['CustomLayoutControls', 'ShopDisplayControls'].includes(node.type?.name)).map(node => node.type.name)), ['CustomLayoutControls'], 'shop display waits for a product link');

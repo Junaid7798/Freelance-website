@@ -13,7 +13,6 @@ import { canConvertProfile } from '@/lib/templates/conversion';
 import { Section } from './Fields';
 import { TemplateRestylePanel } from './TemplateRestylePanel';
 import { StyleTemplateCard } from './StyleTemplateCard';
-import { QuickStyle } from './QuickStyle';
 import { InspectorPanel } from './inspector/InspectorPanel';
 import { ReadabilityAction, type ReadabilityTarget } from './inspector/ReadabilityAction';
 import { CustomLayoutControls } from './CustomLayoutControls';
@@ -76,24 +75,21 @@ export function AppearancePanel({ profile, applyTheme, canUndoTheme, undoTheme, 
     keepFocus();
     onNotice?.("Restored this template's look. Your content and pictures are unchanged. Undo is available.");
   };
-  return <Section title="Design" description="Pick a starting point, then change anything: colour, type, background, layout and buttons." action={(canUndoTheme || canRedoTheme) && <div className="studio-history-actions">
+  return <Section title="Design" description="Pick a starting point, then change anything: colour, type, background, layout, links and icons." action={(canUndoTheme || canRedoTheme) && <div className="studio-history-actions">
     {canUndoTheme && <button type="button" disabled={controlsLocked} onClick={() => { undoTheme(); keepFocus(); }}>{undoLabel}</button>}
     {canRedoTheme && redoTheme && <button type="button" disabled={controlsLocked} onClick={() => { redoTheme(); keepFocus(); }}>{redoLabel}</button>}
   </div>}>
     <div className="studio-appearance-panel">
       {appearanceLocked && <p className="studio-trial-lock" role="status">A template is being tried in the preview. Apply it or cancel before changing other appearance settings.</p>}
       {entry === 'templates' && <>
-        {!appearanceLocked && <p className="studio-style-back"><button type="button" onClick={() => onEntryChange('styles')}>Back to styles</button></p>}
+        {!appearanceLocked && <p className="studio-style-back"><button type="button" onClick={() => onEntryChange('styles')}>Back to design</button></p>}
         <TemplateRestylePanel profile={profile} tryingTemplateId={tryingTemplateId} onTryTemplate={onTryTemplate} tryingVisualDesignRevision={tryingVisualDesignRevision} tryingVisualDesignLayout={tryingVisualDesignLayout} onTryVisualDesign={onTryVisualDesign} disabled={disabled} commerceEnabled={commerceEnabled}
           onConvert={onConvertTemplate && canConvertProfile(profile, { layoutWrites: commerceEnabled, builderLayout }) ? onConvertTemplate : undefined} />
       </>}
       {entry !== 'templates' && <fieldset className="studio-appearance-fields" disabled={controlsLocked}>
         <InspectorPanel profile={profile} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} editRequest={editRequest} onNotice={onNotice}
           readabilitySlot={readability} onUndo={canUndoTheme ? undoTheme : undefined}
-          styleSlot={<>
-            <StyleTemplateCard theme={theme} onChangeTemplate={() => onEntryChange('templates')} onResetLook={canReset ? resetLook : undefined} />
-            <QuickStyle theme={theme} applyTheme={applyTheme} disabled={controlsLocked} />
-          </>}
+          styleSlot={<StyleTemplateCard theme={theme} onChangeTemplate={() => onEntryChange('templates')} onResetLook={canReset ? resetLook : undefined} />}
           layoutControls={commerceEnabled ? <>
             {onLayoutChange ? <CustomLayoutControls profile={profile} onChange={onLayoutChange} builderLayout={builderLayout} onNotice={onNotice} /> : null}
             {hasProductBlocks(profile.blocks) && <ShopDisplayControls theme={theme} applyTheme={applyTheme} />}

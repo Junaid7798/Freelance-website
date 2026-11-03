@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CreatorProfile } from '@/lib/types';
+import type { CreatorProfile, ProfileBlock } from '@/lib/types';
 import { useScheduleNow } from '@/lib/schedule';
 import { contentActionText, patchContent, type ContentAction, type ContentEntry, type ContentPatch } from '@/lib/studio/contentHistory';
 import { historyShortcut } from '@/lib/studio/historyShortcut';
 import { previewBlockNote } from '@/lib/studio/blockRowStatus';
+import { isSampleBlock } from '@/lib/studio/sampleContent';
 import { normalizeSections } from '@/lib/studio/pageLayout';
 import { reconcileBuilderLayout } from '@/lib/studio/reconcileAppearance';
 import type { StudioHistoryApi } from '@/lib/studio/useStudioHistory';
@@ -29,6 +30,11 @@ function stepNotice(entry: ContentEntry, redo: boolean): string {
   const action = contentActionText(entry.action);
   const title = entry.action === 'appearance-change' || entry.action === 'template-change' ? '' : ` “${entry.title}”`;
   return `${redo ? 'Redone' : 'Undone'}: ${action}${title}.`;
+}
+
+/** A sample item is not hidden by choice: it has simply not been filled in, so switching it on would publish an empty card. */
+function sampleNoteText(block: ProfileBlock): string {
+  return `“${block.title || 'Untitled'}” is a sample. Add its link to put it on your page.`;
 }
 
 export function useStudioHistoryControls({ profile, history, preview, saving, canEdit, commerceEnabled }: Options): Controls {
@@ -115,6 +121,7 @@ export function useStudioHistoryControls({ profile, history, preview, saving, ca
     resetHistories: (): void => { contentHistory.reset(); setDeleteNotice(null); },
     requestReveal: reveal.requestReveal, onProductPendingChange, hasPendingProducts,
     selectBlock: (id: string | null): void => { preview.selectBlock(id); if (id) reveal.requestReveal(id); },
-    blockNote: note ? { text: note.text, onShow: note.kind === 'hidden' && contentEditable ? showSelected : undefined } : null,
+    blockNote: selected && isSampleBlock(selected) ? { text: sampleNoteText(selected) }
+      : note ? { text: note.text, onShow: note.kind === 'hidden' && contentEditable ? showSelected : undefined } : null,
   };
 }

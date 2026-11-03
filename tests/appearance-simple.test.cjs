@@ -66,7 +66,7 @@ test('Appearance keeps Templates reachable, allows trial switching, and disables
   const props = { profile: { themeConfig: getTemplateDefinition('canvas').themeConfig }, entry: 'templates', tryingTemplateId: 'sound', appearanceLocked: true, canUndoTheme: true, onEntryChange() {}, onTryTemplate() {}, applyTheme() {}, applyAppearance() {}, undoTheme() {}, beginAppearanceEdit() {}, endAppearanceEdit() {} };
   const tree = AppearancePanel(props);
   assert.equal(elements(tree, node => node.props['aria-label'] === 'Appearance sections').length, 0);
-  assert.equal(elements(tree, node => node.type === 'button' && node.props.children === 'Back to styles').length, 0);
+  assert.equal(elements(tree, node => node.type === 'button' && node.props.children === 'Back to design').length, 0);
   assert.equal(elements(tree, node => node.props.tryingTemplateId === 'sound')[0].props.disabled, false);
   assert.equal(elements(tree, node => node.props.className?.startsWith('studio-contrast-status')).length, 0, 'the readability card belongs to the Colour section, which the templates view does not show');
   const styles = AppearancePanel({ ...props, entry: 'styles' });
@@ -74,7 +74,7 @@ test('Appearance keeps Templates reachable, allows trial switching, and disables
   const slot = elements(styles, node => node.type?.name === 'InspectorPanel')[0].props.readabilitySlot;
   assert.equal(elements(slot, node => node.props.className?.startsWith('studio-contrast-status')).length, 1, 'the card is handed to the inspector for the Colour section');
   const free = AppearancePanel({ ...props, entry: 'templates', appearanceLocked: false, tryingTemplateId: null });
-  assert.equal(elements(free, node => node.type === 'button' && node.props.children === 'Back to styles').length, 1);
+  assert.equal(elements(free, node => node.type === 'button' && node.props.children === 'Back to design').length, 1);
 });
 
 test('the inspector opens every section at once and a cover edit request scrolls to the cover control once', () => {

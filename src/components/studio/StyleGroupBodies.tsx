@@ -12,6 +12,7 @@ import { slot, type StyleVisible } from './StyleSlot';
 import { ArrangementPicker, HeaderPickers } from './inspector/LayoutPickers';
 import { PageLayoutControls } from './inspector/LayoutSliders';
 import { thumbPalette } from './inspector/LayoutThumbs';
+import { ColourFromOne } from './inspector/ColourFromOne';
 
 interface SuggestionProps { theme: ThemeConfig; onChange: (patch: Partial<ThemeConfig>) => void }
 
@@ -58,7 +59,7 @@ export function GroupBody({ group, profile, scope, visible, applyTheme, beginApp
   const controls = { theme, onChange, beginAppearanceEdit, endAppearanceEdit, scope, visible };
   const colorControls = { ...controls, locks: tools?.locks, onToggleLock: tools?.onToggleLock };
   switch (group) {
-    case 'colors': return <>{slot(visible, 'colors-suggestions', <PaletteSuggestions theme={theme} onChange={onChange} />)}{tools && slot(visible, 'colors-randomize', <RandomizeColors tools={tools} />)}<ColorControls {...colorControls} /></>;
+    case 'colors': return <>{slot(visible, 'colors-suggestions', <PaletteSuggestions theme={theme} onChange={onChange} />)}{tools && slot(visible, 'colors-randomize', <RandomizeColors tools={tools} />)}{slot(visible, 'colors-from-one', <ColourFromOne theme={theme} applyTheme={applyTheme} />)}<ColorControls {...colorControls} /></>;
     case 'fonts': return <>{slot(visible, 'fonts-pairings', <FontPairings theme={theme} onChange={onChange} />)}<TypographyControls {...controls} /></>;
     case 'background': return <BackgroundControls theme={theme} onChange={onChange} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit} visible={visible} linkButtons={scope.buttons} tools={tools} onOpenColors={onOpenColors} />;
     case 'header': return <>

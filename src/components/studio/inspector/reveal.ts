@@ -63,6 +63,12 @@ export function openSettingControl(root: HTMLElement | null, id: string): boolea
   return true;
 }
 
+/** Shows and focuses a setting by its style id from outside the inspector (a tile or a hint that offers to add the missing picture). False when the Design tab or the setting is not on screen. */
+export function focusStyleControl(id: string): boolean {
+  if (typeof document === 'undefined') return false;
+  return openSettingControl(document.querySelector<HTMLElement>('.studio-inspector'), id);
+}
+
 /** Scrolls a section to just under the sticky nav (the section's own scroll-margin). `focus` also moves keyboard focus there and flags it, for jumps that did not come from the nav. */
 export function scrollToSection(root: HTMLElement | null, id: InspectorSectionId, options: { focus?: boolean } = {}): void {
   if (!root) return;

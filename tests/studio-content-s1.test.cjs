@@ -7,7 +7,7 @@ const globals = { __globals: { crypto, structuredClone } };
 const model = loadTs('src/lib/studio/model.ts', globals);
 const history = loadTs('src/lib/studio/contentHistory.ts', globals);
 const machine = loadTs('src/lib/studio/reorderMachine.ts', globals);
-const { blockRowStatus } = loadTs('src/lib/studio/blockRowStatus.ts', globals);
+const { blockRowStatus, rowShowsOn } = loadTs('src/lib/studio/blockRowStatus.ts', globals);
 const { pushThemeHistory, popThemeHistory } = loadTs('src/lib/studio/themeHistory.ts', globals);
 
 // Results come from another vm realm, so compare plain JSON copies.
@@ -205,6 +205,14 @@ test('row status reads visible, scheduled and hidden states in the profile time 
   assert.equal(status({ scheduleEnd: '2026-11-12T10:00:00Z' }).text, 'Showing until 12 Nov');
   assert.equal(status({ scheduleStart: '2026-11-01T00:00:00Z', scheduleEnd: '2026-11-01T10:00:00Z' }).text, 'Ended 1 Nov');
   assert.equal(status({ scheduleStart: '2026-11-10T21:00:00Z' }).text, 'Starts 11 Nov', 'a late-evening UTC start is the next day in Karachi');
+  const sample = (patch, flag) => plain(blockRowStatus({ ...base, ...patch }, now, 'Asia/Karachi', flag));
+  assert.deepEqual(sample({ isActive: false }, true), { kind: 'sample', text: 'Sample', muted: false }, 'an unfilled template item the preview shows reads as Sample, at full strength rather than greyed out');
+  const sampleRow = blockRowStatus({ ...base, isActive: false }, now, 'Asia/Karachi', true);
+  assert.equal(rowShowsOn({ ...base, isActive: false }, sampleRow), true, 'a sample row shows the eye as on because the preview shows it');
+  assert.equal(rowShowsOn({ ...base, isActive: false }, blockRowStatus({ ...base, isActive: false }, now, 'Asia/Karachi', false)), false, 'a hidden row keeps the crossed-out eye');
+  assert.equal(rowShowsOn(base, blockRowStatus(base, now, 'Asia/Karachi')), true);
+  assert.deepEqual(sample({ isActive: false }, false), { kind: 'hidden', text: 'Hidden', muted: true }, 'without the sample flag it is Hidden');
+  assert.equal(sample({ isActive: true }, true).text, 'Visible', 'a block that is on is never a sample');
 });
 
 test('the studio page wires content history in place of the old delete restore', () => {

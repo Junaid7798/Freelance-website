@@ -14,6 +14,7 @@ import { StudioIdentity } from '@/components/studio/StudioIdentity';
 import { StudioPublishedDialog } from '@/components/studio/StudioPublishedDialog';
 import { StudioPreview } from '@/components/studio/StudioPreview';
 import { hiddenBlockCount, hiddenBlocksText, showAllBlocks } from '@/lib/studio/hiddenBlocks';
+import { creatorHiddenCount, previewNote, sampleBlockIds, sampleStyles, sampleTagIds, showCreatorHidden, withSampleContent } from '@/lib/studio/sampleContent';
 import { useFocusMissingName } from '@/components/studio/useFocusMissingName';
 import { useStudioPreviewController, type StudioPreviewController } from '@/components/studio/useStudioPreviewController';
 import { useStudioHistoryControls } from '@/components/studio/useStudioHistoryControls';
@@ -157,7 +158,7 @@ function EditorColumn({ profile, handle, state, saving, tab, publishReason, prev
       onReview={() => { preview.resetPreview(); resetHistories(); recover(); }} onUndoDelete={controls.undo} />
     <nav className="studio-tab-nav" aria-label="Editor sections">{TABS.map(item => { const Icon = TAB_ICONS[item]; return <button type="button" key={item} aria-pressed={tab === item} onClick={() => preview.setTab(item)}><Icon size={18} aria-hidden="true" />{TAB_LABELS[item]}</button>; })}</nav>
     <fieldset className="studio-editor-fields" disabled={!state.canEdit}>
-      {tab === 'Content' && <ContentPanel key={profile.id} profile={profile} socialsRevision={state.revision + contentHistory.socialsEpoch + controls.socialsBump} onChange={controls.updateProfile} onCommit={controls.commitContent} onAmend={controls.amendContent} onReveal={controls.requestReveal} commerceEnabled={state.layoutCommerceWritesEnabled} builderLayout={state.builderLayout} onProductPendingChange={controls.onProductPendingChange}
+      {tab === 'Content' && <ContentPanel key={profile.id} profile={profile} sampling={!state.published} socialsRevision={state.revision + contentHistory.socialsEpoch + controls.socialsBump} onChange={controls.updateProfile} onCommit={controls.commitContent} onAmend={controls.amendContent} onReveal={controls.requestReveal} commerceEnabled={state.layoutCommerceWritesEnabled} builderLayout={state.builderLayout} onProductPendingChange={controls.onProductPendingChange}
         beginContentEdit={studioHistory.beginContentEdit} endContentEdit={studioHistory.endContentEdit}
         history={{ canUndo: controls.canUndo, canRedo: controls.canRedo, undoLabel: contentHistory.undoLabel, redoLabel: contentHistory.redoLabel, stamp: contentHistory.stamp, onUndo: controls.undo, onRedo: controls.redo }} editRequest={preview.editRequest} onMissingTarget={preview.reportNotice} selectedBlockId={preview.selectedBlockId} onSelectBlock={controls.selectBlock}
         onSwitchToStack={() => { if (!preview.trialActive) applyTheme({ ...profile.themeConfig, contentLayout: 'stack' }); }} />}
@@ -172,15 +173,29 @@ function EditorColumn({ profile, handle, state, saving, tab, publishReason, prev
 
 interface PreviewPaneProps {
   profile: CreatorProfile; state: StudioState; saving: boolean; preview: StudioPreviewController; controls: StudioControls; appearance: StudioHistory['appearance'];
-  canvasEditing: ReturnType<typeof studioCanvasEditing>; hiddenCount: number; onShowAllHidden: () => void; onApply: () => void;
+  canvasEditing: ReturnType<typeof studioCanvasEditing>; hiddenCount: number; sampling: boolean; onShowAllHidden: () => void; onApply: () => void;
 }
 
-function PreviewPane({ profile, state, saving, preview, controls, appearance, canvasEditing, hiddenCount, onShowAllHidden, onApply }: Readonly<PreviewPaneProps>): ReactElement {
-  return <StudioPreview profile={preview.previewProfile || profile} templateId={preview.tryingTemplateId} visualDesignRevision={preview.tryingVisualDesignRevision} visualDesignLayout={preview.tryingVisualDesignLayout} visualDesignLoading={preview.visualDesignLoading} compareCurrent={preview.compareCurrent} mode={preview.previewMode}
-    editing={state.canEdit && !saving ? { onEdit: preview.requestEdit, selectedTarget: preview.selectedTarget, annotate: true, ...canvasEditing } : undefined}
-    blockNote={controls.blockNote} hiddenNote={hiddenCount > 0 && !preview.trialActive ? { text: hiddenBlocksText(hiddenCount), onShowAll: controls.contentEditable ? onShowAllHidden : undefined } : null} layoutChoice={preview.layoutChoice} customLayoutActive={preview.customLayoutActive} layoutWritesEnabled={state.layoutCommerceWritesEnabled} onLayoutChoiceChange={preview.setLayoutChoice} conversion={preview.conversion} onConversionChoiceChange={preview.setConversionChoice}
-    canUndo={controls.canUndo} undoLabel={appearance.undoLabel} saving={saving} canEdit={state.canEdit} onModeChange={preview.setMode} onCompare={preview.setCompareCurrent}
-    onApply={onApply} onCancel={preview.cancelTrial} onUndo={controls.undo} />;
+function previewHiddenNote(sampleCount: number, hiddenCount: number, sampling: boolean, onShowAll: (() => void) | undefined): { text: string; onShowAll?: () => void } | null {
+  if (!sampling) return hiddenCount > 0 ? { text: hiddenBlocksText(hiddenCount), onShowAll } : null;
+  const note = previewNote(sampleCount, hiddenCount);
+  return note ? { text: note.text, onShowAll: note.showHidden ? onShowAll : undefined } : null;
+}
+
+function PreviewPane({ profile, state, saving, preview, controls, appearance, canvasEditing, hiddenCount, sampling, onShowAllHidden, onApply }: Readonly<PreviewPaneProps>): ReactElement {
+  const shown = preview.previewProfile || profile;
+  // A draft that was never published shows its template's example items in the preview only; saved data is untouched.
+  const sampleIds = sampling ? sampleBlockIds(shown.blocks) : [];
+  const tagIds = sampling ? sampleTagIds(shown.blocks) : [];
+  const note = preview.trialActive || (sampling && controls.blockNote) ? null : previewHiddenNote(tagIds.length, hiddenCount, sampling, controls.contentEditable ? onShowAllHidden : undefined);
+  return <>
+    {sampleIds.length > 0 && <style>{sampleStyles(sampleIds, tagIds)}</style>}
+    <StudioPreview profile={sampling ? withSampleContent(shown) : shown} templateId={preview.tryingTemplateId} visualDesignRevision={preview.tryingVisualDesignRevision} visualDesignLayout={preview.tryingVisualDesignLayout} visualDesignLoading={preview.visualDesignLoading} compareCurrent={preview.compareCurrent} mode={preview.previewMode}
+      editing={state.canEdit && !saving ? { onEdit: preview.requestEdit, selectedTarget: preview.selectedTarget, annotate: true, ...canvasEditing } : undefined}
+      blockNote={controls.blockNote} hiddenNote={note} layoutChoice={preview.layoutChoice} customLayoutActive={preview.customLayoutActive} layoutWritesEnabled={state.layoutCommerceWritesEnabled} onLayoutChoiceChange={preview.setLayoutChoice} conversion={preview.conversion} onConversionChoiceChange={preview.setConversionChoice}
+      canUndo={controls.canUndo} undoLabel={appearance.undoLabel} saving={saving} canEdit={state.canEdit} onModeChange={preview.setMode} onCompare={preview.setCompareCurrent}
+      onApply={onApply} onCancel={preview.cancelTrial} onUndo={controls.undo} />
+  </>;
 }
 
 function StudioContent(): ReactElement {
@@ -263,8 +278,9 @@ function StudioContent(): ReactElement {
       onStarterSaved={(username, shop) => { setStarterComplete(true); setStarterInProgress(false); if (shop && state.layoutCommerceWritesEnabled) { preview.reportNotice('Your private draft is ready. In Content, choose Product to add your first item.'); } router.replace(studioHandleHref(username, audience)); }} />
   </StartShell>;
   const handle = normalizeHandle(profile.username);
-  const hiddenCount = hiddenBlockCount(profile.blocks);
-  const showAllHidden = (): void => { controls.commitContent('show', `${hiddenCount} hidden ${hiddenCount === 1 ? 'item' : 'items'}`, { blocks: showAllBlocks(profile.blocks) }); };
+  const sampling = !state.published;
+  const hiddenCount = sampling ? creatorHiddenCount(profile.blocks) : hiddenBlockCount(profile.blocks);
+  const showAllHidden = (): void => { controls.commitContent('show', `${hiddenCount} hidden ${hiddenCount === 1 ? 'item' : 'items'}`, { blocks: sampling ? showCreatorHidden(profile.blocks) : showAllBlocks(profile.blocks) }); };
   const openPlan = (): void => { preview.setTab('Settings'); preview.changeView('edit', false); setPlanFocus(true); };
   const profiles = getSwitcherProfiles(state.recoveryScope);
   const currentKnown = profiles.some(item => item.username === profile.username);
@@ -282,7 +298,7 @@ function StudioContent(): ReactElement {
       <EditorColumn profile={profile} handle={handle || ''} state={state} saving={saving} tab={tab} publishReason={publishReason} preview={preview} controls={controls} studioHistory={studioHistory}
         checkout={params.get('checkout')} planFocus={planFocus} onPlanFocused={() => setPlanFocus(false)} startNew={startNew} saveDraft={saveDraft} convertTemplate={convertTemplate}
         reloadLatestFromServer={reloadLatestFromServer} resetHistories={resetHistories} reload={reload} recover={recover} reloadPage={reloadPage} onHandleAvailabilityChange={onHandleAvailabilityChange} />
-      <PreviewPane profile={profile} state={state} saving={saving} preview={preview} controls={controls} appearance={appearance} canvasEditing={canvasEditing} hiddenCount={hiddenCount} onShowAllHidden={showAllHidden} onApply={applyPreview} />
+      <PreviewPane profile={profile} state={state} saving={saving} preview={preview} controls={controls} appearance={appearance} canvasEditing={canvasEditing} hiddenCount={hiddenCount} sampling={sampling} onShowAllHidden={showAllHidden} onApply={applyPreview} />
     </div>
     <StudioDock tab={tab} view={mobileView} onTab={preview.setTab} onView={preview.changeView} />
     {publishedSheet && state.liveHandle && <StudioPublishedDialog address={`flought.com/${state.liveHandle}`} path={`/${state.liveHandle}`} copied={copied} onCopy={() => void copyLink()} onClose={() => setPublishRequested(false)} />}

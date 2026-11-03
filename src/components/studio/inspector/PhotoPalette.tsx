@@ -4,6 +4,7 @@ import type { PaletteMode } from '@/lib/studio/accentPalette';
 import { COLOUR_ROLES, roleColour, withRoleColour } from '@/lib/studio/colourRoles';
 import { extractSwatches, paletteFromSwatches, paletteReadable, photoMode, type Swatch } from '@/lib/studio/paletteFromPixels';
 import { readPhotoPixels } from '@/lib/studio/photoPixels';
+import { focusStyleControl } from './reveal';
 
 type Source = 'avatar' | 'cover';
 const SOURCE_LABELS: Record<Source, string> = { avatar: 'Profile photo', cover: 'Cover image' };
@@ -16,6 +17,12 @@ interface Props {
   /** One call per apply, so Studio records one undo step. */
   applyTheme: (theme: ThemeConfig) => void;
   onNotice?: (message: string) => void;
+  /** Runs when the page has no picture yet. Defaults to focusing the Cover image upload. */
+  onAddPhoto?: () => void;
+}
+
+function addPhoto(): void {
+  focusStyleControl('header-cover');
 }
 
 type Result = { url: string; value: Reading } | null;
@@ -125,7 +132,7 @@ function PhotoResults({ theme, swatches, swatchIndex, picked, generated, pageMod
 }
 
 /** Colours taken from the creator's own pictures: pick a photo, see its five main colours, use one or a whole readable palette. */
-export function PhotoPalette({ theme = {}, avatarUrl = '', applyTheme = () => undefined, onNotice }: Readonly<Props>): ReactElement {
+export function PhotoPalette({ theme = {}, avatarUrl = '', applyTheme = () => undefined, onNotice, onAddPhoto = addPhoto }: Readonly<Props>): ReactElement {
   const coverUrl = coverUrlOf(theme);
   const sources = (['avatar', 'cover'] as const).filter(id => Boolean(id === 'avatar' ? avatarUrl : coverUrl));
   const [open, setOpen] = useState(false);
@@ -144,7 +151,12 @@ export function PhotoPalette({ theme = {}, avatarUrl = '', applyTheme = () => un
   const swatchIndex = here?.index ?? 0;
   const picked = swatches[swatchIndex] ?? swatches[0];
   const choose = (change: Choice): void => setPick({ url, index: change.index ?? here?.index ?? 0, mode: change.mode ?? here?.mode ?? null });
-  const toggle = (): void => { if (open) { clear(); } setOpen(value => !value); };
+  // With no picture yet the button leads to the upload instead of opening an empty panel.
+  const toggle = (): void => {
+    if (!sources.length) { onAddPhoto(); return; }
+    if (open) clear();
+    setOpen(value => !value);
+  };
 
   const usePalette = (): void => {
     if (!generated) return;
@@ -159,9 +171,9 @@ export function PhotoPalette({ theme = {}, avatarUrl = '', applyTheme = () => un
 
   const hintId = 'studio-photo-palette-hint';
   return <div className="studio-photo-palette">
-    <button type="button" className="studio-photo-toggle" aria-expanded={open} aria-controls="studio-photo-palette-panel" aria-describedby={sources.length ? undefined : hintId}
-      disabled={!sources.length} onClick={toggle}>Palette from photo</button>
-    {!sources.length && <small id={hintId} className="studio-hint">Add a profile photo or cover image first, then its colours can become your palette.</small>}
+    <button type="button" className="studio-photo-toggle" aria-expanded={sources.length ? open : undefined} aria-controls={sources.length ? 'studio-photo-palette-panel' : undefined} aria-describedby={sources.length ? undefined : hintId}
+      onClick={toggle}>Palette from photo</button>
+    {!sources.length && <small id={hintId} className="studio-hint">Add a cover photo and its colours can become your palette.</small>}
     {open && sources.length > 0 && <div id="studio-photo-palette-panel" className="studio-photo-panel">
       {sources.length > 1 && <div className="studio-photo-sources" role="group" aria-label="Take colours from">
         {sources.map(id => <button key={id} type="button" aria-pressed={source === id} onClick={() => setChosen(id)}>{SOURCE_LABELS[id]}</button>)}

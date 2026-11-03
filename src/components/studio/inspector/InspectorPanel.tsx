@@ -4,7 +4,7 @@ import { hasPaidAddons } from '@/lib/planGrant';
 import { appearanceScope } from '@/lib/studio/appearanceScope';
 import { hasProductBlocks } from '@/lib/studio/layoutOptions';
 import { resetAppearanceSection } from '@/lib/studio/themeReset';
-import { labelSeparator } from '@/lib/studio/labelList';
+import { labelInSentence, labelSeparator } from '@/lib/studio/labelList';
 import type { PreviewEditRequest } from '@/lib/studio/previewEditing';
 import {
   groupResetKeys, hasAdvanced, hasEssential, isStyleVisible, searchStyleSettings, settingAvailability, settingsOf, styleGroup, styleSetting, unavailableRows,
@@ -32,7 +32,7 @@ interface PanelState { expanded: Partial<Record<StyleGroupId, boolean>>; found: 
 
 interface InspectorPanelProps {
   layoutControls?: ReactNode;
-  /** The template card and Quick style, which open the Style section. */
+  /** The template card, which opens the Template section. */
   styleSlot?: ReactNode;
   /** The Readability card. It sits in the Colour section, right under the role row, because that is where a colour is fixed. */
   readabilitySlot?: ReactNode;
@@ -57,7 +57,7 @@ function resultsStatus(count: number, query: string): string {
 interface ToolsState { profileId: string; locks: RandomizeLocks; harmony: Harmony | null }
 
 /**
- * The Design tab as an inspector: find a setting, then six always-open sections (Style, Colour, Type, Background, Layout, Buttons)
+ * The Design tab as an inspector: find a setting, then six always-open sections (Template, Colour, Type, Background, Layout, Links & icons)
  * under a sticky chip nav. Every control of the former accordion is still here, in the section named for it.
  */
 export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAppearanceEdit, editRequest, onNotice, layoutControls, styleSlot, readabilitySlot, onUndo }: Readonly<InspectorPanelProps>): ReactElement {
@@ -188,7 +188,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
     const noLinkButtons = id === 'buttons' && !scope.buttons;
     const expanded = Boolean(state.expanded[id]) || noLinkButtons;
     const visible = (settingId: string): boolean => isStyleVisible(settingId, id, expanded, scope, theme, ctx);
-    // The Buttons section already says once why link-button settings are off (and offers the Button colour), so no second box repeats it.
+    // The Links & icons section already says once why link-button settings are off (and offers the Button colour), so no second box repeats it.
     const rows = noLinkButtons ? [] : unavailableRows(id, expanded, scope, theme, ctx);
     const deep = hasAdvanced(id) && hasEssential(id) && !noLinkButtons;
     const total = settingsOf(id).length;
@@ -197,7 +197,7 @@ export function InspectorPanel({ profile, applyTheme, beginAppearanceEdit, endAp
       <GroupBody group={id} profile={profile} scope={scope} visible={visible} applyTheme={applyTheme} beginAppearanceEdit={beginAppearanceEdit} endAppearanceEdit={endAppearanceEdit}
         tools={tools} onOpenColors={() => goTo('colour')} layoutControls={layoutControls} />
       {rows.length > 0 && <ul className="studio-style-unavailable-list">{rows.map(row => <li key={row.reason} className="studio-style-unavailable">
-        <strong>{row.labels.map((label, index) => <span key={row.ids[index]} data-style-id={row.ids[index]}>{label}{labelSeparator(index, row.labels.length)}</span>)}</strong>
+        <strong>{row.labels.map((label, index) => <span key={row.ids[index]} data-style-id={row.ids[index]}>{labelInSentence(label, index)}{labelSeparator(index, row.labels.length)}</span>)}</strong>
         <span>{row.reason}</span></li>)}</ul>}
       {(deep || def.resettable) && <div className="studio-style-footer">
         {deep && <button type="button" className="studio-style-depth" aria-expanded={expanded} onClick={() => setState(previous => ({ ...previous, expanded: { ...previous.expanded, [id]: !expanded } }))}>{expanded ? 'Show fewer' : `Show all (${total})`}</button>}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement, type ToggleEvent } from 'react';
 import type { ThemeConfig } from '@/lib/types';
-import { COLOUR_ROLES, roleColour, withRoleColour, type RoleKey } from '@/lib/studio/colourRoles';
+import { COLOUR_ROLES, roleColour, roleNotes, withRoleColour, type RoleKey } from '@/lib/studio/colourRoles';
+import { currentTemplate } from '@/lib/studio/quickStyle';
 import { formatRatio } from '@/lib/studio/colorContrast';
 import { themeContrastIssues } from '@/lib/studio/contrast';
 import { placePopover } from '@/lib/studio/popoverPlacement';
@@ -21,13 +22,16 @@ interface Props {
 
 /** Below this width the popover is a sheet along the bottom edge; the floating panel needs room beside the swatch. */
 const SHEET_BELOW_WIDTH = 1100;
-const SHEET_MIN_HEIGHT = 300;
-const SHEET_MAX_HEIGHT = 640;
+const SHEET_MAX_HEIGHT = 720;
+/** The share of the visible height a sheet may take. */
+const SHEET_SHARE = 0.85;
 /** Room kept above the swatch for the sticky toolbar and chips. */
 const STICKY_CLEARANCE = 140;
 const GAP = 8;
+/** Room kept under the tiles when they are let down to give a panel above them more height: the tiles plus their hint stay in view. */
+const TILES_FOOT = 60;
 /** The height the panel likes to have; with less room under the tiles it opens above them when that side is roomier. */
-const WANTED_HEIGHT = 560;
+const WANTED_HEIGHT = 520;
 /** Which readability check judges which role tile. The Button tile is judged by its text. */
 const ISSUE_ROLE: Record<string, RoleKey> = { titleColor: 'titleColor', bioColor: 'bioColor', accentColor: 'accentColor', buttonTextColor: 'buttonColor' };
 
@@ -46,9 +50,14 @@ function visibleHeight(): number {
   return window.visualViewport?.height ?? window.innerHeight;
 }
 
+/** What scrolls the tiles: the editor column on a wide window (it is its own scroll area there), the page itself otherwise. */
+function scrollerOf(button: HTMLElement): { scrollBy: (options: ScrollToOptions) => void } {
+  const column = button.closest<HTMLElement>('.studio-edit-column');
+  return column && /auto|scroll/.test(getComputedStyle(column).overflowY) ? column : window;
+}
+
 /**
- * Where the popover goes for this swatch. Under 1100px it is a sheet that leaves the swatch in view (the page scrolls a little if the
- * swatch would be covered); wider, a panel that stays inside the editor column and is never taller than the room on its side.
+ * Where the popover goes for this swatch. Under 1100px it is a sheet along the bottom edge; wider, a panel that stays inside the editor column and is never taller than the room on its side.
  */
 function place(button: HTMLElement): Shown {
   const own = button.getBoundingClientRect();
@@ -57,18 +66,27 @@ function place(button: HTMLElement): Shown {
   const box = row ? { left: own.left, top: row.top, bottom: row.bottom, width: own.width, height: row.height } : own;
   const height = visibleHeight();
   if (window.innerWidth < SHEET_BELOW_WIDTH) {
-    const cap = Math.min(SHEET_MAX_HEIGHT, height * 0.86);
-    const room = height - box.bottom - GAP;
-    if (room >= SHEET_MIN_HEIGHT) return { mode: 'sheet', maxHeight: Math.floor(Math.min(cap, room)) };
-    // Bring the swatch up so the sheet has its minimum, but never under the sticky toolbar and chips.
-    const shift = Math.min(SHEET_MIN_HEIGHT - room, Math.max(0, box.top - STICKY_CLEARANCE));
-    if (shift > 0) window.scrollBy({ top: shift, behavior: 'auto' });
-    return { mode: 'sheet', maxHeight: Math.floor(Math.min(cap, Math.max(SHEET_MIN_HEIGHT, room + shift))) };
+    // The sheet takes most of the screen, tiles and all: its own header shows the colour being changed, and a sheet cut down to the room
+    // under the tiles ended above the colour code. What does not fit still scrolls inside it.
+    return { mode: 'sheet', maxHeight: Math.floor(Math.min(SHEET_MAX_HEIGHT, height * SHEET_SHARE)) };
   }
   const column = button.closest('.studio-edit-column')?.getBoundingClientRect();
   const right = column ? Math.min(column.right, window.innerWidth) : window.innerWidth;
-  const placed = placePopover({ left: box.left, top: box.top, width: box.width, height: box.height }, { width: right, height }, undefined, WANTED_HEIGHT);
-  if (placed.mode === 'sheet') return { mode: 'sheet', maxHeight: Math.floor(Math.min(SHEET_MAX_HEIGHT, height * 0.86)) };
+  const beside = (anchor: { left: number; top: number; width: number; height: number }): ReturnType<typeof placePopover> => placePopover(anchor, { width: right, height }, undefined, WANTED_HEIGHT);
+  let placed = beside({ left: box.left, top: box.top, width: box.width, height: box.height });
+  // On a short window the room under the tiles is less than the panel wants, so its last field (the colour code) would sit past the bottom edge.
+  // Opening under the tiles: bring them up, as far as the sticky toolbar and chips allow. Opening above them (the roomier side): let them down, keeping the
+  // tiles and their hint in view. Then measure again; whatever still does not fit scrolls inside the panel.
+  if (placed.mode === 'anchored' && placed.maxHeight < WANTED_HEIGHT) {
+    const lacking = WANTED_HEIGHT - placed.maxHeight;
+    const shift = placed.top === undefined ? -Math.min(lacking, Math.max(0, height - box.bottom - TILES_FOOT)) : Math.min(lacking, Math.max(0, box.top - STICKY_CLEARANCE));
+    if (shift !== 0) {
+      scrollerOf(button).scrollBy({ top: shift, behavior: 'auto' });
+      const moved = (button.closest('.studio-roles') ?? button).getBoundingClientRect();
+      placed = beside({ left: own.left, top: moved.top, width: own.width, height: moved.height });
+    }
+  }
+  if (placed.mode === 'sheet') return { mode: 'sheet', maxHeight: Math.floor(Math.min(SHEET_MAX_HEIGHT, height * SHEET_SHARE)) };
   return { ...placed, left: Math.max((column?.left ?? 0) + GAP, placed.left) };
 }
 
@@ -131,6 +149,7 @@ export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginApp
     if (committed.current) { writeRecent(addRecent(readRecent(), committed.current)); committed.current = null; }
   };
 
+  const notes = roleNotes(currentTemplate(theme).id, linkButtons);
   const commit = (key: RoleKey, hex: string): void => { committed.current = hex; applyTheme(withRoleColour(theme, key, hex)); };
 
   return <div className="studio-colour-tools">
@@ -140,7 +159,7 @@ export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginApp
         const id = popoverId(role.key);
         const flag = flags[role.key];
         return <li key={role.key}>
-          <button type="button" className="studio-role" data-role={role.key} data-flag={flag ? 'fail' : undefined} ref={node => { buttons.current[role.key] = node; }} popoverTarget={id} aria-haspopup="dialog" aria-expanded={open === role.key}
+          <button type="button" className="studio-role" data-role={role.key} data-flag={flag ? 'fail' : undefined} data-idle={role.key === 'buttonColor' && !linkButtons ? 'true' : undefined} ref={node => { buttons.current[role.key] = node; }} popoverTarget={id} aria-haspopup="dialog" aria-expanded={open === role.key}
             onClick={() => measure(role.key)}>
             <i aria-hidden="true" data-empty={colour ? undefined : 'true'} style={colour ? { background: colour } : undefined} />
             <span>{role.label}</span>
@@ -155,5 +174,6 @@ export function ColourRoles({ theme = {}, applyTheme = () => undefined, beginApp
       })}
     </ul>
     <small className="studio-hint">Tap a colour to change it. Any colour is allowed.</small>
+    {notes.length > 0 && <small className="studio-hint studio-role-notes">{notes.join(' ')}</small>}
   </div>;
 }

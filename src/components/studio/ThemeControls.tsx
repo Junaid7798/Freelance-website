@@ -1,8 +1,8 @@
-import { useState, type ReactElement } from 'react';
+import { useState, type CSSProperties, type ReactElement } from 'react';
 import { FontPicker } from './FontPicker';
 import { ThemeConfig, type ArchetypeId } from '@/lib/types';
 import { PRESENTATIONS } from '@/lib/themeTypes';
-import { BUTTON_SHAPES, BUTTON_STYLES, getButtonInlineStyle } from '@/lib/themePresets';
+import { BUTTON_STYLES, getButtonInlineStyle } from '@/lib/themePresets';
 import { parseThemeColor, pickerHex } from '@/lib/studio/colorInput';
 import type { AppearanceScope } from '@/lib/studio/appearanceScope';
 import type { PlanStatus } from '@/lib/types';
@@ -14,6 +14,8 @@ import { ColorLock, type ColorLockState } from './ColorLock';
 import { slot, styleShown, type StyleVisible } from './StyleSlot';
 import { ImageUpload } from './ImageUpload';
 import { LayoutControls } from './LayoutControls';
+import { SegmentedChoice } from './inspector/SegmentedChoice';
+import { CORNER_OPTIONS, ICON_PLACEMENT_OPTIONS, ICON_STYLE_OPTIONS } from './inspector/linkChoices';
 
 interface Gestures { beginAppearanceEdit?: () => void; endAppearanceEdit?: () => void }
 /** `visible` lets the Styles panel show only the controls of the open group and depth; absent shows them all. */
@@ -101,12 +103,18 @@ export function TypographyControls({ theme, onChange, scope = FULL_SCOPE, visibl
   </>;
 }
 
+/** An outline button has no fill, so its label would take the page's light button text onto the white tile and vanish: on this style the tile reads in the Studio's own ink. */
+function tileStyle(theme: ThemeConfig, id: NonNullable<ThemeConfig['buttonStyle']>): CSSProperties {
+  const style = getButtonInlineStyle({ ...theme, buttonStyle: id });
+  return id === 'outline' ? { ...style, color: 'var(--studio-text)' } : style;
+}
+
 /** Every button style as a tile that previews itself on this page's colors. */
 export function ButtonStyleTiles({ label, theme, featured, onChange }: { label: string; theme: ThemeConfig; featured: boolean; onChange: (patch: Partial<ThemeConfig>) => void }): ReactElement {
   const selected = theme.buttonStyle || 'fill';
   return <fieldset className="studio-button-choices"><legend>{label}</legend>
     {BUTTON_STYLES.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => onChange({ buttonStyle: item.id })}>
-      <span style={getButtonInlineStyle({ ...theme, buttonStyle: item.id })}>{featured ? 'Featured link' : 'Your next destination'}</span><strong>{item.name}</strong>
+      <span style={tileStyle(theme, item.id)}>{featured ? 'Featured link' : 'Your next destination'}</span><strong>{item.name}</strong>
     </button>)}
   </fieldset>;
 }
@@ -119,7 +127,7 @@ export function LinkControls({ theme, onChange, scope = FULL_SCOPE, visible, ...
   return <>
     {featured && styleShown(visible, 'buttons-style') && <p className="studio-hint">These options style your featured link and sign-up buttons. Other links follow your template.</p>}
     {slot(visible, 'buttons-style', <ButtonStyleTiles label={featured ? 'Button style' : 'Link style'} theme={theme} featured={featured} onChange={onChange} />)}
-    {slot(visible, 'buttons-corners', <Select label={featured ? 'Button corners' : 'Corners'} value={theme.buttonShape || 'rounded'} options={BUTTON_SHAPES.map(item => ({ value: item.id, label: item.name }))} onChange={buttonShape => onChange({ buttonShape })} />)}
+    {slot(visible, 'buttons-corners', <SegmentedChoice label={featured ? 'Button corners' : 'Corners'} value={theme.buttonShape || 'rounded'} options={CORNER_OPTIONS} onChange={buttonShape => onChange({ buttonShape })} />)}
     {colors && <div className="studio-field-grid">
       {slot(visible, 'buttons-background', <ColorField {...gesture} label={featured ? 'Button background' : 'Link background'} value={theme.buttonColor} fallback="#22252b" onChange={buttonColor => onChange({ buttonColor })} />)}
       {slot(visible, 'buttons-text', <ColorField {...gesture} label={featured ? 'Button text' : 'Link text'} value={theme.buttonTextColor} fallback="#f7f5f0" onChange={buttonTextColor => onChange({ buttonTextColor })} />)}
@@ -130,9 +138,9 @@ export function LinkControls({ theme, onChange, scope = FULL_SCOPE, visible, ...
 
 export function SocialControls({ theme, onChange, visible, ...gesture }: Props): ReactElement {
   return <>
-    {slot(visible, 'buttons-icon-style', <Select label="Icon style" value={theme.socialIconStyle || 'minimal'} options={[{ value: 'minimal', label: 'Minimal' }, { value: 'circle', label: 'Circle' }, { value: 'pill', label: 'Pill' }, { value: 'colored', label: 'Platform colours' }]} onChange={socialIconStyle => onChange({ socialIconStyle })} />)}
+    {slot(visible, 'buttons-icon-style', <SegmentedChoice label="Icon style" value={theme.socialIconStyle || 'minimal'} options={ICON_STYLE_OPTIONS} onChange={socialIconStyle => onChange({ socialIconStyle })} />)}
     {slot(visible, 'buttons-icon-color', <ColorField {...gesture} label="Icon colour" value={theme.socialIconColor} fallback="#f7f5f0" onChange={socialIconColor => onChange({ socialIconColor })} />)}
-    {slot(visible, 'buttons-icon-placement', <Select label="Icon placement" value={theme.socialPosition || 'above'} options={[{ value: 'above', label: 'Above content' }, { value: 'below', label: 'Below content' }]} onChange={socialPosition => onChange({ socialPosition })} />)}
+    {slot(visible, 'buttons-icon-placement', <SegmentedChoice label="Icon placement" value={theme.socialPosition || 'above'} options={ICON_PLACEMENT_OPTIONS} onChange={socialPosition => onChange({ socialPosition })} />)}
   </>;
 }
 
