@@ -62,8 +62,8 @@ export function headerSummary(theme: ThemeConfig, scope: AppearanceScope, avatar
   const options = headerStyleOptions(scope.updated);
   const inactive = isCoverStyle(resolved.header) && !resolved.hasCover;
   const chosen = options.find(option => option.value === resolved.header)?.label ?? 'Avatar on top';
-  // A cover style that is picked but has no image says so briefly, rather than contradicting the highlighted choice; the note under the picker says what to do.
-  const name = inactive ? 'No cover yet' : chosen;
+  // A cover style that is picked but has no image keeps its own name, so the caption agrees with the highlighted choice, and adds what is missing. Only the picture falls back to the plain header.
+  const name = inactive ? `${chosen} (add a photo to see it)` : chosen;
   return `${name} · ${ALIGNMENT_NAMES[theme.profileLayout || 'centered']}`;
 }
 

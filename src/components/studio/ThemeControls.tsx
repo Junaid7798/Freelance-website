@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react';
+import { useState, type CSSProperties, type ReactElement } from 'react';
 import { FontPicker } from './FontPicker';
 import { ThemeConfig, type ArchetypeId } from '@/lib/types';
 import { PRESENTATIONS } from '@/lib/themeTypes';
@@ -103,12 +103,18 @@ export function TypographyControls({ theme, onChange, scope = FULL_SCOPE, visibl
   </>;
 }
 
+/** An outline button has no fill, so its label would take the page's light button text onto the white tile and vanish: on this style the tile reads in the Studio's own ink. */
+function tileStyle(theme: ThemeConfig, id: NonNullable<ThemeConfig['buttonStyle']>): CSSProperties {
+  const style = getButtonInlineStyle({ ...theme, buttonStyle: id });
+  return id === 'outline' ? { ...style, color: 'var(--studio-text)' } : style;
+}
+
 /** Every button style as a tile that previews itself on this page's colors. */
 export function ButtonStyleTiles({ label, theme, featured, onChange }: { label: string; theme: ThemeConfig; featured: boolean; onChange: (patch: Partial<ThemeConfig>) => void }): ReactElement {
   const selected = theme.buttonStyle || 'fill';
   return <fieldset className="studio-button-choices"><legend>{label}</legend>
     {BUTTON_STYLES.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => onChange({ buttonStyle: item.id })}>
-      <span style={getButtonInlineStyle({ ...theme, buttonStyle: item.id })}>{featured ? 'Featured link' : 'Your next destination'}</span><strong>{item.name}</strong>
+      <span style={tileStyle(theme, item.id)}>{featured ? 'Featured link' : 'Your next destination'}</span><strong>{item.name}</strong>
     </button>)}
   </fieldset>;
 }

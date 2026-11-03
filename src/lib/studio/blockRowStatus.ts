@@ -12,9 +12,14 @@ function shortDate(iso: string | undefined, timezone: string): string {
   catch { return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(time); }
 }
 
+/** Whether a row's eye reads as on: a sample is off in the saved page but the preview shows it, so it must not look hidden. */
+export function rowShowsOn(block: ProfileBlock, status: RowStatus): boolean {
+  return block.isActive || status.kind === 'sample';
+}
+
 /** `sample` is true for an unfilled template item the preview is showing as a placeholder: it is off, but not hidden by the creator. */
 export function blockRowStatus(block: ProfileBlock, now: number | undefined, timezone: string, sample = false): RowStatus {
-  if (!block.isActive && sample) return { kind: 'sample', text: 'Sample', muted: true };
+  if (!block.isActive && sample) return { kind: 'sample', text: 'Sample', muted: false };
   if (!block.isActive) return { kind: 'hidden', text: 'Hidden', muted: true };
   if (!block.scheduleStart && !block.scheduleEnd) return { kind: 'visible', text: 'Visible', muted: false };
   const status = getScheduleStatus(block, now);

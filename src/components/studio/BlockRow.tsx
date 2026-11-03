@@ -14,7 +14,7 @@ import type { ProfileBlock } from '@/lib/types';
 import { BLOCK_TYPES } from '@/lib/studio/model';
 import { safeImageUrl } from '@/lib/urlSafety';
 import { isSampleBlock } from '@/lib/studio/sampleContent';
-import { blockRowStatus } from '@/lib/studio/blockRowStatus';
+import { blockRowStatus, rowShowsOn } from '@/lib/studio/blockRowStatus';
 import { BlockMenu, type BlockMenuItem } from './BlockMenu';
 import type { HandleProps } from './useBlockReorder';
 
@@ -61,12 +61,12 @@ export function BlockRow({ block, index, count, open, lifted, menuOpen, now, tim
           <img src={thumbnail} alt="" /> : <LinkSimple size={19} />}</span>
         <span className="studio-row-copy">
           <strong className="studio-row-title">{title}</strong>
-          <small className="studio-row-meta">{typeLabel} · {status.kind === 'scheduled' && <CalendarBlank size={12} aria-hidden="true" />}{status.kind === 'hidden' && <EyeSlash size={12} aria-hidden="true" />}{status.text}</small>
+          <small className="studio-row-meta">{typeLabel} · {status.kind === 'scheduled' && <CalendarBlank size={12} aria-hidden="true" />}{status.kind === 'hidden' && <EyeSlash size={12} aria-hidden="true" />}{status.kind === 'sample' ? <span className="studio-row-sample">{status.text}</span> : status.text}</small>
           {url && <span className="studio-row-url">{url}</span>}
         </span>
       </button>
-      <button type="button" className="studio-row-icon" aria-pressed={block.isActive} aria-label={`Show ${title} on page`} onClick={actions.toggleVisible}>
-        {block.isActive ? <Eye size={20} /> : <EyeSlash size={20} className="is-off" />}</button>
+      <button type="button" className="studio-row-icon" aria-pressed={block.isActive} aria-label={`Show ${title} on page`} title={status.kind === 'sample' ? 'Shown as a sample. Switch on to put it on your page.' : undefined} data-sample={status.kind === 'sample' || undefined} onClick={actions.toggleVisible}>
+        {rowShowsOn(block, status) ? <Eye size={20} /> : <EyeSlash size={20} className="is-off" />}</button>
       <BlockMenu blockId={block.id} title={title} items={items} open={menuOpen} onOpen={onMenuOpen} onClose={onMenuClose} />
     </div>
     {reorderDisabled && <span id={reorderDisabledHint} className="studio-sr-only">Apply or discard product details before reordering content.</span>}

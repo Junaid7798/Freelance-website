@@ -231,7 +231,7 @@ test('the layout thumbnail is a schematic that follows the header and arrangemen
   // A cover style with no cover image draws and says the plain header, never a cover that is not there.
   const bare = visuals.LayoutPreview({ theme: { headerLayout: 'hero', profileLayout: 'left-aligned' }, scope: appearanceScope(legacyTheme) });
   assert.equal(find(bare, node => node.type?.name === 'LayoutThumb')[0].props.headerLayout, 'classic');
-  assert.deepEqual(plain(find(bare, node => node.type === 'strong').map(text)), ['No cover yet · Left aligned']);
+  assert.deepEqual(plain(find(bare, node => node.type === 'strong').map(text)), ['Large cover (add a photo to see it) · Left aligned']);
 });
 
 test('the background and button visuals draw the current value', () => {

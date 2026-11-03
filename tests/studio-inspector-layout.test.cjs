@@ -63,9 +63,9 @@ test('the header resolves the same cover the controls always did, and says so wh
   assert.equal(options.resolveHeader({}, '', 'editorial').header, 'hero', 'the editorial archetype defaults to a cover');
 });
 
-test('the header summary no longer names a cover that is not there', () => {
+test('the header summary names the chosen cover and says when its photo is missing', () => {
   const updated = { ...updatedScope };
-  assert.equal(options.headerSummary({ headerLayout: 'hero', profileLayout: 'left-aligned' }, legacyScope, ''), 'No cover yet · Left aligned');
+  assert.equal(options.headerSummary({ headerLayout: 'hero', profileLayout: 'left-aligned' }, legacyScope, ''), 'Large cover (add a photo to see it) · Left aligned');
   assert.equal(options.headerSummary({ headerLayout: 'hero', coverImageUrl: 'https://example.com/c.webp' }, legacyScope, ''), 'Large cover · Centered');
   assert.equal(options.headerSummary({ headerLayout: 'classic' }, updated, ''), 'No cover image · Centered');
   assert.equal(options.headerSummary({}, legacyScope, ''), 'Avatar on top · Centered');

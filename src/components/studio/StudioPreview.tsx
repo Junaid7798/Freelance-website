@@ -90,10 +90,10 @@ export function StudioPreview({ profile, templateId, visualDesignRevision, visua
       saving={saving} canEdit={canEdit} conversion={conversion} layoutChoice={layoutChoice} customLayoutActive={customLayoutActive} layoutWritesEnabled={layoutWritesEnabled}
       onLayoutChoiceChange={onLayoutChoiceChange} onConversionChoiceChange={onConversionChoiceChange} onCompare={onCompare} onApply={onApply} onCancel={onCancel} />}
     {blockNote && mode === 'edit' && !trialActive && <div className="studio-preview-block-note" role="status"><p>{blockNote.text}</p>{blockNote.onShow && <button type="button" onClick={blockNote.onShow}>Show on page</button>}</div>}
+    {hiddenNote && !trialActive && !blockNote?.onShow && <div className="studio-preview-block-note studio-preview-hidden-note" role="status"><p>{hiddenNote.text}</p>{hiddenNote.onShowAll && <button type="button" disabled={saving || !canEdit} onClick={hiddenNote.onShowAll}>Show all</button>}</div>}
     <PreviewViewport quiet={designSelect.quiet} onSurfaceClick={designSelect.surface?.onClick} onSurfaceClickCapture={designSelect.surface?.onClickCapture}><Suspense fallback={<p className="studio-preview-loading" role="status">Loading preview…</p>}><ArchetypeView profile={profile} preview interactivePreview={mode === 'test' && !template} editing={mode === 'edit' ? designSelect.editing : undefined} /></Suspense></PreviewViewport>
     {designSelect.chip && <PreviewSelectChip key={designSelect.chip.id} chip={designSelect.chip} onContent={designSelect.onContent} onStyle={designSelect.onStyle} onClose={designSelect.onClose} />}
     {conversion && <ConversionReport conversion={conversion} />}
-    {hiddenNote && !trialActive && !blockNote?.onShow && <div className="studio-preview-block-note studio-preview-hidden-note" role="status"><p>{hiddenNote.text}</p>{hiddenNote.onShowAll && <button type="button" disabled={saving || !canEdit} onClick={hiddenNote.onShowAll}>Show all</button>}</div>}
     {!trialActive && canUndo && <button type="button" className="studio-preview-undo" disabled={saving || !canEdit} onClick={onUndo}>{undoLabel}</button>}
     <p className="studio-preview-note">{mode === 'test' ? 'Links and media can open here. Forms stay in preview mode; audience events are not sent.' : 'Click anything on the page to edit it. Links stay inactive here; use Test links to try them.'}</p>
   </aside>;

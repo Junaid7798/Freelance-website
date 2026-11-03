@@ -9,6 +9,9 @@
   --studio-select-border:var(--studio-accent);
   --studio-select-fill:var(--brand-accent-soft,#EDF1FF);
   --studio-select-ring:0 0 0 1px var(--studio-select-border);
+  /* A type pairing is a dark or light page preview, so its border alone can vanish (blue on black): it also gets a soft outer halo. */
+  --studio-select-halo:#C9D4FF;
+  --studio-select-ring-strong:0 0 0 1px var(--studio-select-border),0 0 0 4px var(--studio-select-halo);
   --studio-select-tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m5 9.5 2.6 2.6L13 6.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --studio-focus-ring:3px solid var(--studio-text);
   --studio-tile-radius:12px;
@@ -166,7 +169,7 @@
   .studio-mesh-grid>button,.studio-theme-grid button,.studio-layout-grid button,.studio-gradient-grid button,.studio-shop-row button,.studio-conversion-toggle button
   ):is([aria-pressed=true],[aria-checked=true]){
   border-color:var(--studio-select-border);background:var(--studio-select-fill);box-shadow:var(--studio-select-ring);outline:0}
-.studio-shell .studio-edit-column .studio-font-pairs>button[aria-pressed=true]{border-color:var(--studio-select-border);box-shadow:var(--studio-select-ring)}
+.studio-shell .studio-edit-column .studio-font-pairs>button[aria-pressed=true]{border-color:var(--studio-select-border);box-shadow:var(--studio-select-ring-strong)}
 /* The same tick on every chosen tile (layout pickers add theirs in inspector-layout.css), so a palette, an icon style and a type pairing read as chosen the same way. */
 .studio-shell .studio-edit-column :is(.studio-palette-options>button,.studio-font-pairs>button,.studio-seg>button,.studio-bg-types>button,.studio-arrangement-options>button,.studio-button-choices>button):is([aria-pressed=true],[aria-checked=true]){position:relative}
 .studio-shell .studio-edit-column :is(.studio-palette-options>button,.studio-font-pairs>button,.studio-seg>button,.studio-bg-types>button,.studio-arrangement-options>button,.studio-button-choices>button):is([aria-pressed=true],[aria-checked=true])::after{content:"";position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:var(--studio-accent) var(--studio-select-tick) center/100% no-repeat;pointer-events:none}
