@@ -16,6 +16,7 @@ const S = {
   cookies: { id: 'cookies', title: 'Cookies Flought sets' },
   storage: { id: 'browser-storage', title: 'Local and session storage' },
   measurement: { id: 'measurement', title: 'Measurement without cookies' },
+  marketing: { id: 'marketing-analytics', title: 'Analytics on our marketing pages' },
   providers: { id: 'providers', title: 'Our providers' },
   pixels: { id: 'creator-pixels', title: 'Pixels added by creators' },
   choices: { id: 'choices', title: 'Your choices' },
@@ -46,7 +47,7 @@ export default function CookiesPage(): ReactElement {
       intro={<p>This page lists what Flought stores in your browser and why. It supplements our <Link href="/privacy">Privacy policy</Link>.</p>}
     >
       <LegalSection {...S.summary}>
-        <p>Flought sets only strictly necessary cookies: for signing in, keeping accounts secure and saving your work. Flought does not set advertising cookies or load third-party analytics on its own pages, so we do not show a cookie banner. Creator pages are different only when the creator adds a pixel; see <a href="#creator-pixels">Pixels added by creators</a>.</p>
+        <p>Flought sets strictly necessary cookies for signing in, keeping accounts secure and saving your work. On its own marketing pages only (home, pricing, templates, the audience pages and the sign-up page) it also uses Google Analytics 4 to count visits; see <a href="#marketing-analytics">Analytics on our marketing pages</a>. Flought does not set advertising cookies, and Google Analytics never loads in Studio or on creator pages. Creator pages set more only when the creator adds a pixel; see <a href="#creator-pixels">Pixels added by creators</a>.</p>
       </LegalSection>
 
       <LegalSection {...S.cookies}>
@@ -74,12 +75,26 @@ export default function CookiesPage(): ReactElement {
         <p>Page-view and click counts for creators, anonymous product step counts and performance samples are sent without cookies or stored identifiers. Each event carries a random one-time key so it is not counted twice. See <Link href="/privacy#data-we-collect">what we collect</Link>.</p>
       </LegalSection>
 
+      <LegalSection {...S.marketing}>
+        <p>On Flought&apos;s own marketing pages (home, pricing, templates, the audience pages and the sign-up page) we use Google Analytics 4 to see page views and where visitors come from. It is switched off in Studio, on account confirmation and reset links, and on every creator page. Advertising signals and ad personalisation are off.</p>
+        <div className="legal-table-wrap">
+          <table className="legal-table">
+            <thead><tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">Lasts</th></tr></thead>
+            <tbody>
+              <tr><td><code>_ga</code></td><td>Google Analytics: tells one browser from another so visits are counted once.</td><td>Up to 2 years</td></tr>
+              <tr><td><code>_ga_EKDLXTRKWV</code></td><td>Google Analytics: keeps the state of the current visit.</td><td>Up to 2 years</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>In the EEA, the United Kingdom and Switzerland these cookies are off by default, so they are not set and Google receives only limited pings without cookies. Elsewhere they are set when you open a marketing page. Flought does not currently show a banner to opt in, so in those regions visits are only partly counted. To avoid the cookies everywhere, block them in your browser or use a tracking-protection tool; the site still works.</p>
+      </LegalSection>
+
       <LegalSection {...S.providers}>
         <p>Our network provider, Cloudflare, may set its own strictly necessary security cookies (for example to tell people from bots) when it protects the site. They are not used for advertising.</p>
       </LegalSection>
 
       <LegalSection {...S.pixels}>
-        <p>A creator can add a Meta, Google Analytics 4 or TikTok pixel ID to their published page. When they do, that provider&apos;s script loads on the creator&apos;s page and may set cookies and collect data about your visit under the provider&apos;s own policy. Flought does not receive that data. Flought does not currently show a consent banner for these pixels, so the creator is responsible for any consent the law requires. Pixels never load in Studio previews or on Flought&apos;s own marketing pages.</p>
+        <p>A creator can add a Meta, Google Analytics 4 or TikTok pixel ID to their published page. When they do, that provider&apos;s script loads on the creator&apos;s page and may set cookies and collect data about your visit under the provider&apos;s own policy. Flought does not receive that data. Flought does not currently show a consent banner for these pixels, so the creator is responsible for any consent the law requires. Creators&apos; pixels never load in Studio previews or on Flought&apos;s own marketing pages.</p>
       </LegalSection>
 
       <LegalSection {...S.choices}>

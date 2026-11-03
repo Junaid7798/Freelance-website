@@ -3,6 +3,7 @@ import { Suspense, type ReactElement, type ReactNode } from "react";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { publicSiteOrigin } from "@/lib/urlSafety";
 import { WebVitalsReporter } from "@/components/metrics/WebVitalsReporter";
+import { MarketingAnalytics } from "@/components/metrics/MarketingAnalytics";
 import "./globals.css";
 
 const siteDescription = "Turn your links, work, media, and contact options into a personal page. Choose a purposeful template and make it yours with Flought.";
@@ -61,6 +62,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col font-sans">
         <Suspense fallback={null}>
           <WebVitalsReporter />
+          <MarketingAnalytics />
         </Suspense>
         {children}
       </body>
