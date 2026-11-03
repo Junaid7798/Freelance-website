@@ -20,7 +20,7 @@
 /* A role that fails its readability check says so on the tile, in text and an icon as well as colour. */
 .studio-role>.studio-role-flag{display:inline-flex;align-items:center;gap:3px;justify-self:start;max-width:100%;padding:1px 6px;border-radius:99px;background:#FBE7E4;color:#8E2A1D;font-size:11px;font-style:normal;font-weight:650;line-height:1.35;white-space:nowrap}
 .studio-role-flag-icon{flex:none}
-.studio-shell .studio-role[data-idle=true]>i,.studio-shell .studio-role[data-idle=true]>span{opacity:.55}
+.studio-shell .studio-role[data-idle=true]>i,.studio-shell .studio-role[data-idle=true]>span{opacity:.7}
 .studio-roles~.studio-role-notes{margin:4px 0 0}
 .studio-shell .studio-role[data-flag=fail]{border-color:#C9503F}
 
