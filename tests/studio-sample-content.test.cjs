@@ -54,9 +54,99 @@ test('section headings are samples but carry no tag, and the tag sits on the ite
   assert.doesNotMatch(sampleStyles(['h'], []), /Sample/, 'nothing tagged, no pill rule');
 });
 
-test('the note explains samples in plain words and offers Show all only for items the creator hid', () => {
+test('the note says samples are preview-only in one short line and offers Show all only for items the creator hid', () => {
   assert.equal(previewNote(0, 0), null);
-  assert.deepEqual({ ...previewNote(3, 0) }, { text: 'Items tagged Sample are placeholders. They show only in this preview. Switch one on and fill it in to put it on your page.', showHidden: false });
+  assert.deepEqual({ ...previewNote(3, 0) }, { text: 'Sample items show in this preview only.', showHidden: false });
   assert.deepEqual({ ...previewNote(0, 2) }, { text: '2 items you filled in are hidden.', showHidden: true });
-  assert.equal(previewNote(2, 1).text, 'Items tagged Sample are placeholders. They show only in this preview. Switch one on and fill it in to put it on your page. 1 item you filled in is hidden.');
+  assert.equal(previewNote(2, 1).text, 'Sample items show in this preview only. 1 item you filled in is hidden.');
+});
+
+// --- The template's example photography in the preview (never saved, never published) ---
+const fs = require('node:fs');
+const path = require('node:path');
+const { applyTemplateStarter } = loadTs('src/lib/templates/model.ts');
+const { sampleTemplateId, sampleImagery } = loadTs('src/lib/studio/sampleContent.ts');
+const { TEMPLATE_PREVIEWS } = loadTs('src/lib/templates/previewContent.ts');
+const { TEMPLATES } = loadTs('src/lib/templates/catalog.ts');
+
+const freshDraft = () => ({ id: 'draft', username: '', displayName: '', bio: '', avatarUrl: '', archetypeId: 'bento', planStatus: 'free', trialEndsAt: '', isVerified: false, timezone: 'UTC', socials: [], blocks: [],
+  themeConfig: { themePresetId: 'flought-light' } });
+const started = (id, input = {}) => applyTemplateStarter(id, freshDraft(), { displayName: 'Mika Park', username: 'mika', ...input });
+
+test('a new Persona draft is drawn with the template portrait it was picked for, while the saved draft stays photo-less', () => {
+  const saved = started('persona');
+  const snapshot = JSON.stringify(saved);
+  assert.equal(sampleTemplateId(saved.blocks), 'persona');
+  const drawn = withSampleContent(saved);
+  assert.equal(drawn.themeConfig.coverImageUrl, TEMPLATE_PREVIEWS.persona.coverImageUrl);
+  assert.match(drawn.themeConfig.coverImageUrl, /^\/showcase\//);
+  assert.equal(JSON.stringify(saved), snapshot, 'the saved profile is not mutated');
+  assert.ok(!saved.themeConfig.coverImageUrl && !saved.avatarUrl, 'nothing was written into the draft itself');
+  assert.notEqual(drawn, saved);
+});
+
+test('a Sound draft gets the template avatar and no invented cover', () => {
+  const drawn = withSampleContent(started('sound'));
+  assert.equal(drawn.avatarUrl, TEMPLATE_PREVIEWS.sound.avatarUrl);
+  assert.ok(!drawn.themeConfig.coverImageUrl);
+});
+
+test('a photo the creator added always wins over the example photo', () => {
+  const own = started('persona', { avatarUrl: 'https://example.com/me.jpg' });
+  const withCover = { ...own, themeConfig: { ...own.themeConfig, coverImageUrl: 'https://example.com/cover.jpg' } };
+  const drawn = withSampleContent(withCover);
+  assert.equal(drawn.avatarUrl, 'https://example.com/me.jpg');
+  assert.equal(drawn.themeConfig.coverImageUrl, 'https://example.com/cover.jpg');
+  assert.deepEqual({ ...sampleImagery(withCover) }, { avatarUrl: undefined, coverImageUrl: undefined });
+});
+
+test('example photos stop once nothing is a sample any more, and an unrecognised draft gets none', () => {
+  const draft = started('persona');
+  const allOn = { ...draft, blocks: draft.blocks.map(block => ({ ...block, isActive: true })) };
+  assert.equal(withSampleContent(allOn), allOn);
+  assert.equal(sampleTemplateId([link('x', { title: 'Something nobody templated' })]), undefined);
+  assert.deepEqual({ ...sampleImagery({ blocks: [link('x')], avatarUrl: '', themeConfig: {} }) }, {});
+});
+
+test('every template with starter items resolves to itself', () => {
+  for (const template of TEMPLATES) {
+    const blocks = started(template.id).blocks;
+    const found = sampleTemplateId(blocks);
+    const hasSamples = blocks.some(isSampleBlock);
+    assert.equal(found, hasSamples ? template.id : undefined, template.id);
+  }
+  assert.equal(sampleTemplateId(started('persona').blocks), 'persona');
+  assert.equal(sampleTemplateId(started('sound').blocks), 'sound');
+});
+
+test('only the preview draws example photography: no save, publish or data-flow module uses it', () => {
+  const root = path.resolve('src');
+  const users = [];
+  (function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(ts|tsx)$/.test(entry.name) && /withSampleContent|sampleImagery/.test(fs.readFileSync(full, 'utf8'))) users.push(path.relative(root, full).split(path.sep).join('/'));
+    }
+  })(root);
+  assert.deepEqual(users.sort(), ['app/studio/page.tsx', 'lib/studio/sampleContent.ts']);
+  const page = fs.readFileSync(path.join(root, 'app/studio/page.tsx'), 'utf8');
+  const calls = page.split('\n').filter(line => line.includes('withSampleContent('));
+  assert.equal(calls.length, 1);
+  assert.match(calls[0], /<StudioPreview profile=\{sampling \? withSampleContent\(shown\) : shown\}/, 'it feeds the preview component only');
+});
+
+test('the Sample pill is a calm outlined cobalt-tint pill, not a heavy dark one', () => {
+  const css = sampleStyles(['a'], ['a']);
+  assert.match(css, /border:1px solid #B9C6F5/);
+  assert.match(css, /background:#EEF1FF/);
+  assert.doesNotMatch(css, /#171b24/);
+});
+
+test('a draft whose untitled starter item was saved as "Untitled" still finds its template', () => {
+  const sound = started('sound');
+  const renamed = { ...sound, blocks: sound.blocks.map((block, index) => index === 0 ? { ...block, title: 'Untitled', type: 'link' } : block) };
+  assert.equal(sampleTemplateId(renamed.blocks), 'sound');
+  assert.equal(withSampleContent(renamed).avatarUrl, TEMPLATE_PREVIEWS.sound.avatarUrl);
+  assert.equal(sampleTemplateId([link('a', { title: 'x' }), link('b', { title: 'y' })]), undefined);
 });
