@@ -10,6 +10,6 @@ export async function GET(request: Request): Promise<Response> {
   try {
     if (dataBackend() === 'sqlite') return privateJson({ enabled: false, googleEnabled: false, signupEnabled: false, user: null }, request);
     const user = await verifiedAccount(await accountClient(), false);
-    return privateJson({ enabled: true, googleEnabled: await googleAuthEnabled(), signupEnabled: signupEnabled(), user }, request);
+    return privateJson({ enabled: true, googleEnabled: await googleAuthEnabled(), signupEnabled: signupEnabled(), guestStudio: process.env.FLOUGHT_GUEST_STUDIO === 'true', user }, request);
   } catch (error) { return apiError(error); }
 }
