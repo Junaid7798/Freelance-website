@@ -8,6 +8,7 @@ import { createBlankProfile } from '@/lib/studio/model';
 import { recoveryNotice, writeRecovery } from '@/lib/studio/recovery';
 import { resolveRecoveryScope } from '@/lib/studio/accountScope';
 import { openStudioDraft } from '@/lib/studio/openDraft';
+import { writeGuestDraft } from '@/lib/studio/guestDraft';
 import { useStudioProfileSave, type SaveOptions } from '@/lib/studio/useStudioProfileSave';
 import { INITIAL_EDITOR as INITIAL, errorText, type EditorState } from '@/lib/studio/editorState';
 import type { RecoveryScope } from '@/lib/browserRecoveryScope';
@@ -15,7 +16,7 @@ import { acknowledgeWriterReloadRecovery } from '@/lib/studio/writerReloadRecove
 
 const RECOVERY_DELAY = 600;
 
-export function useStudioProfile(requestedHandle: string | null, layout?: ArchetypeId, fresh = false, onRenamed?: (handle: string) => void): {
+export function useStudioProfile(requestedHandle: string | null, layout?: ArchetypeId, fresh = false, onRenamed?: (handle: string) => void, adopt = false): {
   state: EditorState; update: (profile: CreatorProfile) => void; save: (publish: boolean, options?: SaveOptions) => Promise<boolean>;
   recover: () => void; createNew: (source?: CreatorProfile, prefillHandle?: string) => void; reload: () => void; reloadLatest: () => Promise<void>;
   reloadPage: () => void;
@@ -33,12 +34,14 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
   const savedUsernameRef = useRef('');
   const reloadRequired = useRef(false);
   const renamedRef = useRef(onRenamed);
+  const adoptRef = useRef(adopt);
   const memory = useRef(new Map<string, EditorState>());
   const prefillHandle = fresh ? normalizeHandle(requestedHandle) : null;
   const loadHandle = fresh ? null : requestedHandle;
 
   useEffect(() => { revisionRef.current = state.revision; }, [state.revision]);
   useEffect(() => { renamedRef.current = onRenamed; }, [onRenamed]);
+  useEffect(() => { adoptRef.current = adopt; }, [adopt]);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,7 +56,9 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
         const scope = await resolveRecoveryScope();
         if (cancelled || currentGeneration !== generation.current) return;
         const key = fresh ? 'new' : normalizeHandle(loadHandle || getActiveUsername(scope)) || 'new';
-        const opened = await openStudioDraft({ requestedHandle: loadHandle, prefillHandle, layout, fresh, scope, retained: memory.current.get(`${scope}:${key}`) });
+        // Signing in from another tab leaves this one on the guest scope; the page it was building follows the visitor into the account.
+        const adopting = adoptRef.current || opening.scope === 'guest' && scope.startsWith('account:');
+        const opened = await openStudioDraft({ requestedHandle: loadHandle, prefillHandle, layout, fresh, scope, retained: memory.current.get(`${scope}:${key}`), adopt: adopting });
         if (cancelled || currentGeneration !== generation.current) return;
         const editedDuringLoad = editVersion.current !== opening.editVersion && opening.scope === scope && scopeRef.current === scope
           && opening.profileId === latest.current?.id && latest.current?.id === opened.state.profile?.id;
@@ -94,7 +99,7 @@ export function useStudioProfile(requestedHandle: string | null, layout?: Archet
     const scope = state.recoveryScope;
     const key = recoveryKey.current;
     const timer = window.setTimeout(() => {
-      try { writeRecovery(key, { profile, revision: revisionRef.current }, scope); }
+      try { writeRecovery(key, { profile, revision: revisionRef.current }, scope); if (scope === 'guest') writeGuestDraft(profile); }
       catch (error) { setState(previous => ({ ...previous, notice: `Browser recovery: ${errorText(error)}` })); }
     }, RECOVERY_DELAY);
     return () => window.clearTimeout(timer);

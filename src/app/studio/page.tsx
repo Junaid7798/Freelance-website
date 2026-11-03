@@ -8,6 +8,8 @@ import { ContentPanel } from '@/components/studio/ContentPanel';
 import { SettingsPanel } from '@/components/studio/SettingsPanel';
 import { StudioLoadingShell } from '@/components/studio/StudioLoadingShell';
 import { StudioStart } from '@/components/studio/StudioStart';
+import { GuestPublishDialog } from '@/components/studio/GuestPublishDialog';
+import { GuestModeProvider } from '@/components/studio/guestMode';
 import { StudioToolbar } from '@/components/studio/StudioToolbar';
 import { StudioDock, TAB_ICONS, TAB_LABELS } from '@/components/studio/StudioDock';
 import { StudioIdentity } from '@/components/studio/StudioIdentity';
@@ -202,7 +204,8 @@ function StudioContent(): ReactElement {
   const params = useSearchParams();
   const router = useRouter();
   const { selectedTemplate, layout, fresh, skipStarterCards, audience } = studioRoute(params);
-  const { state, update, save, recover, createNew, reload, reloadLatest, reloadPage } = useStudioProfile(params.get('handle'), layout, fresh, renamedTo => router.replace(`/studio?handle=${encodeURIComponent(renamedTo)}`));
+  const { state, update, save, recover, createNew, reload, reloadLatest, reloadPage } = useStudioProfile(params.get('handle'), layout, fresh, renamedTo => router.replace(`/studio?handle=${encodeURIComponent(renamedTo)}`), params.get('adopt') === '1');
+  const guest = state.recoveryScope === 'guest';
   const historyScope = `${state.recoveryScope ?? ''}/${state.canEdit}/${state.layoutCommerceWritesEnabled}`;
   const studioHistory = useStudioHistory(state.profile, update, historyScope);
   const { appearance, applyTemplateTransaction, applyConversionTransaction } = studioHistory;
@@ -227,6 +230,7 @@ function StudioContent(): ReactElement {
   const { copied, shareError, copyLink } = useShareLink(profile, state.liveHandle, audience);
   useFirstLinkFunnel(profile, audience);
   const [publishRequested, setPublishRequested] = useState(false);
+  const [guestPublishHandle, setGuestPublishHandle] = useState<string | null>(null);
   const [planFocus, setPlanFocus] = useState(false);
   const [handleGate, setHandleGate] = useState<HandleGate>({ availability: 'idle', validationError: null });
   const dirty = isDirtyStatus(state.status);
@@ -253,6 +257,11 @@ function StudioContent(): ReactElement {
     studioHistory.endContentEdit();
     return save(publish, { renameHandle });
   };
+  // A guest's Publish keeps the page in this browser, then asks for an account; the page goes online only after sign-up.
+  const publishAsGuest = (): void => {
+    const guestHandle = normalizeHandle(profile?.username);
+    void saveDraft(true).then(kept => { if (kept && guestHandle) setGuestPublishHandle(guestHandle); });
+  };
   const switchProfile = (handle: string): void => {
     if (dirty && !window.confirm('Leave this draft? Save it first to keep your latest changes online. Browser recovery may be available.')) return;
     preview.resetPreview();
@@ -272,11 +281,11 @@ function StudioContent(): ReactElement {
   };
   if (!profile) return <StudioLoadingShell />;
   if (needsAccountSignIn(state)) return <StartShell template={selectedTemplate ? getTemplateMetadata(selectedTemplate) : undefined}><StudioStart returnTo={safeAuthReturn(`/studio?${params.toString()}`)} /></StartShell>;
-  if (showsStarterPicker(profile, state, fresh, { starterComplete, pickerSessionDone, starterInProgress })) return <StartShell>
+  if (showsStarterPicker(profile, state, fresh, { starterComplete, pickerSessionDone, starterInProgress })) return <GuestModeProvider value={guest}><StartShell>
     <TemplatePicker profile={profile} savedUsername={state.savedUsername} skipCards={skipStarterCards} initialTemplate={selectedTemplate} initialStyle={{ palette: params.get('palette'), font: params.get('font') }} saving={saving} commerceEnabled={state.layoutCommerceWritesEnabled} saveError={state.error}
       onSave={() => save(false)} onApply={(next, nextTab) => { setStarterInProgress(true); update(reconcileBuilderLayout(next)); resetHistories(); preview.setTab(nextTab); }}
       onStarterSaved={(username, shop) => { setStarterComplete(true); setStarterInProgress(false); if (shop && state.layoutCommerceWritesEnabled) { preview.reportNotice('Your private draft is ready. In Content, choose Product to add your first item.'); } router.replace(studioHandleHref(username, audience)); }} />
-  </StartShell>;
+  </StartShell></GuestModeProvider>;
   const handle = normalizeHandle(profile.username);
   const sampling = !state.published;
   const hiddenCount = sampling ? creatorHiddenCount(profile.blocks) : hiddenBlockCount(profile.blocks);
@@ -285,13 +294,13 @@ function StudioContent(): ReactElement {
   const profiles = getSwitcherProfiles(state.recoveryScope);
   const currentKnown = profiles.some(item => item.username === profile.username);
 
-  return <InspectorFocusProvider onOpenDesign={() => { preview.setTab('Appearance'); preview.setEntry('styles'); preview.changeView('edit', false); }}><main id="main-content" tabIndex={-1} className="studio-shell" data-mobile-view={mobileView}>
+  return <GuestModeProvider value={guest}><InspectorFocusProvider onOpenDesign={() => { preview.setTab('Appearance'); preview.setEntry('styles'); preview.changeView('edit', false); }}><main id="main-content" tabIndex={-1} className="studio-shell" data-mobile-view={mobileView}>
     <StudioToolbar toolbarRef={toolbarRef} state={state} dirty={dirty} saving={saving} publishReason={publishReason} trialActive={preview.trialActive}
       view={mobileView} onChangeView={preview.changeView}
       profiles={profiles} currentKnown={currentKnown} profileUsername={profile.username}
-      {...toolbarIdentity(profile)} plan={{ profileId: profile.id, planStatus: profile.planStatus, planGrant: profile.planGrant }} onOpenPlan={openPlan} onNewPage={() => startNew(false)}
+      {...toolbarIdentity(profile)} plan={guest ? undefined : { profileId: profile.id, planStatus: profile.planStatus, planGrant: profile.planGrant }} onOpenPlan={openPlan} onNewPage={() => startNew(false)}
       draftHandle={profile.username} copied={copied} onCopyLink={() => void copyLink()}
-      onSwitch={switchProfile} onSaveDraft={() => { setPublishRequested(false); void saveDraft(false); }} onPublish={() => { reportFunnel('publish_click', audience); setPublishRequested(true); void saveDraft(true); }}
+      onSwitch={switchProfile} onSaveDraft={() => { setPublishRequested(false); void saveDraft(false); }} onPublish={() => { reportFunnel('publish_click', audience); if (guest) publishAsGuest(); else { setPublishRequested(true); void saveDraft(true); } }}
       history={toolbarHistory(controls, appearance)} />
     <StudioNotices shareError={shareError} notice={preview.notice} layoutDegraded={state.layoutDegraded} onDismissNotice={() => preview.reportNotice('')} />
     <div className="studio-workspace">
@@ -301,8 +310,9 @@ function StudioContent(): ReactElement {
       <PreviewPane profile={profile} state={state} saving={saving} preview={preview} controls={controls} appearance={appearance} canvasEditing={canvasEditing} hiddenCount={hiddenCount} sampling={sampling} onShowAllHidden={showAllHidden} onApply={applyPreview} />
     </div>
     <StudioDock tab={tab} view={mobileView} onTab={preview.setTab} onView={preview.changeView} />
+    {guestPublishHandle && <GuestPublishDialog handle={guestPublishHandle} onClose={() => setGuestPublishHandle(null)} />}
     {publishedSheet && state.liveHandle && <StudioPublishedDialog address={`flought.com/${state.liveHandle}`} path={`/${state.liveHandle}`} copied={copied} onCopy={() => void copyLink()} onClose={() => setPublishRequested(false)} />}
-  </main></InspectorFocusProvider>;
+  </main></InspectorFocusProvider></GuestModeProvider>;
 }
 
 export default function StudioPage(): ReactElement {

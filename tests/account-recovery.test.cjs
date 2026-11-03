@@ -76,7 +76,8 @@ test('only the explicitly selected starter crosses from a local handoff into an 
   const identity = crypto.randomUUID();
   const selected = { ...structuredClone(source), id: identity, username: `my-page-${identity.slice(0, 8)}`, isVerified: false, planStatus: 'free' };
   markStarterDraft(selected);
-  assert.equal(sessionValues.size, 1);
+  assert.equal(localValues.has('flought_guest_draft'), true);
+  assert.equal(sessionValues.size, 0);
   const privateLegacy = { ...selected, displayName: 'Previous private account data' };
   localValues.set('flought_profiles', JSON.stringify({ [selected.username]: privateLegacy }));
   const { openStudioDraft } = loadTs('src/lib/studio/openDraft.ts', mocks, cache);
@@ -84,7 +85,7 @@ test('only the explicitly selected starter crosses from a local handoff into an 
   assert.equal(opened.state.profile.id, selected.id);
   assert.equal(opened.state.profile.displayName, selected.displayName);
   assert.match(opened.state.notice, /selected starter/);
-  assert.equal(sessionValues.size, 0);
+  assert.equal(localValues.has('flought_guest_draft'), false);
   const reopened = await openStudioDraft({ requestedHandle: selected.username, fresh: false, scope: ACCOUNT_A });
   assert.equal(reopened.state.profile.displayName, '');
   assert.equal(JSON.parse(localValues.get('flought_profiles'))[selected.username].displayName, privateLegacy.displayName);

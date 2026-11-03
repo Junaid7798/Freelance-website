@@ -14,7 +14,7 @@ function hooksHarness() {
     useEffect(effect, dependencies) { const slot = index++; const previous = slots[slot];
       if (previous && dependencies?.every((value, position) => Object.is(value, previous.dependencies[position]))) return;
       effects.push(() => { previous?.cleanup?.(); slots[slot] = { dependencies, cleanup: effect() }; }); },
-    useCallback: callback => callback, useMemo: callback => callback(),
+    useCallback: callback => callback, useMemo: callback => callback(), useContext: context => context._currentValue,
   };
   return { hooks, render(callback) { index = 0; const tree = callback(); const pending = effects; effects = []; pending.forEach(effect => effect()); return tree; },
     unmount() { slots.forEach(slot => slot?.cleanup?.()); mounted = false; }, get writesAfterUnmount() { return writesAfterUnmount; } };

@@ -19,6 +19,8 @@ export function studioStatusChip(state: {
   dirty: boolean;
   saveConflict: boolean;
   lastSaveAttempt: SaveAttempt | null;
+  /** A signed-out visitor: saves stay in this browser, so say that instead of implying an account. */
+  guest?: boolean;
 }): StudioStatusChipModel {
   if (!state.canEdit) return { label: 'Read-only', tone: 'readonly', live: false };
   if (state.status === 'Saving draft…') return { label: 'Saving…', tone: 'progress', live: false };
@@ -29,7 +31,8 @@ export function studioStatusChip(state: {
     return { label, tone: 'error', live: true };
   }
   if (state.dirty || state.status === UNSAVED) return { label: UNSAVED, tone: 'neutral', live: false };
-  return savedChip(state.status);
+  const saved = savedChip(state.status);
+  return state.guest && saved.label === 'Draft saved' ? { ...saved, label: 'Saved in this browser' } : saved;
 }
 
 /** A save that went through while a newer version exists on the server keeps its own label; anything else asks for a reload. */

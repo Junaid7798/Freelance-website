@@ -34,6 +34,7 @@ const STORAGE = [
   ['flought_profiles', 'Local', 'A working copy of the pages you edit in Studio, so your work is not lost if the connection drops.'],
   ['flought_active_username', 'Local', 'Which page was last open in Studio.'],
   ['flought_studio_draft:…', 'Local', 'Recovery copies of unsaved Studio edits.'],
+  ['flought_guest_draft', 'Local', 'The page you build before creating an account, kept in this browser so it can follow you through sign-up. Removed once it is saved to your account.'],
   ['flought_starter_handoff', 'Session', 'The template you picked, passed into Studio when you start a page.'],
   ['flought_studio_writer_reload', 'Session', 'Keeps an unsaved draft safe across a reload Studio needs to do after an update.'],
 ] as const;

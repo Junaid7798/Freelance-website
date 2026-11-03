@@ -12,6 +12,7 @@ import { HandleAvailability, HandleField } from './HandleField';
 import { ImageUpload } from './ImageUpload';
 import { GiftCodeField } from './GiftCodeField';
 import { PlanCheckout } from './PlanCheckout';
+import { useGuestMode } from './guestMode';
 import { ProductDisclosureSettings } from './product/ProductDisclosureSettings';
 import Link from 'next/link';
 import { revealUnderStickyBars } from './editorReveal';
@@ -24,6 +25,7 @@ export function SettingsPanel({ profile, onChange, savedUsername, published = fa
   /** Set when the toolbar's plan chip sent you here: scroll to the Plan card and move focus to it. */
   focusPlan?: boolean; onPlanFocused?: () => void;
 }): ReactElement {
+  const guest = useGuestMode();
   const [exportState, setExportState] = useState('');
   const [exporting, setExporting] = useState(false);
   const planAnchor = useRef<HTMLSpanElement>(null);
@@ -54,8 +56,8 @@ export function SettingsPanel({ profile, onChange, savedUsername, published = fa
       <p className="studio-hint">Connect pages from this browser before switching devices. Unsaved changes remain in this browser until you save.</p>
     </Section>
     <span ref={planAnchor} id="studio-plan-anchor" />
-    <PlanCheckout profileId={profile.id} requested={requestedCheckout} disabled={disabled} planGrant={profile.planGrant} planStatus={profile.planStatus} />
-    <GiftCodeField savedUsername={savedUsername} disabled={disabled} />
+    {!guest && <PlanCheckout profileId={profile.id} requested={requestedCheckout} disabled={disabled} planGrant={profile.planGrant} planStatus={profile.planStatus} />}
+    {!guest && <GiftCodeField savedUsername={savedUsername} disabled={disabled} />}
     {commerceEnabled && (hasProductBlocks(profile.blocks) || Boolean(profile.commerce?.disclosureText)) && <ProductDisclosureSettings profile={profile} onChange={onChange} />}
     <Section title="Profile address" description="Choose the link you will share everywhere.">
       <HandleField username={profile.username} profileId={profile.id} savedUsername={savedUsername} disabled={disabled} published={published}

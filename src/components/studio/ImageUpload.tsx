@@ -9,6 +9,7 @@ import { checkDecodable, MAX_IMAGE_EDGE, prepareImage, sizeError, MAX_SOURCE_BYT
 import { imageUrl } from '@/lib/validation/values';
 import { Field } from './Fields';
 import { StudioDialog } from './StudioDialog';
+import { useGuestMode } from './guestMode';
 
 export type ImageBusyState = 'idle' | 'cropping' | 'uploading';
 interface ImageUploadProps {
@@ -41,6 +42,7 @@ export function ImageUpload({ label, value, onChange, crop = false, cropAspect =
   const mounted = useRef(true);
   const operation = useRef(0);
   const validationError = imageError(value);
+  const guest = useGuestMode();
 
   useEffect(() => { latestChange.current = onChange; latestBusy.current = onBusyChange; }, [onChange, onBusyChange]);
   useEffect(() => {
@@ -115,7 +117,8 @@ export function ImageUpload({ label, value, onChange, crop = false, cropAspect =
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={value} alt={`${label} preview`} />
       </div>}
-      <button ref={uploadButton} type="button" disabled={uploading} onClick={() => fileInput.current?.click()}><UploadSimple size={17} />{value ? 'Replace image' : 'Upload image'}</button>
+      {guest ? <p className="studio-hint">Create your account to upload photos</p>
+        : <button ref={uploadButton} type="button" disabled={uploading} onClick={() => fileInput.current?.click()}><UploadSimple size={17} />{value ? 'Replace image' : 'Upload image'}</button>}
       {value && <button type="button" disabled={uploading} className="studio-icon-button" aria-label={`Remove ${label.toLowerCase()}`} onClick={() => changeUrl('')}><Trash size={17} /></button>}
       <input ref={fileInput} hidden disabled={uploading} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => { select(event.target.files?.[0]); event.target.value = ''; }} />
     </div>

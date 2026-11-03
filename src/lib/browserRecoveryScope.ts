@@ -1,9 +1,13 @@
-export type RecoveryScope = 'legacy' | `account:${string}`;
+/**
+ * 'legacy' is the browser-session owner. 'guest' is a signed-out visitor trying Studio: it exists only in this
+ * browser, is never sent to the server, and its drafts are adopted by the account the visitor creates at Publish.
+ */
+export type RecoveryScope = 'legacy' | 'guest' | `account:${string}`;
 
 const ACCOUNT_SCOPE = /^account:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 
 export function parseRecoveryScope(value: unknown): RecoveryScope | null {
-  if (value === 'legacy') return value;
+  if (value === 'legacy' || value === 'guest') return value;
   return typeof value === 'string' && ACCOUNT_SCOPE.test(value) ? value as RecoveryScope : null;
 }
 

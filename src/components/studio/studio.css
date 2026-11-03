@@ -105,6 +105,12 @@
 .studio-dialog{position:fixed;inset:0;margin:auto;width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:1px solid var(--studio-line);border-radius:14px;background:var(--studio-surface);color:var(--studio-text);box-shadow:0 24px 60px #171b2440}
 .studio-dialog::backdrop{background:#171b2499}
 .studio-dialog .studio-dialog-title{font-size:17px;font-weight:650;letter-spacing:-.02em;line-height:1.3;margin:0 0 12px}
+.studio-guest-publish{width:min(520px,calc(100% - 24px))}
+.studio-guest-publish .studio-dialog-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.studio-guest-publish .studio-start{width:auto;margin:0;padding:6px 4px 12px}
+.studio-guest-publish .studio-start h2{font-size:28px;letter-spacing:-.035em;line-height:1.1;font-weight:650;margin:0 0 10px}
+.studio-guest-publish .studio-start>p{margin-bottom:20px}
+.studio-guest-publish .studio-start ol{margin-bottom:22px}
 .studio-crop fieldset{min-width:0;margin:0;padding:0;border:0}
 .studio-crop-preview{width:180px;aspect-ratio:1;overflow:hidden;border-radius:50%;margin:16px auto}
 .studio-crop-preview img{width:100%;height:100%;object-fit:cover}
