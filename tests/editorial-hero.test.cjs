@@ -42,27 +42,46 @@ test('the hero is one real page in four looks, a plain claim form and nothing el
   assert.match(html, /<h1 id="landing-title">A page as good as <em>your work\.<\/em><\/h1>/);
   for (const { id } of HERO_STYLES) assert.ok(html.includes(`src="/showcase/hero/${id}.webp"`), `${id} real capture`);
   assert.equal((html.match(/class="hero-shot"/g) ?? []).length, 4);
-  assert.equal((html.match(/data-active="true"/g) ?? []).length, 1, 'one look shows at a time');
+  assert.equal((html.match(/<img[^>]*class="hero-shot"[^>]*data-active="true"/g) ?? []).length, 1, 'one look shows at a time');
+  assert.equal((html.match(/<i data-active="true"/g) ?? []).length, 1, 'one glow shows at a time');
   assert.match(html, /<form class="hero-claim" action="\/studio" method="get">/);
+  assert.equal((html.match(/<h1/g) ?? []).length, 1, 'one h1');
+  assert.equal((html.match(/class="hero-peek"/g) ?? []).length, 4, 'peeking looks come from the same real captures');
+  for (const peek of html.match(/<img[^>]*class="hero-peek"[^>]*>/g) ?? []) assert.match(peek, /alt=""/, 'peeking looks are decorative');
   assert.match(html, /name="new" value="1"/);
   assert.match(html, /name="handle"/);
   assert.match(html, /Claim your page/);
   assert.match(html, /href="\/templates"/);
   assert.equal((html.match(/Example page\. Name and photo are made up/g) ?? []).length, 1, 'one disclosure line');
+  assert.match(html, /<p class="hero-caption">Example page\. Name and photo are made up\.<\/p>/, 'the disclosure is a small caption on the device');
+  assert.doesNotMatch(html.match(/<p class="hero-aside">.*?<\/p>/)[0], /made up/, 'not next to the call to action');
   assert.doesNotMatch(html, /Illustrative|Avery Stone|<script/);
   assert.match(html, /Free to start/, 'no trial claim while checkout is closed');
   assert.equal((html.match(/data-template-card/g) ?? []).length, 0, 'the landing shows no template wall or strip');
 });
 
-test('hero motion is CSS plus a short, self-stopping look change that respects reduced motion', () => {
+test('hero is a fixed porcelain field: no auto-cycling look, no background colour transition, calm motion that respects reduced motion', () => {
   const css = fs.readFileSync('src/components/landing/hero.css', 'utf8');
   assert.match(css, /prefers-reduced-motion:no-preference/);
   assert.match(css, /prefers-reduced-motion:reduce/);
-  assert.doesNotMatch(css, /infinite|rotate\(|radial-gradient|animation-timeline/);
+  assert.doesNotMatch(css, /infinite|animation-timeline|background-color 800ms|var\(--tint\)/);
+  assert.match(css, /var\(--landing-paper\)/, 'the field is the porcelain token');
+  assert.match(css, /clamp\(48px,7\.4vw,112px\)/, 'the headline is capped');
+  assert.match(css, /\.hero \.hero-sub\{[^}]*max-width:32ch/, 'the subhead wins over the landing paragraph reset');
+  assert.match(css, /\.hero-glows i\[data-active=true\]\{opacity:\.4\}/, 'the look colour is only a soft glow behind the device');
   const source = fs.readFileSync('src/components/landing/HeroDemo.tsx', 'utf8');
   assert.match(source, /prefers-reduced-motion: reduce/);
-  assert.match(source, /MAX_AUTO_STEPS/);
-  assert.doesNotMatch(source, /animejs|ArchetypeView|templates\/model|localStorage/);
+  assert.doesNotMatch(source, /CYCLE_MS|MAX_AUTO_STEPS|setInterval|setAuto|--tint|animejs|ArchetypeView|templates\/model|localStorage/);
+});
+
+test('the closing band fits a 320px phone: one column, shrinkable children, and a headline that does not repeat the hero', () => {
+  const css = fs.readFileSync('src/components/landing/landing-final.css', 'utf8');
+  assert.match(css, /\.final-inner\{[^}]*grid-template-columns:minmax\(0,1fr\)/, 'a single shrinkable column below 900px');
+  assert.match(css, /\.final-inner>\*\{min-width:0\}/);
+  assert.match(css, /\.final-side\{[^}]*min-width:0/);
+  assert.match(css, /\.landing-final h2\{[^}]*font-size:clamp\(36px,5vw,64px\)/);
+  const markup = fs.readFileSync('src/components/landing/StartSection.tsx', 'utf8');
+  assert.match(markup, /<form className="final-claim" action="\/studio" method="get">/);
 });
 
 test('the landing editor loads on demand: the page ships only a loader, a server skeleton and the real-renderer chunk behind a dynamic import', () => {
