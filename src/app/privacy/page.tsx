@@ -23,7 +23,7 @@ export default function PrivacyPage(): ReactElement {
           <h2 className="font-display text-xl font-medium text-[var(--ink)]">1. Information you send me</h2>
           <p className="mt-2">
             When you submit the contact form on flought.com or email{' '}
-            <a href={`mailto:${LEGAL_META.contactEmail}`} className="text-[var(--accent)] underline">
+            <a href={`mailto:${LEGAL_META.contactEmail}`} className="text-[var(--accent-text)] underline">
               {LEGAL_META.contactEmail}
             </a>
             , I collect your name, email address, optional business website, selected service, optional budget range,
@@ -52,7 +52,7 @@ export default function PrivacyPage(): ReactElement {
           <h2 className="font-display text-xl font-medium text-[var(--ink)]">4. Your rights</h2>
           <p className="mt-2">
             You can ask to review, correct, or delete any personal inquiry data you have sent by emailing{' '}
-            <a href={`mailto:${LEGAL_META.contactEmail}`} className="text-[var(--accent)] underline">
+            <a href={`mailto:${LEGAL_META.contactEmail}`} className="text-[var(--accent-text)] underline">
               {LEGAL_META.contactEmail}
             </a>
             .

@@ -70,7 +70,7 @@ export function WorkHorizontalGallery(): ReactElement {
             </div>
             <TransitionLink
               href="/work"
-              className="inline-flex items-center gap-2 text-[15px] font-medium whitespace-nowrap text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
+              className="inline-flex items-center gap-2 text-[15px] font-medium whitespace-nowrap text-[var(--accent-text)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
             >
               <span>{HOME_COPY.workSection.linkLabel}</span>
               <ArrowRight size={15} weight="regular" aria-hidden="true" />
@@ -83,8 +83,17 @@ export function WorkHorizontalGallery(): ReactElement {
       <div
         ref={scrollerRef}
         onScroll={handleScroll}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            goToSlide(activeIndex + 1);
+          } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            goToSlide(activeIndex - 1);
+          }
+        }}
         tabIndex={0}
-        aria-label="Selected builds gallery"
+        aria-label="Selected builds gallery (use left and right arrows to navigate)"
         className="mt-10 flex snap-x snap-mandatory overflow-x-auto scroll-smooth focus:outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {BUILDS.map((build, idx) => (
@@ -108,7 +117,7 @@ export function WorkHorizontalGallery(): ReactElement {
               </div>
 
               <div className="lg:col-span-4">
-                <span className="font-mono text-[13px] text-[var(--accent)]">
+                <span className="font-mono text-[13px] text-[var(--accent-text)]">
                   0{idx + 1} · {build.yearNote}
                 </span>
                 <h3 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)] sm:text-4xl">
@@ -121,7 +130,7 @@ export function WorkHorizontalGallery(): ReactElement {
                 <div className="mt-7 flex flex-wrap items-center gap-5">
                   <TransitionLink
                     href={`/work/${build.slug}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-[var(--rule-strong)] px-5 py-2.5 text-[15px] font-medium whitespace-nowrap text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--rule-strong)] px-5 py-2.5 text-[15px] font-medium whitespace-nowrap text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
                   >
                     <span>View build</span>
                     <ArrowRight size={15} weight="regular" aria-hidden="true" />
@@ -131,7 +140,7 @@ export function WorkHorizontalGallery(): ReactElement {
                       href={build.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[15px] font-medium whitespace-nowrap text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
+                      className="inline-flex items-center gap-1.5 text-[15px] font-medium whitespace-nowrap text-[var(--accent-text)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
                     >
                       <span>{build.hrefLabel}</span>
                       <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
@@ -157,7 +166,7 @@ export function WorkHorizontalGallery(): ReactElement {
                 : 'border-[var(--rule)] text-[var(--ink-muted)] hover:border-[var(--rule-strong)] hover:text-[var(--ink)]'
             }`}
           >
-            <span className="font-mono text-[13px] text-[var(--accent)]">0{idx + 1}</span>
+            <span className="font-mono text-[13px] text-[var(--accent-text)]">0{idx + 1}</span>
             <span className="mt-1 block truncate font-display text-[15px] font-medium">
               {build.name}
             </span>

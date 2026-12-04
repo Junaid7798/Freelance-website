@@ -78,7 +78,7 @@ export default async function ServiceDetailPage({
 
         {/* Header */}
         <header className="border-b border-[var(--rule)] pb-10">
-          <span className="font-mono text-[13px] text-[var(--accent)]">
+          <span className="font-mono text-[13px] text-[var(--accent-text)]">
             {service.numeral} · {service.timeline}
           </span>
           <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-[var(--ink)] sm:text-6xl">
@@ -99,7 +99,7 @@ export default async function ServiceDetailPage({
             <ul className="mt-4 space-y-3.5 text-[18px] leading-relaxed text-[var(--ink-secondary)]">
               {service.whoItsFor.map((item) => (
                 <li key={item} className="flex gap-3">
-                  <span aria-hidden="true" className="text-[var(--accent)]">
+                  <span aria-hidden="true" className="text-[var(--accent-text)]">
                     *
                   </span>
                   <span>{item}</span>
@@ -113,7 +113,7 @@ export default async function ServiceDetailPage({
             <ul className="mt-4 space-y-3.5 text-[18px] leading-relaxed text-[var(--ink-secondary)]">
               {service.problemsSolved.map((problem) => (
                 <li key={problem} className="flex gap-3">
-                  <span aria-hidden="true" className="text-[var(--accent)]">
+                  <span aria-hidden="true" className="text-[var(--accent-text)]">
                     /
                   </span>
                   <span>{problem}</span>
@@ -135,7 +135,7 @@ export default async function ServiceDetailPage({
                 delay={idx * 0.06}
                 className="border border-[var(--rule-strong)] bg-[var(--surface)] p-6 sm:p-7"
               >
-                <span className="font-mono text-[13px] text-[var(--accent)]">0{idx + 1}</span>
+                <span className="font-mono text-[13px] text-[var(--accent-text)]">0{idx + 1}</span>
                 <h3 className="mt-2 font-display text-xl font-medium text-[var(--ink)]">
                   {example.title}
                 </h3>
@@ -156,7 +156,7 @@ export default async function ServiceDetailPage({
             <ul className="mt-5 space-y-3.5 text-[18px] leading-relaxed text-[var(--ink-secondary)]">
               {service.whatsIncluded.map((item) => (
                 <li key={item} className="flex gap-3">
-                  <span aria-hidden="true" className="text-[var(--accent)]">
+                  <span aria-hidden="true" className="text-[var(--accent-text)]">
                     +
                   </span>
                   <span>{item}</span>
@@ -167,7 +167,7 @@ export default async function ServiceDetailPage({
 
           <Reveal delay={0.08} className="lg:col-span-5">
             <div className="border border-[var(--rule-strong)] bg-[var(--surface)] p-7">
-              <h2 className="font-mono text-[13px] text-[var(--accent)]">Typical timeline</h2>
+              <h2 className="font-mono text-[13px] text-[var(--accent-text)]">Typical timeline</h2>
               <p className="mt-3 font-display text-2xl font-medium text-[var(--ink)]">
                 {service.timeline}
               </p>
@@ -187,7 +187,7 @@ export default async function ServiceDetailPage({
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {service.howItWorks.map((step) => (
               <Reveal key={step.number} className="border border-[var(--rule)] bg-[var(--bg)] p-6">
-                <span className="font-mono text-[13px] text-[var(--accent)]">{step.number}</span>
+                <span className="font-mono text-[13px] text-[var(--accent-text)]">{step.number}</span>
                 <h3 className="mt-2 font-display text-xl font-medium text-[var(--ink)]">
                   {step.title}
                 </h3>

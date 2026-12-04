@@ -41,7 +41,7 @@ export default function HomePage(): ReactElement {
               </div>
               <TransitionLink
                 href="/services"
-                className="inline-flex items-center gap-2 self-start text-[15px] font-medium whitespace-nowrap text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)] sm:self-auto"
+                className="inline-flex items-center gap-2 self-start text-[15px] font-medium whitespace-nowrap text-[var(--accent-text)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)] sm:self-auto"
               >
                 <span>{HOME_COPY.servicesSection.linkLabel}</span>
                 <ArrowRight size={15} weight="regular" aria-hidden="true" />

@@ -63,7 +63,7 @@ export function FooterFinale(): ReactElement {
               </Magnetic>
               <a
                 href={`mailto:${SITE_CONFIG.email}`}
-                className="text-[15px] font-medium text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent)]"
+                className="text-[15px] font-medium text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-text)]"
               >
                 {SITE_CONFIG.email}
               </a>

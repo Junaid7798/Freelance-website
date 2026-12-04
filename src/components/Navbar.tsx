@@ -54,7 +54,7 @@ export function Navbar(): ReactElement {
                 aria-current={active ? 'page' : undefined}
                 className={`text-[15px] whitespace-nowrap transition-colors duration-200 ${
                   active
-                    ? 'font-medium text-[var(--accent)]'
+                    ? 'font-medium text-[var(--accent-text)]'
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
                 }`}
               >
@@ -144,11 +144,11 @@ export function Navbar(): ReactElement {
                       onClick={() => setOpenPath(null)}
                       aria-current={active ? 'page' : undefined}
                       className={`flex items-baseline justify-between py-5 font-display text-3xl font-semibold tracking-[-0.03em] transition-colors ${
-                        active ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
+                        active ? 'text-[var(--accent-text)]' : 'text-[var(--ink)]'
                       }`}
                     >
                       <span>{item.label}</span>
-                      <span className="font-mono text-[13px] text-[var(--accent)]">
+                      <span className="font-mono text-[13px] text-[var(--accent-text)]">
                         0{idx + 1}
                       </span>
                     </TransitionLink>

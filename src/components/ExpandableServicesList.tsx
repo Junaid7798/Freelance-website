@@ -32,13 +32,15 @@ function ServiceSimulation({ serviceId }: { serviceId: string }): ReactElement {
         {steps.map((s, idx) => (
           <div
             key={s.code}
-            className={`flex items-center justify-between gap-3 border-l-2 pl-3 py-1 transition-all duration-300 ${
+            className={`flex items-center justify-between gap-3 border-l-2 py-1 pl-3 transition-colors duration-300 ${
               idx <= activeStep
-                ? 'border-[var(--accent)] text-[var(--ink)] opacity-100'
-                : 'border-[var(--rule)] text-[var(--ink-muted)] opacity-40'
+                ? 'border-[var(--accent)] text-[var(--ink)]'
+                : 'border-[var(--rule)] text-[var(--ink-muted)]'
             }`}
           >
-            <span className="text-[var(--accent)]">{s.code}</span>
+            <span className={idx <= activeStep ? 'text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'}>
+              {s.code}
+            </span>
             <span className="truncate text-right font-sans text-[13px]">{s.line}</span>
           </div>
         ))}
@@ -50,16 +52,16 @@ function ServiceSimulation({ serviceId }: { serviceId: string }): ReactElement {
     return (
       <div className="space-y-3">
         <div
-          className={`flex items-center justify-between border border-[var(--rule)] px-3 py-1.5 transition-opacity duration-300 ${
-            activeStep >= 0 ? 'opacity-100' : 'opacity-25'
+          className={`flex items-center justify-between border px-3 py-1.5 transition-colors duration-300 ${
+            activeStep >= 0 ? 'border-[var(--rule-strong)]' : 'border-[var(--rule)]'
           }`}
         >
           <span className="font-mono text-[13px] text-[var(--ink-muted)]">NAV / BRAND</span>
           <span className="h-2 w-12 rounded-full bg-[var(--accent)]" />
         </div>
         <div
-          className={`border border-[var(--rule)] p-3 transition-all duration-300 ${
-            activeStep >= 1 ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-25'
+          className={`border p-3 transition-all duration-300 ${
+            activeStep >= 1 ? 'translate-y-0 border-[var(--rule-strong)]' : 'translate-y-0.5 border-[var(--rule)]'
           }`}
         >
           <div className="h-3 w-3/4 bg-[var(--ink)]" />
@@ -67,15 +69,17 @@ function ServiceSimulation({ serviceId }: { serviceId: string }): ReactElement {
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div
-            className={`border border-[var(--rule)] p-2.5 transition-opacity duration-300 ${
-              activeStep >= 2 ? 'opacity-100' : 'opacity-25'
+            className={`border p-2.5 transition-colors duration-300 ${
+              activeStep >= 2 ? 'border-[var(--rule-strong)]' : 'border-[var(--rule)]'
             }`}
           >
             <span className="font-mono text-[13px] text-[var(--ink-secondary)]">SEO + SCHEMA</span>
           </div>
           <div
-            className={`flex items-center justify-center bg-[var(--accent)] p-2.5 text-[13px] font-medium text-[var(--on-accent)] transition-opacity duration-300 ${
-              activeStep >= 3 ? 'opacity-100' : 'opacity-25'
+            className={`flex items-center justify-center p-2.5 text-[13px] font-medium transition-colors duration-300 ${
+              activeStep >= 3
+                ? 'bg-[var(--accent)] text-[var(--on-accent)]'
+                : 'border border-[var(--rule-strong)] bg-[var(--surface)] text-[var(--ink-secondary)]'
             }`}
           >
             Book quote form
@@ -97,11 +101,11 @@ function ServiceSimulation({ serviceId }: { serviceId: string }): ReactElement {
                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]'
                 : idx < activeStep
                   ? 'border-[var(--rule-strong)] text-[var(--ink-secondary)]'
-                  : 'border-[var(--rule)] text-[var(--ink-muted)] opacity-50'
+                  : 'border-[var(--rule)] text-[var(--ink-muted)]'
             }`}
           >
             <span>{layer}</span>
-            <span className="font-mono text-[13px] text-[var(--accent)]">
+            <span className="font-mono text-[13px] text-[var(--accent-text)]">
               {idx <= activeStep ? 'READY' : 'QUEUED'}
             </span>
           </div>
@@ -120,14 +124,13 @@ function ServiceSimulation({ serviceId }: { serviceId: string }): ReactElement {
     return (
       <div className="space-y-3 font-mono text-[13px]">
         {states.map((s, idx) => (
-          <div
-            key={s.label}
-            className={`border-b border-[var(--rule)] pb-2 transition-opacity duration-300 ${
-              idx <= activeStep ? 'opacity-100' : 'opacity-30'
-            }`}
-          >
-            <p className="text-[13px] text-[var(--accent)]">{s.label}</p>
-            <p className="mt-0.5 font-sans text-[14px] text-[var(--ink)]">{s.val}</p>
+          <div key={s.label} className="border-b border-[var(--rule)] pb-2 transition-colors duration-300">
+            <p className={`text-[13px] ${idx <= activeStep ? 'text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'}`}>
+              {s.label}
+            </p>
+            <p className={`mt-0.5 font-sans text-[14px] ${idx <= activeStep ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)]'}`}>
+              {s.val}
+            </p>
           </div>
         ))}
       </div>
@@ -146,13 +149,15 @@ function ServiceSimulation({ serviceId }: { serviceId: string }): ReactElement {
       {timeline.map((item, idx) => (
         <div
           key={item.time}
-          className={`flex items-baseline gap-3 border-l-2 pl-3 py-1 transition-all duration-300 ${
+          className={`flex items-baseline gap-3 border-l-2 py-1 pl-3 transition-colors duration-300 ${
             idx <= activeStep
-              ? 'border-[var(--accent)] text-[var(--ink)] opacity-100'
-              : 'border-[var(--rule)] text-[var(--ink-muted)] opacity-35'
+              ? 'border-[var(--accent)] text-[var(--ink)]'
+              : 'border-[var(--rule)] text-[var(--ink-muted)]'
           }`}
         >
-          <span className="shrink-0 text-[var(--accent)]">{item.time}</span>
+          <span className={`shrink-0 ${idx <= activeStep ? 'text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'}`}>
+            {item.time}
+          </span>
           <span className="font-sans text-[14px]">{item.text}</span>
         </div>
       ))}
@@ -198,7 +203,7 @@ export function ExpandableServicesList(): ReactElement {
                 <div className="flex items-baseline gap-4 sm:gap-7">
                   <span
                     className={`font-mono text-[13px] transition-colors ${
-                      isActivePreview ? 'text-[var(--accent)]' : 'text-[var(--ink-muted)]'
+                      isActivePreview ? 'text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'
                     }`}
                   >
                     {service.numeral}
@@ -254,7 +259,7 @@ export function ExpandableServicesList(): ReactElement {
                           <ul className="mt-2.5 space-y-2 text-[16px] leading-relaxed text-[var(--ink-secondary)]">
                             {service.problemsSolved.map((problem) => (
                               <li key={problem} className="flex gap-2.5">
-                                <span aria-hidden="true" className="text-[var(--accent)]">
+                                <span aria-hidden="true" className="text-[var(--accent-text)]">
                                   /
                                 </span>
                                 <span>{problem}</span>
@@ -268,7 +273,7 @@ export function ExpandableServicesList(): ReactElement {
                           <ul className="mt-2.5 space-y-2 text-[16px] leading-relaxed text-[var(--ink-secondary)]">
                             {service.whatsIncluded.map((item) => (
                               <li key={item} className="flex gap-2.5">
-                                <span aria-hidden="true" className="text-[var(--accent)]">
+                                <span aria-hidden="true" className="text-[var(--accent-text)]">
                                   +
                                 </span>
                                 <span>{item}</span>
@@ -282,7 +287,7 @@ export function ExpandableServicesList(): ReactElement {
                         <p className="font-mono text-[13px] text-[var(--ink-muted)]">{service.timeline}</p>
                         <TransitionLink
                           href={`/services/${service.slug}`}
-                          className="inline-flex items-center gap-1.5 font-medium text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
+                          className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-text)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
                         >
                           <span>Explore this service</span>
                           <ArrowRight size={15} weight="regular" aria-hidden="true" />
@@ -301,7 +306,7 @@ export function ExpandableServicesList(): ReactElement {
       <aside className="hidden lg:col-span-4 lg:block">
         <div className="sticky top-24 border border-[var(--rule-strong)] bg-[var(--bg)] p-6">
           <div className="flex items-center justify-between border-b border-[var(--rule)] pb-3">
-            <span className="font-mono text-[13px] text-[var(--accent)]">
+            <span className="font-mono text-[13px] text-[var(--accent-text)]">
               {activeService.numeral} · Live preview
             </span>
             <span className="font-mono text-[13px] text-[var(--ink-muted)]">

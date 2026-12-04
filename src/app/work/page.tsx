@@ -35,7 +35,7 @@ export default function WorkPage(): ReactElement {
           <Reveal key={build.id} className="py-14 first:pt-0 sm:py-16">
             <article className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-5">
-                <span className="font-mono text-[13px] text-[var(--accent)]">
+                <span className="font-mono text-[13px] text-[var(--accent-text)]">
                   0{idx + 1} · {build.yearNote}
                 </span>
                 <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)] sm:text-4xl">
@@ -75,7 +75,7 @@ export default function WorkPage(): ReactElement {
                       href={build.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[15px] font-medium text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
+                      className="inline-flex items-center gap-1.5 text-[15px] font-medium text-[var(--accent-text)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
                     >
                       <span>{build.hrefLabel}</span>
                       <ArrowUpRight size={15} weight="bold" aria-hidden="true" />

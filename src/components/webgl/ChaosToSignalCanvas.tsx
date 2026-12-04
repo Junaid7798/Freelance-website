@@ -16,6 +16,7 @@ const VERTEX_SHADER = /* glsl */ `
   uniform vec2 uMouse;
   uniform float uMouseActive;
   uniform float uPixelRatio;
+  uniform float uPointScale;
 
   attribute vec3 aKnot;
   attribute vec3 aPulse;
@@ -82,8 +83,8 @@ const VERTEX_SHADER = /* glsl */ `
     vec4 mvPosition = modelViewMatrix * vec4(targetPos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    float baseSize = (11.5 + aRandom.x * 11.0) * uPixelRatio;
-    gl_PointSize = clamp(baseSize / max(1.0, -mvPosition.z), 1.4, 7.5);
+    float baseSize = (12.0 + aRandom.x * 11.5) * uPixelRatio * uPointScale;
+    gl_PointSize = clamp(baseSize / max(1.0, -mvPosition.z), 1.6, 8.5);
 
     vColorMix = clamp(aColorMix + influence * 0.55 + pulseWeight * 0.18, 0.0, 1.0);
     vProximity = influence;
@@ -110,7 +111,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 col = mix(offWhite, signalOrange, vColorMix);
     col += signalOrange * vProximity * 0.28;
 
-    gl_FragColor = vec4(col, halo * vAlpha * 0.86);
+    gl_FragColor = vec4(col, halo * vAlpha * 0.94);
   }
 `;
 
@@ -148,8 +149,9 @@ function ParticleField({ count, scrollStateRef, active }: ParticleFieldProps): R
       uMouse: { value: new THREE.Vector2(0, 0) },
       uMouseActive: { value: 0 },
       uPixelRatio: { value: Math.min(typeof window !== 'undefined' ? window.devicePixelRatio : 1, 1.75) },
+      uPointScale: { value: count < 10000 ? 1.35 : 1.0 },
     }),
-    [],
+    [count],
   );
 
   useEffect(() => {
@@ -225,9 +227,15 @@ export default function ChaosToSignalCanvas({
   eventSource,
 }: ChaosToSignalCanvasProps): ReactElement {
   const [contextLost, setContextLost] = useState(false);
-  const count = isMobile ? 16000 : 55000;
+  const [mounted, setMounted] = useState(false);
+  const count = isMobile ? 6500 : 48000;
 
-  if (contextLost) {
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMounted(true), isMobile ? 280 : 60);
+    return () => window.clearTimeout(timer);
+  }, [isMobile]);
+
+  if (contextLost || !mounted) {
     return (
       <div
         aria-hidden="true"

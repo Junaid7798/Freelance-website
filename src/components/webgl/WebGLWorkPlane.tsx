@@ -172,23 +172,17 @@ export default function WebGLWorkPlane({
   const hoveredRef = useRef(false);
   const mouseUvRef = useRef(new THREE.Vector2(0.5, 0.5));
 
-  const [inView, setInView] = useState(false);
+  const [hasFinePointer, setHasFinePointer] = useState(false);
+  const [hasHovered, setHasHovered] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-        }
-      },
-      { rootMargin: '250px' },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    const mq = window.matchMedia('(pointer: fine)');
+    const sync = () => setHasFinePointer(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
   }, []);
 
   function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
@@ -204,6 +198,7 @@ export default function WebGLWorkPlane({
       ref={containerRef}
       onPointerEnter={() => {
         hoveredRef.current = true;
+        setHasHovered(true);
         setIsHovering(true);
       }}
       onPointerMove={handlePointerMove}
@@ -224,7 +219,7 @@ export default function WebGLWorkPlane({
         className="h-full w-full object-contain object-center"
       />
 
-      {inView && !contextLost && (
+      {hasFinePointer && hasHovered && !contextLost && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"

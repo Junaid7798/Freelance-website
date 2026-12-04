@@ -71,7 +71,7 @@ export default async function WorkDetailPage({
 
         {/* Hero header */}
         <header className="border-b border-[var(--rule)] pb-10">
-          <span className="font-mono text-[13px] text-[var(--accent)]">
+          <span className="font-mono text-[13px] text-[var(--accent-text)]">
             0{currentIndex + 1} · {build.yearNote}
           </span>
           <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-[var(--ink)] sm:text-6xl">
@@ -121,13 +121,13 @@ export default async function WorkDetailPage({
         {/* Problem & What I built */}
         <div className="mt-16 grid grid-cols-1 gap-10 border-y border-[var(--rule)] py-12 md:grid-cols-2 md:gap-14">
           <Reveal>
-            <h2 className="font-mono text-[13px] text-[var(--accent)]">The problem</h2>
+            <h2 className="font-mono text-[13px] text-[var(--accent-text)]">The problem</h2>
             <p className="mt-3 text-[18px] leading-relaxed text-[var(--ink-secondary)]">
               {build.problem}
             </p>
           </Reveal>
           <Reveal delay={0.08}>
-            <h2 className="font-mono text-[13px] text-[var(--accent)]">What I built</h2>
+            <h2 className="font-mono text-[13px] text-[var(--accent-text)]">What I built</h2>
             <p className="mt-3 text-[18px] leading-relaxed text-[var(--ink-secondary)]">
               {build.whatIBuilt}
             </p>
@@ -143,7 +143,7 @@ export default async function WorkDetailPage({
             <ul className="mt-5 space-y-3.5 text-[18px] leading-relaxed text-[var(--ink-secondary)]">
               {build.keyFeatures.map((feature) => (
                 <li key={feature} className="flex gap-3">
-                  <span aria-hidden="true" className="text-[var(--accent)]">
+                  <span aria-hidden="true" className="text-[var(--accent-text)]">
                     +
                   </span>
                   <span>{feature}</span>
@@ -154,7 +154,7 @@ export default async function WorkDetailPage({
 
           <Reveal delay={0.08} className="md:col-span-5">
             <div className="border border-[var(--rule-strong)] bg-[var(--surface)] p-6 sm:p-7">
-              <h2 className="font-mono text-[13px] text-[var(--accent)]">Stack used</h2>
+              <h2 className="font-mono text-[13px] text-[var(--accent-text)]">Stack used</h2>
               <ul className="mt-4 flex flex-wrap gap-2.5">
                 {build.stack.map((item) => (
                   <li
@@ -201,7 +201,7 @@ export default async function WorkDetailPage({
           className="mt-16 flex flex-col justify-between gap-6 border border-[var(--rule-strong)] bg-[var(--surface)] p-8 sm:flex-row sm:items-center sm:p-10"
         >
           <div>
-            <span className="font-mono text-[13px] text-[var(--accent)]">Next build</span>
+            <span className="font-mono text-[13px] text-[var(--accent-text)]">Next build</span>
             <h2 className="mt-2 font-display text-2xl font-semibold text-[var(--ink)] sm:text-3xl">
               {nextBuild.name}
             </h2>

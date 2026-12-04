@@ -47,7 +47,7 @@ export default function TermsPage(): ReactElement {
           <h2 className="font-display text-xl font-medium text-[var(--ink)]">4. Contact</h2>
           <p className="mt-2">
             Questions about these terms can be sent to{' '}
-            <a href={`mailto:${LEGAL_META.contactEmail}`} className="text-[var(--accent)] underline">
+            <a href={`mailto:${LEGAL_META.contactEmail}`} className="text-[var(--accent-text)] underline">
               {LEGAL_META.contactEmail}
             </a>
             .

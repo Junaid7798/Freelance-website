@@ -57,7 +57,7 @@ export function ContactForm(): ReactElement {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="block text-[15px] font-medium text-[var(--ink)]">
-            Your name <span className="text-[var(--accent)]">*</span>
+            Your name <span className="text-[var(--accent-text)]">*</span>
           </label>
           <input
             id="name"
@@ -71,7 +71,7 @@ export function ContactForm(): ReactElement {
             className={inputBase}
           />
           {state.fieldErrors?.name && (
-            <p id="name-error" className="mt-1.5 text-[13px] text-[var(--accent)]">
+            <p id="name-error" className="mt-1.5 text-[13px] text-[var(--accent-text)]">
               {state.fieldErrors.name}
             </p>
           )}
@@ -79,7 +79,7 @@ export function ContactForm(): ReactElement {
 
         <div>
           <label htmlFor="email" className="block text-[15px] font-medium text-[var(--ink)]">
-            Work email <span className="text-[var(--accent)]">*</span>
+            Work email <span className="text-[var(--accent-text)]">*</span>
           </label>
           <input
             id="email"
@@ -93,7 +93,7 @@ export function ContactForm(): ReactElement {
             className={inputBase}
           />
           {state.fieldErrors?.email && (
-            <p id="email-error" className="mt-1.5 text-[13px] text-[var(--accent)]">
+            <p id="email-error" className="mt-1.5 text-[13px] text-[var(--accent-text)]">
               {state.fieldErrors.email}
             </p>
           )}
@@ -119,7 +119,7 @@ export function ContactForm(): ReactElement {
             Optional if you do not have one yet.
           </p>
           {state.fieldErrors?.businessWebsite && (
-            <p id="website-error" className="mt-1 text-[13px] text-[var(--accent)]">
+            <p id="website-error" className="mt-1 text-[13px] text-[var(--accent-text)]">
               {state.fieldErrors.businessWebsite}
             </p>
           )}
@@ -127,7 +127,7 @@ export function ContactForm(): ReactElement {
 
         <div>
           <label htmlFor="service" className="block text-[15px] font-medium text-[var(--ink)]">
-            What do you need? <span className="text-[var(--accent)]">*</span>
+            What do you need? <span className="text-[var(--accent-text)]">*</span>
           </label>
           <select
             id="service"
@@ -148,7 +148,7 @@ export function ContactForm(): ReactElement {
             ))}
           </select>
           {state.fieldErrors?.service && (
-            <p id="service-error" className="mt-1.5 text-[13px] text-[var(--accent)]">
+            <p id="service-error" className="mt-1.5 text-[13px] text-[var(--accent-text)]">
               {state.fieldErrors.service}
             </p>
           )}
@@ -175,7 +175,7 @@ export function ContactForm(): ReactElement {
 
       <div>
         <label htmlFor="message" className="block text-[15px] font-medium text-[var(--ink)]">
-          Tell me about the bottleneck or project <span className="text-[var(--accent)]">*</span>
+          Tell me about the bottleneck or project <span className="text-[var(--accent-text)]">*</span>
         </label>
         <textarea
           id="message"
@@ -188,7 +188,7 @@ export function ContactForm(): ReactElement {
           className={inputBase}
         />
         {state.fieldErrors?.message && (
-          <p id="message-error" className="mt-1.5 text-[13px] text-[var(--accent)]">
+          <p id="message-error" className="mt-1.5 text-[13px] text-[var(--accent-text)]">
             {state.fieldErrors.message}
           </p>
         )}

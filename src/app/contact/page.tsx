@@ -33,7 +33,7 @@ export default function ContactPage(): ReactElement {
               <h2 className="font-display text-[15px] font-medium text-[var(--ink)]">Direct email</h2>
               <a
                 href={`mailto:${SITE_CONFIG.email}`}
-                className="mt-1.5 inline-flex items-center gap-2 text-[16px] font-medium text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
+                className="mt-1.5 inline-flex items-center gap-2 text-[16px] font-medium text-[var(--accent-text)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
               >
                 <EnvelopeSimple size={17} weight="regular" aria-hidden="true" />
                 <span>{SITE_CONFIG.email}</span>

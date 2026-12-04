@@ -150,7 +150,7 @@ export function LiveAssistantDemo(): ReactElement {
                 <button
                   type="button"
                   onClick={() => setShowLeadForm((prev) => !prev)}
-                  className="rounded-full border border-[var(--accent)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
+                  className="rounded-full border border-[var(--accent)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
                 >
                   {showLeadForm ? 'Back to chat' : 'Send details to hello@flought.com'}
                 </button>
@@ -189,7 +189,7 @@ export function LiveAssistantDemo(): ReactElement {
                   </div>
 
                   {chatError && (
-                    <div role="alert" className="mx-5 mb-3 flex items-center gap-2 text-[14px] text-[var(--accent)]">
+                    <div role="alert" className="mx-5 mb-3 flex items-center gap-2 text-[14px] text-[var(--accent-text)]">
                       <WarningCircle size={15} weight="bold" aria-hidden="true" />
                       <span>{chatError}</span>
                     </div>
@@ -295,7 +295,7 @@ export function LiveAssistantDemo(): ReactElement {
                       </div>
 
                       {leadStatus === 'error' && leadFeedback && (
-                        <p role="alert" className="text-[14px] text-[var(--accent)]">
+                        <p role="alert" className="text-[14px] text-[var(--accent-text)]">
                           {leadFeedback}
                         </p>
                       )}

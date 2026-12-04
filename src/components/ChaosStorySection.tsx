@@ -150,7 +150,7 @@ export function ChaosStorySection(): ReactElement {
               </Magnetic>
               <TransitionLink
                 href={HOME_COPY.hero.secondaryHref}
-                className="inline-flex items-center gap-2 text-[15px] font-medium whitespace-nowrap text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-8 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+                className="inline-flex items-center gap-2 text-[15px] font-medium whitespace-nowrap text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-8 transition-colors hover:text-[var(--accent-text)] hover:decoration-[var(--accent)]"
               >
                 <span>{HOME_COPY.hero.secondaryCta}</span>
                 <ArrowRight size={16} weight="regular" aria-hidden="true" />
@@ -167,7 +167,7 @@ export function ChaosStorySection(): ReactElement {
             <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
               {chapters.map((chapter, idx) => (
                 <div key={chapter.id} className="py-7">
-                  <span className="font-mono text-[13px] text-[var(--accent)]">
+                  <span className="font-mono text-[13px] text-[var(--accent-text)]">
                     {MORPH_LABELS[idx] ?? `0${idx + 1}`}
                   </span>
                   <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">
@@ -183,10 +183,10 @@ export function ChaosStorySection(): ReactElement {
         ) : (
           <div className="mx-auto flex min-h-[100dvh] max-w-7xl flex-col justify-between px-4 pb-12 pt-24 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between">
-              <p className="font-mono text-[13px] text-[var(--accent)]">
+              <p className="font-mono text-[13px] text-[var(--accent-text)]">
                 {MORPH_LABELS[activeChapter]}
               </p>
-              <div className="flex items-center gap-2" aria-label="Story chapters">
+              <div className="flex items-center gap-1" aria-label="Story chapters">
                 {chapters.map((chapter, idx) => (
                   <button
                     key={chapter.id}
@@ -196,11 +196,15 @@ export function ChaosStorySection(): ReactElement {
                       scrollStateRef.current.stageProgress = target;
                       setActiveChapter(idx);
                     }}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      idx === activeChapter ? 'w-9 bg-[var(--accent)]' : 'w-2.5 bg-[var(--rule-strong)]'
-                    }`}
+                    className="flex h-8 min-w-[28px] items-center justify-center px-1"
                     aria-label={`Jump to ${chapter.title}`}
-                  />
+                  >
+                    <span
+                      className={`h-2 rounded-full transition-all duration-300 ${
+                        idx === activeChapter ? 'w-8 bg-[var(--accent)]' : 'w-2.5 bg-[var(--rule-strong)]'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             </div>
@@ -215,7 +219,7 @@ export function ChaosStorySection(): ReactElement {
                   transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                   className="py-4 pr-6"
                 >
-                  <span className="font-mono text-[13px] text-[var(--accent)]">
+                  <span className="font-mono text-[13px] text-[var(--accent-text)]">
                     0{activeChapter + 1} / 0{chapters.length}
                   </span>
                   <h2 className="mt-3 font-display text-5xl font-semibold leading-[1.04] tracking-[-0.035em] text-[var(--ink)] lg:text-6xl">
@@ -230,14 +234,19 @@ export function ChaosStorySection(): ReactElement {
 
             <div className="grid grid-cols-3 gap-6 border-t border-[var(--rule)] pt-5">
               {chapters.map((chapter, idx) => (
-                <div
-                  key={chapter.id}
-                  className={`transition-opacity duration-300 ${
-                    idx === activeChapter ? 'opacity-100' : 'opacity-45'
-                  }`}
-                >
-                  <span className="font-mono text-[13px] text-[var(--accent)]">0{idx + 1}</span>
-                  <p className="mt-1 font-display text-[15px] font-medium text-[var(--ink)]">
+                <div key={chapter.id}>
+                  <span
+                    className={`font-mono text-[13px] transition-colors duration-300 ${
+                      idx === activeChapter ? 'text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'
+                    }`}
+                  >
+                    0{idx + 1}
+                  </span>
+                  <p
+                    className={`mt-1 font-display text-[15px] font-medium transition-colors duration-300 ${
+                      idx === activeChapter ? 'text-[var(--ink)]' : 'text-[var(--ink-secondary)]'
+                    }`}
+                  >
                     {chapter.title}
                   </p>
                 </div>

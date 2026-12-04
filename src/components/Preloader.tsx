@@ -1,15 +1,17 @@
 'use client';
 
 import { useEffect, useState, type ReactElement } from 'react';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 export function Preloader(): ReactElement | null {
+  const pathname = usePathname();
   const reduce = useReducedMotion();
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || pathname !== '/') return;
     try {
       if (window.sessionStorage.getItem('flought-preloaded') === '1') {
         return;
@@ -22,14 +24,13 @@ export function Preloader(): ReactElement | null {
       setVisible(true);
     });
 
-    const durationMs = 1150;
+    const durationMs = 680;
     const startTime = performance.now();
     let rafId = 0;
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const ratio = Math.min(1, elapsed / durationMs);
-      // Smooth ease-out counter
       const eased = 1 - Math.pow(1 - ratio, 3);
       setProgress(Math.round(eased * 100));
 
@@ -43,7 +44,7 @@ export function Preloader(): ReactElement | null {
           } catch {
             // Ignore storage failures
           }
-        }, 260);
+        }, 120);
       }
     };
 
@@ -53,7 +54,7 @@ export function Preloader(): ReactElement | null {
       window.cancelAnimationFrame(startFrame);
       window.cancelAnimationFrame(rafId);
     };
-  }, [reduce]);
+  }, [pathname, reduce]);
 
   function dismiss() {
     setVisible(false);
@@ -72,7 +73,7 @@ export function Preloader(): ReactElement | null {
           aria-label="Loading Flought"
           initial={{ y: 0 }}
           exit={{ y: '-100%' }}
-          transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}
+          transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
           className="fixed inset-0 z-[80] flex flex-col justify-between bg-[var(--bg)] px-6 py-8 sm:px-10 sm:py-10"
         >
           <div className="flex items-center justify-between">
@@ -80,7 +81,7 @@ export function Preloader(): ReactElement | null {
             <button
               type="button"
               onClick={dismiss}
-              className="font-mono text-[13px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
+              className="px-2 py-1 font-mono text-[13px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
             >
               Skip
             </button>
@@ -88,9 +89,9 @@ export function Preloader(): ReactElement | null {
 
           <div className="mx-auto flex w-full max-w-2xl flex-col items-center">
             <motion.div
-              initial={{ opacity: 0, scale: 0.92 }}
+              initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="flex items-center gap-3.5"
             >
               <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">

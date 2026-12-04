@@ -42,7 +42,7 @@ export default function ServicesPage(): ReactElement {
             <Reveal key={service.id} className="py-10 sm:py-12">
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
                 <div className="lg:col-span-5">
-                  <span className="font-mono text-[13px] text-[var(--accent)]">
+                  <span className="font-mono text-[13px] text-[var(--accent-text)]">
                     {service.numeral} · {service.timeline}
                   </span>
                   <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--ink)] sm:text-3xl">
@@ -77,7 +77,7 @@ export default function ServicesPage(): ReactElement {
                   <ul className="mt-3 space-y-2 text-[16px] leading-relaxed text-[var(--ink-secondary)]">
                     {service.whatsIncluded.map((item) => (
                       <li key={item} className="flex gap-2.5">
-                        <span aria-hidden="true" className="text-[var(--accent)]">
+                        <span aria-hidden="true" className="text-[var(--accent-text)]">
                           +
                         </span>
                         <span>{item}</span>

@@ -100,7 +100,7 @@ export default function AboutPage(): ReactElement {
               key={principle.number}
               className="border border-[var(--rule-strong)] bg-[var(--surface)] p-7"
             >
-              <span className="font-mono text-[13px] text-[var(--accent)]">{principle.number}</span>
+              <span className="font-mono text-[13px] text-[var(--accent-text)]">{principle.number}</span>
               <h3 className="mt-2 font-display text-xl font-medium text-[var(--ink)]">
                 {principle.title}
               </h3>
@@ -122,7 +122,7 @@ export default function AboutPage(): ReactElement {
             Reach out at{' '}
             <a
               href={`mailto:${SITE_CONFIG.email}`}
-              className="text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4"
+              className="text-[var(--accent-text)] underline decoration-[var(--rule-strong)] underline-offset-4"
             >
               {SITE_CONFIG.email}
             </a>{' '}

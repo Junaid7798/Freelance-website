@@ -64,7 +64,7 @@ export function BrowserFrame({
       </div>
 
       {annotation && (
-        <figcaption className="mt-3 flex items-start gap-2 font-serif text-[15px] italic text-[var(--accent)]">
+        <figcaption className="mt-3 flex items-start gap-2 font-serif text-[15px] italic text-[var(--accent-text)]">
           <svg
             width="20"
             height="16"

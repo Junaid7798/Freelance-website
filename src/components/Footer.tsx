@@ -26,7 +26,7 @@ export function Footer(): ReactElement {
                 <li key={item.href}>
                   <TransitionLink
                     href={item.href}
-                    className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]"
+                    className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-text)]"
                   >
                     {item.label}
                   </TransitionLink>
@@ -41,7 +41,7 @@ export function Footer(): ReactElement {
               <p>
                 <a
                   href={`mailto:${SITE_CONFIG.email}`}
-                  className="font-medium text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 transition-colors hover:text-[var(--accent-hover)]"
+                  className="font-medium text-[var(--accent-text)] underline decoration-[var(--rule-strong)] underline-offset-4 transition-colors hover:text-[var(--accent-hover)]"
                 >
                   {SITE_CONFIG.email}
                 </a>

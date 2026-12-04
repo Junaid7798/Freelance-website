@@ -44,7 +44,7 @@ export default function ProcessPage(): ReactElement {
               key={fact}
               className="border border-[var(--rule)] bg-[var(--surface)] p-5 text-[16px] leading-relaxed text-[var(--ink)]"
             >
-              <span aria-hidden="true" className="mr-2 font-mono text-[var(--accent)]">
+              <span aria-hidden="true" className="mr-2 font-mono text-[var(--accent-text)]">
                 *
               </span>
               <span>{fact}</span>
@@ -57,7 +57,7 @@ export default function ProcessPage(): ReactElement {
           {PROCESS_COPY.steps.map((step) => (
             <Reveal key={step.number} className="py-9 sm:py-11">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline md:gap-8">
-                <span className="font-mono text-[14px] text-[var(--accent)] md:col-span-2">
+                <span className="font-mono text-[14px] text-[var(--accent-text)] md:col-span-2">
                   Step {step.number}
                 </span>
                 <h2 className="font-display text-2xl font-medium text-[var(--ink)] sm:text-3xl md:col-span-4">
