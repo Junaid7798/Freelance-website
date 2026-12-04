@@ -5,6 +5,7 @@ import { buildFaqPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { ChaosStorySection } from '@/components/ChaosStorySection';
 import { ExpandableServicesList } from '@/components/ExpandableServicesList';
 import { FaqAccordion } from '@/components/FaqAccordion';
+import { LiveAssistantDemo } from '@/components/LiveAssistantDemo';
 import { Magnetic } from '@/components/Magnetic';
 import { Reveal } from '@/components/MotionPrimitives';
 import { TransitionLink } from '@/components/PageTransition';
@@ -59,6 +60,9 @@ export default function HomePage(): ReactElement {
           <ExpandableServicesList />
         </div>
       </section>
+
+      {/* 4b. Live AI Assistant Demo */}
+      <LiveAssistantDemo />
 
       {/* 5. How I Work */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">

@@ -56,5 +56,6 @@ It automatically appears on `/work`.
 1. **Founder name**: Replace `SITE_CONFIG.founder.name` (`[TODO: Founder name]`) and set `nameIsTodo: false` in `src/content/site.ts`.
 2. **Founder portrait photo**: Save a 4:5 portrait photo inside `public/` (e.g. `public/founder.jpg`) and set `SITE_CONFIG.founder.photoPath = '/founder.jpg'` in `src/content/site.ts`.
 3. **Booking call link**: Replace `SITE_CONFIG.bookingUrl` (`#TODO-booking-link`) with your real scheduling link and set `bookingUrlIsTodo: false` in `src/content/site.ts`.
-4. **Resend API key**: Set `RESEND_API_KEY` and `RESEND_FROM` in Vercel project environment variables (and `.env.local` locally) so `/contact` delivers messages to `hello@flought.com`.
-5. **KhataLens URL check**: `khatalense.com` returned DNS NXDOMAIN during screenshot capture while `https://khatalens.com` loaded the live product, so the link currently points to `https://khatalens.com` — confirm this is the exact domain you want published.
+4. **Resend API key**: Set `RESEND_API_KEY` and `RESEND_FROM` in Vercel project environment variables (and `.env.local` locally) so `/contact` and the live assistant deliver messages to `hello@flought.com`.
+5. **LLM API key for live assistant**: Set `OPENAI_API_KEY` (or `ANTHROPIC_API_KEY`) in Vercel project environment variables for `/api/assistant` (without one, the assistant runs on grounded site-content responses).
+6. **KhataLens URL check**: `khatalense.com` returned DNS NXDOMAIN during screenshot capture while `https://khatalens.com` loaded the live product, so the link currently points to `https://khatalens.com`, confirm this is the exact domain you want published.
