@@ -56,15 +56,17 @@ export function Navbar(): ReactElement {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Magnetic className="hidden sm:inline-block">
-            <TransitionLink
-              href={SITE_CONFIG.primaryCtaHref}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium whitespace-nowrap text-[var(--on-accent)] transition-colors duration-200 hover:bg-[var(--accent-hover)]"
-            >
-              <span>{SITE_CONFIG.primaryCtaLabel}</span>
-              <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
-            </TransitionLink>
-          </Magnetic>
+          <div className="hidden sm:block">
+            <Magnetic>
+              <TransitionLink
+                href={SITE_CONFIG.primaryCtaHref}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium whitespace-nowrap text-[var(--on-accent)] transition-colors duration-200 hover:bg-[var(--accent-hover)]"
+              >
+                <span>{SITE_CONFIG.primaryCtaLabel}</span>
+                <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
+              </TransitionLink>
+            </Magnetic>
+          </div>
 
           <button
             type="button"

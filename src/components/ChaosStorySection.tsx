@@ -128,7 +128,7 @@ export function ChaosStorySection(): ReactElement {
       >
         <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between">
           <div className="max-w-6xl">
-            <h1 className="font-display text-[clamp(2.85rem,8.4vw,6.8rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--ink)]">
+            <h1 className="font-display text-[clamp(2.35rem,8.4vw,6.8rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--ink)]">
               <SplitMaskText text={HOME_COPY.hero.headlinePrefix} byChar />
               <span className="inline-block pb-1 font-serif font-normal italic text-[var(--accent)]">
                 <SplitMaskText text={HOME_COPY.hero.headlineAccent} delay={0.32} byChar />

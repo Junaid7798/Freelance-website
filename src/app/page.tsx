@@ -1,12 +1,12 @@
 import type { ReactElement } from 'react';
-import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
+import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import { HOME_COPY, SITE_CONFIG } from '@/content/site';
 import { buildFaqPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { ChaosStorySection } from '@/components/ChaosStorySection';
 import { ExpandableServicesList } from '@/components/ExpandableServicesList';
 import { FaqAccordion } from '@/components/FaqAccordion';
+import { FooterFinale } from '@/components/FooterFinale';
 import { LiveAssistantDemo } from '@/components/LiveAssistantDemo';
-import { Magnetic } from '@/components/Magnetic';
 import { Reveal } from '@/components/MotionPrimitives';
 import { TransitionLink } from '@/components/PageTransition';
 import { WorkHorizontalGallery } from '@/components/WorkHorizontalGallery';
@@ -139,40 +139,8 @@ export default function HomePage(): ReactElement {
         </div>
       </section>
 
-      {/* 7. Final CTA (Phase 5 upgrades this with the giant FLOUGHT particle wordmark finale) */}
-      <section className="border-t border-[var(--rule)]">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
-          <Reveal>
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-8">
-                <h2 className="font-display text-4xl font-semibold leading-[1.04] tracking-[-0.035em] text-[var(--ink)] sm:text-6xl">
-                  {HOME_COPY.finalCta.headline}
-                </h2>
-                <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)]">
-                  {HOME_COPY.finalCta.subtext}
-                </p>
-              </div>
-              <div className="flex flex-col items-start gap-4 lg:col-span-4 lg:items-end">
-                <Magnetic>
-                  <TransitionLink
-                    href={SITE_CONFIG.primaryCtaHref}
-                    className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-medium whitespace-nowrap text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
-                  >
-                    <span>{HOME_COPY.finalCta.primaryCta}</span>
-                    <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
-                  </TransitionLink>
-                </Magnetic>
-                <a
-                  href={`mailto:${SITE_CONFIG.email}`}
-                  className="text-sm font-medium text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent)]"
-                >
-                  {SITE_CONFIG.email}
-                </a>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      {/* 7. Final CTA + Particle Wordmark Finale */}
+      <FooterFinale />
     </>
   );
 }
