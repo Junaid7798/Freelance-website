@@ -16,7 +16,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }): ReactElement {
 
         return (
           <div key={item.question} className="py-5">
-            <h3 className="font-serif text-xl font-medium text-[var(--text-primary)]">
+            <h3 className="font-display text-lg font-medium text-[var(--ink)] sm:text-xl">
               <button
                 id={buttonId}
                 type="button"
@@ -26,7 +26,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }): ReactElement {
                 className="flex w-full items-start justify-between gap-4 text-left transition-colors hover:text-[var(--accent)]"
               >
                 <span className="leading-snug">{item.question}</span>
-                <span className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--rule-strong)] text-[var(--text-secondary)]">
+                <span className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--rule-strong)] text-[var(--ink-secondary)]">
                   {isOpen ? (
                     <Minus size={13} weight="bold" aria-hidden="true" />
                   ) : (
@@ -40,7 +40,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }): ReactElement {
               role="region"
               aria-labelledby={buttonId}
               hidden={!isOpen}
-              className="mt-3 pr-8 text-sm leading-relaxed text-[var(--text-secondary)]"
+              className="mt-3 pr-8 text-sm leading-relaxed text-[var(--ink-secondary)]"
             >
               {item.answer}
             </div>

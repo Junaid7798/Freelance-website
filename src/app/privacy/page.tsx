@@ -11,16 +11,16 @@ export const metadata = buildPageMetadata({
 export default function PrivacyPage(): ReactElement {
   return (
     <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <h1 className="font-serif text-4xl font-normal tracking-tight text-[var(--text-primary)]">
+      <h1 className="font-display text-4xl font-semibold tracking-tight text-[var(--ink)]">
         Privacy Policy
       </h1>
-      <p className="mt-3 text-sm text-[var(--text-muted)]">
+      <p className="mt-3 text-sm text-[var(--ink-muted)]">
         Effective {LEGAL_META.effectiveDate} · {SITE_CONFIG.location}
       </p>
 
-      <div className="mt-10 space-y-8 border-t border-[var(--rule)] pt-8 text-base leading-relaxed text-[var(--text-secondary)]">
+      <div className="mt-10 space-y-8 border-t border-[var(--rule)] pt-8 text-base leading-relaxed text-[var(--ink-secondary)]">
         <section>
-          <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">1. Information you send me</h2>
+          <h2 className="font-display text-xl font-medium text-[var(--ink)]">1. Information you send me</h2>
           <p className="mt-2">
             When you submit the contact form on flought.com or email{' '}
             <a href={`mailto:${LEGAL_META.contactEmail}`} className="text-[var(--accent)] underline">
@@ -32,7 +32,7 @@ export default function PrivacyPage(): ReactElement {
         </section>
 
         <section>
-          <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">2. Analytics without ad tracking</h2>
+          <h2 className="font-display text-xl font-medium text-[var(--ink)]">2. Analytics without ad tracking</h2>
           <p className="mt-2">
             Flought uses privacy-friendly Vercel Analytics to measure aggregated page visits and site performance. I do
             not run third-party ad pixels, cross-site tracking cookies, or behavioral advertising profiles.
@@ -40,7 +40,7 @@ export default function PrivacyPage(): ReactElement {
         </section>
 
         <section>
-          <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">3. Email delivery and retention</h2>
+          <h2 className="font-display text-xl font-medium text-[var(--ink)]">3. Email delivery and retention</h2>
           <p className="mt-2">
             Contact form submissions are sent via Resend to {LEGAL_META.contactEmail}. I never sell or rent contact
             details to third parties and keep inquiry emails only as long as needed to discuss a project or meet legal
@@ -49,7 +49,7 @@ export default function PrivacyPage(): ReactElement {
         </section>
 
         <section>
-          <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">4. Your rights</h2>
+          <h2 className="font-display text-xl font-medium text-[var(--ink)]">4. Your rights</h2>
           <p className="mt-2">
             You can ask to review, correct, or delete any personal inquiry data you have sent by emailing{' '}
             <a href={`mailto:${LEGAL_META.contactEmail}`} className="text-[var(--accent)] underline">

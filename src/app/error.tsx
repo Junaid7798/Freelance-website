@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactElement } from 'react';
-import Link from 'next/link';
+import { TransitionLink } from '@/components/PageTransition';
 
 export default function GlobalError({
   reset,
@@ -11,10 +11,10 @@ export default function GlobalError({
 }): ReactElement {
   return (
     <section className="mx-auto flex min-h-[70dvh] max-w-4xl flex-col justify-center px-4 py-24 sm:px-6 lg:px-8">
-      <h1 className="font-serif text-3xl font-normal tracking-tight text-[var(--text-primary)] sm:text-4xl">
+      <h1 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
         Something went wrong loading this page.
       </h1>
-      <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">
+      <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
         You can retry the page or write to me directly at hello@flought.com.
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -25,12 +25,12 @@ export default function GlobalError({
         >
           Try again
         </button>
-        <Link
+        <TransitionLink
           href="/"
-          className="text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--rule-strong)] underline-offset-4"
+          className="text-sm font-medium text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4"
         >
           Return home
-        </Link>
+        </TransitionLink>
       </div>
     </section>
   );

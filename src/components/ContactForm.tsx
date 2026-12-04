@@ -4,6 +4,7 @@ import { useActionState, type ReactElement } from 'react';
 import { CheckCircle, PaperPlaneTilt, WarningCircle } from '@phosphor-icons/react';
 import { CONTACT_COPY } from '@/content/site';
 import { submitContactForm, type ContactActionState } from '@/app/contact/actions';
+import { Magnetic } from './Magnetic';
 
 const INITIAL_STATE: ContactActionState = { status: 'idle' };
 
@@ -20,10 +21,10 @@ export function ContactForm(): ReactElement {
         <div className="flex items-start gap-3.5">
           <CheckCircle size={22} weight="fill" className="mt-0.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           <div>
-            <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
+            <h2 className="font-display text-2xl font-medium text-[var(--ink)]">
               Thank you. Your note is on its way.
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
               {state.message}
             </p>
           </div>
@@ -33,14 +34,14 @@ export function ContactForm(): ReactElement {
   }
 
   const inputBase =
-    'mt-2 block w-full rounded-lg border border-[var(--rule-strong)] bg-[var(--surface-frame)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none';
+    'mt-2 block w-full border border-[var(--rule-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none';
 
   return (
     <form action={formAction} noValidate className="space-y-5">
       {state.status === 'error' && state.message && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] p-4 text-sm text-[var(--text-primary)]"
+          className="flex items-start gap-3 border border-[var(--accent)] bg-[var(--accent-soft)] p-4 text-sm text-[var(--ink)]"
         >
           <WarningCircle size={18} weight="bold" className="mt-0.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           <span>{state.message}</span>
@@ -55,7 +56,7 @@ export function ContactForm(): ReactElement {
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="block text-sm font-medium text-[var(--text-primary)]">
+          <label htmlFor="name" className="block text-sm font-medium text-[var(--ink)]">
             Your name <span className="text-[var(--accent)]">*</span>
           </label>
           <input
@@ -77,7 +78,7 @@ export function ContactForm(): ReactElement {
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-[var(--text-primary)]">
+          <label htmlFor="email" className="block text-sm font-medium text-[var(--ink)]">
             Work email <span className="text-[var(--accent)]">*</span>
           </label>
           <input
@@ -101,7 +102,7 @@ export function ContactForm(): ReactElement {
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="businessWebsite" className="block text-sm font-medium text-[var(--text-primary)]">
+          <label htmlFor="businessWebsite" className="block text-sm font-medium text-[var(--ink)]">
             Business website
           </label>
           <input
@@ -114,7 +115,7 @@ export function ContactForm(): ReactElement {
             aria-describedby={state.fieldErrors?.businessWebsite ? 'website-error' : 'website-hint'}
             className={inputBase}
           />
-          <p id="website-hint" className="mt-1.5 text-xs text-[var(--text-muted)]">
+          <p id="website-hint" className="mt-1.5 text-xs text-[var(--ink-muted)]">
             Optional if you do not have one yet.
           </p>
           {state.fieldErrors?.businessWebsite && (
@@ -125,7 +126,7 @@ export function ContactForm(): ReactElement {
         </div>
 
         <div>
-          <label htmlFor="service" className="block text-sm font-medium text-[var(--text-primary)]">
+          <label htmlFor="service" className="block text-sm font-medium text-[var(--ink)]">
             What do you need? <span className="text-[var(--accent)]">*</span>
           </label>
           <select
@@ -155,7 +156,7 @@ export function ContactForm(): ReactElement {
       </div>
 
       <div>
-        <label htmlFor="budgetRange" className="block text-sm font-medium text-[var(--text-primary)]">
+        <label htmlFor="budgetRange" className="block text-sm font-medium text-[var(--ink)]">
           Budget range (optional)
         </label>
         <select
@@ -173,7 +174,7 @@ export function ContactForm(): ReactElement {
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-medium text-[var(--text-primary)]">
+        <label htmlFor="message" className="block text-sm font-medium text-[var(--ink)]">
           Tell me about the bottleneck or project <span className="text-[var(--accent)]">*</span>
         </label>
         <textarea
@@ -194,14 +195,16 @@ export function ContactForm(): ReactElement {
       </div>
 
       <div className="pt-2">
-        <button
-          type="submit"
-          disabled={isPending}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-medium text-[var(--on-accent)] transition-colors duration-200 hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
-        >
-          <span>{isPending ? 'Sending inquiry...' : 'Send inquiry'}</span>
-          <PaperPlaneTilt size={15} weight="bold" aria-hidden="true" />
-        </button>
+        <Magnetic>
+          <button
+            type="submit"
+            disabled={isPending}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-medium text-[var(--on-accent)] transition-colors duration-200 hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
+          >
+            <span>{isPending ? 'Sending inquiry...' : 'Send inquiry'}</span>
+            <PaperPlaneTilt size={15} weight="bold" aria-hidden="true" />
+          </button>
+        </Magnetic>
       </div>
     </form>
   );

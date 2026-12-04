@@ -1,10 +1,11 @@
 import type { ReactElement } from 'react';
-import Link from 'next/link';
 import { ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
 import { BUILDS, SITE_CONFIG } from '@/content/site';
 import { buildPageMetadata } from '@/lib/seo';
 import { BrowserFrame } from '@/components/BrowserFrame';
+import { Magnetic } from '@/components/Magnetic';
 import { Reveal } from '@/components/MotionPrimitives';
+import { TransitionLink } from '@/components/PageTransition';
 
 export const metadata = buildPageMetadata({
   title: 'Work',
@@ -16,11 +17,11 @@ export const metadata = buildPageMetadata({
 export default function WorkPage(): ReactElement {
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <div className="max-w-3xl">
-        <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[-0.025em] text-[var(--text-primary)] sm:text-5xl lg:text-6xl">
+      <div className="max-w-4xl">
+        <h1 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-[var(--ink)] sm:text-6xl">
           Real products I wrote and launched.
         </h1>
-        <p className="mt-5 text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
           No invented client logos or padded case studies. Below are actual products I designed, engineered, and
           shipped myself. Client projects will be added here as engagements publish with permission.
         </p>
@@ -45,13 +46,13 @@ export default function WorkPage(): ReactElement {
                 <span className="font-mono text-xs text-[var(--accent)]">
                   0{idx + 1} · {build.yearNote}
                 </span>
-                <h2 className="mt-2 font-serif text-3xl font-medium text-[var(--text-primary)]">
+                <h2 className="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-[var(--ink)]">
                   {build.name}
                 </h2>
-                <p className="mt-3 text-base leading-relaxed text-[var(--text-primary)]">
+                <p className="mt-3 text-base leading-relaxed text-[var(--ink)]">
                   {build.oneLiner}
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
                   {build.details}
                 </p>
 
@@ -60,6 +61,8 @@ export default function WorkPage(): ReactElement {
                     href={build.href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-cursor="view"
+                    data-cursor-label="VIEW LIVE"
                     className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
                   >
                     <span>{build.hrefLabel}</span>
@@ -74,21 +77,23 @@ export default function WorkPage(): ReactElement {
         <div className="py-14">
           <div className="flex flex-col justify-between gap-6 border border-dashed border-[var(--rule-strong)] bg-[var(--surface)] p-8 sm:flex-row sm:items-center">
             <div className="max-w-xl">
-              <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
+              <h2 className="font-display text-2xl font-medium text-[var(--ink)]">
                 Client builds (reserved)
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                 As client websites and AI automations go live with permission to share, I will publish real screenshots
                 and honest notes right here.
               </p>
             </div>
-            <Link
-              href={SITE_CONFIG.primaryCtaHref}
-              className="inline-flex items-center gap-2 self-start rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium whitespace-nowrap text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] sm:self-auto"
-            >
-              <span>{SITE_CONFIG.primaryCtaLabel}</span>
-              <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
-            </Link>
+            <Magnetic>
+              <TransitionLink
+                href={SITE_CONFIG.primaryCtaHref}
+                className="inline-flex items-center gap-2 self-start rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium whitespace-nowrap text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] sm:self-auto"
+              >
+                <span>{SITE_CONFIG.primaryCtaLabel}</span>
+                <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
+              </TransitionLink>
+            </Magnetic>
           </div>
         </div>
       </div>

@@ -11,7 +11,7 @@ interface BrowserFrameProps {
   sizes?: string;
 }
 
-/** Minimal editorial browser frame displaying a real product screenshot with optional margin note. */
+/** Minimal dark browser frame displaying a real product screenshot. */
 export function BrowserFrame({
   src,
   alt,
@@ -21,21 +21,21 @@ export function BrowserFrame({
   sizes = '(max-width: 1024px) 100vw, 60vw',
 }: BrowserFrameProps): ReactElement {
   return (
-    <figure className="relative">
-      <div className="overflow-hidden rounded-xl border border-[var(--rule-strong)] bg-[var(--surface-frame)] shadow-[0_14px_40px_-24px_rgba(22,21,19,0.22)]">
+    <figure className="relative" data-cursor="view" data-cursor-label="INSPECT">
+      <div className="overflow-hidden border border-[var(--rule-strong)] bg-[var(--surface-elevated)]">
         <div className="flex items-center justify-between border-b border-[var(--rule)] bg-[var(--surface)] px-3.5 py-2">
           <div className="flex items-center gap-1.5" aria-hidden="true">
             <span className="h-2 w-2 rounded-full border border-[var(--rule-strong)]" />
             <span className="h-2 w-2 rounded-full border border-[var(--rule-strong)]" />
             <span className="h-2 w-2 rounded-full border border-[var(--rule-strong)]" />
           </div>
-          <span className="truncate px-3 font-mono text-[11px] text-[var(--text-muted)]">
+          <span className="truncate px-3 font-mono text-[11px] text-[var(--ink-muted)]">
             {urlLabel}
           </span>
           <span className="w-8" aria-hidden="true" />
         </div>
 
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--surface-tint)]">
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--surface)]">
           <ParallaxFrame className="h-full w-full">
             <Image
               src={src}
@@ -51,10 +51,10 @@ export function BrowserFrame({
       </div>
 
       {annotation && (
-        <figcaption className="mt-3 flex items-start gap-2 text-sm italic text-[var(--accent)]">
+        <figcaption className="mt-3 flex items-start gap-2 font-serif text-sm italic text-[var(--accent)]">
           <svg
-            width="22"
-            height="18"
+            width="20"
+            height="16"
             viewBox="0 0 22 18"
             fill="none"
             aria-hidden="true"
@@ -68,7 +68,7 @@ export function BrowserFrame({
               strokeLinejoin="round"
             />
           </svg>
-          <span className="font-serif text-[0.98rem] leading-snug">{annotation}</span>
+          <span>{annotation}</span>
         </figcaption>
       )}
     </figure>
