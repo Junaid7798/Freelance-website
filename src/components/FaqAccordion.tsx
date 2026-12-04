@@ -40,7 +40,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }): ReactElement {
               role="region"
               aria-labelledby={buttonId}
               hidden={!isOpen}
-              className="mt-3 pr-8 text-sm leading-relaxed text-[var(--ink-secondary)]"
+              className="mt-3 pr-8 text-[18px] leading-relaxed text-[var(--ink-secondary)]"
             >
               {item.answer}
             </div>

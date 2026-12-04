@@ -40,13 +40,13 @@ export function BrowserFrame({
             <span className="h-2 w-2 rounded-full border border-[var(--rule-strong)]" />
             <span className="h-2 w-2 rounded-full border border-[var(--rule-strong)]" />
           </div>
-          <span className="truncate px-3 font-mono text-[11px] text-[var(--ink-muted)]">
+          <span className="truncate px-3 font-mono text-[13px] text-[var(--ink-muted)]">
             {urlLabel}
           </span>
           <span className="w-8" aria-hidden="true" />
         </div>
 
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--surface)]">
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#070709]">
           {reduce ? (
             <Image
               src={src}
@@ -55,7 +55,7 @@ export function BrowserFrame({
               height={900}
               priority={priority}
               sizes={sizes}
-              className="h-full w-full object-cover object-top"
+              className="h-full w-full object-contain object-center"
             />
           ) : (
             <WebGLWorkPlane src={src} alt={alt} priority={priority} sizes={sizes} />
@@ -64,7 +64,7 @@ export function BrowserFrame({
       </div>
 
       {annotation && (
-        <figcaption className="mt-3 flex items-start gap-2 font-serif text-sm italic text-[var(--accent)]">
+        <figcaption className="mt-3 flex items-start gap-2 font-serif text-[15px] italic text-[var(--accent)]">
           <svg
             width="20"
             height="16"

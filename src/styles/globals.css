@@ -6,7 +6,7 @@
   --surface-elevated: #14161c;
   --ink: #f4f3ee;
   --ink-secondary: #b0b2b9;
-  --ink-muted: #7a7d87;
+  --ink-muted: #9397a3;
   --accent: #ff5b1f;
   --accent-hover: #ff7542;
   --accent-soft: rgba(255, 91, 31, 0.14);
@@ -34,6 +34,8 @@ html {
 body {
   background-color: var(--bg);
   color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.65;
   letter-spacing: -0.01em;
   overflow-x: clip;
 }

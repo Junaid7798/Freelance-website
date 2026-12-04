@@ -12,16 +12,16 @@ export function Footer(): ReactElement {
             <TransitionLink href="/" className="inline-flex items-center" aria-label="Flought home">
               <BrandMark />
             </TransitionLink>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--ink-secondary)]">
               One-person studio building fast websites, AI automations, and first-version web apps for small businesses
               in the US, UK, EU, and Australia.
             </p>
-            <p className="mt-3 font-mono text-xs text-[var(--ink-muted)]">{SITE_CONFIG.location}</p>
+            <p className="mt-3 font-mono text-[13px] text-[var(--ink-muted)]">{SITE_CONFIG.location}</p>
           </div>
 
           <div className="md:col-span-3">
-            <h2 className="font-display text-sm font-medium text-[var(--ink)]">Navigation</h2>
-            <ul className="mt-3 space-y-2 text-sm">
+            <h2 className="font-display text-[15px] font-medium text-[var(--ink)]">Navigation</h2>
+            <ul className="mt-3 space-y-2.5 text-[15px]">
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
                   <TransitionLink
@@ -36,8 +36,8 @@ export function Footer(): ReactElement {
           </div>
 
           <div className="md:col-span-3">
-            <h2 className="font-display text-sm font-medium text-[var(--ink)]">Direct contact</h2>
-            <div className="mt-3 space-y-2 text-sm">
+            <h2 className="font-display text-[15px] font-medium text-[var(--ink)]">Direct contact</h2>
+            <div className="mt-3 space-y-2.5 text-[15px]">
               <p>
                 <a
                   href={`mailto:${SITE_CONFIG.email}`}
@@ -46,14 +46,14 @@ export function Footer(): ReactElement {
                   {SITE_CONFIG.email}
                 </a>
               </p>
-              <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+              <p className="text-[14px] leading-relaxed text-[var(--ink-secondary)]">
                 Direct with the builder. Written plan and quote within 48 hours of our call.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-[var(--rule)] pt-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-[var(--rule)] pt-6 text-[13px] text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {new Date().getFullYear()} {SITE_CONFIG.brandName}. Built by one person.</p>
           <div className="flex items-center gap-6">
             <TransitionLink href="/privacy" className="transition-colors hover:text-[var(--ink)]">

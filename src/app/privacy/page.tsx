@@ -14,11 +14,11 @@ export default function PrivacyPage(): ReactElement {
       <h1 className="font-display text-4xl font-semibold tracking-tight text-[var(--ink)]">
         Privacy Policy
       </h1>
-      <p className="mt-3 text-sm text-[var(--ink-muted)]">
+      <p className="mt-3 font-mono text-[13px] text-[var(--ink-muted)]">
         Effective {LEGAL_META.effectiveDate} · {SITE_CONFIG.location}
       </p>
 
-      <div className="mt-10 space-y-8 border-t border-[var(--rule)] pt-8 text-base leading-relaxed text-[var(--ink-secondary)]">
+      <div className="mt-10 space-y-8 border-t border-[var(--rule)] pt-8 text-[18px] leading-relaxed text-[var(--ink-secondary)]">
         <section>
           <h2 className="font-display text-xl font-medium text-[var(--ink)]">1. Information you send me</h2>
           <p className="mt-2">

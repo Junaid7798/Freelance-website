@@ -76,11 +76,11 @@ export function Preloader(): ReactElement | null {
           className="fixed inset-0 z-[80] flex flex-col justify-between bg-[var(--bg)] px-6 py-8 sm:px-10 sm:py-10"
         >
           <div className="flex items-center justify-between">
-            <span className="font-mono text-xs text-[var(--ink-muted)]">FLOUGHT.COM</span>
+            <span className="font-mono text-[13px] text-[var(--ink-muted)]">FLOUGHT.COM</span>
             <button
               type="button"
               onClick={dismiss}
-              className="font-mono text-xs text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
+              className="font-mono text-[13px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
             >
               Skip
             </button>
@@ -114,7 +114,7 @@ export function Preloader(): ReactElement | null {
           </div>
 
           <div className="flex items-end justify-between">
-            <span className="font-mono text-xs text-[var(--ink-muted)]">CHAOS TO SIGNAL</span>
+            <span className="font-mono text-[13px] text-[var(--ink-muted)]">CHAOS TO SIGNAL</span>
             <span className="font-mono text-4xl font-medium tabular-nums tracking-tight text-[var(--ink)] sm:text-6xl">
               {String(progress).padStart(3, '0')}
             </span>

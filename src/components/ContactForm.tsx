@@ -24,7 +24,7 @@ export function ContactForm(): ReactElement {
             <h2 className="font-display text-2xl font-medium text-[var(--ink)]">
               Thank you. Your note is on its way.
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            <p className="mt-2 text-[18px] leading-relaxed text-[var(--ink-secondary)]">
               {state.message}
             </p>
           </div>
@@ -34,14 +34,14 @@ export function ContactForm(): ReactElement {
   }
 
   const inputBase =
-    'mt-2 block w-full border border-[var(--rule-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none';
+    'mt-2 block w-full border border-[var(--rule-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none';
 
   return (
     <form action={formAction} noValidate className="space-y-5">
       {state.status === 'error' && state.message && (
         <div
           role="alert"
-          className="flex items-start gap-3 border border-[var(--accent)] bg-[var(--accent-soft)] p-4 text-sm text-[var(--ink)]"
+          className="flex items-start gap-3 border border-[var(--accent)] bg-[var(--accent-soft)] p-4 text-[15px] text-[var(--ink)]"
         >
           <WarningCircle size={18} weight="bold" className="mt-0.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           <span>{state.message}</span>
@@ -56,7 +56,7 @@ export function ContactForm(): ReactElement {
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="block text-sm font-medium text-[var(--ink)]">
+          <label htmlFor="name" className="block text-[15px] font-medium text-[var(--ink)]">
             Your name <span className="text-[var(--accent)]">*</span>
           </label>
           <input
@@ -71,14 +71,14 @@ export function ContactForm(): ReactElement {
             className={inputBase}
           />
           {state.fieldErrors?.name && (
-            <p id="name-error" className="mt-1.5 text-xs text-[var(--accent)]">
+            <p id="name-error" className="mt-1.5 text-[13px] text-[var(--accent)]">
               {state.fieldErrors.name}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-[var(--ink)]">
+          <label htmlFor="email" className="block text-[15px] font-medium text-[var(--ink)]">
             Work email <span className="text-[var(--accent)]">*</span>
           </label>
           <input
@@ -93,7 +93,7 @@ export function ContactForm(): ReactElement {
             className={inputBase}
           />
           {state.fieldErrors?.email && (
-            <p id="email-error" className="mt-1.5 text-xs text-[var(--accent)]">
+            <p id="email-error" className="mt-1.5 text-[13px] text-[var(--accent)]">
               {state.fieldErrors.email}
             </p>
           )}
@@ -102,7 +102,7 @@ export function ContactForm(): ReactElement {
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="businessWebsite" className="block text-sm font-medium text-[var(--ink)]">
+          <label htmlFor="businessWebsite" className="block text-[15px] font-medium text-[var(--ink)]">
             Business website
           </label>
           <input
@@ -115,18 +115,18 @@ export function ContactForm(): ReactElement {
             aria-describedby={state.fieldErrors?.businessWebsite ? 'website-error' : 'website-hint'}
             className={inputBase}
           />
-          <p id="website-hint" className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p id="website-hint" className="mt-1.5 text-[13px] text-[var(--ink-muted)]">
             Optional if you do not have one yet.
           </p>
           {state.fieldErrors?.businessWebsite && (
-            <p id="website-error" className="mt-1 text-xs text-[var(--accent)]">
+            <p id="website-error" className="mt-1 text-[13px] text-[var(--accent)]">
               {state.fieldErrors.businessWebsite}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="service" className="block text-sm font-medium text-[var(--ink)]">
+          <label htmlFor="service" className="block text-[15px] font-medium text-[var(--ink)]">
             What do you need? <span className="text-[var(--accent)]">*</span>
           </label>
           <select
@@ -148,7 +148,7 @@ export function ContactForm(): ReactElement {
             ))}
           </select>
           {state.fieldErrors?.service && (
-            <p id="service-error" className="mt-1.5 text-xs text-[var(--accent)]">
+            <p id="service-error" className="mt-1.5 text-[13px] text-[var(--accent)]">
               {state.fieldErrors.service}
             </p>
           )}
@@ -156,7 +156,7 @@ export function ContactForm(): ReactElement {
       </div>
 
       <div>
-        <label htmlFor="budgetRange" className="block text-sm font-medium text-[var(--ink)]">
+        <label htmlFor="budgetRange" className="block text-[15px] font-medium text-[var(--ink)]">
           Budget range (optional)
         </label>
         <select
@@ -174,7 +174,7 @@ export function ContactForm(): ReactElement {
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-medium text-[var(--ink)]">
+        <label htmlFor="message" className="block text-[15px] font-medium text-[var(--ink)]">
           Tell me about the bottleneck or project <span className="text-[var(--accent)]">*</span>
         </label>
         <textarea
@@ -188,7 +188,7 @@ export function ContactForm(): ReactElement {
           className={inputBase}
         />
         {state.fieldErrors?.message && (
-          <p id="message-error" className="mt-1.5 text-xs text-[var(--accent)]">
+          <p id="message-error" className="mt-1.5 text-[13px] text-[var(--accent)]">
             {state.fieldErrors.message}
           </p>
         )}

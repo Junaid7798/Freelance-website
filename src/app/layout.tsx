@@ -107,7 +107,7 @@ export default function RootLayout({
             </SmoothScroll>
           </PageTransitionProvider>
         </MotionProvider>
-        <Analytics />
+        {process.env.VERCEL === '1' && <Analytics />}
       </body>
     </html>
   );

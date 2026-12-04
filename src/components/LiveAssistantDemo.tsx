@@ -118,23 +118,23 @@ export function LiveAssistantDemo(): ReactElement {
               Talk to my{' '}
               <span className="font-serif font-normal italic text-[var(--accent)]">assistant</span>
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)]">
+            <p className="mt-4 text-[18px] leading-relaxed text-[var(--ink-secondary)]">
               This is a live server-backed intake assistant grounded strictly in what is on this site. Ask about
               automations, websites, incident consulting, or send your details straight to hello@flought.com.
             </p>
 
             <div className="mt-7 space-y-2.5">
-              <p className="font-mono text-xs text-[var(--ink-muted)]">Try asking</p>
+              <p className="font-mono text-[13px] text-[var(--ink-muted)]">Try asking</p>
               {STARTER_PROMPTS.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
                   onClick={() => sendChat(prompt)}
                   disabled={loading}
-                  className="flex w-full items-center justify-between gap-3 border border-[var(--rule)] bg-[var(--surface)] px-4 py-2.5 text-left text-sm text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)] disabled:opacity-60"
+                  className="flex w-full items-center justify-between gap-3 border border-[var(--rule)] bg-[var(--surface)] px-4 py-2.5 text-left text-[15px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)] disabled:opacity-60"
                 >
                   <span>{prompt}</span>
-                  <ArrowRight size={14} weight="regular" className="shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                  <ArrowRight size={15} weight="regular" className="shrink-0 text-[var(--accent)]" aria-hidden="true" />
                 </button>
               ))}
             </div>
@@ -143,14 +143,14 @@ export function LiveAssistantDemo(): ReactElement {
           <div className="lg:col-span-7">
             <div className="border border-[var(--rule-strong)] bg-[var(--surface)]">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rule)] px-5 py-3.5">
-                <div className="flex items-center gap-2 text-xs font-mono text-[var(--ink)]">
+                <div className="flex items-center gap-2 font-mono text-[13px] text-[var(--ink)]">
                   <Sparkle size={15} weight="fill" className="text-[var(--accent)]" aria-hidden="true" />
                   <span>FLOUGHT INTAKE ASSISTANT</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowLeadForm((prev) => !prev)}
-                  className="rounded-full border border-[var(--accent)] px-3.5 py-1 text-xs font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
+                  className="rounded-full border border-[var(--accent)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
                 >
                   {showLeadForm ? 'Back to chat' : 'Send details to hello@flought.com'}
                 </button>
@@ -169,11 +169,11 @@ export function LiveAssistantDemo(): ReactElement {
                         key={idx}
                         className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
                       >
-                        <span className="mb-1 font-mono text-[10px] text-[var(--ink-muted)]">
-                          {msg.role === 'user' ? 'YOU' : 'ASSISTANT'}
+                        <span className="mb-1 font-mono text-[13px] text-[var(--ink-muted)]">
+                          {msg.role === 'user' ? 'You' : 'Assistant'}
                         </span>
                         <div
-                          className={`max-w-[88%] px-4 py-3 text-sm leading-relaxed ${
+                          className={`max-w-[88%] px-4 py-3 text-[16px] leading-relaxed ${
                             msg.role === 'user'
                               ? 'bg-[var(--accent)] text-[var(--on-accent)]'
                               : 'border border-[var(--rule)] bg-[var(--bg)] text-[var(--ink)]'
@@ -184,12 +184,12 @@ export function LiveAssistantDemo(): ReactElement {
                       </div>
                     ))}
                     {loading && (
-                      <p className="font-mono text-xs text-[var(--ink-muted)]">Thinking...</p>
+                      <p className="font-mono text-[13px] text-[var(--ink-muted)]">Thinking...</p>
                     )}
                   </div>
 
                   {chatError && (
-                    <div role="alert" className="mx-5 mb-3 flex items-center gap-2 text-xs text-[var(--accent)]">
+                    <div role="alert" className="mx-5 mb-3 flex items-center gap-2 text-[14px] text-[var(--accent)]">
                       <WarningCircle size={15} weight="bold" aria-hidden="true" />
                       <span>{chatError}</span>
                     </div>
@@ -206,16 +206,16 @@ export function LiveAssistantDemo(): ReactElement {
                       onChange={(e) => setInput(e.target.value)}
                       maxLength={600}
                       placeholder="Ask about AI workflows, websites, MVPs, or incident consulting..."
-                      className="min-w-0 flex-1 border border-[var(--rule-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
+                      className="min-w-0 flex-1 border border-[var(--rule-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
                     />
                     <Magnetic>
                       <button
                         type="submit"
                         disabled={loading || !input.trim()}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium whitespace-nowrap text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-5 py-2.5 text-[15px] font-medium whitespace-nowrap text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
                       >
                         <span>Ask</span>
-                        <PaperPlaneTilt size={14} weight="bold" aria-hidden="true" />
+                        <PaperPlaneTilt size={15} weight="bold" aria-hidden="true" />
                       </button>
                     </Magnetic>
                   </form>
@@ -229,12 +229,12 @@ export function LiveAssistantDemo(): ReactElement {
                         <p className="font-display text-lg font-medium text-[var(--ink)]">
                           Sent to hello@flought.com
                         </p>
-                        <p className="mt-1 text-sm text-[var(--ink-secondary)]">{leadFeedback}</p>
+                        <p className="mt-1 text-[16px] text-[var(--ink-secondary)]">{leadFeedback}</p>
                       </div>
                     </div>
                   ) : (
                     <form onSubmit={handleLeadSubmit} className="space-y-4">
-                      <p className="text-sm text-[var(--ink-secondary)]">
+                      <p className="text-[16px] text-[var(--ink-secondary)]">
                         Share your details and I will reply directly from hello@flought.com.
                       </p>
 
@@ -250,7 +250,7 @@ export function LiveAssistantDemo(): ReactElement {
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                          <label htmlFor="lead-name" className="block text-xs font-medium text-[var(--ink)]">
+                          <label htmlFor="lead-name" className="block text-[14px] font-medium text-[var(--ink)]">
                             Name *
                           </label>
                           <input
@@ -260,11 +260,11 @@ export function LiveAssistantDemo(): ReactElement {
                             value={leadName}
                             onChange={(e) => setLeadName(e.target.value)}
                             placeholder="Alex Morgan"
-                            className="mt-1.5 w-full border border-[var(--rule-strong)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                            className="mt-1.5 w-full border border-[var(--rule-strong)] bg-[var(--bg)] px-3 py-2 text-[15px] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label htmlFor="lead-email" className="block text-xs font-medium text-[var(--ink)]">
+                          <label htmlFor="lead-email" className="block text-[14px] font-medium text-[var(--ink)]">
                             Email *
                           </label>
                           <input
@@ -274,13 +274,13 @@ export function LiveAssistantDemo(): ReactElement {
                             value={leadEmail}
                             onChange={(e) => setLeadEmail(e.target.value)}
                             placeholder="alex@company.com"
-                            className="mt-1.5 w-full border border-[var(--rule-strong)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                            className="mt-1.5 w-full border border-[var(--rule-strong)] bg-[var(--bg)] px-3 py-2 text-[15px] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label htmlFor="lead-need" className="block text-xs font-medium text-[var(--ink)]">
+                        <label htmlFor="lead-need" className="block text-[14px] font-medium text-[var(--ink)]">
                           What do you need built or automated? *
                         </label>
                         <textarea
@@ -290,12 +290,12 @@ export function LiveAssistantDemo(): ReactElement {
                           value={leadNeed}
                           onChange={(e) => setLeadNeed(e.target.value)}
                           placeholder="Brief note about your website, workflow, or team..."
-                          className="mt-1.5 w-full border border-[var(--rule-strong)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          className="mt-1.5 w-full border border-[var(--rule-strong)] bg-[var(--bg)] px-3 py-2 text-[15px] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                         />
                       </div>
 
                       {leadStatus === 'error' && leadFeedback && (
-                        <p role="alert" className="text-xs text-[var(--accent)]">
+                        <p role="alert" className="text-[14px] text-[var(--accent)]">
                           {leadFeedback}
                         </p>
                       )}
@@ -303,10 +303,10 @@ export function LiveAssistantDemo(): ReactElement {
                       <button
                         type="submit"
                         disabled={leadStatus === 'sending'}
-                        className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                        className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-[15px] font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
                       >
                         <span>{leadStatus === 'sending' ? 'Sending...' : 'Send to hello@flought.com'}</span>
-                        <PaperPlaneTilt size={14} weight="bold" aria-hidden="true" />
+                        <PaperPlaneTilt size={15} weight="bold" aria-hidden="true" />
                       </button>
                     </form>
                   )}

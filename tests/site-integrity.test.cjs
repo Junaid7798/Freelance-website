@@ -70,14 +70,25 @@ test('no uppercase tracking eyebrow labels remain in components or pages', () =>
 test('real product screenshots exist in public/work and AI-generated images are gone', () => {
   const expectedScreenshots = [
     'public/work/browsertoolset.png',
+    'public/work/browsertoolset-tools.png',
     'public/work/khatalense.png',
+    'public/work/khatalens-workflow.png',
     'public/work/localflow.png',
+    'public/work/localflow-dictionary.png',
     'public/work/flought-builder.webp',
+    'public/work/flought-choose.webp',
   ];
   for (const rel of expectedScreenshots) {
     assert.equal(fs.existsSync(path.join(ROOT, rel)), true, `Missing screenshot: ${rel}`);
   }
   assert.equal(fs.existsSync(path.join(ROOT, 'public/images')), false, 'Legacy AI public/images still exists');
+});
+
+test('no visible TODO placeholders remain anywhere in src', () => {
+  for (const file of listSrcFiles()) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.equal(/\bTODO\b/.test(content), false, `Found TODO marker in ${file}`);
+  }
 });
 
 test('supabase packages, workflow card, and legacy routes are removed', () => {

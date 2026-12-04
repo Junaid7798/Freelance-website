@@ -1,4 +1,4 @@
-import { ABOUT_COPY, BUILDS, HOME_COPY, SERVICES, SITE_CONFIG } from '@/content/site';
+import { ABOUT_COPY, BUILDS, PROCESS_COPY, SERVICES, SITE_CONFIG } from '@/content/site';
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
@@ -15,7 +15,7 @@ export function buildAssistantSystemPrompt(): string {
     (b) => `- ${b.name} (${b.domainLabel}): ${b.oneLiner}`,
   ).join('\n');
 
-  const processLines = HOME_COPY.processSection.steps
+  const processLines = PROCESS_COPY.steps
     .map((step) => `${step.number}. ${step.title}: ${step.description}`)
     .join('\n');
 

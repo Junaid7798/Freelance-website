@@ -3,85 +3,77 @@ import { CalendarBlank, EnvelopeSimple } from '@phosphor-icons/react/dist/ssr';
 import { CONTACT_COPY, SITE_CONFIG } from '@/content/site';
 import { buildPageMetadata } from '@/lib/seo';
 import { ContactForm } from '@/components/ContactForm';
+import { Reveal } from '@/components/MotionPrimitives';
 
 export const metadata = buildPageMetadata({
   title: 'Contact',
   description:
-    'Write to hello@flought.com, send project details, or book a free 30-minute call for a written plan and quote within 48 hours.',
+    'Send details about your website, AI automation, MVP, or incident consulting need. Direct response from hello@flought.com within one business day.',
   path: '/contact',
 });
 
 export default function ContactPage(): ReactElement {
+  const hasBookingLink = Boolean(SITE_CONFIG.bookingUrl);
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
-          <h1 className="font-display text-4xl font-semibold leading-[1.04] tracking-[-0.035em] text-[var(--ink)] sm:text-5xl">
-            {CONTACT_COPY.headline}
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)]">
-            {CONTACT_COPY.subtext}
-          </p>
+          <Reveal>
+            <h1 className="font-display text-4xl font-semibold tracking-[-0.03em] text-[var(--ink)] sm:text-5xl">
+              {CONTACT_COPY.headline}
+            </h1>
+            <p className="mt-5 text-[18px] leading-relaxed text-[var(--ink-secondary)]">
+              {CONTACT_COPY.subtext}
+            </p>
+          </Reveal>
 
-          <div className="mt-10 space-y-6 border-t border-[var(--rule)] pt-8">
+          <Reveal delay={0.08} className="mt-8 space-y-5 border-t border-[var(--rule)] pt-7">
             <div>
-              <div className="flex items-center gap-2 text-sm font-medium text-[var(--ink)]">
-                <EnvelopeSimple size={17} weight="regular" className="text-[var(--accent)]" aria-hidden="true" />
-                <span>Direct email</span>
-              </div>
-              <p className="mt-2">
-                <a
-                  href={`mailto:${SITE_CONFIG.email}`}
-                  className="font-display text-2xl font-medium text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
-                >
-                  {SITE_CONFIG.email}
-                </a>
-              </p>
-              <p className="mt-1.5 font-mono text-xs text-[var(--ink-muted)]">
-                {SITE_CONFIG.location}
+              <h2 className="font-display text-[15px] font-medium text-[var(--ink)]">Direct email</h2>
+              <a
+                href={`mailto:${SITE_CONFIG.email}`}
+                className="mt-1.5 inline-flex items-center gap-2 text-[16px] font-medium text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
+              >
+                <EnvelopeSimple size={17} weight="regular" aria-hidden="true" />
+                <span>{SITE_CONFIG.email}</span>
+              </a>
+              <p className="mt-1.5 font-mono text-[13px] text-[var(--ink-muted)]">
+                {SITE_CONFIG.location} · Serving {SITE_CONFIG.regionsServed.join(', ')}
               </p>
             </div>
 
-            <div className="border-t border-[var(--rule)] pt-6">
-              <div className="flex items-center gap-2 text-sm font-medium text-[var(--ink)]">
-                <CalendarBlank size={17} weight="regular" className="text-[var(--accent)]" aria-hidden="true" />
-                <span>Book a free 30-minute call</span>
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                Prefer to talk live? Pick a slot directly on my calendar.
-              </p>
-              {/* TODO: Replace SITE_CONFIG.bookingUrl in src/content/site.ts with your live scheduling link */}
-              <div className="mt-4">
-                {SITE_CONFIG.bookingUrlIsTodo ? (
-                  <div className="space-y-1.5">
-                    <a
-                      href={SITE_CONFIG.bookingUrl}
-                      aria-disabled="true"
-                      className="inline-flex items-center gap-2 rounded-full border border-[var(--rule-strong)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
-                    >
-                      <span>Book a call (TODO: add scheduling URL)</span>
-                    </a>
-                    <p className="font-mono text-[11px] text-[var(--ink-muted)]">
-                      TODO: Set SITE_CONFIG.bookingUrl in src/content/site.ts
-                    </p>
-                  </div>
-                ) : (
+            {hasBookingLink && (
+              <div className="border-t border-[var(--rule)] pt-5">
+                <h2 className="font-display text-[15px] font-medium text-[var(--ink)]">
+                  Free 30-minute call
+                </h2>
+                <p className="mt-1.5 text-[16px] leading-relaxed text-[var(--ink-secondary)]">
+                  Pick a slot that suits your time zone. You will speak straight with the builder.
+                </p>
+                <div className="mt-4">
                   <a
                     href={SITE_CONFIG.bookingUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+                    className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-[15px] font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
                   >
+                    <CalendarBlank size={16} weight="bold" aria-hidden="true" />
                     <span>Book a call</span>
                   </a>
-                )}
+                </div>
               </div>
+            )}
+
+            <div className="border border-[var(--rule)] bg-[var(--surface)] p-5 text-[16px] leading-relaxed text-[var(--ink-secondary)]">
+              Written plan and fixed quote delivered within 48 hours after our introductory call. No retainers or hidden
+              licensing fees.
             </div>
-          </div>
+          </Reveal>
         </div>
 
         <div className="lg:col-span-7">
-          <div className="border border-[var(--rule-strong)] bg-[var(--surface)] p-6 sm:p-8">
+          <div className="border border-[var(--rule-strong)] bg-[var(--surface)] p-6 sm:p-9">
             <ContactForm />
           </div>
         </div>

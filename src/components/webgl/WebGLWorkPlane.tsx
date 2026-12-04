@@ -36,7 +36,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   varying vec2 vUv;
   varying float vDist;
 
-  vec2 coverUv(vec2 uv, vec2 planeAspect, vec2 texAspect) {
+  vec2 containUv(vec2 uv, vec2 planeAspect, vec2 texAspect) {
     vec2 s = planeAspect;
     vec2 i = texAspect;
     float rs = s.x / s.y;
@@ -44,16 +44,21 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec2 newUv = uv;
     if (rs > ri) {
       float scale = ri / rs;
-      newUv.y = (uv.y - 0.5) * scale + 0.5 + (1.0 - scale) * 0.5;
+      newUv.x = (uv.x - 0.5) / scale + 0.5;
     } else {
       float scale = rs / ri;
-      newUv.x = (uv.x - 0.5) * scale + 0.5;
+      newUv.y = (uv.y - 0.5) / scale + 0.5;
     }
     return newUv;
   }
 
   void main() {
-    vec2 uv = coverUv(vUv, vec2(16.0, 10.0), uImageAspect);
+    vec2 uv = containUv(vUv, vec2(16.0, 10.0), uImageAspect);
+
+    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+      gl_FragColor = vec4(0.027, 0.027, 0.035, 1.0);
+      return;
+    }
 
     vec2 dir = normalize(vUv - uMouse + vec2(0.0001));
     float falloff = smoothstep(0.55, 0.0, vDist);
@@ -68,7 +73,6 @@ const FRAGMENT_SHADER = /* glsl */ `
     float b = texture2D(uTexture, uvB).b;
 
     vec3 col = vec3(r, g, b);
-    // Subtle contrast lift on hover
     col *= 1.0 + uHover * 0.05;
 
     gl_FragColor = vec4(col, 1.0);
@@ -207,7 +211,7 @@ export default function WebGLWorkPlane({
         hoveredRef.current = false;
         setIsHovering(false);
       }}
-      className="relative h-full w-full overflow-hidden bg-[var(--surface)]"
+      className="relative h-full w-full overflow-hidden bg-[#070709]"
     >
       {/* Base crisp image ensures instant LCP / zero-flash fallback */}
       <Image
@@ -217,7 +221,7 @@ export default function WebGLWorkPlane({
         height={900}
         priority={priority}
         sizes={sizes}
-        className="h-full w-full object-cover object-top"
+        className="h-full w-full object-contain object-center"
       />
 
       {inView && !contextLost && (

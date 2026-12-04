@@ -47,7 +47,7 @@ export function FooterFinale(): ReactElement {
               <h2 className="font-display text-4xl font-semibold leading-[1.04] tracking-[-0.035em] text-[var(--ink)] sm:text-6xl">
                 {HOME_COPY.finalCta.headline}
               </h2>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-4 max-w-2xl text-[18px] leading-relaxed text-[var(--ink-secondary)]">
                 {HOME_COPY.finalCta.subtext}
               </p>
             </div>
@@ -55,7 +55,7 @@ export function FooterFinale(): ReactElement {
               <Magnetic>
                 <TransitionLink
                   href={SITE_CONFIG.primaryCtaHref}
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-medium whitespace-nowrap text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3.5 text-[15px] font-medium whitespace-nowrap text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
                 >
                   <span>{HOME_COPY.finalCta.primaryCta}</span>
                   <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
@@ -63,7 +63,7 @@ export function FooterFinale(): ReactElement {
               </Magnetic>
               <a
                 href={`mailto:${SITE_CONFIG.email}`}
-                className="text-sm font-medium text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent)]"
+                className="text-[15px] font-medium text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent)]"
               >
                 {SITE_CONFIG.email}
               </a>
