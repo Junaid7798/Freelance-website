@@ -1,27 +1,38 @@
+'use client';
+
 import type { ReactElement } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { ParallaxFrame } from './MotionPrimitives';
+import { useReducedMotion } from 'motion/react';
+
+const WebGLWorkPlane = dynamic(() => import('./webgl/WebGLWorkPlane'), {
+  ssr: false,
+});
 
 interface BrowserFrameProps {
   src: string;
   alt: string;
   urlLabel: string;
   annotation?: string;
+  cursorLabel?: string;
   priority?: boolean;
   sizes?: string;
 }
 
-/** Minimal dark browser frame displaying a real product screenshot. */
+/** Minimal dark browser frame with WebGL hover distortion/RGB-shift plane and static fallback. */
 export function BrowserFrame({
   src,
   alt,
   urlLabel,
   annotation,
+  cursorLabel = 'VIEW LIVE',
   priority = false,
   sizes = '(max-width: 1024px) 100vw, 60vw',
 }: BrowserFrameProps): ReactElement {
+  const reduce = useReducedMotion();
+
   return (
-    <figure className="relative" data-cursor="view" data-cursor-label="INSPECT">
+    <figure className="relative" data-cursor="view" data-cursor-label={cursorLabel}>
       <div className="overflow-hidden border border-[var(--rule-strong)] bg-[var(--surface-elevated)]">
         <div className="flex items-center justify-between border-b border-[var(--rule)] bg-[var(--surface)] px-3.5 py-2">
           <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -36,7 +47,7 @@ export function BrowserFrame({
         </div>
 
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--surface)]">
-          <ParallaxFrame className="h-full w-full">
+          {reduce ? (
             <Image
               src={src}
               alt={alt}
@@ -46,7 +57,9 @@ export function BrowserFrame({
               sizes={sizes}
               className="h-full w-full object-cover object-top"
             />
-          </ParallaxFrame>
+          ) : (
+            <WebGLWorkPlane src={src} alt={alt} priority={priority} sizes={sizes} />
+          )}
         </div>
       </div>
 

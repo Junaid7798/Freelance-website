@@ -76,16 +76,18 @@ export function CustomCursor(): ReactElement | null {
     >
       {isView ? (
         <motion.div
+          key="cursor-view-pill"
           initial={{ scale: 0.75, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.75, opacity: 0 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-full bg-[var(--accent)] px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--on-accent)] shadow-lg"
+          className="whitespace-nowrap rounded-full bg-[var(--accent)] px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--on-accent)] shadow-lg"
         >
           {label}
         </motion.div>
       ) : (
         <motion.div
+          key="cursor-dot"
           animate={{
             width: isActive ? 36 : 11,
             height: isActive ? 36 : 11,

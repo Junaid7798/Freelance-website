@@ -1,14 +1,14 @@
 import type { ReactElement } from 'react';
 import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
-import { BUILDS, HOME_COPY, SITE_CONFIG } from '@/content/site';
+import { HOME_COPY, SITE_CONFIG } from '@/content/site';
 import { buildFaqPageJsonLd, buildPageMetadata } from '@/lib/seo';
-import { BrowserFrame } from '@/components/BrowserFrame';
 import { ChaosStorySection } from '@/components/ChaosStorySection';
 import { ExpandableServicesList } from '@/components/ExpandableServicesList';
 import { FaqAccordion } from '@/components/FaqAccordion';
 import { Magnetic } from '@/components/Magnetic';
 import { Reveal } from '@/components/MotionPrimitives';
 import { TransitionLink } from '@/components/PageTransition';
+import { WorkHorizontalGallery } from '@/components/WorkHorizontalGallery';
 
 export const metadata = buildPageMetadata({
   title: 'I Turn Chaos Into Systems That Run Themselves',
@@ -19,7 +19,6 @@ export const metadata = buildPageMetadata({
 
 export default function HomePage(): ReactElement {
   const faqJsonLd = buildFaqPageJsonLd();
-  const [featuredBuild, khatalensBuild, localflowBuild, floughtBuild] = BUILDS;
 
   return (
     <>
@@ -31,182 +30,8 @@ export default function HomePage(): ReactElement {
       {/* 1 & 2. WebGL Particle Hero + Pinned Chaos-to-Signal Morph Story */}
       <ChaosStorySection />
 
-      {/* 3. Selected Builds (Phase 3 turns /work into WebGL RGB-shift horizontal gallery) */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
-        <Reveal>
-          <div className="flex flex-col justify-between gap-4 border-b border-[var(--rule)] pb-8 sm:flex-row sm:items-end">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)] sm:text-5xl">
-                {HOME_COPY.workSection.headline}
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
-                {HOME_COPY.workSection.intro}
-              </p>
-            </div>
-            <TransitionLink
-              href="/work"
-              className="inline-flex items-center gap-2 self-start text-sm font-medium whitespace-nowrap text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)] sm:self-auto"
-            >
-              <span>{HOME_COPY.workSection.linkLabel}</span>
-              <ArrowRight size={14} weight="regular" aria-hidden="true" />
-            </TransitionLink>
-          </div>
-        </Reveal>
-
-        {featuredBuild && (
-          <Reveal className="mt-12">
-            <article className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-              <div className="lg:col-span-8">
-                <BrowserFrame
-                  src={featuredBuild.image}
-                  alt={featuredBuild.imageAlt}
-                  urlLabel={featuredBuild.domainLabel}
-                  annotation={featuredBuild.annotation}
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 65vw"
-                />
-              </div>
-              <div className="lg:col-span-4">
-                <span className="font-mono text-xs text-[var(--accent)]">01 · Featured build</span>
-                <h3 className="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-[var(--ink)]">
-                  {featuredBuild.name}
-                </h3>
-                <p className="mt-3 text-base leading-relaxed text-[var(--ink)]">
-                  {featuredBuild.oneLiner}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  {featuredBuild.details}
-                </p>
-                {featuredBuild.href && (
-                  <a
-                    href={featuredBuild.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="view"
-                    data-cursor-label="VIEW LIVE"
-                    className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
-                  >
-                    <span>{featuredBuild.hrefLabel}</span>
-                    <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            </article>
-          </Reveal>
-        )}
-
-        <div className="mt-16 grid grid-cols-1 gap-12 border-t border-[var(--rule)] pt-14 lg:grid-cols-12 lg:gap-10">
-          {khatalensBuild && (
-            <Reveal className="lg:col-span-7">
-              <article>
-                <BrowserFrame
-                  src={khatalensBuild.image}
-                  alt={khatalensBuild.imageAlt}
-                  urlLabel={khatalensBuild.domainLabel}
-                  annotation={khatalensBuild.annotation}
-                  sizes="(max-width: 1024px) 100vw, 56vw"
-                />
-                <div className="mt-5 max-w-xl">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-display text-2xl font-medium text-[var(--ink)]">
-                      {khatalensBuild.name}
-                    </h3>
-                    <span className="font-mono text-xs text-[var(--ink-muted)]">
-                      {khatalensBuild.yearNote}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {khatalensBuild.oneLiner}
-                  </p>
-                  {khatalensBuild.href && (
-                    <a
-                      href={khatalensBuild.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-cursor="view"
-                      data-cursor-label="VIEW LIVE"
-                      className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
-                    >
-                      <span>{khatalensBuild.hrefLabel}</span>
-                      <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </article>
-            </Reveal>
-          )}
-
-          {localflowBuild && (
-            <Reveal delay={0.08} className="lg:col-span-5 lg:pt-12">
-              <article>
-                <BrowserFrame
-                  src={localflowBuild.image}
-                  alt={localflowBuild.imageAlt}
-                  urlLabel={localflowBuild.domainLabel}
-                  annotation={localflowBuild.annotation}
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                />
-                <div className="mt-5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-display text-2xl font-medium text-[var(--ink)]">
-                      {localflowBuild.name}
-                    </h3>
-                    <span className="font-mono text-xs text-[var(--ink-muted)]">
-                      {localflowBuild.yearNote}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {localflowBuild.oneLiner}
-                  </p>
-                  {localflowBuild.href && (
-                    <a
-                      href={localflowBuild.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-cursor="view"
-                      data-cursor-label="VIEW LIVE"
-                      className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-hover)]"
-                    >
-                      <span>{localflowBuild.hrefLabel}</span>
-                      <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </article>
-            </Reveal>
-          )}
-        </div>
-
-        {floughtBuild && (
-          <Reveal className="mt-16 border-t border-[var(--rule)] pt-14">
-            <article className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-              <div className="lg:col-span-5">
-                <span className="font-mono text-xs text-[var(--ink-muted)]">
-                  {floughtBuild.yearNote}
-                </span>
-                <h3 className="mt-2 font-display text-2xl font-medium text-[var(--ink)] sm:text-3xl">
-                  {floughtBuild.name}
-                </h3>
-                <p className="mt-3 text-base leading-relaxed text-[var(--ink)]">
-                  {floughtBuild.oneLiner}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  {floughtBuild.details}
-                </p>
-              </div>
-              <div className="lg:col-span-7">
-                <BrowserFrame
-                  src={floughtBuild.image}
-                  alt={floughtBuild.imageAlt}
-                  urlLabel={floughtBuild.domainLabel}
-                  annotation={floughtBuild.annotation}
-                  sizes="(max-width: 1024px) 100vw, 56vw"
-                />
-              </div>
-            </article>
-          </Reveal>
-        )}
-      </section>
+      {/* 3. Horizontal Pinned Work Gallery with WebGL RGB-shift planes */}
+      <WorkHorizontalGallery />
 
       {/* 4. Services Index (Phase 4 adds hover micro-simulations & live AI assistant) */}
       <section className="border-t border-[var(--rule)] bg-[var(--surface)]">
