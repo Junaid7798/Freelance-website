@@ -1,13 +1,13 @@
 import type { ReactElement } from 'react';
-import Image from 'next/image';
-import { ArrowRight, ArrowUpRight, User } from '@phosphor-icons/react/dist/ssr';
+import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
 import { BUILDS, HOME_COPY, SITE_CONFIG } from '@/content/site';
 import { buildFaqPageJsonLd, buildPageMetadata } from '@/lib/seo';
 import { BrowserFrame } from '@/components/BrowserFrame';
+import { ChaosStorySection } from '@/components/ChaosStorySection';
 import { ExpandableServicesList } from '@/components/ExpandableServicesList';
 import { FaqAccordion } from '@/components/FaqAccordion';
 import { Magnetic } from '@/components/Magnetic';
-import { Reveal, SplitMaskText } from '@/components/MotionPrimitives';
+import { Reveal } from '@/components/MotionPrimitives';
 import { TransitionLink } from '@/components/PageTransition';
 
 export const metadata = buildPageMetadata({
@@ -20,7 +20,6 @@ export const metadata = buildPageMetadata({
 export default function HomePage(): ReactElement {
   const faqJsonLd = buildFaqPageJsonLd();
   const [featuredBuild, khatalensBuild, localflowBuild, floughtBuild] = BUILDS;
-  const { founder } = SITE_CONFIG;
 
   return (
     <>
@@ -29,107 +28,8 @@ export default function HomePage(): ReactElement {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      {/* 1. Phase 1 Hero (Phase 2 adds 50k+ WebGL particle field behind this scene) */}
-      <section className="relative min-h-[calc(100dvh-4rem)] border-b border-[var(--rule)]">
-        <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-7xl flex-col justify-between px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pb-16 lg:pt-16">
-          <div className="max-w-6xl">
-            <h1 className="font-display text-[clamp(2.85rem,8.4vw,6.8rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--ink)]">
-              <SplitMaskText text={HOME_COPY.hero.headlinePrefix} />
-              <span className="font-serif font-normal italic text-[var(--accent)] pb-1 inline-block">
-                <SplitMaskText text={HOME_COPY.hero.headlineAccent} delay={0.18} />
-              </span>
-              <SplitMaskText text={HOME_COPY.hero.headlineSuffix} delay={0.24} />
-            </h1>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 items-end gap-10 border-t border-[var(--rule)] pt-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className="max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-                {HOME_COPY.hero.subtext}
-              </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-6">
-                <Magnetic>
-                  <TransitionLink
-                    href={SITE_CONFIG.primaryCtaHref}
-                    className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-medium whitespace-nowrap text-[var(--on-accent)] transition-colors duration-200 hover:bg-[var(--accent-hover)]"
-                  >
-                    <span>{HOME_COPY.hero.primaryCta}</span>
-                    <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
-                  </TransitionLink>
-                </Magnetic>
-                <TransitionLink
-                  href={HOME_COPY.hero.secondaryHref}
-                  className="inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-8 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
-                >
-                  <span>{HOME_COPY.hero.secondaryCta}</span>
-                  <ArrowRight size={15} weight="regular" aria-hidden="true" />
-                </TransitionLink>
-              </div>
-            </div>
-
-            {/* Founder colophon + TODO portrait slot */}
-            <aside className="flex items-center gap-4 lg:col-span-5 lg:justify-end">
-              {/* TODO: Save real portrait photo in public/ and set SITE_CONFIG.founder.photoPath */}
-              <div className="relative flex h-24 w-20 shrink-0 flex-col items-center justify-center overflow-hidden border border-dashed border-[var(--rule-strong)] bg-[var(--surface)] text-center">
-                {founder.photoPath ? (
-                  <Image
-                    src={founder.photoPath}
-                    alt={`${founder.name}, ${founder.role}`}
-                    fill
-                    priority
-                    sizes="80px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <User size={20} weight="regular" className="text-[var(--ink-muted)]" aria-hidden="true" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className="font-display text-base font-medium text-[var(--ink)]">{founder.name}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]">{founder.role}</p>
-                <p className="mt-1 font-mono text-[11px] text-[var(--ink-muted)]">
-                  {SITE_CONFIG.location} · {founder.photoTodoNote}
-                </p>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Chaos-to-Signal Story Beats (Phase 2 attaches pinned WebGL particle morphing) */}
-      <section className="border-b border-[var(--rule)] bg-[var(--surface)]">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <Reveal>
-                <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)] sm:text-5xl">
-                  From 3 a.m. outages to{' '}
-                  <span className="font-serif font-normal italic text-[var(--accent)]">calm</span>{' '}
-                  software.
-                </h2>
-              </Reveal>
-            </div>
-            <div className="divide-y divide-[var(--rule)] border-t border-[var(--rule)] lg:col-span-7">
-              {HOME_COPY.storyChapters.map((chapter, index) => (
-                <Reveal key={chapter.id} delay={index * 0.04} className="py-6">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-8">
-                    <span className="font-mono text-xs text-[var(--accent)]">0{index + 1}</span>
-                    <div>
-                      <h3 className="font-display text-xl font-medium text-[var(--ink)]">
-                        {chapter.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                        {chapter.copy}
-                      </p>
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 1 & 2. WebGL Particle Hero + Pinned Chaos-to-Signal Morph Story */}
+      <ChaosStorySection />
 
       {/* 3. Selected Builds (Phase 3 turns /work into WebGL RGB-shift horizontal gallery) */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">

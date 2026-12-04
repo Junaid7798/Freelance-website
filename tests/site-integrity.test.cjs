@@ -108,3 +108,22 @@ test('no postal address or hard-coded resend key in source', () => {
   assert.equal(/re_[a-zA-Z0-9]{16,}/.test(actionsContent), false, 'Possible hard-coded Resend key');
   assert.match(actionsContent, /process\.env\.RESEND_API_KEY/);
 });
+
+test('particle shape buffers generate finite coordinates across all 5 formations', () => {
+  const ts = require('typescript');
+  const source = read('src/components/webgl/particleShapes.ts');
+  const transpiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  });
+  const mod = { exports: {} };
+  const fn = new Function('exports', 'require', 'module', transpiled.outputText);
+  fn(mod.exports, require, mod);
+  const buffers = mod.exports.buildParticleBuffers(200);
+  assert.equal(buffers.count, 200);
+  for (const key of ['chaos', 'knot', 'pulse', 'streamlines', 'browser', 'randoms']) {
+    assert.equal(buffers[key].length, 600);
+    for (let i = 0; i < buffers[key].length; i++) {
+      assert.equal(Number.isFinite(buffers[key][i]), true, `Non-finite float in ${key}[${i}]`);
+    }
+  }
+});
