@@ -1,33 +1,16 @@
 import type { MetadataRoute } from 'next';
-import { connection } from 'next/server';
-import { listPublishedHandles } from '@/lib/server/profiles';
-import { publicSiteOrigin } from '@/lib/urlSafety';
-import { AUDIENCE_SLUGS, audiencePath } from '@/lib/audiences';
+import { getSiteUrl } from '@/lib/siteUrl';
 
-const LEGAL_ROUTES = ['/terms/acceptable-use', '/terms/refunds', '/terms/copyright', '/privacy/cookies'] as const;
-const MARKETING_ROUTES = ['/', '/templates', '/pricing', '/terms', '/privacy', ...AUDIENCE_SLUGS.map(audiencePath), ...LEGAL_ROUTES] as const;
+const ROUTES = ['/', '/services', '/work', '/about', '/contact', '/privacy', '/terms'] as const;
 
-/** Test and QA pages (handles starting with `qa-`) can be published, but they must never be offered to search engines. */
-function isIndexableHandle(username: string): boolean {
-  return !username.toLowerCase().startsWith('qa-');
-}
+export default function sitemap(): MetadataRoute.Sitemap {
+  const origin = getSiteUrl();
+  const lastModified = new Date();
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  await connection();
-  const origin = publicSiteOrigin();
-  const now = new Date();
-  const marketing = MARKETING_ROUTES.map((route) => ({
+  return ROUTES.map((route) => ({
     url: route === '/' ? origin : `${origin}${route}`,
-    lastModified: now,
-    changeFrequency: route === '/' ? 'weekly' as const : 'monthly' as const,
-    priority: route === '/' ? 1 : 0.7,
+    lastModified,
+    changeFrequency: route === '/' || route === '/work' ? 'weekly' : 'monthly',
+    priority: route === '/' ? 1 : route === '/services' || route === '/contact' ? 0.9 : 0.7,
   }));
-  const profiles = await listPublishedHandles(5000);
-  const published = profiles.filter((entry) => isIndexableHandle(entry.username)).map((entry) => ({
-    url: `${origin}/${entry.username}`,
-    lastModified: new Date(entry.updatedAt),
-    changeFrequency: 'weekly' as const,
-    priority: 0.6,
-  }));
-  return [...marketing, ...published];
 }

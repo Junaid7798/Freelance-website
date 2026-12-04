@@ -1,70 +1,101 @@
-import type { Metadata } from "next";
-import { Suspense, type ReactElement, type ReactNode } from "react";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
-import { publicSiteOrigin } from "@/lib/urlSafety";
-import { WebVitalsReporter } from "@/components/metrics/WebVitalsReporter";
-import { MarketingAnalytics } from "@/components/metrics/MarketingAnalytics";
-import "./globals.css";
-
-const siteDescription = "Turn your links, work, media, and contact options into a personal page. Choose a purposeful template and make it yours with Flought.";
+import type { Metadata } from 'next';
+import type { ReactElement, ReactNode } from 'react';
+import { Geist, Geist_Mono } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
+import { SITE_CONFIG } from '@/content/site';
+import { buildProfessionalServiceJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/siteUrl';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { MotionProvider } from '@/components/MotionPrimitives';
+import './globals.css';
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
   preload: false,
-  subsets: ["latin"],
 });
 
-const landingSerif = Instrument_Serif({
-  subsets: ['latin'], weight: '400', style: ['normal', 'italic'],
-  variable: '--font-landing-serif', display: 'swap', preload: false,
-});
+const siteDescription =
+  'Independent studio building fast websites, AI automations, and first-version web apps for small service businesses in the US, UK, EU, and Australia.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(publicSiteOrigin()),
+  metadataBase: new URL(getSiteUrl()),
   icons: {
     icon: [
-      { url: '/flought-mark.svg?v=4', type: 'image/svg+xml', sizes: 'any' },
-      { url: '/favicon.ico?v=4', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
+      { url: '/flought-mark.svg?v=5', type: 'image/svg+xml', sizes: 'any' },
+      { url: '/favicon.ico?v=5', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
     ],
-    apple: [{ url: '/assets/brand/flought-touch.png?v=4', type: 'image/png', sizes: '180x180' }],
+    apple: [{ url: '/assets/brand/flought-touch.png?v=5', type: 'image/png', sizes: '180x180' }],
   },
-  title: { default: 'Your world, well linked', template: '%s · Flought' },
+  title: {
+    default: 'Flought | Websites & AI Automations for Small Businesses',
+    template: '%s | Flought',
+  },
   description: siteDescription,
-  keywords: ['link in bio', 'creator identity', 'linktree alternative', 'bento grid', 'deep linking', 'spotify deep link'],
   openGraph: {
-    title: 'Flought — Your world, well linked',
+    title: 'Flought | Websites & AI Automations for Small Businesses',
     description: siteDescription,
     type: 'website',
-    siteName: 'Flought',
+    siteName: SITE_CONFIG.brandName,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Flought — Your world, well linked',
+    title: 'Flought | Websites & AI Automations for Small Businesses',
     description: siteDescription,
   },
 };
+
+const THEME_INIT_SCRIPT = `
+try {
+  var t = localStorage.getItem('flought-theme');
+  if (t === 'light' || t === 'dark') {
+    document.documentElement.setAttribute('data-theme', t);
+  }
+} catch (e) {}
+`;
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>): ReactElement {
+  const jsonLd = buildProfessionalServiceJsonLd();
+
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${landingSerif.variable} h-full antialiased`}
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">
-        <Suspense fallback={null}>
-          <WebVitalsReporter />
-          <MarketingAnalytics />
-        </Suspense>
-        {children}
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
+      <body className="flex min-h-full flex-col bg-[var(--bg)] font-sans text-[var(--text-primary)]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--on-accent)]"
+        >
+          Skip to main content
+        </a>
+        <MotionProvider>
+          <Navbar />
+          <main id="main-content" tabIndex={-1} className="flex-1">
+            {children}
+          </main>
+          <Footer />
+        </MotionProvider>
+        <Analytics />
       </body>
     </html>
   );

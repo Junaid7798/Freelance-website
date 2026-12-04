@@ -1,9 +1,0 @@
-{
-  "checks": [
-    "shared style/purpose/layout restored, native full preview and setup handoff",
-    "selection URL updates immediately; Escape restores clicked opener focus",
-    "Original eight/all18, filters, legacy deep link, unique anchor and exclusive selection",
-    "six viewport widths without overflow; reduced-motion preference active"
-  ],
-  "pageErrors": []
-}

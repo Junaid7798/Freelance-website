@@ -9,21 +9,13 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.cjs",
-    "launch:check": "node scripts/launch-check.mjs",
-    "migrate:dry-run": "node scripts/migrate/run.mjs",
-    "migrate:apply": "node scripts/migrate/run.mjs --apply",
-    "migrate:verify": "node scripts/migrate/verify.mjs",
-    "rls:check": "node scripts/rls-check.mjs",
-    "db:test": "node scripts/db-test/run.mjs",
-    "jobs:run": "node scripts/run-jobs.mjs",
-    "readiness:check": "node scripts/check-readiness.mjs",
     "predev": "node scripts/styles.mjs",
     "prebuild": "node scripts/styles.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.118.0",
+    "@vercel/analytics": "^2.0.1",
+    "motion": "^15.0.1",
     "next": "16.4.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

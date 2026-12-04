@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
-<rect width="1200" height="700" fill="#dce4ff"/>
-<circle cx="1050" cy="80" r="270" fill="#bbcaff"/><circle cx="90" cy="690" r="245" fill="#c5d3ff"/>
-<g transform="rotate(-9 360 350)"><rect x="160" y="148" width="350" height="430" rx="28" fill="#2947ce"/><text x="200" y="238" fill="white" font-family="sans-serif" font-weight="700" font-size="40">Ideas</text><path d="M200 278h230M200 308h170M200 338h210" stroke="#94a9ff" stroke-width="8" stroke-linecap="round"/></g>
-<g transform="rotate(8 840 350)"><rect x="670" y="160" width="350" height="430" rx="28" fill="#15265e"/><text x="710" y="248" fill="white" font-family="sans-serif" font-weight="700" font-size="40">Projects</text><path d="M710 290h230M710 320h170M710 350h210" stroke="#6e82bd" stroke-width="8" stroke-linecap="round"/></g>
-<rect x="420" y="104" width="360" height="474" rx="28" fill="#fcfcf9" stroke="#b7c2e9"/><text x="463" y="194" fill="#15265e" font-family="sans-serif" font-weight="700" font-size="40">A little better.</text><text x="463" y="240" fill="#53638c" font-family="sans-serif" font-size="21">A place for what matters.</text>
-<g fill="none" stroke="#b7c2e9" stroke-width="2"><circle cx="480" cy="310" r="14"/><circle cx="480" cy="364" r="14"/><circle cx="480" cy="418" r="14"/></g><g stroke="#ced6f0" stroke-width="9" stroke-linecap="round"><path d="M516 310h192M516 364h145M516 418h172"/></g><rect x="462" y="478" width="276" height="50" rx="25" fill="#2947ce"/><text x="530" y="511" fill="white" font-family="sans-serif" font-size="20">Make room.</text>
-</svg>

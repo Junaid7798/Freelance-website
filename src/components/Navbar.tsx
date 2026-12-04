@@ -1,80 +1,116 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight } from '@phosphor-icons/react/dist/csr/ArrowUpRight';
-import { List } from '@phosphor-icons/react/dist/csr/List';
-import { X } from '@phosphor-icons/react/dist/csr/X';
-import { BrandIdentity } from './brand/BrandIdentity';
-import { SkipToContentLink } from './navigation/SkipToContentLink';
-import { useMobileNavigation } from './navigation/useMobileNavigation';
-import { useNavSession } from './navigation/useNavSession';
-import './navigation/navigation.css';
-
-const primaryLinks = [
-  { href: '/templates', label: 'Templates', match: '/templates' as const },
-  { href: '/#how-it-works', label: 'How it works' },
-  { href: '/pricing', label: 'Plans', match: '/pricing' as const },
-] as const;
+import { ArrowUpRight, List, X } from '@phosphor-icons/react';
+import { NAV_ITEMS, SITE_CONFIG } from '@/content/site';
+import { BrandMark } from './BrandMark';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Navbar(): ReactElement {
   const pathname = usePathname();
-  const signedIn = useNavSession();
-  const { open, headerRef, menuRef, toggleRef, close, toggle } = useMobileNavigation();
-  const accountHref = '/account';
-  const accountLabel = signedIn ? 'Account' : 'Sign in';
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const mobileOpen = openPath === pathname;
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpenPath(null);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   return (
-    <>
-      <SkipToContentLink />
-      <header className="flought-nav" ref={headerRef}>
-        <div className="flought-nav-bar">
-          <div className="flought-nav-bar-main" {...(open ? { inert: true } : {})}>
-            <Link href="/" className="flought-wordmark" aria-label="Flought home" onClick={close}>
-              <BrandIdentity size="nav" decorative />
-            </Link>
-            <nav className="flought-nav-desktop" aria-label="Main navigation">
-              {primaryLinks.map((link) => (
-                <Link href={link.href} key={link.href} aria-current={'match' in link && pathname === link.match ? 'page' : undefined}>{link.label}</Link>
-              ))}
-            </nav>
-            <div className="flought-nav-actions">
-              <Link href={accountHref} className="flought-nav-signin" onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
-              <Link href="/studio" className="flought-nav-cta" onClick={close}>
-                Open Studio<ArrowUpRight size={15} aria-hidden="true" />
+    <header className="sticky top-0 z-40 h-16 border-b border-[var(--border)] bg-[var(--header-bg)] backdrop-blur-xl">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          aria-label="Flought home"
+          className="inline-flex items-center rounded-md py-1 transition-opacity hover:opacity-90"
+        >
+          <BrandMark />
+        </Link>
+
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+          {NAV_ITEMS.map((item) => {
+            const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={`rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
+                  active
+                    ? 'bg-[var(--surface-elevated)] text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {item.label}
               </Link>
-            </div>
-          </div>
-          <button
-            ref={toggleRef}
-            className="flought-nav-toggle"
-            type="button"
-            aria-label={open ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={open}
-            aria-controls="flought-mobile-navigation"
-            onClick={toggle}
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle />
+          <Link
+            href={SITE_CONFIG.primaryCtaHref}
+            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium whitespace-nowrap text-[var(--on-accent)] transition-all duration-200 hover:bg-[var(--accent-hover)] active:scale-[0.98]"
           >
-            {open ? <X size={22} aria-hidden="true" /> : <List size={22} aria-hidden="true" />}
+            <span>{SITE_CONFIG.primaryCtaLabel}</span>
+            <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setOpenPath((prev) => (prev === pathname ? null : pathname))}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] md:hidden"
+          >
+            {mobileOpen ? <X size={18} weight="regular" /> : <List size={18} weight="regular" />}
           </button>
         </div>
-        <nav
-          id="flought-mobile-navigation"
-          className="flought-nav-mobile"
-          aria-label="Mobile navigation"
-          ref={menuRef}
-          hidden={!open}
+      </div>
+
+      {mobileOpen && (
+        <div
+          id="mobile-nav-drawer"
+          className="border-b border-[var(--border)] bg-[var(--surface)] px-4 pb-6 pt-3 md:hidden"
         >
-          {primaryLinks.map((link) => (
-            <Link href={link.href} key={link.href} onClick={close} aria-current={'match' in link && pathname === link.match ? 'page' : undefined}>{link.label}</Link>
-          ))}
-          <Link href={accountHref} onClick={close} aria-current={pathname === '/account' ? 'page' : undefined}>{accountLabel}</Link>
-          <Link href="/studio" className="flought-nav-mobile-studio" onClick={close}>Open Studio</Link>
-          <div className="flought-nav-tools">
-            <Link href="/analytics" onClick={close} aria-current={pathname === '/analytics' ? 'page' : undefined}>Audience</Link>
-          </div>
-        </nav>
-      </header>
-    </>
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`rounded-xl px-3.5 py-3 text-base font-medium transition-colors ${
+                    active
+                      ? 'bg-[var(--surface-elevated)] text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            <Link
+              href={SITE_CONFIG.primaryCtaHref}
+              className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--on-accent)]"
+            >
+              <span>{SITE_CONFIG.primaryCtaLabel}</span>
+              <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
+            </Link>
+          </nav>
+        </div>
+      )}
+    </header>
   );
 }

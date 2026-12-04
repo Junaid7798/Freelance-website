@@ -1,52 +1,104 @@
 @import "tailwindcss";
-@import "./shop-presentation.css";
-@import "./shop-templates.css";
 
-:root {
-  --background: #fcfcf9;
-  --foreground: #171b24;
-  
-  --surface-raised: #ffffff;
-  --surface-overlay: #f1f3f8;
-  --surface-border: #dee2eb;
-  --surface-border-strong: #9ba5b5;
-  
-  --brand-accent: #3155e7;
-  --brand-accent-hover: #2342c5;
-  --brand-accent-soft: #edf0ff;
-  --on-accent: #ffffff;
-  --accent-amber: var(--brand-accent);
-  --accent-amber-hover: var(--brand-accent-hover);
-  --accent-amber-subtle: var(--brand-accent-soft);
-  
-  --text-primary: #171b24;
-  --text-secondary: #596173;
-  --text-tertiary: #626a79;
-  --brand-ink: #171b24;
-  --brand-gold: var(--brand-accent);
-  --gold-wash: var(--brand-accent-soft);
-  --focus-ring: #2342c5;
+:root,
+[data-theme="dark"] {
+  --bg: #08090c;
+  --surface: #0e1016;
+  --surface-elevated: #141720;
+  --surface-subtle: #11141c;
+  --border: rgba(244, 244, 240, 0.09);
+  --border-strong: rgba(244, 244, 240, 0.18);
+  --text-primary: #f4f4f0;
+  --text-secondary: #b5b9c6;
+  --text-muted: #8a90a2;
+  --accent: #6f8cff;
+  --accent-hover: #8aa2ff;
+  --accent-soft: rgba(111, 140, 255, 0.12);
+  --accent-border: rgba(111, 140, 255, 0.34);
+  --on-accent: #08090c;
+  --focus-ring: #8aa2ff;
+  --header-bg: rgba(8, 9, 12, 0.78);
+  --hero-glow: rgba(111, 140, 255, 0.16);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --surface-elevated: #f2f3f7;
+  --surface-subtle: #f5f6fa;
+  --border: rgba(19, 22, 30, 0.1);
+  --border-strong: rgba(19, 22, 30, 0.22);
+  --text-primary: #13161e;
+  --text-secondary: #484e5e;
+  --text-muted: #62687a;
+  --accent: #3155e7;
+  --accent-hover: #2443c4;
+  --accent-soft: rgba(49, 85, 231, 0.08);
+  --accent-border: rgba(49, 85, 231, 0.28);
+  --on-accent: #fafaf7;
+  --focus-ring: #3155e7;
+  --header-bg: rgba(250, 250, 247, 0.84);
+  --hero-glow: rgba(49, 85, 231, 0.1);
   color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg);
+  --color-foreground: var(--text-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  letter-spacing: -0.01em;
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text-primary);
 }
 
-:where(#templates, #examples, #how-it-works, #import) { scroll-margin-top: 6rem; }
+body {
+  background-color: var(--bg);
+  color: var(--text-primary);
+  letter-spacing: -0.011em;
+  overflow-x: clip;
+}
 
-:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-.flought-main-content:focus:not(:focus-visible),
-#main-content:focus:not(:focus-visible) { outline: none; }
+::selection {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+#main-content:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.studio-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.studio-hero-atmosphere {
+  background:
+    radial-gradient(62% 52% at 65% 24%, var(--hero-glow) 0%, transparent 70%),
+    radial-gradient(45% 40% at 18% 72%, rgba(111, 140, 255, 0.07) 0%, transparent 75%);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

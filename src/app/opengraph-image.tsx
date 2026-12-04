@@ -1,15 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Flought — Your world, well linked';
+export const alt = 'Flought | Websites and AI Automations for Small Businesses';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-const logoSvg = readFileSync(join(process.cwd(), 'public/assets/brand/flought-lockup.svg'), 'utf8');
-const logoViewBox = logoSvg.match(/viewBox="([^"]+)"/)?.[1];
-const logoPaths = Array.from(logoSvg.matchAll(/<path fill="([^"]+)" d="([^"]+)"/g), ([, fill, d]) => ({ fill, d }));
-
-if (!logoViewBox || logoPaths.length !== 3) throw new Error('Flought lockup SVG is missing its view box or paths.');
 
 export default function OpenGraphImage(): ImageResponse {
   return new ImageResponse(
@@ -21,21 +14,33 @@ export default function OpenGraphImage(): ImageResponse {
           justifyContent: 'space-between',
           width: '100%',
           height: '100%',
-          padding: '72px 80px',
-          background: '#FCFCF9',
-          color: '#171B24',
+          padding: '72px 84px',
+          background: '#08090C',
+          color: '#F4F4F0',
           fontFamily: 'system-ui, sans-serif',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <svg width="420" height="104" viewBox={logoViewBox} role="img" aria-label="Flought">
-            {logoPaths.map((path, index) => <path key={index} fill={path.fill} d={path.d} />)}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+          <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+            <path fill="#6F8CFF" d="M5 41L10 28H44L39 41Z" />
+            <path fill="#F4F4F0" d="M16 58V30C16 15 25 6 40 6H55L50 19H40C36 19 31 23 31 30V58Z" />
           </svg>
-          <p style={{ margin: 0, maxWidth: 720, fontSize: 34, lineHeight: 1.35, color: '#596173' }}>
-            Your links, work, and ideas. One personal page, made yours.
+          <span style={{ fontSize: 34, fontWeight: 600, letterSpacing: '-0.03em' }}>Flought</span>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 920 }}>
+          <h1 style={{ margin: 0, fontSize: 60, lineHeight: 1.08, fontWeight: 600, letterSpacing: '-0.03em' }}>
+            Websites and AI automations that give small businesses their time back.
+          </h1>
+          <p style={{ margin: 0, fontSize: 26, lineHeight: 1.4, color: '#B5B9C6' }}>
+            Serving small businesses in the US, UK, EU, and Australia.
           </p>
         </div>
-        <div style={{ width: 120, height: 6, borderRadius: 999, background: '#3155E7' }} />
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ width: 96, height: 5, borderRadius: 999, background: '#6F8CFF' }} />
+          <span style={{ fontSize: 20, color: '#8A90A2' }}>flought.com</span>
+        </div>
       </div>
     ),
     { ...size },
