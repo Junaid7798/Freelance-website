@@ -15,13 +15,13 @@ export function ContactForm(): ReactElement {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-8"
+        className="border border-[var(--accent)] bg-[var(--accent-soft)] p-8"
       >
         <div className="flex items-start gap-3.5">
-          <CheckCircle size={24} weight="fill" className="mt-0.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+          <CheckCircle size={22} weight="fill" className="mt-0.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           <div>
-            <h2 className="text-xl font-semibold text-[var(--text-primary)]">
-              Thank you. Your inquiry is on its way.
+            <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
+              Thank you. Your note is on its way.
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
               {state.message}
@@ -33,16 +33,16 @@ export function ContactForm(): ReactElement {
   }
 
   const inputBase =
-    'mt-2 block w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none';
+    'mt-2 block w-full rounded-lg border border-[var(--rule-strong)] bg-[var(--surface-frame)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none';
 
   return (
     <form action={formAction} noValidate className="space-y-5">
       {state.status === 'error' && state.message && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-[var(--text-primary)]"
+          className="flex items-start gap-3 rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] p-4 text-sm text-[var(--text-primary)]"
         >
-          <WarningCircle size={18} weight="bold" className="mt-0.5 shrink-0 text-rose-400" aria-hidden="true" />
+          <WarningCircle size={18} weight="bold" className="mt-0.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           <span>{state.message}</span>
         </div>
       )}
@@ -70,7 +70,7 @@ export function ContactForm(): ReactElement {
             className={inputBase}
           />
           {state.fieldErrors?.name && (
-            <p id="name-error" className="mt-1.5 text-xs text-rose-400">
+            <p id="name-error" className="mt-1.5 text-xs text-[var(--accent)]">
               {state.fieldErrors.name}
             </p>
           )}
@@ -92,7 +92,7 @@ export function ContactForm(): ReactElement {
             className={inputBase}
           />
           {state.fieldErrors?.email && (
-            <p id="email-error" className="mt-1.5 text-xs text-rose-400">
+            <p id="email-error" className="mt-1.5 text-xs text-[var(--accent)]">
               {state.fieldErrors.email}
             </p>
           )}
@@ -118,7 +118,7 @@ export function ContactForm(): ReactElement {
             Optional if you do not have one yet.
           </p>
           {state.fieldErrors?.businessWebsite && (
-            <p id="website-error" className="mt-1 text-xs text-rose-400">
+            <p id="website-error" className="mt-1 text-xs text-[var(--accent)]">
               {state.fieldErrors.businessWebsite}
             </p>
           )}
@@ -147,7 +147,7 @@ export function ContactForm(): ReactElement {
             ))}
           </select>
           {state.fieldErrors?.service && (
-            <p id="service-error" className="mt-1.5 text-xs text-rose-400">
+            <p id="service-error" className="mt-1.5 text-xs text-[var(--accent)]">
               {state.fieldErrors.service}
             </p>
           )}
@@ -174,20 +174,20 @@ export function ContactForm(): ReactElement {
 
       <div>
         <label htmlFor="message" className="block text-sm font-medium text-[var(--text-primary)]">
-          Tell us about the bottleneck or project <span className="text-[var(--accent)]">*</span>
+          Tell me about the bottleneck or project <span className="text-[var(--accent)]">*</span>
         </label>
         <textarea
           id="message"
           name="message"
           rows={5}
           required
-          placeholder="What tools are you using today, and what do you want to work better?"
+          placeholder="What tools are you using today, and what would you like to work better?"
           aria-invalid={Boolean(state.fieldErrors?.message)}
           aria-describedby={state.fieldErrors?.message ? 'message-error' : undefined}
           className={inputBase}
         />
         {state.fieldErrors?.message && (
-          <p id="message-error" className="mt-1.5 text-xs text-rose-400">
+          <p id="message-error" className="mt-1.5 text-xs text-[var(--accent)]">
             {state.fieldErrors.message}
           </p>
         )}
@@ -197,10 +197,10 @@ export function ContactForm(): ReactElement {
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-medium text-[var(--on-accent)] transition-all duration-200 hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-medium text-[var(--on-accent)] transition-colors duration-200 hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
         >
           <span>{isPending ? 'Sending inquiry...' : 'Send inquiry'}</span>
-          <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" />
+          <PaperPlaneTilt size={15} weight="bold" aria-hidden="true" />
         </button>
       </div>
     </form>

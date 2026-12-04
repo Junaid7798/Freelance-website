@@ -1,6 +1,6 @@
-# Flought Studio (`flought.com`)
+# Flought (`flought.com`)
 
-Independent studio website for Flought, built with Next.js (App Router), TypeScript, Tailwind CSS v4, Motion (`motion/react`), Phosphor Icons, and Vercel Analytics.
+One-person studio site for Flought, built with Next.js (App Router), TypeScript, Tailwind CSS v4, Motion (`motion/react`), Phosphor Icons, and Vercel Analytics.
 
 ## Local development
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Note: `src/styles/globals.css` is the source stylesheet; `src/app/globals.css` is generated automatically by `scripts/styles.mjs` during `npm run dev` and `npm run build`.
+Note: `src/styles/globals.css` is the source stylesheet; `src/app/globals.css` is compiled automatically by `scripts/styles.mjs` during `npm run dev` and `npm run build`.
 
 ## Verification commands
 
@@ -22,7 +22,7 @@ npm run build
 
 ## How to edit site copy
 
-All marketing copy, navigation links, services, FAQ items, founder details, and legal metadata live in one file:
+All marketing copy, navigation items, services, shipped product stories, process steps, FAQs, founder details, and legal metadata live in one file:
 
 - [`src/content/site.ts`](src/content/site.ts)
 
@@ -30,30 +30,31 @@ Edit `HOME_COPY`, `SERVICES`, `ABOUT_COPY`, `CONTACT_COPY`, or `SITE_CONFIG` dir
 
 ## How to add a case study or build
 
-1. Add a 16:9 image (recommended `1600x900` `.jpg` or `.webp`) inside `public/images/`.
+1. Capture a real screenshot (16:10 or 1440x900) of the live product and save it inside `public/work/` (for example `public/work/acme-build.png`).
 2. Open `src/content/site.ts` and append a new `BuildItem` object to the `BUILDS` array:
 
 ```ts
 {
   id: 'client-slug',
   name: 'Client or Product Name',
-  status: 'Client build',
-  oneLiner: 'One honest sentence describing what was built.',
-  details: 'Short context on the problem solved and what shipped.',
-  href: 'https://example.com', // or null if private
-  hrefLabel: 'Visit example.com', // or null if href is null
-  image: '/images/client-slug.jpg',
-  imageAlt: 'Concise description of the visual',
-  tags: ['Website', 'AI automation'],
+  yearNote: 'Client build',
+  domainLabel: 'example.com',
+  oneLiner: 'One honest sentence describing what problem it solves and what shipped.',
+  annotation: 'Short margin note pointing at the key detail',
+  details: 'Two sentences of plain context on the build.',
+  href: 'https://example.com',
+  hrefLabel: 'Visit example.com',
+  image: '/work/acme-build.png',
+  imageAlt: 'Live screenshot of Client Name website',
 }
 ```
 
-It automatically appears on both `/work` and the Home page gallery.
+It automatically appears on `/work`.
 
 ## TODO checklist before production launch
 
-1. **Founder name**: Update `SITE_CONFIG.founder.name` and set `nameIsTodo: false` in `src/content/site.ts`.
-2. **Founder portrait photo**: Save the portrait photo to `public/images/founder.jpg` and set `SITE_CONFIG.founder.photoPath = '/images/founder.jpg'` in `src/content/site.ts`.
-3. **Booking call link**: Replace `SITE_CONFIG.bookingUrl` (`#TODO-booking-link`) with your real scheduling URL and set `bookingUrlIsTodo: false` in `src/content/site.ts`.
-4. **Resend API key**: Set `RESEND_API_KEY` and `RESEND_FROM` in Vercel project environment variables (and `.env.local` locally) so `/contact` sends inquiries to `hello@flought.com`.
-5. **Khatalense.com one-liner (optional)**: Review the `khatalense` description in `src/content/site.ts` to make sure it reflects the exact copy you want published.
+1. **Founder name**: Replace `SITE_CONFIG.founder.name` (`[TODO: Founder name]`) and set `nameIsTodo: false` in `src/content/site.ts`.
+2. **Founder portrait photo**: Save a 4:5 portrait photo inside `public/` (e.g. `public/founder.jpg`) and set `SITE_CONFIG.founder.photoPath = '/founder.jpg'` in `src/content/site.ts`.
+3. **Booking call link**: Replace `SITE_CONFIG.bookingUrl` (`#TODO-booking-link`) with your real scheduling link and set `bookingUrlIsTodo: false` in `src/content/site.ts`.
+4. **Resend API key**: Set `RESEND_API_KEY` and `RESEND_FROM` in Vercel project environment variables (and `.env.local` locally) so `/contact` delivers messages to `hello@flought.com`.
+5. **KhataLens URL check**: `khatalense.com` returned DNS NXDOMAIN during screenshot capture while `https://khatalens.com` loaded the live product, so the link currently points to `https://khatalens.com` — confirm this is the exact domain you want published.

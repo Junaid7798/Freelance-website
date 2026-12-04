@@ -9,54 +9,95 @@ function read(relPath) {
   return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
 }
 
-test('centralized content has zero em-dashes or en-dashes', () => {
-  const siteContent = read('src/content/site.ts');
-  assert.equal(siteContent.includes('\u2014'), false, 'Found forbidden em-dash in src/content/site.ts');
-  assert.equal(siteContent.includes('\u2013'), false, 'Found forbidden en-dash in src/content/site.ts');
+function listSrcFiles(dir = path.join(ROOT, 'src')) {
+  const results = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...listSrcFiles(full));
+    } else if (/\.(ts|tsx)$/.test(entry.name)) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+test('source files have zero em-dashes or en-dashes', () => {
+  for (const file of listSrcFiles()) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.equal(content.includes('\u2014'), false, `Found em-dash in ${file}`);
+    assert.equal(content.includes('\u2013'), false, `Found en-dash in ${file}`);
+  }
 });
 
-test('site content avoids banned hype claims and fake stats', () => {
-  const siteContent = read('src/content/site.ts').toLowerCase();
-  const forbiddenPhrases = [
+test('kill-list phrases and fake claims are absent across all source copy', () => {
+  const banned = [
+    'time back',
+    'move faster',
+    'not an it department',
+    'five ways',
+    'built and shipped',
+    'seamless',
+    'leverage',
+    'empower',
+    'cutting-edge',
     'guaranteed roi',
     '10x revenue',
     '#1 agency',
     'trusted by 500+',
     '99.9%',
   ];
-  for (const phrase of forbiddenPhrases) {
-    assert.equal(siteContent.includes(phrase), false, `Found forbidden claim: ${phrase}`);
+
+  for (const file of listSrcFiles()) {
+    const lower = fs.readFileSync(file, 'utf8').toLowerCase();
+    for (const phrase of banned) {
+      assert.equal(lower.includes(phrase), false, `Found banned phrase "${phrase}" in ${file}`);
+    }
   }
 });
 
-test('all shipped proof links and build images exist', () => {
-  const siteContent = read('src/content/site.ts');
-  assert.match(siteContent, /https:\/\/browsertoolset\.com/);
-  assert.match(siteContent, /https:\/\/khatalense\.com/);
-  assert.match(siteContent, /LocalFlow/);
-  assert.match(siteContent, /Flought \(v1\)/);
+test('no uppercase tracking eyebrow labels remain in components or pages', () => {
+  for (const file of listSrcFiles()) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.equal(
+      /uppercase\s+tracking-\[/.test(content),
+      false,
+      `Found uppercase tracking eyebrow pattern in ${file}`,
+    );
+  }
+});
 
-  const expectedImages = [
-    'public/images/work-browsertoolset.jpg',
-    'public/images/work-khatalense.jpg',
-    'public/images/work-localflow.jpg',
-    'public/images/work-flought-v1.jpg',
+test('real product screenshots exist in public/work and AI-generated images are gone', () => {
+  const expectedScreenshots = [
+    'public/work/browsertoolset.png',
+    'public/work/khatalense.png',
+    'public/work/localflow.png',
+    'public/work/flought-builder.webp',
   ];
-  for (const imgPath of expectedImages) {
-    assert.equal(fs.existsSync(path.join(ROOT, imgPath)), true, `Missing build image: ${imgPath}`);
+  for (const rel of expectedScreenshots) {
+    assert.equal(fs.existsSync(path.join(ROOT, rel)), true, `Missing screenshot: ${rel}`);
   }
+  assert.equal(fs.existsSync(path.join(ROOT, 'public/images')), false, 'Legacy AI public/images still exists');
 });
 
-test('supabase packages and legacy routes are completely removed', () => {
+test('supabase packages, workflow card, and legacy routes are removed', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.dependencies['@supabase/ssr'], undefined);
   assert.equal(pkg.dependencies['@supabase/supabase-js'], undefined);
   assert.ok(pkg.dependencies.motion);
   assert.ok(pkg.dependencies['@vercel/analytics']);
 
-  const removedPaths = ['supabase', 'src/app/studio', 'src/app/account', 'src/app/admin', 'src/app/pricing'];
-  for (const rel of removedPaths) {
-    assert.equal(fs.existsSync(path.join(ROOT, rel)), false, `Legacy path still exists: ${rel}`);
+  const removed = [
+    'supabase',
+    'src/app/studio',
+    'src/app/account',
+    'src/app/admin',
+    'src/app/pricing',
+    'src/components/AutomationFlowDiagram.tsx',
+    'src/components/HeroBackdrop.tsx',
+  ];
+  for (const rel of removed) {
+    assert.equal(fs.existsSync(path.join(ROOT, rel)), false, `Removed file/dir still exists: ${rel}`);
   }
 });
 

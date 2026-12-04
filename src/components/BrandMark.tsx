@@ -5,13 +5,13 @@ interface BrandMarkProps {
   showWordmark?: boolean;
 }
 
-/** Official Flought geometric mark with theme-aware foreground and accent tokens. */
+/** Official Flought geometric mark rendered in editorial ink and accent tones. */
 export function BrandMark({ className = '', showWordmark = true }: BrandMarkProps): ReactElement {
   return (
     <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <svg
-        width="26"
-        height="26"
+        width="24"
+        height="24"
         viewBox="0 0 64 64"
         fill="none"
         aria-hidden="true"
@@ -24,7 +24,7 @@ export function BrandMark({ className = '', showWordmark = true }: BrandMarkProp
         />
       </svg>
       {showWordmark && (
-        <span className="text-[1.0625rem] font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
+        <span className="font-serif text-[1.35rem] font-medium tracking-[-0.02em] text-[var(--text-primary)]">
           Flought
         </span>
       )}

@@ -3,7 +3,7 @@
 import { useSyncExternalStore, type ReactElement } from 'react';
 import { Moon, Sun } from '@phosphor-icons/react';
 
-type Theme = 'dark' | 'light';
+type Theme = 'light' | 'dark';
 
 const THEME_EVENT = 'flought-theme-change';
 
@@ -17,18 +17,18 @@ function subscribe(callback: () => void): () => void {
 }
 
 function getSnapshot(): Theme {
-  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
 
 function getServerSnapshot(): Theme {
-  return 'dark';
+  return 'light';
 }
 
 export function ThemeToggle(): ReactElement {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   function toggleTheme() {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    const next: Theme = theme === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
     try {
       window.localStorage.setItem('flought-theme', next);
@@ -42,13 +42,13 @@ export function ThemeToggle(): ReactElement {
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] active:scale-[0.97]"
+      aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} paper theme`}
+      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--rule)] text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--rule-strong)] hover:text-[var(--text-primary)]"
     >
-      {theme === 'light' ? (
-        <Moon size={16} weight="regular" aria-hidden="true" />
+      {theme === 'dark' ? (
+        <Sun size={15} weight="regular" aria-hidden="true" />
       ) : (
-        <Sun size={16} weight="regular" aria-hidden="true" />
+        <Moon size={15} weight="regular" aria-hidden="true" />
       )}
     </button>
   );

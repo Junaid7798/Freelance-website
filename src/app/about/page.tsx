@@ -9,7 +9,7 @@ import { Reveal } from '@/components/MotionPrimitives';
 export const metadata = buildPageMetadata({
   title: 'About',
   description:
-    'Built by a former enterprise Major Incident Manager with 9+ years of experience (ITIL 4 Foundation certified) shipping AI products and fast websites since 2026.',
+    'I spent 9+ years as an enterprise Major Incident Manager (ITIL 4 Foundation certified) before building AI products and small-business software in 2026.',
   path: '/about',
 });
 
@@ -20,10 +20,7 @@ export default function AboutPage(): ReactElement {
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--accent)]">
-            About Flought
-          </p>
-          <h1 className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">
+          <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[-0.025em] text-[var(--text-primary)] sm:text-5xl">
             {ABOUT_COPY.headline}
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-[var(--text-secondary)]">
@@ -36,24 +33,23 @@ export default function AboutPage(): ReactElement {
             ))}
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <dl className="mt-12 grid grid-cols-1 gap-x-8 gap-y-6 border-y border-[var(--rule)] py-8 sm:grid-cols-2">
             {ABOUT_COPY.highlights.map((item) => (
-              <div
-                key={item.label}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
-              >
-                <p className="font-mono text-xs text-[var(--text-muted)]">{item.label}</p>
-                <p className="mt-1.5 text-sm font-semibold text-[var(--text-primary)]">{item.value}</p>
+              <div key={item.label}>
+                <dt className="font-mono text-xs text-[var(--text-muted)]">{item.label}</dt>
+                <dd className="mt-1 font-serif text-lg font-medium text-[var(--text-primary)]">
+                  {item.value}
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
 
         <div className="lg:col-span-5">
           <Reveal>
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-              {/* TODO: Add founder portrait photo at public/images/founder.jpg and set SITE_CONFIG.founder.photoPath */}
-              <div className="relative flex aspect-[4/5] w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-elevated)] p-6 text-center">
+            <div className="border-t border-[var(--rule-strong)] pt-5">
+              {/* TODO: Add founder portrait photo in public/ and set SITE_CONFIG.founder.photoPath */}
+              <div className="relative flex aspect-[4/5] w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-dashed border-[var(--rule-strong)] bg-[var(--surface)] p-6 text-center">
                 {founder.photoPath ? (
                   <Image
                     src={founder.photoPath}
@@ -64,28 +60,30 @@ export default function AboutPage(): ReactElement {
                   />
                 ) : (
                   <>
-                    <span className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-muted)]">
+                    <span className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-[var(--rule-strong)] bg-[var(--bg)] text-[var(--text-muted)]">
                       <User size={24} weight="regular" aria-hidden="true" />
                     </span>
-                    <p className="mt-4 font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent)]">
+                    <p className="mt-4 font-serif text-lg italic text-[var(--accent)]">
                       TODO: Founder photo
                     </p>
-                    <p className="mt-2 max-w-xs text-xs leading-relaxed text-[var(--text-secondary)]">
+                    <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[var(--text-muted)]">
                       {founder.photoTodoNote}
                     </p>
                   </>
                 )}
               </div>
 
-              <div className="mt-6 border-t border-[var(--border)] pt-5">
+              <div className="mt-5">
                 {/* TODO: Replace SITE_CONFIG.founder.name in src/content/site.ts */}
-                <p className="text-lg font-semibold text-[var(--text-primary)]">{founder.name}</p>
+                <p className="font-serif text-2xl font-medium text-[var(--text-primary)]">
+                  {founder.name}
+                </p>
                 <p className="mt-1 text-sm text-[var(--text-secondary)]">{founder.role}</p>
-                <p className="mt-2 font-mono text-xs text-[var(--text-muted)]">
+                <p className="mt-1.5 font-mono text-xs text-[var(--text-muted)]">
                   {SITE_CONFIG.location}
                 </p>
 
-                <div className="mt-6 flex flex-wrap gap-3">
+                <div className="mt-6 flex flex-wrap items-center gap-5">
                   <Link
                     href={SITE_CONFIG.primaryCtaHref}
                     className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
@@ -95,7 +93,7 @@ export default function AboutPage(): ReactElement {
                   </Link>
                   <a
                     href={`mailto:${SITE_CONFIG.email}`}
-                    className="inline-flex items-center rounded-full border border-[var(--border-strong)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-elevated)]"
+                    className="text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent)]"
                   >
                     {SITE_CONFIG.email}
                   </a>

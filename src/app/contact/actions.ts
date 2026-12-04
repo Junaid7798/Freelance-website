@@ -43,10 +43,9 @@ export async function submitContactForm(
 
   const validation = validateContactSubmission(input);
   if (validation.isSpam) {
-    // Pretend success for bots without sending email.
     return {
       status: 'success',
-      message: 'Thanks for reaching out. We will reply shortly.',
+      message: 'Thanks for writing. I will reply shortly.',
     };
   }
 
@@ -81,8 +80,8 @@ export async function submitContactForm(
   const data = validation.normalized;
 
   const html = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #13161e;">
-      <h2 style="margin: 0 0 16px;">New studio inquiry via flought.com</h2>
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #161513;">
+      <h2 style="margin: 0 0 16px;">New inquiry via flought.com</h2>
       <table style="border-collapse: collapse; width: 100%; max-width: 600px;">
         <tr><td style="padding: 6px 0; font-weight: 600;">Name</td><td style="padding: 6px 0;">${escapeHtml(data.name)}</td></tr>
         <tr><td style="padding: 6px 0; font-weight: 600;">Email</td><td style="padding: 6px 0;">${escapeHtml(data.email)}</td></tr>
@@ -96,7 +95,7 @@ export async function submitContactForm(
   `;
 
   const text = [
-    'New studio inquiry via flought.com',
+    'New inquiry via flought.com',
     `Name: ${data.name}`,
     `Email: ${data.email}`,
     `Website: ${data.businessWebsite || 'Not provided'}`,
@@ -128,18 +127,18 @@ export async function submitContactForm(
     if (!response.ok) {
       return {
         status: 'error',
-        message: `We could not send your message right now. Please email ${SITE_CONFIG.email} directly.`,
+        message: `I could not send your message right now. Please email ${SITE_CONFIG.email} directly.`,
       };
     }
 
     return {
       status: 'success',
-      message: 'Message received. We will review your note and reply within one business day.',
+      message: 'Message received. I will read your note and reply within one business day.',
     };
   } catch {
     return {
       status: 'error',
-      message: `We could not reach the mail service right now. Please email ${SITE_CONFIG.email} directly.`,
+      message: `I could not reach the mail service right now. Please email ${SITE_CONFIG.email} directly.`,
     };
   }
 }

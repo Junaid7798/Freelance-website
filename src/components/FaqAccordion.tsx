@@ -8,7 +8,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }): ReactElement {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+    <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
       {items.map((item, index) => {
         const isOpen = openIndex === index;
         const panelId = `faq-panel-${index}`;
@@ -16,7 +16,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }): ReactElement {
 
         return (
           <div key={item.question} className="py-5">
-            <h3 className="text-base font-medium text-[var(--text-primary)]">
+            <h3 className="font-serif text-xl font-medium text-[var(--text-primary)]">
               <button
                 id={buttonId}
                 type="button"
@@ -26,11 +26,11 @@ export function FaqAccordion({ items }: { items: FaqItem[] }): ReactElement {
                 className="flex w-full items-start justify-between gap-4 text-left transition-colors hover:text-[var(--accent)]"
               >
                 <span className="leading-snug">{item.question}</span>
-                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)]">
+                <span className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--rule-strong)] text-[var(--text-secondary)]">
                   {isOpen ? (
-                    <Minus size={14} weight="bold" aria-hidden="true" />
+                    <Minus size={13} weight="bold" aria-hidden="true" />
                   ) : (
-                    <Plus size={14} weight="bold" aria-hidden="true" />
+                    <Plus size={13} weight="bold" aria-hidden="true" />
                   )}
                 </span>
               </button>
