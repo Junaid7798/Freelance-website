@@ -60,14 +60,12 @@ Note: Next.js `16.4.3` emits a security advisory check during builds; if the fir
 
 | Route | Source | Rendering | Purpose |
 | :--- | :--- | :--- | :--- |
-| `/` | `src/app/page.tsx` | Static (`○`) | 6-section homepage: Hero, 3-chapter WebGL Story, Selected Work horizontal snap-scroll, Capabilities accordion, Live Assistant demo, Final CTA + particle `FLOUGHT` wordmark |
-| `/work` | `src/app/work/page.tsx` | Static (`○`) | Full index of shipped products linking to detail pages and live URLs |
-| `/work/[slug]` | `src/app/work/[slug]/page.tsx` | SSG (`●`) | Project case notes (`browsertoolset`, `khatalens`, `localflow`, `flought`): problem, what was built, key features, stack, product views gallery, next-project navigation |
-| `/services` | `src/app/services/page.tsx` | Static (`○`) | Overview of the 5 core studio services + `ProfessionalService` JSON-LD |
-| `/services/[slug]` | `src/app/services/[slug]/page.tsx` | SSG (`●`) | Service detail page (`ai-automation`, `websites-redesigns`, `mvps-web-apps`, `ai-training`, `it-incident-consulting`): audience, problems solved, 3 example builds, deliverables, timeline, 4-step workflow, service FAQs + `Service` & `FAQPage` JSON-LD |
-| `/about` | `src/app/about/page.tsx` | Static (`○`) | Founder story (9+ years Major Incident Management, ITIL 4 Foundation, building products since 2026), working model, operating principles |
-| `/process` | `src/app/process/page.tsx` | Static (`○`) | 4-step client engagement workflow (30-min call, 48h written quote, live previews, full ownership handover) + general FAQ accordion + `FAQPage` JSON-LD |
-| `/contact` | `src/app/contact/page.tsx` | Static (`○`) | Direct intake form (React `useActionState` -> Server Action `submitContactForm`) + direct email link + optional booking CTA |
+| `/` | `src/app/page.tsx` | Static (`○`) | Short homepage: WebGL hero, compact selected work, one-line services, closing CTA. About 3 viewports on desktop. |
+| `/work` | `src/app/work/page.tsx` | Static (`○`) | Four projects |
+| `/work/[slug]` | `src/app/work/[slug]/page.tsx` | SSG (`●`) | Short case note (`browsertoolset`, `khatalens`, `localflow`, `flought`) |
+| `/services` | `src/app/services/page.tsx` | Static (`○`) | Five services, the four-step process, and a short FAQ. `/process` and old service URLs redirect here. |
+| `/about` | `src/app/about/page.tsx` | Static (`○`) | Short founder note. Name renders only when set in `SITE_CONFIG.founder`. |
+| `/contact` | `src/app/contact/page.tsx` | Static (`○`) | Intake form. Booking button renders only when `SITE_CONFIG.bookingUrl` is set. |
 | `/privacy` | `src/app/privacy/page.tsx` | Static (`○`) | Plain-English privacy policy (no postal address, zero ad pixels) |
 | `/terms` | `src/app/terms/page.tsx` | Static (`○`) | Studio website and project scope terms |
 | `/api/assistant` | `src/app/api/assistant/route.ts` | Dynamic (`ƒ`) | Grounded assistant chat endpoint + direct lead handoff to `hello@flought.com` |

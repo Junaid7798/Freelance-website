@@ -1,11 +1,5 @@
 import type { Metadata } from 'next';
-import {
-  FAQ_COPY,
-  SITE_CONFIG,
-  type BuildItem,
-  type FaqItem,
-  type ServiceItem,
-} from '@/content/site';
+import { FAQ_COPY, SITE_CONFIG, type BuildItem, type FaqItem } from '@/content/site';
 import { getSiteUrl } from '@/lib/siteUrl';
 
 export function buildPageMetadata(input: {
@@ -76,24 +70,6 @@ export function buildFaqJsonLdForItems(items: FaqItem[]) {
 
 export function buildFaqPageJsonLd() {
   return buildFaqJsonLdForItems(FAQ_COPY.items);
-}
-
-export function buildServiceJsonLd(service: ServiceItem) {
-  const baseUrl = getSiteUrl();
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: service.title,
-    description: service.summary,
-    url: `${baseUrl}/services/${service.slug}`,
-    areaServed: ['United States', 'United Kingdom', 'European Union', 'Australia'],
-    provider: {
-      '@type': 'ProfessionalService',
-      name: SITE_CONFIG.brandName,
-      url: baseUrl,
-      email: SITE_CONFIG.email,
-    },
-  };
 }
 
 export function buildProjectJsonLd(build: BuildItem) {

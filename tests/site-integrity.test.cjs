@@ -71,10 +71,8 @@ test('real product screenshots exist in public/work and AI-generated images are 
   const expectedScreenshots = [
     'public/work/browsertoolset.png',
     'public/work/browsertoolset-tools.png',
-    'public/work/khatalense.png',
+    'public/work/khatalens.png',
     'public/work/khatalens-workflow.png',
-    'public/work/localflow.png',
-    'public/work/localflow-dictionary.png',
     'public/work/flought-builder.webp',
     'public/work/flought-choose.webp',
   ];
@@ -82,6 +80,21 @@ test('real product screenshots exist in public/work and AI-generated images are 
     assert.equal(fs.existsSync(path.join(ROOT, rel)), true, `Missing screenshot: ${rel}`);
   }
   assert.equal(fs.existsSync(path.join(ROOT, 'public/images')), false, 'Legacy AI public/images still exists');
+});
+
+test('facts stay specific and private builds stay private', () => {
+  const site = read('src/content/site.ts');
+  const assistant = read('src/lib/assistant.ts');
+  assert.equal(site.includes('github.com'), false);
+  assert.equal(assistant.includes('github.com'), false);
+  assert.equal(site.includes('147'), false);
+  assert.match(site, /142 free tools/);
+  assert.match(site, /https:\/\/khatalens\.com/);
+  assert.equal(site.includes('khatalense.com'), false);
+  assert.match(site, /Private build, demo on request/);
+  assert.match(site, /name: 'Junaid Khan'/);
+  assert.equal(fs.existsSync(path.join(ROOT, 'src/app/process')), false);
+  assert.equal(fs.existsSync(path.join(ROOT, 'src/app/services/[slug]')), false);
 });
 
 test('no visible TODO placeholders remain anywhere in src', () => {
