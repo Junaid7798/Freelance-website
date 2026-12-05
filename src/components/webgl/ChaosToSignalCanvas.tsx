@@ -83,8 +83,8 @@ const VERTEX_SHADER = /* glsl */ `
     vec4 mvPosition = modelViewMatrix * vec4(targetPos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    float baseSize = (12.0 + aRandom.x * 11.5) * uPixelRatio * uPointScale;
-    gl_PointSize = clamp(baseSize / max(1.0, -mvPosition.z), 1.6, 8.5);
+    float baseSize = (22.0 + aRandom.x * 18.0) * uPixelRatio * uPointScale;
+    gl_PointSize = clamp(baseSize / max(1.0, -mvPosition.z), 2.2, 16.0);
 
     vColorMix = clamp(aColorMix + influence * 0.55 + pulseWeight * 0.18, 0.0, 1.0);
     vProximity = influence;
@@ -199,7 +199,7 @@ function ParticleField({ count, scrollStateRef, active }: ParticleFieldProps): R
   });
 
   return (
-    <points geometry={geometry} frustumCulled={false}>
+    <points geometry={geometry} frustumCulled={false} position={[2.1, 0.05, 0]}>
       <shaderMaterial
         ref={materialRef}
         vertexShader={VERTEX_SHADER}
@@ -217,7 +217,18 @@ interface ChaosToSignalCanvasProps {
   scrollStateRef: MutableRefObject<ScrollMorphState>;
   active: boolean;
   isMobile: boolean;
-  eventSource?: RefObject<HTMLDivElement | null>;
+  eventSource?: RefObject<HTMLElement | null>;
+}
+
+function particleCount(isMobile: boolean): number {
+  if (isMobile) return 3800;
+  if (typeof navigator === 'undefined') return 14000;
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const memory = nav.deviceMemory ?? 8;
+  const cores = navigator.hardwareConcurrency ?? 8;
+  if (memory <= 4 || cores <= 4) return 7000;
+  if (memory <= 8) return 16000;
+  return 24000;
 }
 
 export default function ChaosToSignalCanvas({
@@ -228,7 +239,7 @@ export default function ChaosToSignalCanvas({
 }: ChaosToSignalCanvasProps): ReactElement {
   const [contextLost, setContextLost] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const count = isMobile ? 6500 : 48000;
+  const count = particleCount(isMobile);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setMounted(true), isMobile ? 280 : 60);
@@ -246,11 +257,11 @@ export default function ChaosToSignalCanvas({
 
   return (
     <Canvas
-      dpr={[1, 1.75]}
+      dpr={[1, isMobile ? 1.15 : 1.5]}
       frameloop={active ? 'always' : 'demand'}
       eventSource={eventSource as RefObject<HTMLElement>}
       eventPrefix="client"
-      camera={{ position: [0, 0, 7.6], fov: 50, near: 0.1, far: 50 }}
+      camera={{ position: [0.2, 0, 6.2], fov: 48, near: 0.1, far: 50 }}
       gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
         gl.domElement.addEventListener('webglcontextlost', (event) => {

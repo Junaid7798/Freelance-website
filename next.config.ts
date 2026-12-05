@@ -32,6 +32,12 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
     localPatterns: [{ pathname: '**', search: '' }],
   },
+  async redirects() {
+    return [
+      { source: '/process', destination: '/services', permanent: true },
+      { source: '/services/:slug', destination: '/services', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

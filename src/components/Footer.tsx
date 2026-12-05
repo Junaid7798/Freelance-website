@@ -1,68 +1,34 @@
 import type { ReactElement } from 'react';
 import { NAV_ITEMS, SITE_CONFIG } from '@/content/site';
-import { BrandMark } from './BrandMark';
 import { TransitionLink } from './PageTransition';
 
 export function Footer(): ReactElement {
   return (
-    <footer className="border-t border-[var(--rule)] bg-[var(--surface)]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
-          <div className="md:col-span-6">
-            <TransitionLink href="/" className="inline-flex items-center" aria-label="Flought home">
-              <BrandMark />
-            </TransitionLink>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--ink-secondary)]">
-              One-person studio building fast websites, AI automations, and first-version web apps for small businesses
-              in the US, UK, EU, and Australia.
-            </p>
-            <p className="mt-3 font-mono text-[13px] text-[var(--ink-muted)]">{SITE_CONFIG.location}</p>
-          </div>
-
-          <div className="md:col-span-3">
-            <h2 className="font-display text-[15px] font-medium text-[var(--ink)]">Navigation</h2>
-            <ul className="mt-3 space-y-2.5 text-[15px]">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <TransitionLink
-                    href={item.href}
-                    className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-text)]"
-                  >
-                    {item.label}
-                  </TransitionLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="md:col-span-3">
-            <h2 className="font-display text-[15px] font-medium text-[var(--ink)]">Direct contact</h2>
-            <div className="mt-3 space-y-2.5 text-[15px]">
-              <p>
-                <a
-                  href={`mailto:${SITE_CONFIG.email}`}
-                  className="font-medium text-[var(--accent-text)] underline decoration-[var(--rule-strong)] underline-offset-4 transition-colors hover:text-[var(--accent-hover)]"
-                >
-                  {SITE_CONFIG.email}
-                </a>
-              </p>
-              <p className="text-[14px] leading-relaxed text-[var(--ink-secondary)]">
-                Direct with the builder. Written plan and quote within 48 hours of our call.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-12 flex flex-col gap-4 border-t border-[var(--rule)] pt-6 text-[13px] text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} {SITE_CONFIG.brandName}. Built by one person.</p>
-          <div className="flex items-center gap-6">
-            <TransitionLink href="/privacy" className="transition-colors hover:text-[var(--ink)]">
-              Privacy Policy
-            </TransitionLink>
-            <TransitionLink href="/terms" className="transition-colors hover:text-[var(--ink)]">
-              Terms
-            </TransitionLink>
-          </div>
+    <footer className="border-t border-[var(--rule)] bg-[var(--bg)]">
+      <div className="mx-auto max-w-[1400px] px-4 pb-8 pt-8 sm:px-8">
+        <p className="font-display text-[clamp(3.2rem,12vw,7.2rem)] font-semibold leading-[0.85] tracking-[-0.06em] text-[var(--ink)]">
+          FLOUGHT
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--rule)] pr-28 pt-5 text-[16px] text-[var(--ink)]">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+            {NAV_ITEMS.map((item) => (
+              <TransitionLink key={item.href} href={item.href} className="hover:text-[var(--accent-text)]">
+                {item.label}
+              </TransitionLink>
+            ))}
+          </nav>
+          <a href={`mailto:${SITE_CONFIG.email}`} className="text-[var(--accent-text)] underline underline-offset-4">
+            {SITE_CONFIG.email}
+          </a>
+          <span className="text-[var(--ink-secondary)]">
+            {SITE_CONFIG.location}. &copy; {new Date().getFullYear()}
+          </span>
+          <TransitionLink href="/privacy" className="text-[var(--ink-secondary)] hover:text-[var(--ink)]">
+            Privacy
+          </TransitionLink>
+          <TransitionLink href="/terms" className="text-[var(--ink-secondary)] hover:text-[var(--ink)]">
+            Terms
+          </TransitionLink>
         </div>
       </div>
     </footer>

@@ -34,7 +34,7 @@ export function ContactForm(): ReactElement {
   }
 
   const inputBase =
-    'mt-2 block w-full border border-[var(--rule-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none';
+    'mt-2 block w-full border border-[var(--rule-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-[16px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none';
 
   return (
     <form action={formAction} noValidate className="space-y-5">

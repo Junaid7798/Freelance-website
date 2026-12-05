@@ -1,5 +1,7 @@
 # Technical Architecture
 
+The public site is intentionally short: home (hero, work, services, close), work, one services page (process and FAQ included), about, contact, privacy, terms, and 404. `/process` and `/services/:slug` redirect to `/services`. The particle field lives in the hero and morphs as that first viewport scrolls. The assistant is a floating button, not a homepage section.
+
 This document details the rendering architecture, WebGL shaders, interactive controls, API pipelines, security headers, and accessibility/performance budgets for Flought (`flought.com`).
 
 ---
@@ -39,10 +41,9 @@ All WebGL components are loaded dynamically with `ssr: false` so SSR HTML render
     3. `pulse`: concentric incident-alert ripple rings and center beacon
     4. `streamlines`: laminar horizontal parallel ribbons
     5. `browser`: structured architectural window outline
-- **Scroll choreography (`src/components/ChaosStorySection.tsx`):**
-  - Renders a full-viewport sticky WebGL canvas beneath two stacked sections: Hero and Story (`3` chapters: `The noise`, `The 3 a.m. discipline`, `Systems that run themselves`).
-  - Desktop uses two `GSAP ScrollTrigger` instances driving `scrollStateRef.current.stageProgress` continuously from `0` to `4.0` while pinning the Story block (`+=1900`).
-  - Mobile (`max-width: 767px`) and `prefers-reduced-motion` render a vertical story stack without pin scroll-jacking.
+- **Scroll choreography (`src/components/HeroStage.tsx`):**
+  - The WebGL canvas fills the hero only. Scrolling that first viewport drives `stageProgress` from chaos toward flowing lines. There is no pinned chapter sequence.
+  - `prefers-reduced-motion` skips the canvas and shows a static accent gradient. Mobile uses fewer particles.
 - **Shaders & GPU Load Management:**
   - Custom GLSL vertex shader mixes `position -> aKnot -> aPulse -> aStream -> aBrowser` via `easeInOutCubic` inside the `uStage` uniform, overlays cursor gravity-well attraction (`uMouse`, `uMouseActive`), and clamps `gl_PointSize`.
   - Mounts after an initial short delay (`60ms` desktop, `280ms` mobile) with `48,000` points on desktop and `6,500` scaled points on mobile so HTML `<h1>` and CTA paint cleanly first.

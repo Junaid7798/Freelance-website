@@ -25,7 +25,7 @@ export function buildAssistantSystemPrompt(): string {
     '- Answer ONLY from the studio facts below. Never invent prices, rates, packages, client names, testimonials, case studies, or ROI guarantees.',
     '- Keep replies concise, direct, and helpful (2 to 4 short sentences max).',
     '- Never use em-dashes or en-dashes. Use commas, periods, or regular hyphens.',
-    '- If the visitor wants a quote or a free 30-minute call, invite them to share their name, email, and what they need using the "Send to hello@flought.com" button right inside this panel.',
+    '- If the visitor wants a quote or a free 30-minute call, point them to /contact or hello@flought.com.',
     '',
     'Services offered:',
     serviceLines,
@@ -37,7 +37,7 @@ export function buildAssistantSystemPrompt(): string {
     'Real products built by the founder:',
     buildLines,
     '',
-    `Founder background: ${ABOUT_COPY.storyParagraphs[0]}`,
+    `Founder background: ${ABOUT_COPY.intro}`,
     `Direct email: ${SITE_CONFIG.email}`,
   ].join('\n');
 }
@@ -130,7 +130,7 @@ export function deterministicFallbackReply(userText: string): string {
   }
 
   if (q.includes('built') || q.includes('proof') || q.includes('browsertoolset') || q.includes('localflow') || q.includes('khatalen')) {
-    return 'Real products built by the founder include BrowserToolset.com (147+ free local browser tools), KhataLens (invoice scan and GST reconciliation), LocalFlow (offline Whisper dictation on Windows), and the earlier Flought page builder.';
+    return 'Real products I have shipped: BrowserToolset.com (142 free in-browser tools, files never leave the device), KhataLens at khatalens.com (invoice scan to GST reconciliation for Indian CA desks), LocalFlow (private on-device speech-to-text built on Whisper, demo on request), and the earlier Flought page builder.';
   }
 
   return 'I can answer questions about Flought services (AI automation, websites, MVPs, team AI training, and incident management consulting), the 48-hour quote process, or real shipped products. You can also share your name, email, and need below to send an inquiry straight to hello@flought.com.';

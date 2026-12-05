@@ -5,6 +5,7 @@ import { Analytics } from '@vercel/analytics/next';
 import { SITE_CONFIG } from '@/content/site';
 import { buildProfessionalServiceJsonLd } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/siteUrl';
+import { AssistantDock } from '@/components/AssistantDock';
 import { CustomCursor } from '@/components/CustomCursor';
 import { Footer } from '@/components/Footer';
 import { MotionProvider } from '@/components/MotionPrimitives';
@@ -39,7 +40,7 @@ const newsreader = Newsreader({
 });
 
 const siteDescription =
-  'One-person studio turning chaos into fast websites, AI automations, and first-version web apps for small businesses in the US, UK, EU, and Australia.';
+  'Junaid Khan builds websites, AI automations, and MVPs for small businesses in the US, UK, EU, and Australia.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -104,6 +105,7 @@ export default function RootLayout({
                 {children}
               </main>
               <Footer />
+              <AssistantDock />
             </SmoothScroll>
           </PageTransitionProvider>
         </MotionProvider>

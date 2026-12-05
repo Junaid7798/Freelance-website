@@ -1,17 +1,8 @@
 import type { MetadataRoute } from 'next';
-import { BUILDS, SERVICES } from '@/content/site';
+import { BUILDS } from '@/content/site';
 import { getSiteUrl } from '@/lib/siteUrl';
 
-const STATIC_ROUTES = [
-  '/',
-  '/work',
-  '/services',
-  '/about',
-  '/process',
-  '/contact',
-  '/privacy',
-  '/terms',
-] as const;
+const STATIC_ROUTES = ['/', '/work', '/services', '/about', '/contact', '/privacy', '/terms'] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = getSiteUrl();
@@ -31,12 +22,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const serviceEntries: MetadataRoute.Sitemap = SERVICES.map((service) => ({
-    url: `${origin}/services/${service.slug}`,
-    lastModified,
-    changeFrequency: 'monthly',
-    priority: 0.85,
-  }));
-
-  return [...staticEntries, ...workEntries, ...serviceEntries];
+  return [...staticEntries, ...workEntries];
 }
