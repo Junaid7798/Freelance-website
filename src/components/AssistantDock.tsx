@@ -73,7 +73,7 @@ export function AssistantDock(): ReactElement {
           id={panelId}
           role="dialog"
           aria-label="Ask Flought"
-          className="mb-3 flex w-[min(100vw-2rem,22rem)] flex-col overflow-hidden border border-[var(--rule-strong)] bg-[#0e0f13] shadow-[0_18px_50px_rgba(0,0,0,0.45)]"
+          className="mb-3 flex w-[min(100vw-2rem,22rem)] flex-col overflow-hidden border border-[var(--rule-strong)] bg-[var(--bg)] shadow-[0_24px_60px_-28px_rgba(14,14,14,0.45)]"
         >
           <header className="flex items-center justify-between border-b border-[var(--rule)] px-4 py-3">
             <p className="font-display text-[16px] font-medium text-[var(--ink)]">Ask</p>

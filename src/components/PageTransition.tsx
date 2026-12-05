@@ -69,7 +69,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }): R
             exit={{ scaleY: 0, transition: { duration: 0.36, ease: [0.76, 0, 0.24, 1] } }}
             transition={{ duration: 0.26, ease: [0.76, 0, 0.24, 1] }}
             style={{ transformOrigin: 'bottom' }}
-            className="pointer-events-none fixed inset-0 z-[75] flex items-center justify-center bg-[var(--bg)]"
+            className="pointer-events-none fixed inset-0 z-[75] flex items-center justify-center bg-[var(--ink)]"
           >
             <div className="h-[2px] w-24 bg-[var(--accent)]" />
           </motion.div>

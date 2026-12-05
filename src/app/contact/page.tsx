@@ -15,7 +15,7 @@ export default function ContactPage(): ReactElement {
   return (
     <div className="mx-auto grid max-w-[1100px] gap-12 px-4 py-14 sm:px-8 sm:py-16 lg:grid-cols-[0.8fr_1.2fr]">
       <div>
-        <h1 className="font-display text-[clamp(2.6rem,6vw,4.4rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-[var(--ink)]">
+        <h1 className="font-serif text-[clamp(3.2rem,7vw,5.8rem)] font-normal leading-[0.86] tracking-[-0.035em] text-[var(--ink)]">
           {CONTACT_COPY.headline}
         </h1>
         <p className="mt-4 text-[18px] leading-snug text-[var(--ink)] sm:text-[20px]">{CONTACT_COPY.subtext}</p>

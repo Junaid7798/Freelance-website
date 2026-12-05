@@ -27,7 +27,7 @@ export function BrowserFrame({
         </span>
         <span className="truncate font-mono text-[13px] text-[var(--ink-secondary)]">{urlLabel}</span>
       </div>
-      <div className="relative aspect-[16/10] bg-[#070709]">
+      <div className="relative aspect-[16/10] bg-[var(--surface)]">
         <Image
           src={src}
           alt={alt}

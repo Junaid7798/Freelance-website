@@ -22,7 +22,7 @@ export default function AboutPage(): ReactElement {
       {hasName ? (
         <p className="font-serif text-[1.6rem] italic text-[var(--accent)]">{founder.name}</p>
       ) : null}
-      <h1 className="mt-3 font-display text-[clamp(2.6rem,6vw,4.6rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-[var(--ink)]">
+      <h1 className="mt-3 font-serif text-[clamp(3.2rem,7vw,6.2rem)] font-normal leading-[0.86] tracking-[-0.035em] text-[var(--ink)]">
         {ABOUT_COPY.headline}
       </h1>
       {hasPhoto ? (

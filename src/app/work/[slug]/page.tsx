@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from '@phosphor-icons/react/dist/
 import { BUILDS } from '@/content/site';
 import { buildPageMetadata, buildProjectJsonLd } from '@/lib/seo';
 import { BrowserFrame } from '@/components/BrowserFrame';
-import { BuildVisual } from '@/components/BuildVisual';
+import { FilmFrame } from '@/components/FilmFrame';
 import { TransitionLink } from '@/components/PageTransition';
 
 export const dynamicParams = false;
@@ -61,10 +61,11 @@ export default async function WorkDetailPage({
       <p className="mt-8 font-mono text-[15px] text-[var(--accent-text)]">
         {build.isPastProduct ? 'Past product' : build.privateLabel ? 'Private' : build.domainLabel}
       </p>
-      <h1 className="mt-2 font-display text-[clamp(2.8rem,7vw,5.4rem)] font-semibold leading-[0.92] tracking-[-0.045em] text-[var(--ink)]">
-        {build.name}
-      </h1>
-      <p className="mt-4 max-w-2xl text-[18px] leading-snug text-[var(--ink)] sm:text-[20px]">{build.oneLiner}</p>
+      <h1 className="sr-only">{build.name}</h1>
+      <div className="mt-6">
+        <FilmFrame build={build} priority />
+      </div>
+      <p className="max-w-2xl text-[18px] leading-snug text-[var(--ink)] sm:text-[20px]">{build.oneLiner}</p>
 
       {build.href && build.hrefLabel ? (
         <a
@@ -79,10 +80,6 @@ export default async function WorkDetailPage({
       ) : (
         <p className="mt-6 text-[18px] text-[var(--ink)]">{build.privateLabel}</p>
       )}
-
-      <div className="mt-10">
-        <BuildVisual build={build} priority sizes="(max-width: 1100px) 100vw, 1100px" />
-      </div>
 
       <div className="mt-12 grid gap-8 border-t border-[var(--rule)] pt-8 md:grid-cols-2">
         <section>
