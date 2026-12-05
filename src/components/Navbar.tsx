@@ -33,7 +33,7 @@ export function Navbar(): ReactElement {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-[var(--rule)] bg-[#070709]/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 h-16 border-b border-[var(--rule)] bg-[var(--bg)]/80 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <TransitionLink
           href="/"
@@ -102,7 +102,7 @@ export function Navbar(): ReactElement {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0, y: -10 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-50 flex min-h-[100dvh] flex-col justify-between bg-[#070709] px-5 pb-10 pt-5 md:hidden"
+            className="fixed inset-0 z-50 flex min-h-[100dvh] flex-col justify-between bg-[var(--bg)] px-5 pb-10 pt-5 md:hidden"
           >
             <div className="flex items-center justify-between border-b border-[var(--rule)] pb-4">
               <TransitionLink
@@ -143,7 +143,7 @@ export function Navbar(): ReactElement {
                       href={item.href}
                       onClick={() => setOpenPath(null)}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex items-baseline justify-between py-5 font-display text-3xl font-semibold tracking-[-0.03em] transition-colors ${
+                      className={`flex items-baseline justify-between py-5 font-serif text-5xl font-normal leading-none tracking-[-0.03em] transition-colors ${
                         active ? 'text-[var(--accent-text)]' : 'text-[var(--ink)]'
                       }`}
                     >

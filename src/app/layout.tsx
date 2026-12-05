@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactElement, ReactNode } from 'react';
-import { Geist, Geist_Mono, Newsreader, Space_Grotesk } from 'next/font/google';
+import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SITE_CONFIG } from '@/content/site';
 import { buildProfessionalServiceJsonLd } from '@/lib/seo';
@@ -11,31 +11,27 @@ import { Footer } from '@/components/Footer';
 import { MotionProvider } from '@/components/MotionPrimitives';
 import { Navbar } from '@/components/Navbar';
 import { PageTransitionProvider } from '@/components/PageTransition';
-import { Preloader } from '@/components/Preloader';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import './globals.css';
 
-const spaceGrotesk = Space_Grotesk({
-  variable: '--font-space-grotesk',
+const instrument = Instrument_Serif({
+  weight: '400',
+  style: ['normal', 'italic'],
   subsets: ['latin'],
+  variable: '--font-instrument',
   display: 'swap',
+  adjustFontFallback: true,
 });
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
   subsets: ['latin'],
+  adjustFontFallback: true,
 });
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
-  preload: false,
-});
-
-const newsreader = Newsreader({
-  variable: '--font-newsreader',
-  subsets: ['latin'],
-  style: ['italic'],
   preload: false,
 });
 
@@ -79,7 +75,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
+      className={`${instrument.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -98,7 +94,6 @@ export default function RootLayout({
         <MotionProvider>
           <PageTransitionProvider>
             <SmoothScroll>
-              <Preloader />
               <CustomCursor />
               <Navbar />
               <main id="main-content" tabIndex={-1} className="flex-1">

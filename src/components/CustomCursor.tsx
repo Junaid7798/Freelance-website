@@ -81,7 +81,7 @@ export function CustomCursor(): ReactElement | null {
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.75, opacity: 0 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="whitespace-nowrap rounded-full bg-[var(--accent)] px-3.5 py-1.5 font-mono text-[13px] font-medium text-[var(--on-accent)] shadow-lg"
+          className="flex h-[4.6rem] w-[4.6rem] items-center justify-center rounded-full bg-[var(--ink)] font-mono text-[12px] text-[var(--bg)]"
         >
           {label}
         </motion.div>
