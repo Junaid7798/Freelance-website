@@ -36,13 +36,20 @@ const nextConfig: NextConfig = {
     localPatterns: [{ pathname: '**', search: '' }],
   },
   async headers() {
+    const headers: Array<{ key: string; value: string }> = [
+      ...BASE_SECURITY_HEADERS,
+      { key: 'Content-Security-Policy', value: contentSecurityPolicy() },
+    ];
+    if (process.env.NODE_ENV === 'production') {
+      headers.push({
+        key: 'Strict-Transport-Security',
+        value: 'max-age=31536000; includeSubDomains',
+      });
+    }
     return [
       {
         source: '/(.*)',
-        headers: [
-          ...BASE_SECURITY_HEADERS,
-          { key: 'Content-Security-Policy', value: contentSecurityPolicy() },
-        ],
+        headers,
       },
     ];
   },
