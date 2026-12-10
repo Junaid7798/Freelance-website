@@ -28,6 +28,9 @@ export function contentSecurityPolicy(options: { nodeEnv?: string } = {}): strin
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  experimental: {
+    agentUpgrade: 'security',
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     localPatterns: [{ pathname: '**', search: '' }],
