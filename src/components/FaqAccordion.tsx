@@ -48,15 +48,14 @@ export function FaqAccordion({ items }: { items: FaqItem[] }): ReactElement {
                 </span>
               </button>
             </h3>
-            <div
+            <section
               id={panelId}
-              role="region"
               aria-labelledby={buttonId}
               hidden={!isOpen}
               className="border-t border-[var(--rule)] px-5 pb-5 pt-3.5 text-[16px] leading-relaxed text-[var(--ink-secondary)] sm:px-6"
             >
               {item.answer}
-            </div>
+            </section>
           </div>
         );
       })}

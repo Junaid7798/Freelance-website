@@ -22,10 +22,10 @@ export function ContactForm(): ReactElement {
 function ContactFormInner({
   autoFocusName,
   onReset,
-}: {
+}: Readonly<{
   autoFocusName: boolean;
   onReset: () => void;
-}): ReactElement {
+}>): ReactElement {
   const [state, formAction, isPending] = useActionState(submitContactForm, INITIAL_STATE);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState('');
@@ -90,9 +90,10 @@ function ContactFormInner({
   const inputBase =
     'mt-2 block w-full rounded-xl border border-[var(--rule-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]';
 
-  const mailtoFallbackHref = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(
-    `Flought inquiry from ${name.trim() || 'visitor'}${service ? ` (${service})` : ''}`,
-  )}&body=${encodeURIComponent(
+  const senderName = name.trim() || 'visitor';
+  const serviceSuffix = service ? ` (${service})` : '';
+  const mailtoSubject = `Flought inquiry from ${senderName}${serviceSuffix}`;
+  const mailtoFallbackHref = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(mailtoSubject)}&body=${encodeURIComponent(
     [
       `Name: ${name.trim()}`,
       `Email: ${email.trim()}`,

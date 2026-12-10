@@ -22,79 +22,85 @@ function getBucketKey(req: Request): string {
   return createHash('sha256').update(`${salt}:${raw}`).digest('hex').slice(0, 24);
 }
 
+async function callOpenAi(systemPrompt: string, messages: ChatMessage[]): Promise<string | null> {
+  const openaiKey = process.env.OPENAI_API_KEY?.trim();
+  if (!openaiKey) return null;
+
+  try {
+    const model = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini';
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${openaiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.3,
+        max_tokens: 260,
+        messages: [{ role: 'system', content: systemPrompt }, ...messages],
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
+
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    return json.choices?.[0]?.message?.content?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+async function callAnthropic(systemPrompt: string, messages: ChatMessage[]): Promise<string | null> {
+  const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim();
+  if (!anthropicKey) return null;
+
+  const anthropicMessages = prepareAnthropicMessages(messages);
+  if (anthropicMessages.length === 0) return null;
+
+  try {
+    const model = process.env.ANTHROPIC_MODEL?.trim() || 'claude-3-5-haiku-latest';
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': anthropicKey,
+        'anthropic-version': '2023-06-01',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 260,
+        system: systemPrompt,
+        messages: anthropicMessages,
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
+
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      content?: Array<{ type?: string; text?: string }>;
+    };
+    return json.content?.find((c) => c.type === 'text')?.text?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
 async function callConfiguredLlm(messages: ChatMessage[]): Promise<{
   reply: string;
   provider: string;
 }> {
   const systemPrompt = buildAssistantSystemPrompt();
 
-  const openaiKey = process.env.OPENAI_API_KEY?.trim();
-  if (openaiKey) {
-    try {
-      const model = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini';
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${openaiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model,
-          temperature: 0.3,
-          max_tokens: 260,
-          messages: [{ role: 'system', content: systemPrompt }, ...messages],
-        }),
-        signal: AbortSignal.timeout(12000),
-      });
+  const openAiReply = await callOpenAi(systemPrompt, messages);
+  if (openAiReply) return { reply: openAiReply, provider: 'openai' };
 
-      if (res.ok) {
-        const json = (await res.json()) as {
-          choices?: Array<{ message?: { content?: string } }>;
-        };
-        const text = json.choices?.[0]?.message?.content?.trim();
-        if (text) return { reply: text, provider: 'openai' };
-      }
-    } catch {
-      // Fall through to Anthropic or grounded site-index fallback
-    }
-  }
+  const anthropicReply = await callAnthropic(systemPrompt, messages);
+  if (anthropicReply) return { reply: anthropicReply, provider: 'anthropic' };
 
-  const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim();
-  if (anthropicKey) {
-    const anthropicMessages = prepareAnthropicMessages(messages);
-    if (anthropicMessages.length > 0) {
-      try {
-        const model = process.env.ANTHROPIC_MODEL?.trim() || 'claude-3-5-haiku-latest';
-        const res = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'x-api-key': anthropicKey,
-            'anthropic-version': '2023-06-01',
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model,
-            max_tokens: 260,
-            system: systemPrompt,
-            messages: anthropicMessages,
-          }),
-          signal: AbortSignal.timeout(12000),
-        });
-
-        if (res.ok) {
-          const json = (await res.json()) as {
-            content?: Array<{ type?: string; text?: string }>;
-          };
-          const text = json.content?.find((c) => c.type === 'text')?.text?.trim();
-          if (text) return { reply: text, provider: 'anthropic' };
-        }
-      } catch {
-        // Fall through to grounded site-index fallback
-      }
-    }
-  }
-
-  const lastUserMessage = messages[messages.length - 1]?.content ?? '';
+  const lastUserMessage = messages.at(-1)?.content ?? '';
   return {
     reply: deterministicFallbackReply(lastUserMessage),
     provider: 'site-index',

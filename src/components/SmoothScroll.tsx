@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   type ReactElement,
   type ReactNode,
@@ -86,8 +87,10 @@ export function SmoothScroll({ children }: { children: ReactNode }): ReactElemen
     }
   }, []);
 
+  const contextValue = useMemo(() => ({ scrollTo }), [scrollTo]);
+
   return (
-    <SmoothScrollContext.Provider value={{ scrollTo }}>
+    <SmoothScrollContext.Provider value={contextValue}>
       {children}
     </SmoothScrollContext.Provider>
   );

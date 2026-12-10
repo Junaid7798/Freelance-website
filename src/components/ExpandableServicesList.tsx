@@ -7,7 +7,41 @@ import { SERVICES, type ServiceItem } from '@/content/site';
 import { MachinedCard } from './MotionPrimitives';
 import { TransitionLink } from './PageTransition';
 
-function ServiceSimulation({ serviceId }: { serviceId: string }): ReactElement {
+const SERVICE_SIMULATION_ROWS: Record<string, Array<{ code: string; line: string }>> = {
+  'ai-automation': [
+    { code: '01 INBOX', line: 'Lead: "Need AC replacement quote"' },
+    { code: '02 REPLY', line: 'Drafted & sent reply in 42s' },
+    { code: '03 SHEET', line: 'CRM logged + owner notified' },
+    { code: '04 BOOKED', line: 'Thu 10:30 AM confirmed' },
+  ],
+  'websites-redesigns': [
+    { code: '01 AUDIT', line: 'Mobile speed & conversion leaks' },
+    { code: '02 COPY', line: 'Clear headline & service flow' },
+    { code: '03 SEO', line: 'Metadata, schema & sitemap.xml' },
+    { code: '04 LIVE', line: 'Quote form to owner inbox' },
+  ],
+  'mvps-web-apps': [
+    { code: '01 LANDING', line: 'Clear offer + account signup' },
+    { code: '02 AUTH', line: 'User login & workspace roles' },
+    { code: '03 CORE', line: 'Primary dashboard & Postgres API' },
+    { code: '04 STRIPE', line: 'Checkout + webhook billing live' },
+  ],
+  'ai-training': [
+    { code: '01 SOURCE', line: 'Patient John · DOB 04/12 · ID #882' },
+    { code: '02 GUARDRAIL', line: 'Redacting PII before prompt...' },
+    { code: '03 TEMPLATE', line: 'Summarize prep checklist [SAFE]' },
+    { code: '04 PLAYBOOK', line: 'Saved to shared team handbook' },
+  ],
+};
+
+const DEFAULT_SIMULATION_ROWS: Array<{ code: string; line: string }> = [
+  { code: '03:02 UTC', line: 'P1 outage detected on payment API' },
+  { code: '03:04 UTC', line: 'Incident Lead assigned, bridge open' },
+  { code: '03:09 UTC', line: 'Customer status update posted' },
+  { code: '03:24 UTC', line: 'Service restored · Review logged' },
+];
+
+function ServiceSimulation({ serviceId }: Readonly<{ serviceId: string }>): ReactElement {
   const reduce = useReducedMotion();
   const [tick, setTick] = useState(0);
 
@@ -20,58 +54,22 @@ function ServiceSimulation({ serviceId }: { serviceId: string }): ReactElement {
   }, [reduce, serviceId]);
 
   const activeStep = reduce ? 3 : tick;
-
-  const rows: Array<{ code: string; line: string }> =
-    serviceId === 'ai-automation'
-      ? [
-          { code: '01 INBOX', line: 'Lead: "Need AC replacement quote"' },
-          { code: '02 REPLY', line: 'Drafted & sent reply in 42s' },
-          { code: '03 SHEET', line: 'CRM logged + owner notified' },
-          { code: '04 BOOKED', line: 'Thu 10:30 AM confirmed' },
-        ]
-      : serviceId === 'websites-redesigns'
-        ? [
-            { code: '01 AUDIT', line: 'Mobile speed & conversion leaks' },
-            { code: '02 COPY', line: 'Clear headline & service flow' },
-            { code: '03 SEO', line: 'Metadata, schema & sitemap.xml' },
-            { code: '04 LIVE', line: 'Quote form to owner inbox' },
-          ]
-        : serviceId === 'mvps-web-apps'
-          ? [
-              { code: '01 LANDING', line: 'Clear offer + account signup' },
-              { code: '02 AUTH', line: 'User login & workspace roles' },
-              { code: '03 CORE', line: 'Primary dashboard & Postgres API' },
-              { code: '04 STRIPE', line: 'Checkout + webhook billing live' },
-            ]
-          : serviceId === 'ai-training'
-            ? [
-                { code: '01 SOURCE', line: 'Patient John · DOB 04/12 · ID #882' },
-                { code: '02 GUARDRAIL', line: 'Redacting PII before prompt...' },
-                { code: '03 TEMPLATE', line: 'Summarize prep checklist [SAFE]' },
-                { code: '04 PLAYBOOK', line: 'Saved to shared team handbook' },
-              ]
-            : [
-                { code: '03:02 UTC', line: 'P1 outage detected on payment API' },
-                { code: '03:04 UTC', line: 'Incident Lead assigned, bridge open' },
-                { code: '03:09 UTC', line: 'Customer status update posted' },
-                { code: '03:24 UTC', line: 'Service restored · Review logged' },
-              ];
+  const rows = SERVICE_SIMULATION_ROWS[serviceId] ?? DEFAULT_SIMULATION_ROWS;
 
   return (
     <div className="space-y-2.5">
       {rows.map((row, idx) => {
         const active = idx === activeStep;
         const done = idx < activeStep;
+        const rowStyle = active
+          ? 'border-[var(--accent)]/60 bg-[var(--accent-soft)] text-[var(--ink)]'
+          : done
+            ? 'border-white/10 bg-[#0a0b0f] text-[var(--ink-secondary)]'
+            : 'border-white/[0.06] bg-[#0a0b0f]/60 text-[var(--ink-muted)]';
         return (
           <div
             key={row.code}
-            className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-colors duration-300 ${
-              active
-                ? 'border-[var(--accent)]/60 bg-[var(--accent-soft)] text-[var(--ink)]'
-                : done
-                  ? 'border-white/10 bg-[#0a0b0f] text-[var(--ink-secondary)]'
-                  : 'border-white/[0.06] bg-[#0a0b0f]/60 text-[var(--ink-muted)]'
-            }`}
+            className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-colors duration-300 ${rowStyle}`}
           >
             <span
               className={`shrink-0 font-mono text-[12px] tabular-nums whitespace-nowrap ${

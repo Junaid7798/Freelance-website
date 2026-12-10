@@ -92,7 +92,7 @@ function TexturePlaneMesh({
   hoveredRef,
   mouseUvRef,
   planeAspect,
-}: PlaneMeshProps): ReactElement | null {
+}: Readonly<PlaneMeshProps>): ReactElement | null {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const hoverSmooth = useRef(0);
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
@@ -182,7 +182,7 @@ export default function WebGLWorkPlane({
   priority = false,
   loading,
   sizes = '(max-width: 1024px) 100vw, 60vw',
-}: WebGLWorkPlaneProps): ReactElement {
+}: Readonly<WebGLWorkPlaneProps>): ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
   const hoveredRef = useRef(false);
   const mouseUvRef = useRef(new THREE.Vector2(0.5, 0.5));

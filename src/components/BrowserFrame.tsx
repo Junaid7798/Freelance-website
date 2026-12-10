@@ -88,14 +88,12 @@ export function BrowserFrame({
           return;
         }
         const first = focusables[0];
-        const last = focusables[focusables.length - 1];
+        const last = focusables.at(-1);
+        if (!first || !last) return;
         if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        } else if (!dialogRef.current.contains(document.activeElement)) {
+        } else if ((!event.shiftKey && document.activeElement === last) || !dialogRef.current.contains(document.activeElement)) {
           event.preventDefault();
           first.focus();
         }
@@ -197,13 +195,16 @@ export function BrowserFrame({
             role="dialog"
             aria-modal="true"
             aria-label={`Full size preview: ${urlLabel}`}
-            onClick={closeZoom}
-            className="fixed inset-0 z-[85] flex items-center justify-center bg-[#070709]/92 p-4 backdrop-blur-md sm:p-8"
+            className="fixed inset-0 z-[85] flex items-center justify-center p-4 sm:p-8"
           >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="machined-shell w-full max-w-6xl"
-            >
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label="Close full size preview"
+              onClick={closeZoom}
+              className="fixed inset-0 bg-[#070709]/92 backdrop-blur-md"
+            />
+            <div className="machined-shell relative z-10 w-full max-w-6xl">
               <div className="machined-core overflow-hidden">
                 <div className="flex items-center justify-between border-b border-[var(--rule)] px-4 py-3">
                   <span className="font-mono text-[13px] text-[var(--ink-secondary)]">{urlLabel}</span>

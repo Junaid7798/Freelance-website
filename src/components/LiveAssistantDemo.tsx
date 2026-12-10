@@ -52,7 +52,8 @@ export function LiveAssistantDemo(): ReactElement {
     const trimmed = questionText.trim();
     if (!trimmed || loading) return;
 
-    const nextMessages: ChatMessage[] = [...messages, { role: 'user', content: trimmed }];
+    const previousMessages = messages;
+    const nextMessages: ChatMessage[] = [...previousMessages, { role: 'user', content: trimmed }];
     setMessages(nextMessages);
     setInput('');
     setChatError(null);
@@ -71,14 +72,14 @@ export function LiveAssistantDemo(): ReactElement {
 
       const data = (await res.json()) as { reply?: string; error?: string };
       if (!res.ok || !data.reply) {
-        setMessages(messages);
+        setMessages(previousMessages);
         setInput((prev) => prev || trimmed);
         setChatError(data.error || 'Could not reach the assistant right now.');
       } else {
         setMessages((prev) => [...prev, { role: 'assistant', content: data.reply! }]);
       }
     } catch {
-      setMessages(messages);
+      setMessages(previousMessages);
       setInput((prev) => prev || trimmed);
       setChatError('Network error reaching assistant. You can write directly to hello@flought.com.');
     } finally {
@@ -261,7 +262,7 @@ export function LiveAssistantDemo(): ReactElement {
               ) : (
                 <div className="p-5 sm:p-6">
                   {leadStatus === 'sent' ? (
-                    <div role="status" className="flex items-start gap-3 rounded-2xl border border-[var(--accent)] bg-[var(--accent-soft)] p-5">
+                    <output className="flex items-start gap-3 rounded-2xl border border-[var(--accent)] bg-[var(--accent-soft)] p-5">
                       <CheckCircle size={20} weight="fill" className="mt-0.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                       <div>
                         <p className="font-display text-lg font-medium text-[var(--ink)]">
@@ -280,7 +281,7 @@ export function LiveAssistantDemo(): ReactElement {
                           Send another note
                         </button>
                       </div>
-                    </div>
+                    </output>
                   ) : (
                     <form onSubmit={handleLeadSubmit} className="relative space-y-4">
                       <p className="text-[16px] text-[var(--ink-secondary)]">

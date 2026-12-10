@@ -78,7 +78,7 @@ export function validateChatMessages(raw: unknown): {
     sanitized.push({ role, content: trimmed });
   }
 
-  if (sanitized[sanitized.length - 1]?.role !== 'user') {
+  if (sanitized.at(-1)?.role !== 'user') {
     return { ok: false, messages: [], error: 'Last message must be from the user.' };
   }
 

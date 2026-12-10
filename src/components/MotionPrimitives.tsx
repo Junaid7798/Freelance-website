@@ -50,7 +50,7 @@ export function MachinedCard({
   children,
   className = '',
   innerClassName = '',
-}: MachinedCardProps): ReactElement {
+}: Readonly<MachinedCardProps>): ReactElement {
   return (
     <div className={`machined-shell ${className}`}>
       <div className={`machined-core ${innerClassName}`}>{children}</div>
