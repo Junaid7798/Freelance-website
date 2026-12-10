@@ -19,8 +19,13 @@ function loadTsModule(relPath) {
   return mod.exports;
 }
 
-const { validateContactSubmission, escapeHtml, createRateLimiter, normalizeWebsiteUrl } =
-  loadTsModule('src/lib/contact.ts');
+const {
+  validateContactSubmission,
+  escapeHtml,
+  sanitizeHeaderText,
+  createRateLimiter,
+  normalizeWebsiteUrl,
+} = loadTsModule('src/lib/contact.ts');
 
 test('validates clean contact form submission', () => {
   const result = validateContactSubmission({
@@ -94,4 +99,8 @@ test('rate limiter enforces window cap and resets after expiry', () => {
   assert.equal(blocked.allowed, false);
   assert.equal(blocked.retryAfterSeconds, 1);
   assert.equal(check('ip-1', 1200).allowed, true);
+});
+
+test('sanitizeHeaderText strips CR/LF and control characters', () => {
+  assert.equal(sanitizeHeaderText("Alex\r\nBcc: attacker@evil.com\x00"), 'Alex Bcc: attacker@evil.com');
 });

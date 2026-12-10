@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Flought | I turn chaos into systems that run themselves';
+export const alt = 'Flought | Websites, AI Workflows & First-Version Software';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -30,16 +30,16 @@ export default function OpenGraphImage(): ImageResponse {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 960 }}>
           <h1 style={{ margin: 0, fontSize: 64, lineHeight: 1.04, fontWeight: 600, letterSpacing: '-0.04em' }}>
-            I turn chaos into systems that run themselves.
+            Websites and AI systems built to run without you.
           </h1>
-          <p style={{ margin: 0, fontSize: 24, lineHeight: 1.4, color: '#B0B2B9' }}>
-            Websites, AI automations, and first-version web apps for small businesses in the US, UK, EU, and Australia.
+          <p style={{ margin: 0, fontSize: 24, lineHeight: 1.4, color: '#B5B8C2' }}>
+            Led by Junaid. Fast websites, quiet AI workflows, and first-version web apps for small businesses worldwide.
           </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(244,243,238,0.16)', paddingTop: 24 }}>
           <span style={{ fontSize: 20, color: '#FF5B1F' }}>hello@flought.com</span>
-          <span style={{ fontSize: 20, color: '#7A7D87' }}>India, working worldwide</span>
+          <span style={{ fontSize: 20, color: '#9397A3' }}>India, working worldwide</span>
         </div>
       </div>
     ),

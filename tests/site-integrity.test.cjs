@@ -91,7 +91,7 @@ test('no visible TODO placeholders remain anywhere in src', () => {
   }
 });
 
-test('supabase packages, workflow card, and legacy routes are removed', () => {
+test('supabase packages, legacy routes, and removed scroll-pin canvases are absent', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.dependencies['@supabase/ssr'], undefined);
   assert.equal(pkg.dependencies['@supabase/supabase-js'], undefined);
@@ -106,35 +106,41 @@ test('supabase packages, workflow card, and legacy routes are removed', () => {
     'src/app/pricing',
     'src/components/AutomationFlowDiagram.tsx',
     'src/components/HeroBackdrop.tsx',
+    'src/components/ChaosStorySection.tsx',
+    'src/components/webgl/ChaosToSignalCanvas.tsx',
+    'src/components/webgl/FooterWordmarkCanvas.tsx',
+    'src/components/webgl/particleShapes.ts',
   ];
   for (const rel of removed) {
     assert.equal(fs.existsSync(path.join(ROOT, rel)), false, `Removed file/dir still exists: ${rel}`);
   }
 });
 
-test('no postal address or hard-coded resend key in source', () => {
+test('no postal address or hard-coded resend key in source and founder identity is present', () => {
   const siteContent = read('src/content/site.ts');
   assert.match(siteContent, /India, working worldwide/);
+  assert.match(siteContent, /name:\s*'Junaid'/);
   const actionsContent = read('src/app/contact/actions.ts');
   assert.equal(/re_[a-zA-Z0-9]{16,}/.test(actionsContent), false, 'Possible hard-coded Resend key');
   assert.match(actionsContent, /process\.env\.RESEND_API_KEY/);
 });
 
-test('particle shape buffers generate finite coordinates across all 5 formations', () => {
-  const ts = require('typescript');
-  const source = read('src/components/webgl/particleShapes.ts');
-  const transpiled = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-  });
-  const mod = { exports: {} };
-  const fn = new Function('exports', 'require', 'module', transpiled.outputText);
-  fn(mod.exports, require, mod);
-  const buffers = mod.exports.buildParticleBuffers(200);
-  assert.equal(buffers.count, 200);
-  for (const key of ['chaos', 'knot', 'pulse', 'streamlines', 'browser', 'randoms']) {
-    assert.equal(buffers[key].length, 600);
-    for (let i = 0; i < buffers[key].length; i++) {
-      assert.equal(Number.isFinite(buffers[key][i]), true, `Non-finite float in ${key}[${i}]`);
-    }
+test('upgraded typography drops mixed Newsreader serif and uses unified grotesk stack', () => {
+  const layout = read('src/app/layout.tsx');
+  assert.equal(layout.includes('Newsreader'), false, 'Legacy Newsreader mixed serif font still imported');
+  assert.match(layout, /Space_Grotesk/);
+  assert.match(layout, /Geist/);
+});
+
+test('brand SVGs use Signal Orange palette and legacy google-g asset is removed', () => {
+  for (const rel of [
+    'public/flought-mark.svg',
+    'public/assets/brand/flought-lockup.svg',
+    'public/assets/brand/flought-lockup-reverse.svg',
+  ]) {
+    const svg = read(rel);
+    assert.match(svg, /#FF5B1F/);
+    assert.equal(/#6F8CFF|#3155E7/i.test(svg), false, `Legacy blue found in ${rel}`);
   }
+  assert.equal(fs.existsSync(path.join(ROOT, 'public/assets/brand/google-g.png')), false);
 });

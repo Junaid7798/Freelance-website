@@ -6,6 +6,7 @@ import { SITE_CONFIG } from '@/content/site';
 import {
   createRateLimiter,
   escapeHtml,
+  sanitizeHeaderText,
   validateContactSubmission,
   type ContactFormInput,
 } from '@/lib/contact';
@@ -14,6 +15,7 @@ export interface ContactActionState {
   status: 'idle' | 'success' | 'error';
   message?: string;
   fieldErrors?: Partial<Record<keyof ContactFormInput, string>>;
+  values?: Omit<ContactFormInput, 'honeypot'>;
 }
 
 const checkRateLimit = createRateLimiter({ windowMs: 15 * 60 * 1000, maxRequests: 5 });
@@ -41,6 +43,15 @@ export async function submitContactForm(
     honeypot: String(formData.get('companyFax') ?? ''),
   };
 
+  const preservedValues: Omit<ContactFormInput, 'honeypot'> = {
+    name: input.name,
+    email: input.email,
+    businessWebsite: input.businessWebsite,
+    service: input.service,
+    budgetRange: input.budgetRange,
+    message: input.message,
+  };
+
   const validation = validateContactSubmission(input);
   if (validation.isSpam) {
     return {
@@ -54,6 +65,7 @@ export async function submitContactForm(
       status: 'error',
       message: 'Please review the highlighted fields below.',
       fieldErrors: validation.errors,
+      values: preservedValues,
     };
   }
 
@@ -64,6 +76,7 @@ export async function submitContactForm(
     return {
       status: 'error',
       message: `Too many requests from this connection. Please wait ${Math.ceil(limit.retryAfterSeconds / 60)} minute(s) or email ${SITE_CONFIG.email} directly.`,
+      values: preservedValues,
     };
   }
 
@@ -72,6 +85,7 @@ export async function submitContactForm(
     return {
       status: 'error',
       message: `Contact email delivery is not configured yet in this preview environment. Please email ${SITE_CONFIG.email} directly.`,
+      values: preservedValues,
     };
   }
 
@@ -117,7 +131,7 @@ export async function submitContactForm(
         from: fromAddress,
         to: [toAddress],
         reply_to: data.email,
-        subject: `Flought inquiry from ${data.name} (${data.service})`,
+        subject: `Flought inquiry from ${sanitizeHeaderText(data.name)} (${sanitizeHeaderText(data.service)})`,
         html,
         text,
       }),
@@ -128,6 +142,7 @@ export async function submitContactForm(
       return {
         status: 'error',
         message: `I could not send your message right now. Please email ${SITE_CONFIG.email} directly.`,
+        values: preservedValues,
       };
     }
 
@@ -139,6 +154,7 @@ export async function submitContactForm(
     return {
       status: 'error',
       message: `I could not reach the mail service right now. Please email ${SITE_CONFIG.email} directly.`,
+      values: preservedValues,
     };
   }
 }

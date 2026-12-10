@@ -79,9 +79,11 @@ export const SITE_CONFIG = {
   regionsServed: ['US', 'UK', 'EU', 'Australia'],
   bookingUrl: '',
   founder: {
-    name: '',
-    role: 'Independent builder & former Major Incident Manager',
+    name: 'Junaid',
+    role: 'Founder & Lead Engineer (Former Major Incident Manager)',
     photoPath: '',
+    githubUrl: 'https://github.com/Junaid7798',
+    linkedinUrl: '',
   },
   primaryCtaLabel: 'Book a free call',
   primaryCtaHref: '/contact',
@@ -97,84 +99,106 @@ export const NAV_ITEMS: NavItem[] = [
 
 export const HOME_COPY = {
   hero: {
-    headlinePrefix: 'I turn chaos into ',
-    headlineAccent: 'systems',
-    headlineSuffix: ' that run themselves.',
+    headline: 'Websites and AI systems built to run without you.',
     subtext:
-      'Nine years leading 3 a.m. enterprise incident response. Now I build fast websites, AI automations, and MVPs for small businesses.',
+      'Fast websites, quiet AI workflows, and first-version web apps. Engineered by Junaid with 9+ years of incident discipline.',
     primaryCta: SITE_CONFIG.primaryCtaLabel,
-    secondaryCta: "See what I've built",
+    secondaryCta: 'See shipped work',
     secondaryHref: '/work',
   },
-  storyChapters: [
-    {
-      id: 'chaos',
-      title: 'The noise',
-      copy: 'Missed inquiries, overflowing inboxes, and manual copy-paste across disconnected tools.',
+  outcomesBento: {
+    headline: 'Built to fix the bottlenecks costing you inquiries and hours.',
+    subtext:
+      'Direct engineering for small service businesses and founders across the US, UK, EU, and Australia.',
+    serviceBusiness: {
+      tag: 'For service businesses',
+      title: 'Answer leads in 60 seconds, not next morning.',
+      copy: 'Connect your web forms, inbox, spreadsheets, and calendar so inquiries get accurate replies and bookings automatically while you stay with clients.',
+      flow: [
+        { code: '01 INQUIRY', detail: 'Web form or inbox request arrives' },
+        { code: '02 REPLY', detail: 'Grounded answer sent within 60s' },
+        { code: '03 RECORD', detail: 'Logged to Google Sheets or CRM' },
+        { code: '04 BOOKED', detail: 'Calendar slot confirmed + owner alerted' },
+      ],
     },
-    {
-      id: 'incident',
-      title: 'The 3 a.m. discipline',
-      copy: 'Nine years as a Major Incident Manager taught me to cut panic, isolate root causes, and keep critical systems calm.',
+    founderMvp: {
+      tag: 'For early founders',
+      title: 'Turn a spreadsheet or brief into a working v1.',
+      copy: 'Skip months of slide decks. Launch a real browser product with authentication, database persistence, Stripe billing, and clean code you own outright.',
+      pillars: [
+        'Next.js & TypeScript',
+        'Auth & User Roles',
+        'Postgres Data Layer',
+        'Stripe Checkout Live',
+      ],
     },
-    {
-      id: 'systems',
-      title: 'Systems that run themselves',
-      copy: 'Fast websites and quiet AI workflows that answer leads, book calendars, and stay under your ownership.',
+    incidentDiscipline: {
+      tag: 'Reliability standard',
+      title: 'Backed by 9+ years leading 3 a.m. Major Incidents.',
+      copy: 'ITIL 4 Foundation certified. Every website, AI workflow, and web app ships with input validation, fallback routing, and clear error alerts so silent failures never drop customer leads.',
+      proofPoints: [
+        '9+ years enterprise P1/P2 ops',
+        'Written fixed quote in 48 hours',
+        '100% code & account ownership',
+      ],
     },
-  ],
+  },
   workSection: {
-    headline: 'Selected work',
-    intro: 'Real software I designed, coded, and shipped myself.',
-    linkLabel: 'View all builds',
+    headline: 'Real software running in production',
+    intro: 'Live products Junaid designed, engineered, and shipped end-to-end.',
+    linkLabel: 'Open all case notes',
   },
   servicesSection: {
-    headline: 'Capabilities',
-    subtext: 'Five focused disciplines. Hover to preview, click to inspect what is included.',
-    linkLabel: 'Explore all services',
+    headline: 'What Flought builds',
+    subtext: 'Select a capability to inspect workflow steps, a real business scenario, and delivery timeline.',
+    linkLabel: 'Compare full scopes',
+  },
+  processStrip: {
+    headline: 'Clear scope, fixed price, zero lock-in',
+    linkLabel: 'View full process & FAQ',
   },
   finalCta: {
-    headline: 'Ready to bring order to the busywork?',
+    headline: 'Ready to turn messy workflows into dependable systems?',
     subtext:
-      'Send a short note about your business. You will hear back directly from me within one business day.',
+      'Share what needs sorting out on a quick note or 30-minute call. You will hear back directly from Junaid within one business day.',
     primaryCta: SITE_CONFIG.primaryCtaLabel,
   },
 };
 
 export const PROCESS_COPY = {
-  headline: 'How I work',
+  headline: 'How projects run',
   intro:
-    'You work straight with the builder from our first call to handover. No account managers, no lock-in, and fixed quotes before payment.',
+    'You work directly with Junaid from our first call through launch. No account managers, no platform lock-in, and fixed quotes before payment.',
   facts: [
-    'Direct with the builder, never an account manager',
-    'Clear written plan and fixed quote within 48 hours',
-    'Live preview link shared at every stage of the build',
-    'Code, domain, and cloud accounts stay 100% yours',
+    'Direct with Junaid, never passed to junior handoffs',
+    'Written scope and fixed quote delivered within 48 hours',
+    'Live staging URL updated throughout the build',
+    'Domains, repositories, and cloud accounts stay 100% yours',
   ],
   steps: [
     {
       number: '01',
-      title: 'A free 30-minute call',
+      title: 'Free 30-minute walkthrough',
       description:
-        'You walk me through how inquiries, bookings, or admin work run today. I tell you plainly what is worth automating or rebuilding and what can wait.',
+        'You walk me through how inquiries, bookings, or admin tasks run today. I tell you plainly what is worth automating or rebuilding and what can stay simple.',
     },
     {
       number: '02',
       title: 'Written plan and quote within 48 hours',
       description:
-        'I send a concise scope listing deliverables, milestones, timeline, and a fixed price before any money changes hands.',
+        'You receive a clear scope outlining deliverables, milestones, timeline, and a fixed price before any money changes hands.',
     },
     {
       number: '03',
-      title: 'A preview link at every stage',
+      title: 'Live preview links at every milestone',
       description:
-        'I build in short cycles and send a live URL you can click through on your phone or laptop as each piece comes together.',
+        'Work ships in short cycles to a real staging URL so you can test flows on your phone and laptop while they are built.',
     },
     {
       number: '04',
-      title: 'Handover, and you own everything',
+      title: 'Launch inside your own accounts',
       description:
-        'We launch inside your own accounts and domain. I record a walkthrough for your staff, and optional ongoing support is available if needed.',
+        'Everything deploys under your domain, Git repository, and cloud workspace, backed by plain-English documentation and a recorded walkthrough.',
     },
   ] satisfies ProcessStep[],
 };
@@ -185,32 +209,32 @@ export const FAQ_COPY = {
     {
       question: 'Who is Flought a good fit for?',
       answer:
-        'Small service businesses and early-stage founders in the US, UK, EU, and Australia. Typical clients run clinics, law offices, HVAC and trade businesses, real estate teams, coaching practices, or local shops.',
+        'Small service businesses and early-stage founders in the US, UK, EU, and Australia. Typical clients run clinics, law offices, HVAC and trade businesses, real estate teams, consultancies, or SaaS first versions.',
     },
     {
-      question: 'Why are there no prices listed on the site?',
+      question: 'Why are there no fixed package prices listed on the site?',
       answer:
-        'A focused clinic website, an inbox-to-CRM automation, and a custom MVP take very different scopes of work. After a free 30-minute call, I send a written plan and fixed quote within 48 hours.',
+        'A focused clinic website, an inbox-to-CRM automation, and a custom MVP with billing require very different scopes. After a free 30-minute call, you get a written plan and fixed quote within 48 hours.',
     },
     {
       question: 'Do I have to replace Google Workspace or my current CRM?',
       answer:
-        'No. Almost every automation I write connects straight to the tools your team already uses: Google Workspace, web forms, spreadsheets, calendars, email inboxes, and CRMs.',
+        'No. Automations connect directly into the tools your team already relies on: Google Workspace, web forms, spreadsheets, calendars, email inboxes, and CRMs.',
     },
     {
-      question: 'How do time zones work since you are in India?',
+      question: 'How do time zones work since you are based in India?',
       answer:
-        'My hours overlap cleanly with the UK, EU, and Australia, and I keep morning and evening call slots for US East and West Coast owners. Between calls, you always have a live preview link.',
+        'Working hours overlap cleanly with the UK, EU, and Australia, with dedicated morning and evening call windows reserved for US East and West Coast owners.',
     },
     {
       question: 'Do I own the website, automations, and code?',
       answer:
-        'Yes, 100%. Everything deploys into accounts owned by your business, with full repository access and plain-language notes handed over at launch.',
+        'Yes, 100%. Everything deploys into accounts owned by your business, with full repository access and clear documentation handed over at launch.',
     },
     {
       question: 'What happens once the build goes live?',
       answer:
-        'I walk you and your staff through how everything works and leave written documentation. Optional ongoing support or a retainer is available whenever you want updates or new workflows.',
+        'I walk you and your team through how every piece operates and leave written runbooks. Optional ongoing support is available whenever you want updates or new workflows.',
     },
   ] satisfies FaqItem[],
 };
@@ -223,44 +247,44 @@ export const SERVICES: ServiceItem[] = [
     title: 'AI automation and AI agents',
     shortTitle: 'AI Automation & Agents',
     summary:
-      'Workflows connecting your forms, inbox, spreadsheets, and CRM so leads get answered fast and manual admin disappears.',
+      'Workflows connecting your forms, inbox, spreadsheets, and CRM so leads receive fast answers and manual data entry disappears.',
     concreteExample:
-      'A clinic website form that replies within a minute, answers basic prep questions, logs the inquiry in your sheet or CRM, and books the patient into your calendar.',
+      'A clinic website form that replies within a minute, answers prep questions from approved facts, logs the inquiry in your sheet or CRM, and books the patient into your calendar.',
     whoItsFor: [
       'Service businesses losing warm inquiries while staff are out on jobs or with clients',
-      'Small teams copying data by hand between forms, email inboxes, PDFs, and spreadsheets',
-      'Owners who want instant follow-ups and booking assistants without hiring extra admin staff',
+      'Small teams copying details manually between web forms, email inboxes, PDFs, and spreadsheets',
+      'Owners who want reliable follow-ups and booking assistants without adding admin headcount',
     ],
     problemsSolved: [
-      'New inquiries sitting unanswered for hours while you or your staff are with clients.',
+      'New leads sitting unanswered for hours while you or your staff are busy.',
       'Copying names, phone numbers, and notes by hand between email, forms, invoices, and sheets.',
-      'Missed follow-ups on sent quotes and forgotten customer review requests.',
+      'Forgotten follow-ups on sent quotes and inconsistent review requests.',
     ],
     examples: [
       'Lead capture and instant tailored follow-up',
-      'AI chat or booking assistant on your website',
-      'Inbox triage, automatic quotes, invoices, and document extraction',
-      'CRM updates and review requests across Google Workspace, forms, and email',
+      'Grounded website intake or booking assistant',
+      'Inbox triage, automatic quotes, invoices, and PDF extraction',
+      'CRM updates and review triggers across Google Workspace and email',
     ],
     exampleBuilds: [
       {
         title: 'Clinic inquiry & booking responder',
         summary:
-          'Answers incoming web leads within 60 seconds, qualifies appointment type, logs notes to Google Sheets or CRM, and shares your calendar link.',
+          'Answers incoming web leads within 60 seconds, qualifies appointment type, logs notes to Google Sheets or CRM, and shares your booking link.',
       },
       {
         title: 'Invoice & quote PDF extractor',
         summary:
-          'Watches an accounts inbox for supplier PDFs, extracts line totals and due dates cleanly, flags low-confidence fields, and queues accounting drafts.',
+          'Watches an accounts inbox for supplier PDFs, extracts line totals and due dates, flags low-confidence fields, and prepares accounting entries.',
       },
       {
         title: 'Post-job CRM & review trigger',
         summary:
-          'Updates customer records when a job is marked complete in your calendar or sheet and schedules a polite follow-up note.',
+          'Updates customer records when a job is marked complete in your calendar or sheet and schedules a polite review follow-up.',
       },
     ],
     whatsIncluded: [
-      'Audit of your current inbox, form, sheet, and CRM flow',
+      'Audit of your current inbox, form, sheet, and CRM workflow',
       'Custom automation build with error alerts and fallback handling',
       'Human-approval checkpoints wherever accuracy matters',
       'Plain-language documentation and a recorded team walkthrough',
@@ -308,21 +332,21 @@ export const SERVICES: ServiceItem[] = [
     title: 'Websites and redesigns',
     shortTitle: 'Websites & Redesigns',
     summary:
-      'Fast, mobile-first websites with clear calls to action, contact and booking forms, built-in SEO basics, and analytics.',
+      'Fast, mobile-first websites with clear calls to action, quote and booking forms, technical SEO essentials, and analytics.',
     concreteExample:
-      'Replacing a slow builder site for an HVAC contractor with a responsive page where homeowners request a quote in 30 seconds and get an instant confirmation.',
+      'Replacing a sluggish builder site for an HVAC contractor with a responsive page where homeowners request a quote in 30 seconds and get an instant confirmation.',
     whoItsFor: [
-      'Local and regional businesses whose current website feels slow, dated, or hard to use on mobile',
-      'Clinics, trades, law offices, and consultants that rely on qualified inbound calls and quote forms',
+      'Local and regional businesses whose current website feels slow, dated, or awkward on mobile',
+      'Clinics, trades, law offices, and consultants that rely on qualified calls and quote requests',
       'Owners tired of bloated page builders that break on updates and hide clear calls to action',
     ],
     problemsSolved: [
       'An outdated site that undersells the quality of service your business delivers.',
-      'Mobile visitors leaving because there is no clear path to book or request a quote.',
+      'Mobile visitors leaving because there is no obvious path to book or request a quote.',
       'Slow page loads and missing search structure holding back local visibility.',
     ],
     examples: [
-      'Full design overhaul and clear copy structure',
+      'Full visual overhaul and clear conversion copy',
       'Quote request, contact, and calendar booking flows',
       'On-page SEO essentials, schema markup, and Open Graph previews',
       'Privacy-friendly analytics setup',
@@ -393,13 +417,13 @@ export const SERVICES: ServiceItem[] = [
     title: 'MVPs and web apps',
     shortTitle: 'MVPs & Web Apps',
     summary:
-      'Turning an early founder idea into a working first version with a landing page, login, dashboard, and payments.',
+      'Turning an early founder idea into a working first version with landing page, user accounts, dashboard, and Stripe billing.',
     concreteExample:
-      'Taking a specialist workflow from spreadsheets and notes into a working web app with user accounts, Stripe checkout, and a dashboard ready for real users.',
+      'Taking a specialist workflow from fragile spreadsheets into a live web app with user login, Stripe checkout, and a dashboard ready for paying customers.',
     whoItsFor: [
-      'Early-stage founders ready to ship a real product rather than click-through slides',
-      'Service owners productizing an internal workflow into a paid client portal or tool',
-      'Teams replacing brittle multi-tab spreadsheets with a dependable browser app',
+      'Early-stage founders ready to ship a real product rather than static prototypes',
+      'Service owners turning an internal workflow into a paid client portal or tool',
+      'Teams replacing brittle multi-tab spreadsheets with a dependable browser application',
     ],
     problemsSolved: [
       'Months spent planning without putting anything working in front of real users.',
@@ -476,9 +500,9 @@ export const SERVICES: ServiceItem[] = [
     title: 'AI training and setup for teams',
     shortTitle: 'Team AI Training',
     summary:
-      'Practical sessions showing staff how to use AI tools safely and reliably inside their actual daily work.',
+      'Practical live sessions showing staff how to use AI tools safely and reliably inside their actual daily admin work.',
     concreteExample:
-      'A live workshop with an operations or legal admin team on summarizing documents safely without leaking client data into public model training.',
+      'A workshop with an operations or legal admin team on summarizing documents accurately without leaking client data into public model training.',
     whoItsFor: [
       'Small business teams paying for AI seats nobody really knows how to use well',
       'Clinics, legal practices, and agencies worried about staff pasting private data into public tools',
@@ -559,7 +583,7 @@ export const SERVICES: ServiceItem[] = [
     title: 'IT operations and incident management consulting',
     shortTitle: 'IT Ops & Incident Management',
     summary:
-      'Built on 9+ years as a Major Incident Manager on enterprise accounts (ITIL 4 Foundation certified).',
+      'Playbooks, severity frameworks, and escalation clarity built on 9+ years as an enterprise Major Incident Manager (ITIL 4 Foundation).',
     concreteExample:
       'Setting up P1/P2 severity definitions, on-call escalation paths, customer status templates, and blameless post-incident reviews for a growing MSP or SaaS team.',
     whoItsFor: [
@@ -647,14 +671,14 @@ export const BUILDS: BuildItem[] = [
     yearNote: 'Featured live build',
     domainLabel: 'browsertoolset.com',
     oneLiner:
-      '147+ free PDF, image, video, and developer tools that run fully inside the browser, with no login and files never leaving your device.',
-    annotation: '147+ tools, no login, local browser execution',
+      '147+ free PDF, image, video, and developer tools that run strictly inside the browser with zero sign-up or file uploads.',
+    annotation: '147+ tools running locally in browser memory',
     details:
-      'Every compression, merge, conversion, and formatting task runs locally in browser memory so private documents never touch an external server.',
+      'Every compression, merge, conversion, and formatting task executes client-side via WebAssembly and Web Workers so private documents never leave your device.',
     problem:
       'People wanting to merge a PDF, compress an image, or convert audio usually hit ad-heavy upload sites that require accounts or send private files to remote servers.',
     whatIBuilt:
-      'I designed and coded a fast catalog of 147+ specialized tools powered by client-side WebAssembly and Canvas pipelines, zero sign-up walls, and instant keyboard search.',
+      'I designed and engineered a fast catalog of 147+ specialized tools powered by client-side WebAssembly and Canvas pipelines, zero sign-up walls, and instant keyboard search.',
     keyFeatures: [
       '147+ utilities spanning PDF, image, video, audio, text, and developer workflows',
       'Zero file uploads: processing runs strictly inside local browser memory',
@@ -687,14 +711,14 @@ export const BUILDS: BuildItem[] = [
     yearNote: 'Live SaaS product',
     domainLabel: 'khatalens.com',
     oneLiner:
-      'Turns multi-page invoice PDFs, photos, and bank lines into structured, Tally-ready GST reconciliation for accounting desks.',
+      'Turns multi-page invoice PDFs, bill photos, and bank lines into structured, Tally-ready GST reconciliation.',
     annotation: 'Bill scan to GSTR-2B match & Tally export',
     details:
-      'Extracts invoice fields with confidence flags, reconciles GSTR-2B and bank entries, and exports structured files ready for accounting import.',
+      'Extracts invoice fields with visual confidence checks, reconciles GSTR-2B and bank entries, and exports structured vouchers ready for accounting import.',
     problem:
       'Accounting clerks spend hours manually typing vendor GST numbers, invoice dates, tax splits, and bank matches from scanned PDFs and phone photos.',
     whatIBuilt:
-      'I built KhataLens end-to-end as an accounting workflow SaaS that parses mixed invoices, flags uncertain fields visually, reconciles against GSTR-2B and bank lines, and outputs Tally-compatible exports.',
+      'I built KhataLens end-to-end as an accounting workflow SaaS that parses mixed invoices, highlights uncertain fields visually, reconciles against GSTR-2B and bank lines, and outputs Tally-compatible exports.',
     keyFeatures: [
       'Multi-page PDF and bill-photo extraction tuned for Indian GST invoices',
       'Visual confidence indicators highlighting fields needing a quick human check',
@@ -726,7 +750,7 @@ export const BUILDS: BuildItem[] = [
     yearNote: 'Shipped desktop app',
     domainLabel: 'github.com/Junaid7798/LocalFlow',
     oneLiner:
-      'Offline Windows push-to-talk speech-to-text built on Whisper so spoken notes never leave the machine.',
+      'Offline Windows push-to-talk speech-to-text built on Whisper so spoken notes never leave your machine.',
     annotation: 'Local Whisper dictation, zero cloud audio',
     details:
       'Hold a global hotkey, speak naturally, and insert clean text right at your cursor using local whisper.cpp inference with deterministic cleanup.',
@@ -761,18 +785,18 @@ export const BUILDS: BuildItem[] = [
   {
     id: 'flought-v1',
     slug: 'flought',
-    name: 'Flought (page builder)',
-    yearNote: 'Past product',
+    name: 'Flought (page builder v1)',
+    yearNote: 'Archived SaaS build',
     domainLabel: 'archive/link-in-bio',
     oneLiner:
-      'My earlier link-in-bio and personal page builder SaaS for creators and small businesses, archived before pivoting Flought into a studio.',
-    annotation: 'Earlier SaaS product, preserved in git archive',
+      'Earlier link-in-bio and modular page builder SaaS for creators and small businesses, preserved in git archive.',
+    annotation: 'Prior full-stack SaaS product, preserved in git archive',
     details:
-      'Engineered full-stack with live mobile preview, modular drag-and-reorder blocks, theme presets, lead capture, and custom domain routing.',
+      'Engineered full-stack with live mobile preview, modular drag-and-reorder blocks, curated themes, lead capture, and custom domain routing.',
     problem:
       'Most personal page tools locked creators into rigid one-column link lists with cramped styling and slow mobile loading.',
     whatIBuilt:
-      'Before focusing Flought on studio builds for small businesses, I designed and built this full page-builder SaaS with live studio controls, responsive bento layouts, and publish snapshots.',
+      'Before focusing Flought on client websites, AI automations, and custom software, I engineered this full page-builder SaaS with live studio controls, responsive bento layouts, and publish snapshots.',
     keyFeatures: [
       'Real-time mobile and desktop preview synced directly to editor state',
       'Curated theme engine with custom color, typography, and cover controls',
@@ -803,14 +827,14 @@ export const BUILDS: BuildItem[] = [
 export const ABOUT_COPY = {
   headline: 'Calm when systems break. Particular about how they work.',
   intro:
-    'Flought is a one-person software and AI automation studio based in India, working worldwide with small businesses across the US, UK, EU, and Australia.',
+    'Flought is an independent software and AI automation studio led by Junaid in India, working worldwide with small businesses and founders across the US, UK, EU, and Australia.',
   storyParagraphs: [
     'For 9+ years, my job on enterprise accounts was leading Major Incidents at 3 a.m. (ITIL 4 Foundation certified). When live infrastructure went down, buzzwords did not help. You stayed calm, communicated clearly, found the real root cause, and made sure it stayed fixed.',
-    'In 2026, I moved full-time into shipping my own web and AI software, from 147+ local utilities on BrowserToolset.com to offline Whisper dictation in LocalFlow and invoice reconciliation in KhataLens.',
-    'Small business owners kept asking for the same practical foundation: a fast website that represents their standards properly, and quiet automations that stop leads and admin from falling through the cracks.',
+    'In 2026, I moved full-time into building my own web and AI software, from 147+ local utilities on BrowserToolset.com to offline Whisper dictation in LocalFlow and invoice reconciliation in KhataLens.',
+    'Small business owners and early founders kept asking for the same practical foundation: a fast website that wins trust on mobile, quiet automations that stop leads from slipping away, and dependable first-version software they own 100%.',
   ],
   howIWork: [
-    'You work directly with me from our initial 30-minute call through handover. There are no account managers translating requests.',
+    'You work directly with Junaid from our initial 30-minute call through launch. There are no account managers translating requests.',
     'Every project starts with a fixed written scope and price within 48 hours of our call, plus live staging previews as work progresses.',
     'Everything ships into domains, code repositories, and cloud accounts your business owns 100%.',
   ],
@@ -837,9 +861,10 @@ export const ABOUT_COPY = {
     },
   ] satisfies PrincipleItem[],
   highlights: [
+    { label: 'Founder', value: 'Junaid' },
     { label: 'Background', value: '9+ years Major Incident Management' },
     { label: 'Certification', value: 'ITIL 4 Foundation' },
-    { label: 'Own software', value: 'BrowserToolset, KhataLens, LocalFlow, Flought v1' },
+    { label: 'Own software', value: 'BrowserToolset, KhataLens, LocalFlow' },
     { label: 'Location', value: 'India, working worldwide' },
   ],
 };
@@ -847,7 +872,7 @@ export const ABOUT_COPY = {
 export const CONTACT_COPY = {
   headline: 'Tell me what needs sorting out.',
   subtext:
-    'Share a short note about your business and what you want fixed or built. You will hear back directly from me within one business day.',
+    'Share a brief note about your business and what you want fixed or built. Junaid replies directly within one business day.',
   budgetOptions: [
     { value: '', label: 'Optional: Select a budget range (or leave blank)' },
     { value: 'unsure', label: 'Not sure yet, happy to scope it together' },

@@ -3,12 +3,12 @@ import { CalendarBlank, EnvelopeSimple } from '@phosphor-icons/react/dist/ssr';
 import { CONTACT_COPY, SITE_CONFIG } from '@/content/site';
 import { buildPageMetadata } from '@/lib/seo';
 import { ContactForm } from '@/components/ContactForm';
-import { Reveal } from '@/components/MotionPrimitives';
+import { MachinedCard, Reveal } from '@/components/MotionPrimitives';
 
 export const metadata = buildPageMetadata({
   title: 'Contact',
   description:
-    'Send details about your website, AI automation, MVP, or incident consulting need. Direct response from hello@flought.com within one business day.',
+    'Send details about your website, AI automation, MVP, or incident consulting need. Direct response from Junaid at hello@flought.com within one business day.',
   path: '/contact',
 });
 
@@ -16,14 +16,14 @@ export default function ContactPage(): ReactElement {
   const hasBookingLink = Boolean(SITE_CONFIG.bookingUrl);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-5">
           <Reveal>
-            <h1 className="font-display text-4xl font-semibold tracking-[-0.03em] text-[var(--ink)] sm:text-5xl">
+            <h1 className="font-display text-4xl font-semibold tracking-[-0.04em] text-[var(--ink)] sm:text-5xl">
               {CONTACT_COPY.headline}
             </h1>
-            <p className="mt-5 text-[18px] leading-relaxed text-[var(--ink-secondary)]">
+            <p className="mt-5 text-[17px] leading-relaxed text-[var(--ink-secondary)] sm:text-[18px]">
               {CONTACT_COPY.subtext}
             </p>
           </Reveal>
@@ -38,8 +38,8 @@ export default function ContactPage(): ReactElement {
                 <EnvelopeSimple size={17} weight="regular" aria-hidden="true" />
                 <span>{SITE_CONFIG.email}</span>
               </a>
-              <p className="mt-1.5 font-mono text-[13px] text-[var(--ink-muted)]">
-                {SITE_CONFIG.location} · Serving {SITE_CONFIG.regionsServed.join(', ')}
+              <p className="mt-2 font-mono text-[13px] text-[var(--ink-muted)]">
+                {SITE_CONFIG.founder.name} · {SITE_CONFIG.location} · Serving {SITE_CONFIG.regionsServed.join(', ')}
               </p>
             </div>
 
@@ -49,7 +49,7 @@ export default function ContactPage(): ReactElement {
                   Free 30-minute call
                 </h2>
                 <p className="mt-1.5 text-[16px] leading-relaxed text-[var(--ink-secondary)]">
-                  Pick a slot that suits your time zone. You will speak straight with the builder.
+                  Pick a slot that suits your time zone. You will speak directly with {SITE_CONFIG.founder.name}.
                 </p>
                 <div className="mt-4">
                   <a
@@ -65,7 +65,7 @@ export default function ContactPage(): ReactElement {
               </div>
             )}
 
-            <div className="border border-[var(--rule)] bg-[var(--surface)] p-5 text-[16px] leading-relaxed text-[var(--ink-secondary)]">
+            <div className="rounded-2xl border border-white/10 bg-[var(--surface)] p-5 text-[15px] leading-relaxed text-[var(--ink-secondary)]">
               Written plan and fixed quote delivered within 48 hours after our introductory call. No retainers or hidden
               licensing fees.
             </div>
@@ -73,9 +73,9 @@ export default function ContactPage(): ReactElement {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="border border-[var(--rule-strong)] bg-[var(--surface)] p-6 sm:p-9">
+          <MachinedCard innerClassName="p-6 sm:p-9">
             <ContactForm />
-          </div>
+          </MachinedCard>
         </div>
       </div>
     </div>

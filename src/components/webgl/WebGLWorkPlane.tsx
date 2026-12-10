@@ -32,6 +32,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uHover;
   uniform vec2 uMouse;
   uniform vec2 uImageAspect;
+  uniform vec2 uPlaneAspect;
 
   varying vec2 vUv;
   varying float vDist;
@@ -53,7 +54,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   }
 
   void main() {
-    vec2 uv = containUv(vUv, vec2(16.0, 10.0), uImageAspect);
+    vec2 uv = containUv(vUv, uPlaneAspect, uImageAspect);
 
     if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
       gl_FragColor = vec4(0.027, 0.027, 0.035, 1.0);
@@ -83,9 +84,15 @@ interface PlaneMeshProps {
   src: string;
   hoveredRef: React.MutableRefObject<boolean>;
   mouseUvRef: React.MutableRefObject<THREE.Vector2>;
+  planeAspect: THREE.Vector2;
 }
 
-function TexturePlaneMesh({ src, hoveredRef, mouseUvRef }: PlaneMeshProps): ReactElement | null {
+function TexturePlaneMesh({
+  src,
+  hoveredRef,
+  mouseUvRef,
+  planeAspect,
+}: PlaneMeshProps): ReactElement | null {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const hoverSmooth = useRef(0);
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
@@ -116,18 +123,24 @@ function TexturePlaneMesh({ src, hoveredRef, mouseUvRef }: PlaneMeshProps): Reac
 
   const uniforms = useMemo(
     () => ({
-      uTexture: { value: texture },
+      uTexture: { value: null as THREE.Texture | null },
       uHover: { value: 0 },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) },
       uTime: { value: 0 },
-      uImageAspect: { value: imageAspect },
+      uImageAspect: { value: new THREE.Vector2(16, 10) },
+      uPlaneAspect: { value: new THREE.Vector2(16, 10) },
     }),
-    [imageAspect, texture],
+    [],
   );
 
   useFrame((_state, delta) => {
     const mat = materialRef.current;
     if (!mat) return;
+    if (mat.uniforms.uTexture.value !== texture) {
+      mat.uniforms.uTexture.value = texture;
+    }
+    mat.uniforms.uImageAspect.value.copy(imageAspect);
+    mat.uniforms.uPlaneAspect.value.copy(planeAspect);
     const clamped = Math.min(delta, 0.05);
     const target = hoveredRef.current ? 1 : 0;
     hoverSmooth.current = THREE.MathUtils.lerp(
@@ -159,6 +172,7 @@ interface WebGLWorkPlaneProps {
   src: string;
   alt: string;
   priority?: boolean;
+  loading?: 'eager' | 'lazy';
   sizes?: string;
 }
 
@@ -166,24 +180,48 @@ export default function WebGLWorkPlane({
   src,
   alt,
   priority = false,
+  loading,
   sizes = '(max-width: 1024px) 100vw, 60vw',
 }: WebGLWorkPlaneProps): ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
   const hoveredRef = useRef(false);
   const mouseUvRef = useRef(new THREE.Vector2(0.5, 0.5));
+  const leaveTimerRef = useRef<number | null>(null);
 
   const [hasFinePointer, setHasFinePointer] = useState(false);
-  const [hasHovered, setHasHovered] = useState(false);
+  const [canvasMounted, setCanvasMounted] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [contextLost, setContextLost] = useState(false);
+  const [planeAspect, setPlaneAspect] = useState(() => new THREE.Vector2(16, 10));
 
   useEffect(() => {
     const mq = window.matchMedia('(pointer: fine)');
     const sync = () => setHasFinePointer(mq.matches);
     sync();
     mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    return () => {
+      mq.removeEventListener('change', sync);
+      if (leaveTimerRef.current !== null) {
+        window.clearTimeout(leaveTimerRef.current);
+      }
+    };
   }, []);
+
+  function handlePointerEnter() {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+    if (containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setPlaneAspect(new THREE.Vector2(rect.width, rect.height));
+      }
+    }
+    hoveredRef.current = true;
+    setCanvasMounted(true);
+    setIsHovering(true);
+  }
 
   function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
     if (!containerRef.current) return;
@@ -193,19 +231,23 @@ export default function WebGLWorkPlane({
     mouseUvRef.current.set(Math.min(1, Math.max(0, u)), Math.min(1, Math.max(0, v)));
   }
 
+  function handlePointerLeave() {
+    hoveredRef.current = false;
+    setIsHovering(false);
+    // Unmount WebGL canvas cleanly after exit settle so GPU contexts never accumulate
+    leaveTimerRef.current = window.setTimeout(() => {
+      if (!hoveredRef.current) {
+        setCanvasMounted(false);
+      }
+    }, 320);
+  }
+
   return (
     <div
       ref={containerRef}
-      onPointerEnter={() => {
-        hoveredRef.current = true;
-        setHasHovered(true);
-        setIsHovering(true);
-      }}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
-      onPointerLeave={() => {
-        hoveredRef.current = false;
-        setIsHovering(false);
-      }}
+      onPointerLeave={handlePointerLeave}
       className="relative h-full w-full overflow-hidden bg-[#070709]"
     >
       {/* Base crisp image ensures instant LCP / zero-flash fallback */}
@@ -215,14 +257,17 @@ export default function WebGLWorkPlane({
         width={1440}
         height={900}
         priority={priority}
+        loading={priority ? undefined : loading}
         sizes={sizes}
         className="h-full w-full object-contain object-center"
       />
 
-      {hasFinePointer && hasHovered && !contextLost && (
+      {hasFinePointer && canvasMounted && !contextLost && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${
+            isHovering ? 'opacity-100' : 'opacity-0'
+          }`}
         >
           <Canvas
             dpr={[1, 1.5]}
@@ -238,7 +283,12 @@ export default function WebGLWorkPlane({
             }}
             className="h-full w-full"
           >
-            <TexturePlaneMesh src={src} hoveredRef={hoveredRef} mouseUvRef={mouseUvRef} />
+            <TexturePlaneMesh
+              src={src}
+              hoveredRef={hoveredRef}
+              mouseUvRef={mouseUvRef}
+              planeAspect={planeAspect}
+            />
           </Canvas>
         </div>
       )}

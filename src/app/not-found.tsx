@@ -7,7 +7,7 @@ import { TransitionLink } from '@/components/PageTransition';
 export default function NotFound(): ReactElement {
   return (
     <section className="mx-auto flex min-h-[70dvh] max-w-4xl flex-col justify-center px-4 py-24 sm:px-6 lg:px-8">
-      <span className="font-serif text-5xl italic text-[var(--accent)]">404</span>
+      <span className="font-mono text-5xl font-semibold tabular-nums text-[var(--accent)]">404</span>
       <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-[var(--ink)] sm:text-5xl">
         This page does not exist.
       </h1>
@@ -26,7 +26,7 @@ export default function NotFound(): ReactElement {
         </Magnetic>
         <TransitionLink
           href={SITE_CONFIG.primaryCtaHref}
-          className="inline-flex items-center gap-1.5 text-[15px] font-medium text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent)]"
+          className="inline-flex items-center gap-1.5 text-[15px] font-medium text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-text)]"
         >
           <span>{SITE_CONFIG.primaryCtaLabel}</span>
           <ArrowUpRight size={14} weight="bold" aria-hidden="true" />

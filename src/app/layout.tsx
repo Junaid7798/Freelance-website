@@ -1,16 +1,15 @@
 import type { Metadata } from 'next';
 import type { ReactElement, ReactNode } from 'react';
-import { Geist, Geist_Mono, Newsreader, Space_Grotesk } from 'next/font/google';
+import { Geist, Geist_Mono, Space_Grotesk } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SITE_CONFIG } from '@/content/site';
-import { buildProfessionalServiceJsonLd } from '@/lib/seo';
+import { buildProfessionalServiceJsonLd, serializeJsonLd } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/siteUrl';
 import { CustomCursor } from '@/components/CustomCursor';
 import { Footer } from '@/components/Footer';
 import { MotionProvider } from '@/components/MotionPrimitives';
 import { Navbar } from '@/components/Navbar';
 import { PageTransitionProvider } from '@/components/PageTransition';
-import { Preloader } from '@/components/Preloader';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import './globals.css';
 
@@ -31,15 +30,8 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
-const newsreader = Newsreader({
-  variable: '--font-newsreader',
-  subsets: ['latin'],
-  style: ['italic'],
-  preload: false,
-});
-
 const siteDescription =
-  'One-person studio turning chaos into fast websites, AI automations, and first-version web apps for small businesses in the US, UK, EU, and Australia.';
+  'Independent software and AI automation studio led by Junaid. Fast websites, quiet AI workflows, and first-version web apps for small businesses and founders worldwide.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -51,19 +43,19 @@ export const metadata: Metadata = {
     apple: [{ url: '/assets/brand/flought-touch.png?v=7', type: 'image/png', sizes: '180x180' }],
   },
   title: {
-    default: 'Flought | I Turn Chaos Into Systems That Run Themselves',
+    default: 'Flought | Websites, AI Workflows & First-Version Software',
     template: '%s | Flought',
   },
   description: siteDescription,
   openGraph: {
-    title: 'Flought | Websites & AI Automations for Small Businesses',
+    title: 'Flought | Websites, AI Workflows & First-Version Software',
     description: siteDescription,
     type: 'website',
     siteName: SITE_CONFIG.brandName,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Flought | Websites & AI Automations for Small Businesses',
+    title: 'Flought | Websites, AI Workflows & First-Version Software',
     description: siteDescription,
   },
 };
@@ -78,16 +70,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
+      <body className="flex min-h-full flex-col bg-[var(--bg)] font-sans text-[var(--ink)]">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
-      </head>
-      <body className="flex min-h-full flex-col bg-[var(--bg)] font-sans text-[var(--ink)]">
-        <div aria-hidden="true" className="film-grain pointer-events-none fixed inset-0 z-[60] opacity-[0.04]" />
+        <div aria-hidden="true" className="film-grain pointer-events-none fixed inset-0 z-[60] opacity-[0.035]" />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-full focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--on-accent)]"
@@ -97,7 +87,6 @@ export default function RootLayout({
         <MotionProvider>
           <PageTransitionProvider>
             <SmoothScroll>
-              <Preloader />
               <CustomCursor />
               <Navbar />
               <main id="main-content" tabIndex={-1} className="flex-1">

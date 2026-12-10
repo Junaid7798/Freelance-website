@@ -28,7 +28,7 @@ function loadAssistant() {
   return assistantMod.exports;
 }
 
-const { buildAssistantSystemPrompt, validateChatMessages, deterministicFallbackReply } = loadAssistant();
+const { buildAssistantSystemPrompt, validateChatMessages, prepareAnthropicMessages, deterministicFallbackReply } = loadAssistant();
 
 test('assistant system prompt stays grounded and avoids prices and em-dashes', () => {
   const prompt = buildAssistantSystemPrompt();
@@ -58,6 +58,10 @@ test('deterministic fallback replies accurately without prices or em-dashes', ()
     'Tell me about incident management consulting',
     'What can you automate for an HVAC shop?',
     'What have you built before?',
+    'What time zones do you work in from India?',
+    'Do I own the code and hosting accounts?',
+    'How do I book a 30 minute call?',
+    'Who is the founder and what is your background?',
   ];
   for (const q of samples) {
     const reply = deterministicFallbackReply(q);
@@ -65,4 +69,21 @@ test('deterministic fallback replies accurately without prices or em-dashes', ()
     assert.equal(reply.includes('\u2014'), false);
     assert.equal(/\$\d+/.test(reply), false);
   }
+  assert.match(deterministicFallbackReply('What time zones do you work in?'), /India|UK|EU|Australia|US/);
+  assert.match(deterministicFallbackReply('Do I own the source code?'), /100%|own/i);
+});
+
+test('prepareAnthropicMessages strips leading assistant turns and merges consecutive roles', () => {
+  const prepared = prepareAnthropicMessages([
+    { role: 'assistant', content: 'Welcome greeting' },
+    { role: 'user', content: 'First question' },
+    { role: 'user', content: 'Follow-up question' },
+    { role: 'assistant', content: 'Answer' },
+    { role: 'user', content: 'Last question' },
+  ]);
+  assert.equal(prepared.length, 3);
+  assert.equal(prepared[0].role, 'user');
+  assert.match(prepared[0].content, /First question[\s\S]*Follow-up question/);
+  assert.equal(prepared[1].role, 'assistant');
+  assert.equal(prepared[2].role, 'user');
 });

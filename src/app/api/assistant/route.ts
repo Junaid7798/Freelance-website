@@ -4,10 +4,11 @@ import { SITE_CONFIG } from '@/content/site';
 import {
   buildAssistantSystemPrompt,
   deterministicFallbackReply,
+  prepareAnthropicMessages,
   validateChatMessages,
   type ChatMessage,
 } from '@/lib/assistant';
-import { createRateLimiter, escapeHtml, validateContactSubmission } from '@/lib/contact';
+import { createRateLimiter, escapeHtml, sanitizeHeaderText, validateContactSubmission } from '@/lib/contact';
 
 const checkChatLimit = createRateLimiter({ windowMs: 10 * 60 * 1000, maxRequests: 12 });
 const checkLeadLimit = createRateLimiter({ windowMs: 15 * 60 * 1000, maxRequests: 5 });
@@ -29,56 +30,67 @@ async function callConfiguredLlm(messages: ChatMessage[]): Promise<{
 
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
   if (openaiKey) {
-    const model = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini';
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${openaiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.3,
-        max_tokens: 260,
-        messages: [{ role: 'system', content: systemPrompt }, ...messages],
-      }),
-      signal: AbortSignal.timeout(12000),
-    });
+    try {
+      const model = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini';
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${openaiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.3,
+          max_tokens: 260,
+          messages: [{ role: 'system', content: systemPrompt }, ...messages],
+        }),
+        signal: AbortSignal.timeout(12000),
+      });
 
-    if (res.ok) {
-      const json = (await res.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
-      };
-      const text = json.choices?.[0]?.message?.content?.trim();
-      if (text) return { reply: text, provider: 'openai' };
+      if (res.ok) {
+        const json = (await res.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        const text = json.choices?.[0]?.message?.content?.trim();
+        if (text) return { reply: text, provider: 'openai' };
+      }
+    } catch {
+      // Fall through to Anthropic or grounded site-index fallback
     }
   }
 
   const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim();
   if (anthropicKey) {
-    const model = process.env.ANTHROPIC_MODEL?.trim() || 'claude-3-5-haiku-latest';
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'x-api-key': anthropicKey,
-        'anthropic-version': '2023-06-01',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: 260,
-        system: systemPrompt,
-        messages,
-      }),
-      signal: AbortSignal.timeout(12000),
-    });
+    const anthropicMessages = prepareAnthropicMessages(messages);
+    if (anthropicMessages.length > 0) {
+      try {
+        const model = process.env.ANTHROPIC_MODEL?.trim() || 'claude-3-5-haiku-latest';
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'x-api-key': anthropicKey,
+            'anthropic-version': '2023-06-01',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model,
+            max_tokens: 260,
+            system: systemPrompt,
+            messages: anthropicMessages,
+          }),
+          signal: AbortSignal.timeout(12000),
+        });
 
-    if (res.ok) {
-      const json = (await res.json()) as {
-        content?: Array<{ type?: string; text?: string }>;
-      };
-      const text = json.content?.find((c) => c.type === 'text')?.text?.trim();
-      if (text) return { reply: text, provider: 'anthropic' };
+        if (res.ok) {
+          const json = (await res.json()) as {
+            content?: Array<{ type?: string; text?: string }>;
+          };
+          const text = json.content?.find((c) => c.type === 'text')?.text?.trim();
+          if (text) return { reply: text, provider: 'anthropic' };
+        }
+      } catch {
+        // Fall through to grounded site-index fallback
+      }
     }
   }
 
@@ -90,24 +102,30 @@ async function callConfiguredLlm(messages: ChatMessage[]): Promise<{
 }
 
 export async function POST(req: Request) {
-  let body: Record<string, unknown>;
+  let rawBody: unknown;
   try {
-    body = (await req.json()) as Record<string, unknown>;
+    rawBody = await req.json();
   } catch {
     return NextResponse.json({ error: 'Invalid JSON request.' }, { status: 400 });
   }
+
+  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+    return NextResponse.json({ error: 'Request body must be a JSON object.' }, { status: 400 });
+  }
+
+  const body = rawBody as Record<string, unknown>;
 
   const bucketKey = getBucketKey(req);
 
   if (body.mode === 'lead') {
     const validation = validateContactSubmission({
-      name: String(body.name ?? ''),
-      email: String(body.email ?? ''),
+      name: typeof body.name === 'string' ? body.name : '',
+      email: typeof body.email === 'string' ? body.email : '',
       businessWebsite: '',
       service: 'Assistant intake',
       budgetRange: '',
-      message: String(body.need ?? ''),
-      honeypot: String(body.honeypot ?? ''),
+      message: typeof body.need === 'string' ? body.need : '',
+      honeypot: typeof body.honeypot === 'string' ? body.honeypot : '',
     });
 
     if (validation.isSpam) {
@@ -154,7 +172,7 @@ export async function POST(req: Request) {
           from: fromAddress,
           to: [toAddress],
           reply_to: data.email,
-          subject: `Flought assistant lead from ${data.name}`,
+          subject: `Flought assistant lead from ${sanitizeHeaderText(data.name)}`,
           html: `<p><strong>Name:</strong> ${escapeHtml(data.name)}</p><p><strong>Email:</strong> ${escapeHtml(data.email)}</p><p><strong>Need:</strong></p><p>${escapeHtml(data.message)}</p>`,
           text: `Name: ${data.name}\nEmail: ${data.email}\nNeed:\n${data.message}`,
         }),

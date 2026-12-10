@@ -25,14 +25,15 @@ export function PageTransitionProvider({ children }: { children: ReactNode }): R
   const router = useRouter();
   const pathname = usePathname();
   const reduce = useReducedMotion();
-  const [coveringFrom, setCoveringFrom] = useState<string | null>(null);
-  const isCovering = coveringFrom === pathname;
+  const [navigatingFrom, setNavigatingFrom] = useState<string | null>(null);
+  const isNavigating = navigatingFrom === pathname;
 
   const navigate = useCallback(
     (href: string) => {
+      const targetPath = href.split('#')[0].split('?')[0] || '/';
       if (
         reduce ||
-        href === pathname ||
+        targetPath === pathname ||
         href.startsWith('#') ||
         href.startsWith('http') ||
         href.startsWith('mailto:')
@@ -41,38 +42,34 @@ export function PageTransitionProvider({ children }: { children: ReactNode }): R
         return;
       }
 
-      setCoveringFrom(pathname);
-      window.setTimeout(() => {
-        router.push(href);
-      }, 260);
+      setNavigatingFrom(pathname);
+      router.push(href);
     },
     [pathname, reduce, router],
   );
 
-  // Clear cover if navigation fails or resolves to the same path
+  // Clear progress indicator if navigation fails or resolves to the same route
   useEffect(() => {
-    if (!isCovering) return;
-    const safety = window.setTimeout(() => setCoveringFrom(null), 1500);
+    if (!isNavigating) return;
+    const safety = window.setTimeout(() => setNavigatingFrom(null), 1200);
     return () => window.clearTimeout(safety);
-  }, [isCovering]);
+  }, [isNavigating]);
 
   return (
     <TransitionContext.Provider value={{ navigate }}>
       {children}
 
       <AnimatePresence>
-        {isCovering && !reduce && (
+        {isNavigating && !reduce && (
           <motion.div
             aria-hidden="true"
-            initial={{ scaleY: 0 }}
-            animate={{ scaleY: 1 }}
-            exit={{ scaleY: 0, transition: { duration: 0.36, ease: [0.76, 0, 0.24, 1] } }}
-            transition={{ duration: 0.26, ease: [0.76, 0, 0.24, 1] }}
-            style={{ transformOrigin: 'bottom' }}
-            className="pointer-events-none fixed inset-0 z-[75] flex items-center justify-center bg-[var(--bg)]"
-          >
-            <div className="h-[2px] w-24 bg-[var(--accent)]" />
-          </motion.div>
+            initial={{ scaleX: 0.12, opacity: 1 }}
+            animate={{ scaleX: 0.85, opacity: 1 }}
+            exit={{ scaleX: 1, opacity: 0, transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] } }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            style={{ transformOrigin: 'left' }}
+            className="pointer-events-none fixed left-0 right-0 top-0 z-[75] h-[2px] bg-[var(--accent)]"
+          />
         )}
       </AnimatePresence>
     </TransitionContext.Provider>

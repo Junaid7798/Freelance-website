@@ -110,6 +110,10 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
+export function sanitizeHeaderText(value: string): string {
+  return value.replace(/[\r\n\x00-\x1f\x7f]+/g, ' ').trim();
+}
+
 interface RateBucket {
   count: number;
   resetAt: number;
@@ -117,6 +121,7 @@ interface RateBucket {
 
 const DEFAULT_WINDOW_MS = 15 * 60 * 1000;
 const DEFAULT_MAX_REQUESTS = 5;
+const MAX_BUCKETS = 5000;
 
 export function createRateLimiter(options: { windowMs?: number; maxRequests?: number } = {}) {
   const windowMs = options.windowMs ?? DEFAULT_WINDOW_MS;
@@ -132,6 +137,12 @@ export function createRateLimiter(options: { windowMs?: number; maxRequests?: nu
 
     const existing = buckets.get(key);
     if (!existing || existing.resetAt <= now) {
+      if (buckets.size >= MAX_BUCKETS) {
+        const oldestKey = buckets.keys().next().value;
+        if (oldestKey !== undefined) {
+          buckets.delete(oldestKey);
+        }
+      }
       buckets.set(key, { count: 1, resetAt: now + windowMs });
       return { allowed: true, retryAfterSeconds: 0 };
     }

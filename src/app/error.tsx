@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactElement } from 'react';
+import { SITE_CONFIG } from '@/content/site';
 import { TransitionLink } from '@/components/PageTransition';
 
 export default function GlobalError({
@@ -15,19 +16,26 @@ export default function GlobalError({
         Something went wrong loading this page.
       </h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
-        You can retry the page or write to me directly at hello@flought.com.
+        You can retry the page or write directly to{' '}
+        <a
+          href={`mailto:${SITE_CONFIG.email}`}
+          className="font-medium text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--accent-text)]"
+        >
+          {SITE_CONFIG.email}
+        </a>
+        .
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <button
           type="button"
           onClick={() => reset()}
-          className="rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)]"
+          className="rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           Try again
         </button>
         <TransitionLink
           href="/"
-          className="text-sm font-medium text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4"
+          className="text-sm font-medium text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 transition-colors hover:text-[var(--accent-text)]"
         >
           Return home
         </TransitionLink>

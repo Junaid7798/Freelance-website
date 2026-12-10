@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
 import { NAV_ITEMS, SITE_CONFIG } from '@/content/site';
 import { BrandMark } from './BrandMark';
 import { TransitionLink } from './PageTransition';
@@ -13,8 +14,8 @@ export function Footer(): ReactElement {
               <BrandMark />
             </TransitionLink>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--ink-secondary)]">
-              One-person studio building fast websites, AI automations, and first-version web apps for small businesses
-              in the US, UK, EU, and Australia.
+              Independent software and AI automation studio led by {SITE_CONFIG.founder.name}. Fast websites, quiet
+              workflows, and first-version web apps built cleanly under your ownership.
             </p>
             <p className="mt-3 font-mono text-[13px] text-[var(--ink-muted)]">{SITE_CONFIG.location}</p>
           </div>
@@ -47,14 +48,40 @@ export function Footer(): ReactElement {
                 </a>
               </p>
               <p className="text-[14px] leading-relaxed text-[var(--ink-secondary)]">
-                Direct with the builder. Written plan and quote within 48 hours of our call.
+                Direct with {SITE_CONFIG.founder.name}. Written plan and fixed quote within 48 hours of our call.
               </p>
+              <div className="flex flex-wrap items-center gap-4 pt-1 text-[14px]">
+                {SITE_CONFIG.founder.githubUrl && (
+                  <a
+                    href={SITE_CONFIG.founder.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+                  >
+                    <span>GitHub</span>
+                    <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
+                  </a>
+                )}
+                {SITE_CONFIG.founder.linkedinUrl && (
+                  <a
+                    href={SITE_CONFIG.founder.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+                  >
+                    <span>LinkedIn</span>
+                    <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-[var(--rule)] pt-6 text-[13px] text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} {SITE_CONFIG.brandName}. Built by one person.</p>
+          <p>
+            &copy; {new Date().getFullYear()} {SITE_CONFIG.brandName}. Led by {SITE_CONFIG.founder.name}.
+          </p>
           <div className="flex items-center gap-6">
             <TransitionLink href="/privacy" className="transition-colors hover:text-[var(--ink)]">
               Privacy Policy

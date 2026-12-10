@@ -36,14 +36,21 @@ export function buildPageMetadata(input: {
 
 export function buildProfessionalServiceJsonLd() {
   const url = getSiteUrl();
+  const sameAs = [SITE_CONFIG.founder.githubUrl, SITE_CONFIG.founder.linkedinUrl].filter(Boolean);
   return {
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
     name: SITE_CONFIG.brandName,
     url,
     email: SITE_CONFIG.email,
+    founder: {
+      '@type': 'Person',
+      name: SITE_CONFIG.founder.name,
+      jobTitle: SITE_CONFIG.founder.role,
+    },
+    sameAs: sameAs.length > 0 ? sameAs : undefined,
     description:
-      'Independent studio building fast websites, practical AI automations, MVPs, team AI training, and IT incident management consulting for small businesses in the US, UK, EU, and Australia.',
+      'Independent studio led by Junaid building fast websites, practical AI automations, MVPs, team AI training, and IT incident management consulting for small businesses and founders worldwide.',
     areaServed: ['United States', 'United Kingdom', 'European Union', 'Australia'],
     address: {
       '@type': 'PostalAddress',
@@ -94,6 +101,10 @@ export function buildServiceJsonLd(service: ServiceItem) {
       email: SITE_CONFIG.email,
     },
   };
+}
+
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
 export function buildProjectJsonLd(build: BuildItem) {
